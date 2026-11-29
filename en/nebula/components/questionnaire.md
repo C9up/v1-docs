@@ -196,7 +196,7 @@ Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(an
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | `string` | Stable key; the answer is filed under it. |
+| `id` | `string` | Stable key; the answer is filed under it, and posted under it by a form around the questionnaire. |
 | `prompt` | `Child` | The question, rendered as the step's heading. |
 | `description` | `Child` | Shown under the prompt. Optional. |
 | `required` | `boolean` | Blocks Next until answered. Optional. |
@@ -224,5 +224,7 @@ The root is a `<section>` described by the step counter, and the counter is `ari
 The reason a required question blocks is a `role="alert"` paragraph, empty until a blocked attempt, so it is announced the moment it appears. The answer's controls — the text field, or each radio or checkbox — are then marked `aria-invalid` and pointed at that paragraph through `aria-describedby`.
 
 The component handles no key of its own: the keyboard is that of its native controls — the arrow keys move between the radios of a question, <kbd>Space</kbd> toggles a checkbox, <kbd>Tab</kbd> moves between them and the buttons.
+
+The radios of a question carry a name minted for that questionnaire, so two questionnaires on one page never share a radio group, inside a form or not. A form around the questionnaire still gets every answer: each is a hidden field named by its question `id`.
 
 The button texts, the bar's name, the counter and the blocking message (`requiredLabel`) are props — see [languages](/en/nebula/languages).

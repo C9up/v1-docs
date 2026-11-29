@@ -133,7 +133,7 @@ PlanContent({
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `isStreaming` | `Reactive<boolean>` | `false` | L'en-tête miroite tant qu'il est vrai. |
+| `isStreaming` | `Reactive<boolean>` | `false` | L'en-tête miroite tant qu'il est vrai, et la racine porte `aria-busy`. |
 | `open` | `Reactive<boolean>` | — | État contrôlé. Vient avec `onOpenChange`. |
 | `onOpenChange` | `(open: boolean) => void` | — | Appelé à chaque bascule. |
 | `defaultOpen` | `boolean` | `false` | État de départ quand il n'est pas contrôlé. |

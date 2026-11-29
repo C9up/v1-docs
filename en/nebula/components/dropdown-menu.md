@@ -241,6 +241,7 @@ DropdownMenuContent({ side: 'top', align: 'end', sideOffset: 8, children: () => 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The button's content. |
+| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, the button's whole name: required for an icon-only trigger. It replaces the visible text for a screen reader. |
 | `class` | `Reactive<string>` | — | The button's classes. It has none of its own. |
 
 ### DropdownMenuContent

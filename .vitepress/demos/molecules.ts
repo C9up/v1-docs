@@ -129,6 +129,7 @@ import {
   LoaderCircleIcon,
   MailCheckIcon,
   Marker,
+  Markdown,
   Message,
   MessageAvatar,
   MessageContent,
@@ -840,6 +841,98 @@ function items(lang: Lang): TemplateResult {
         ${ItemActions({ children: ChevronRightIcon({ class: 'size-4' }) })}
       `,
     })}
+  </div>`
+}
+
+/** shadcn's Markdown demo, shown written. "Stream it" writes it again word by word. */
+function markdown(lang: Lang): TemplateResult {
+  const source = say(
+    lang,
+    `## Getting started
+
+Markdown lets you write formatted text with a simple syntax.
+
+### Features
+
+- **Bold** and *italic* text
+- [Links](https://example.com) and \`inline code\`
+- Ordered and unordered lists
+- Tables, blockquotes, and code blocks
+
+| Syntax | Result |
+| --- | --- |
+| \`**bold**\` | **bold** |
+| \`*italic*\` | *italic* |
+| \`\`code\`\` | \`code\` |
+
+How about a quote? How does this look?
+
+> The best way to learn markdown is to write it. Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.
+
+Now let's try a code block. It should have line numbers and a copy button.
+
+\`\`\`tsx
+export function Greeting({ name }: { name: string }) {
+  return <p>Hello, {name}!</p>
+}
+\`\`\`
+
+If you need syntax highlighting, pass a \`highlight\` function to the \`Markdown\` component.
+`,
+    `## Premiers pas
+
+Markdown permet d’écrire du texte mis en forme avec une syntaxe simple.
+
+### Fonctionnalités
+
+- Texte en **gras** et en *italique*
+- [Liens](https://example.com) et \`code en ligne\`
+- Listes ordonnées et non ordonnées
+- Tableaux, citations et blocs de code
+
+| Syntaxe | Résultat |
+| --- | --- |
+| \`**gras**\` | **gras** |
+| \`*italique*\` | *italique* |
+| \`\`code\`\` | \`code\` |
+
+Et une citation ? Voyons le rendu.
+
+> La meilleure façon d’apprendre Markdown, c’est de l’écrire. Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.
+
+Essayons maintenant un bloc de code. Il doit avoir des numéros de ligne et un bouton de copie.
+
+\`\`\`tsx
+export function Greeting({ name }: { name: string }) {
+  return <p>Hello, {name}!</p>
+}
+\`\`\`
+
+Pour la coloration syntaxique, passez une fonction \`highlight\` au composant \`Markdown\`.
+`,
+  )
+  const words = source.split(/(?<=\s)/)
+  const shown = signal(words.length)
+  const busy = (): boolean => shown() < words.length
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const tick = (): void => {
+    shown(shown() + 1)
+    timer = busy() ? setTimeout(tick, 25) : undefined
+  }
+  const stream = (): void => {
+    clearTimeout(timer)
+    shown(0)
+    timer = setTimeout(tick, 25)
+  }
+
+  return html`<div class="flex w-full max-w-md flex-col gap-4">
+    ${Markdown({
+      children: () => words.slice(0, shown()).join(''),
+      newTabLabel: say(lang, ' (opens in a new tab)', ' (s’ouvre dans un nouvel onglet)'),
+      copyLabel: say(lang, 'Copy', 'Copier'),
+      copiedLabel: say(lang, 'Copied', 'Copié'),
+    })}
+    ${Button({ variant: 'outline', size: 'sm', class: 'self-start', disabled: busy, onClick: stream, children: say(lang, 'Stream it', 'Le diffuser') })}
   </div>`
 }
 
@@ -1609,6 +1702,7 @@ export const MOLECULES: Record<string, Demo> = {
   'input-group': inputGroup,
   'input-otp': inputOtp,
   item: items,
+  markdown,
   message: messages,
   pagination,
   'password-input': password,

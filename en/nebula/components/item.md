@@ -147,6 +147,13 @@ Item({
 | `variant` | `Reactive<ItemVariants['variant']>` | `'default'` | `'default'` (transparent), `'outline'` (bordered) or `'muted'` (tinted). |
 | `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'`, `'sm'` or `'xs'`. `'sm'` keeps the padding and shrinks the image to 32 px; `'xs'` is the tightest and also shrinks the description and the image to 24 px. In an `ItemGroup`, smaller rows sit closer together. Written to `data-size`. |
 | `href` | `string` | — | Renders the row as an `<a>` to this address. |
+| `id` | `string` | — | The element's `id`. |
+| `role` | `string` | — | The row's role, when it is more than a box: `'alert'` for a question that interrupts, `'listitem'` in a `role="list"`. |
+| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. |
+| `labelledBy` | `Reactive<string \| undefined>` | — | Sets `aria-labelledby`: the id of what names the row. |
+| `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby`. |
+| `live` | `Reactive<'polite' \| 'assertive' \| 'off' \| undefined>` | — | Sets `aria-live`, for a row whose content changes while it is read. |
+| `dataSlot` | `string` | `'item'` | The `data-slot`. A component built on the row renames it. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 
 ### ItemGroup

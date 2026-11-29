@@ -73,7 +73,7 @@ InputGroup({
 
 ### Invalid and disabled
 
-The group reads the state of its control. A control with `invalid` turns the group's border and ring destructive, and a disabled control dims the whole group. Pass the state to the control:
+The group reads the state of its control. A control with `invalid` turns the group's border and ring destructive, and a disabled control dims the whole group. A disabled button in an addon does not: a send button disabled while the field is empty leaves the field as it is. Pass the state to the control:
 
 ```ts
 const invalid = () => errors().has('price')
@@ -110,7 +110,7 @@ html`
 `
 ```
 
-`InputGroupTextarea` takes no `label`: a `<label>` pointing at its `id` names it, here kept for screen readers with `sr-only`. A placeholder is not a name.
+Here a `<label>` pointing at the field's `id` names it, kept for screen readers with `sr-only`; the `label` prop (`aria-label`) does the same without an element. A placeholder is not a name.
 
 ## API
 
@@ -167,10 +167,12 @@ A [Textarea](/en/nebula/components/textarea) with `inputGroupControlClasses`, `r
 | `required` | `Reactive<boolean>` | `false` | Sets the native `required`. |
 | `invalid` | `Reactive<boolean>` | `false` | Sets `aria-invalid` on the field. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby`. |
+| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, for a field no `<label>` names. |
 | `class` | `Reactive<string>` | — | Merged last. |
 | `onInput` | `(value: string, event: Event) => void` | — | Every keystroke, with the field's text. |
 | `onChange` | `(value: string, event: Event) => void` | — | On commit, with the field's text. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Focus left the field. |
+| `onKeyDown`, `onPaste`, `onCompositionStart`, `onCompositionEnd` | handlers | — | As [Textarea](/en/nebula/components/textarea)'s: the keyboard, a paste, an input method's composition. |
 
 ### InputGroupAddon
 
@@ -185,11 +187,12 @@ A [Textarea](/en/nebula/components/textarea) with `inputGroupControlClasses`, `r
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The button's content. |
-| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | The native `type`. |
+| `type` | `Reactive<'button' \| 'submit' \| 'reset'>` | `'button'` | The native `type`. It may change: a send button turns into a stop button. |
 | `variant` | `'default' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link'` | `'ghost'` | The look. |
-| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'`, or any Button size | `'xs'` | The four named sizes fit inside the group. Any other Button size is passed to the Button as it is. |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'`, or any Button size | `'xs'` | The four named sizes fit inside the group and are written to `data-size`. Any other Button size is passed to the Button as it is. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. Required in practice for the `icon-*` sizes. |
+| `pressed` | `Reactive<boolean \| undefined>` | — | Makes it a toggle button (`aria-pressed`), as Button's. |
 | `onClick` | `(event: MouseEvent) => void` | — | Click handler. |
 | `class` | `Reactive<string>` | — | Merged after the size's classes and `shadow-none`. |
 

@@ -186,7 +186,7 @@ The send button, round. While generating with `onStop`, the stop button.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `status` | `Reactive<'ready' \| 'submitted' \| 'streaming' \| 'error' \| undefined>` | `'ready'` | Picks the icon and the button's job. Emitted as `data-status`. |
+| `status` | `Reactive<'ready' \| 'submitted' \| 'streaming' \| 'error' \| undefined>` | `'ready'` | Picks the icon and the button's job. |
 | `onStop` | `() => void` | — | Called instead of sending while generating. |
 | `disabled` | `Reactive<boolean>` | while there is neither text nor a file | Overrides the automatic state. |
 | `label` | `string` | `'Send'` | The name while idle. |
@@ -206,7 +206,7 @@ Called during a component's setup inside `PromptInput`. `usePromptInputAttachmen
 
 ## Accessibility
 
-The field is a `<textarea>`: give it a `label` when nothing visible names it. Each icon button needs its `label`. The send button is a real submit button: disabled, it is skipped by <kbd>Tab</kbd>; its name follows its job ("Send", then "Stop"). Each attached file has a remove button named after the file.
+The field is a `<textarea>`: give it a `label` when nothing visible names it. Each icon button needs its `label`. The send button is a real submit button: disabled, it is skipped by <kbd>Tab</kbd>; its name follows its job ("Send", then "Stop"). As the stop button it is a `type="button"`, so a press stops and sends nothing. Each attached file has a remove button named after the file.
 
 | Key | Action |
 |---|---|

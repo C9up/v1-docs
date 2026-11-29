@@ -74,6 +74,7 @@ import {
   CardHeader,
   CardTitle,
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
@@ -372,6 +373,52 @@ function carousel(lang: Lang): TemplateResult {
       ${CarouselNext(french ? { label: 'Diapositive suivante' } : {})}
     `,
   })
+}
+
+/** shadcn's carousel-api example: a "Slide n of m" counter read from the API. */
+function carouselApi(lang: Lang): TemplateResult {
+  const french = lang === 'fr'
+  const api = signal<CarouselApi | undefined>(undefined)
+  return html`<div class="mx-auto max-w-[10rem] sm:max-w-xs">
+    ${Carousel({
+      setApi: api,
+      class: 'w-full max-w-xs',
+      ...(french
+        ? {
+            label: 'Carrousel',
+            roleDescription: 'carrousel',
+            announcement: (position: number, count: number) => `Diapositive ${position} sur ${count}`,
+          }
+        : {}),
+      children: () => html`
+        ${CarouselContent({
+          children: Array.from({ length: 5 }, (_unused, index) =>
+            CarouselItem({
+              ...(french
+                ? { roleDescription: 'diapositive', label: (position: number, count: number) => `${position} sur ${count}` }
+                : {}),
+              children: Card({
+                class: 'm-px',
+                children: CardContent({
+                  class: 'flex aspect-square items-center justify-center p-6',
+                  children: html`<span class="text-4xl font-semibold">${index + 1}</span>`,
+                }),
+              }),
+            }),
+          ),
+        })}
+        ${CarouselPrevious(french ? { label: 'Diapositive précédente' } : {})}
+        ${CarouselNext(french ? { label: 'Diapositive suivante' } : {})}
+      `,
+    })}
+    <div class="py-2 text-center text-sm text-muted-foreground">${() => {
+      const carousel = api()
+      if (carousel === undefined) return ''
+      const current = carousel.selectedIndex() + 1
+      const count = carousel.count()
+      return say(lang, `Slide ${current} of ${count}`, `Diapositive ${current} sur ${count}`)
+    }}</div>
+  </div>`
 }
 
 /** Visitors per day, desktop then mobile, for April 2024. */
@@ -1173,6 +1220,7 @@ export const ORGANISMS: Record<string, Demo> = {
   agenda,
   calendar,
   carousel,
+  'carousel-api': carouselApi,
   chart,
   command,
   'data-table': dataTable,

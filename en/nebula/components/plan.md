@@ -133,7 +133,7 @@ PlanContent({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `isStreaming` | `Reactive<boolean>` | `false` | The header shimmers while true. |
+| `isStreaming` | `Reactive<boolean>` | `false` | The header shimmers while true, and the root carries `aria-busy`. |
 | `open` | `Reactive<boolean>` | — | Controlled state. Comes with `onOpenChange`. |
 | `onOpenChange` | `(open: boolean) => void` | — | Called on every toggle. |
 | `defaultOpen` | `boolean` | `false` | Starting state when uncontrolled. |

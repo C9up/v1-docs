@@ -62,7 +62,7 @@ html`<div class="mx-auto w-full max-w-lg py-6">${PromptInput({
         ${PromptInputButton({ variant: 'outline', class: 'rounded-full', label: 'Attach', children: PlusIcon() })}
         ${ModelSelector({
           children: () => html`
-            ${ModelSelectorTrigger({ label: 'Model:', class: 'ml-auto', children: () => nameOf(models, model()) })}
+            ${ModelSelectorTrigger({ label: () => `Model: ${nameOf(models, model())}`, class: 'ml-auto', children: () => nameOf(models, model()) })}
             ${ModelSelectorContent({
               children: () =>
                 ModelSelectorList({
@@ -148,7 +148,7 @@ The button that opens the menu, with a chevron after its text.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The current model's name. |
-| `label` | `Reactive<string \| undefined>` | — | Read before the text and hidden: `'Model:'` names the button "Model: GPT-5". |
+| `label` | `Reactive<string \| undefined>` | — | The button's name (`aria-label`), which replaces its text for a screen reader: write all of it, `` () => `Model: ${name()}` ``. |
 | `variant` | `ButtonVariants['variant']` | `'outline'` | The button's variant. |
 | `size` | `ButtonVariants['size']` | `'sm'` | `xs`, `sm`, `icon-xs`, `icon-sm` are InputGroup sizes; any other is the Button's own. |
 | `hideChevron` | `boolean` | `false` | Hides the chevron. |
@@ -206,7 +206,7 @@ The radio group of models.
 
 ## Accessibility
 
-The trigger is a `<button aria-haspopup="menu">` with `aria-expanded`. The panel is a `menu`, and each model a `menuitemradio` with `aria-checked`. Give the trigger a `label` when its text is the model alone, so a screen reader says what the menu picks.
+The trigger is a `<button aria-haspopup="menu">` with `aria-expanded`. The panel is a `menu`, and each model a `menuitemradio` with `aria-checked`. Give the trigger a `label` when its text is the model alone, so a screen reader says what the menu picks: the label is the whole name, so it names the model too ("Model: GPT-5").
 
 | Key | Action |
 |---|---|

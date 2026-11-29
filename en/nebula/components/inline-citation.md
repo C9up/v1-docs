@@ -205,11 +205,13 @@ InlineCitation({
 
 ## Accessibility
 
-The trigger is a real button, so the keyboard reaches it: focusing it opens the card as the pointer does. The card is `role="dialog"`, named by the trigger. As with any [HoverCard](/en/nebula/components/hover-card), the card does not take focus and <kbd>Tab</kbd> does not reach it: put the links somewhere a keyboard can reach too, such as a [Sources](/en/nebula/components/sources) list after the answer.
+The trigger is a real button, so the keyboard reaches it: focusing it opens the card as the pointer does. The card is `role="dialog"`, named by the trigger. As with any [HoverCard](/en/nebula/components/hover-card), once the card is open, <kbd>Tab</kbd> from the button moves into it and reaches the source's link; <kbd>Tab</kbd> past the card's last control goes on to the rest of the sentence, and <kbd>Escape</kbd> closes the card and returns to the button.
 
-In the carousel, the pager is a `region` with `aria-roledescription="carousel"`; each source is a `group` named "2 of 6", and the hidden ones are `hidden`. The index is a polite live region, so a step is announced.
+In the carousel, the pager is a `region` with `aria-roledescription="carousel"`; each source is a `group` named "2 of 6", and the hidden ones are `hidden`, so <kbd>Tab</kbd> through the card meets only the source on show. The index is a polite live region, so a step is announced. When a step reaches either end and disables the button that took it, focus moves to the pager's first usable button, so the card keeps it.
 
 | Key | Action |
 |---|---|
-| <kbd>Escape</kbd> | Closes the card. |
+| <kbd>Tab</kbd> | From the button, with the card open: enters the card. From the card's last control: goes on after the button. |
+| <kbd>Shift</kbd>+<kbd>Tab</kbd> | From the card's first control: back to the button. |
+| <kbd>Escape</kbd> | Closes the card and returns to the button. |
 | <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | In the carousel, shows the previous or the next source. |

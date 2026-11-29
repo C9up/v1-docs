@@ -278,6 +278,9 @@ TraceCollapsible({
 |---|---|---|---|
 | `children` | `Slot` | — | The lines and the steps that unfold. |
 | `class` | `Reactive<string>` | — | Merged with the column's classes. |
+| `busy` | `Reactive<boolean>` | — | Sets `aria-busy` while steps are still coming in. |
+| `id` | `string` | — | The element's `id`. |
+| `dataSlot` | `string` | `'trace'` | The `data-slot`. A component built on Trace renames it: `chain-of-thought`, `plan`… |
 
 ### TraceLine
 
@@ -305,6 +308,7 @@ TraceCollapsible({
 | `defaultOpen` | `boolean` | `false` | Starting state when uncontrolled. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables the trigger. |
 | `class` | `Reactive<string>` | — | Merged with the root's classes. |
+| `dataSlot` | `string` | `'trace-collapsible'` | The `data-slot`. |
 | `children` | `Parts` | — | The trigger and the content, built in `() =>`. |
 
 ### TraceCollapsibleTrigger

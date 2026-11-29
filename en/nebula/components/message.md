@@ -174,6 +174,36 @@ Message({
 
 `reactions` and `variant` go to the bubble as they are — see [Bubble](/en/nebula/components/bubble#reactions).
 
+### A reply in Markdown
+
+Render the assistant's text through [Markdown](/en/nebula/components/markdown), in a `ghost` bubble so the reply has no frame. Keep the person's messages as plain text:
+
+```ts
+import { html } from '@c9up/aurora'
+import { Bubble, BubbleContent, Markdown, Message, MessageContent } from '@c9up/nebula'
+
+const response = `Here's how to render markdown in a message:
+
+1. Render assistant text through **Markdown**.
+2. Keep user messages as plain text.
+3. Use a \`ghost\` bubble so the response is unframed.
+`
+
+html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
+  ${Message({
+    align: 'end',
+    children: MessageContent({
+      children: Bubble({ composed: true, children: BubbleContent({ children: 'How do I render markdown in a message?' }) }),
+    }),
+  })}
+  ${Message({
+    children: MessageContent({
+      children: Bubble({ variant: 'ghost', composed: true, children: BubbleContent({ children: Markdown({ children: response }) }) }),
+    }),
+  })}
+</div>`
+```
+
 ## API
 
 ### Message

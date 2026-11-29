@@ -152,7 +152,7 @@ QueueItem({
 
 ### Queue
 
-`Trace` under the queue's name: `children` and `class`.
+A `Trace` with the `data-slot` `queue`: `children` (the `QueueSection`s) and `class`.
 
 ### QueueSection
 

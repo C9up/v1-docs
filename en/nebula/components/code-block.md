@@ -210,10 +210,15 @@ A `<div>` for the buttons. In a header it sits at the end of the row; straight i
 |---|---|---|---|
 | `value` | `Reactive<string>` | — | Required. The text put on the clipboard: the code as written, not as highlighted. |
 | `label` | `string` | `'Copy'` | The button's accessible name. |
-| `copiedLabel` | `string` | `'Copied'` | Its name for two seconds after a copy, also announced. |
+| `copiedLabel` | `string` | `'Copied'` | Its name for `timeout` after a copy, also announced. |
 | `variant` | `ButtonVariants['variant']` | `'ghost'` | A [Button](/en/nebula/components/button) variant. |
 | `size` | `ButtonVariants['size']` | `'icon-xs'` | A Button size. |
 | `onClick` | `(event: MouseEvent) => void` | — | Called before the copy. |
+| `onCopy` | `() => void` | — | Called once the text is on the clipboard. |
+| `onError` | `(error: Error) => void` | — | Called when the clipboard is missing or refuses. |
+| `timeout` | `number` | `2000` | How long the button shows "copied", in ms. |
+| `children` | `Slot` | — | In place of the copy and check glyphs. |
+| `dataSlot` | `string` | `'code-block-copy-button'` | The `data-slot`. A part built on the button renames it, as `TerminalCopyButton` does. |
 | `class` | `Reactive<string>` | — | Merged last. |
 
 ### CodeBlockContent

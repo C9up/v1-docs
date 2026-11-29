@@ -15,7 +15,7 @@ Organisme · `organisms/Conversation.ts` · [button](/fr/nebula/components/butto
 
 <Demo name="chat" :min-height="820" />
 
-La démo joue un agent scénarisé. À chaque tour, une réflexion et une commande arrivent dans une [Trace](/fr/nebula/components/trace), puis la réponse. L'écran autour est celui-ci :
+La démo joue un agent scénarisé. À chaque tour, une réflexion et une commande arrivent dans une [Trace](/fr/nebula/components/trace), puis la réponse, écrite en [Markdown](/fr/nebula/components/markdown) au fil du flux. L'écran autour est celui-ci :
 
 ```ts
 import { each, html, signal } from '@c9up/aurora'
@@ -29,6 +29,7 @@ import {
   ConversationScrollButton,
   DropdownMenuSeparator,
   GlobeIcon,
+  Markdown,
   Message,
   MessageCircleDashedIcon,
   MessageContent,
@@ -49,7 +50,7 @@ import {
   TooltipTrigger,
 } from '@c9up/nebula'
 
-// messages, busy, send et reset viennent de l'état de votre chat.
+// messages, busy, send et reset viennent de l'état de votre chat ; steps() dessine la Trace d'un tour.
 const render = (message: () => ChatMessage) =>
   message().role === 'user'
     ? MessageScrollerItem({
@@ -62,7 +63,12 @@ const render = (message: () => ChatMessage) =>
       })
     : MessageScrollerItem({
         messageId: message().id,
-        children: Message({ children: MessageContent({ class: 'gap-3', children: reply(message()) }) }),
+        children: Message({
+          children: MessageContent({
+            class: 'gap-3',
+            children: html`${steps(message())}${Markdown({ children: () => message().text, copyLabel: 'Copier', copiedLabel: 'Copié', newTabLabel: ' (s’ouvre dans un nouvel onglet)' })}`,
+          }),
+        }),
       })
 
 Chat({

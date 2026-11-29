@@ -62,7 +62,7 @@ HoverCard({
 
 ### Without a link
 
-With no `href`, the trigger is an inline `<span>` around its children. Put the card on something focusable if keyboard users should get it too, since focus opens it only from inside the trigger:
+With no `href`, the trigger is an inline `<span>` around its children. Put the card on something focusable if keyboard users should get it too, since focus opens it only from inside the trigger. Here the button takes focus, and <kbd>Escape</kbd> from the card returns to it:
 
 ```ts
 import { Button } from '@c9up/nebula'
@@ -146,8 +146,20 @@ The card, 256 px wide. Registers what to render and returns nothing in place.
 
 ## Accessibility
 
-The card is `role="dialog"`, named by its trigger (`aria-labelledby`); the trigger carries `data-state`. Focus entering the trigger schedules the card the way the pointer does — after `openDelay` — and focus leaving it schedules the close. The card does not take focus, and it is portalled to the end of the page, so <kbd>Tab</kbd> from the trigger does not reach it: a hover card is a preview, and what it links to must be reachable another way.
+The card is `role="dialog"`, named by its trigger (`aria-labelledby`); the trigger carries `data-state`. Focus entering the trigger schedules the card the way the pointer does — after `openDelay`.
+
+Radix's hover card is for sighted mouse users only: it takes everything inside the card out of the tab order, so a link in the card cannot be reached from the keyboard. nebula's card can be entered. While the card is open and its trigger has focus, the card sits in the tab order right after the trigger:
+
+- <kbd>Tab</kbd> from the trigger moves to the card's first control.
+- <kbd>Tab</kbd> from the card's last control moves on to what follows the trigger in the page.
+- <kbd>Shift</kbd>+<kbd>Tab</kbd> from the card's first control goes back to the trigger, and the card stays open.
+- <kbd>Escape</kbd> closes the card and puts focus back on the trigger. The card does not reopen until focus leaves the trigger and comes back.
+- Focus leaving both the trigger and the card closes it, after `closeDelay`.
+
+Nothing changes for the pointer. A card with no control in it is skipped: <kbd>Tab</kbd> from the trigger goes on as usual.
 
 | Key | Action |
 |---|---|
-| <kbd>Escape</kbd> | Closes the card. |
+| <kbd>Tab</kbd> | From the trigger, with the card open: enters the card. From the card's last control: goes on to what follows the trigger. |
+| <kbd>Shift</kbd>+<kbd>Tab</kbd> | From the card's first control: back to the trigger. |
+| <kbd>Escape</kbd> | Closes the card. Focus in the card returns to the trigger. |

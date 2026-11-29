@@ -174,6 +174,36 @@ Message({
 
 `reactions` et `variant` sont transmis tels quels à la bulle — voir [Bubble](/fr/nebula/components/bubble#reactions).
 
+### Une réponse en Markdown
+
+Rendez le texte de l'assistant avec [Markdown](/fr/nebula/components/markdown), dans une bulle `ghost` pour que la réponse n'ait pas de cadre. Gardez les messages de la personne en texte brut :
+
+```ts
+import { html } from '@c9up/aurora'
+import { Bubble, BubbleContent, Markdown, Message, MessageContent } from '@c9up/nebula'
+
+const response = `Voici comment afficher du Markdown dans un message :
+
+1. Rendez le texte de l'assistant avec **Markdown**.
+2. Gardez les messages de la personne en texte brut.
+3. Utilisez une bulle \`ghost\` pour que la réponse n'ait pas de cadre.
+`
+
+html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
+  ${Message({
+    align: 'end',
+    children: MessageContent({
+      children: Bubble({ composed: true, children: BubbleContent({ children: 'Comment afficher du Markdown dans un message ?' }) }),
+    }),
+  })}
+  ${Message({
+    children: MessageContent({
+      children: Bubble({ variant: 'ghost', composed: true, children: BubbleContent({ children: Markdown({ children: response, copyLabel: 'Copier', copiedLabel: 'Copié' }) }) }),
+    }),
+  })}
+</div>`
+```
+
 ## API
 
 ### Message

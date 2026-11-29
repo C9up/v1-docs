@@ -186,7 +186,7 @@ Le bouton d'envoi, rond. Pendant la génération, avec `onStop`, le bouton d'arr
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `status` | `Reactive<'ready' \| 'submitted' \| 'streaming' \| 'error' \| undefined>` | `'ready'` | Choisit l'icône et le rôle du bouton. Émis en `data-status`. |
+| `status` | `Reactive<'ready' \| 'submitted' \| 'streaming' \| 'error' \| undefined>` | `'ready'` | Choisit l'icône et le rôle du bouton. |
 | `onStop` | `() => void` | — | Appelé au lieu d'envoyer pendant la génération. |
 | `disabled` | `Reactive<boolean>` | sans texte ni fichier | Remplace l'état automatique. |
 | `label` | `string` | `'Send'` | Le nom au repos. |
@@ -206,7 +206,7 @@ Le bouton d'envoi, rond. Pendant la génération, avec `onStop`, le bouton d'arr
 
 ## Accessibilité
 
-Le champ est un `<textarea>` : donnez-lui un `label` si rien de visible ne le nomme. Chaque bouton-icône a besoin de son `label`. Le bouton d'envoi est un vrai bouton de soumission : désactivé, <kbd>Tab</kbd> le saute ; son nom suit son rôle (« Envoyer », puis « Arrêter »). Chaque fichier joint a un bouton de retrait nommé d'après le fichier.
+Le champ est un `<textarea>` : donnez-lui un `label` si rien de visible ne le nomme. Chaque bouton-icône a besoin de son `label`. Le bouton d'envoi est un vrai bouton de soumission : désactivé, <kbd>Tab</kbd> le saute ; son nom suit son rôle (« Envoyer », puis « Arrêter »). En bouton d'arrêt, il est un `type="button"` : un appui arrête et n'envoie rien. Chaque fichier joint a un bouton de retrait nommé d'après le fichier.
 
 | Touche | Action |
 |---|---|

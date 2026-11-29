@@ -4,7 +4,7 @@ The model's thinking, folded under one line. The line reads "Thinking" and shimm
 
 Before the text has a first character, the line is not a button: there is nothing to open yet.
 
-It is built on [Trace](/en/nebula/components/trace). The part names and props follow Vercel's AI Elements (Apache-2.0). Vercel renders the text as Markdown; nebula shows it as written, line breaks kept.
+It is built on [Trace](/en/nebula/components/trace). The part names and props follow Vercel's AI Elements (Apache-2.0). The text is rendered as [Markdown](/en/nebula/components/markdown), as Vercel's is. With `plain: true`, it is shown as written, line breaks kept.
 
 ```sh
 ream nebula:add reasoning
@@ -18,7 +18,7 @@ Organism · `organisms/Reasoning.ts` · [Trace](/en/nebula/components/trace)
 
 ```ts
 import { html, signal } from '@c9up/aurora'
-import { Bubble, BubbleContent, Button, Message, MessageContent, Reasoning, ReasoningContent, ReasoningTrigger } from '@c9up/nebula'
+import { Bubble, BubbleContent, Button, Markdown, Message, MessageContent, Reasoning, ReasoningContent, ReasoningTrigger } from '@c9up/nebula'
 
 const thought =
   'The deploy log has three phases. Install takes 38s and next build takes 52s, both normal for this repo.\n\nImage optimization takes 3m 50s. It reruns on every deploy because its cache key includes the commit hash, so the cache never hits.'
@@ -72,7 +72,10 @@ html`<div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
           ${() =>
             busy()
               ? null
-              : html`<p>Image optimization is the bottleneck. Key its cache on the lockfile and the image directory instead of the commit hash, and the deploy should take under two minutes.</p>`}
+              : Markdown({
+                  children:
+                    'Image optimization is the bottleneck. Key its cache on the lockfile and the image directory instead of the commit hash, and the deploy should take under two minutes.',
+                })}
         `,
       }),
     })
@@ -138,8 +141,9 @@ ReasoningTrigger({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Reactive<string>` | — | The reasoning, as it streams. Nothing is drawn while it is empty. |
-| `class` | `Reactive<string>` | — | On the indented box, after `whitespace-pre-wrap`. |
+| `children` | `Reactive<string>` | — | The reasoning, as it streams, in Markdown. Nothing is drawn while it is empty. |
+| `plain` | `boolean` | `false` | Shows the text as written, line breaks kept (`whitespace-pre-wrap`), instead of as Markdown. |
+| `class` | `Reactive<string>` | — | On the indented box. |
 
 ### useReasoning
 

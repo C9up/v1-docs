@@ -241,6 +241,7 @@ DropdownMenuContent({ side: 'top', align: 'end', sideOffset: 8, children: () => 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu du bouton. |
+| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`, le nom entier du bouton : indispensable pour un déclencheur sans texte. Il remplace le texte visible pour un lecteur d'écran. |
 | `class` | `Reactive<string>` | — | Les classes du bouton. Il n'en a aucune à lui. |
 
 ### DropdownMenuContent

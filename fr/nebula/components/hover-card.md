@@ -62,7 +62,7 @@ HoverCard({
 
 ### Sans lien
 
-Sans `href`, le déclencheur est un `<span>` en ligne autour de ses enfants. Placez la carte sur quelque chose de focalisable si les utilisateurs du clavier doivent l'avoir aussi, puisque le focus ne l'ouvre que depuis l'intérieur du déclencheur :
+Sans `href`, le déclencheur est un `<span>` en ligne autour de ses enfants. Placez la carte sur quelque chose de focalisable si les utilisateurs du clavier doivent l'avoir aussi, puisque le focus ne l'ouvre que depuis l'intérieur du déclencheur. Ici, le bouton prend le focus, et <kbd>Échap</kbd> depuis la carte y revient :
 
 ```ts
 import { Button } from '@c9up/nebula'
@@ -146,8 +146,20 @@ La carte, large de 256 px. Enregistre ce qu'il faut rendre et ne rend rien sur p
 
 ## Accessibilité
 
-La carte est `role="dialog"`, nommée par son déclencheur (`aria-labelledby`) ; le déclencheur porte `data-state`. Le focus qui entre dans le déclencheur programme l'ouverture comme le fait le pointeur — après `openDelay` — et le focus qui en sort programme la fermeture. La carte ne prend pas le focus, et elle est téléportée à la fin de la page, si bien que <kbd>Tab</kbd> depuis le déclencheur ne l'atteint pas : une carte de survol est un aperçu, et ce vers quoi elle pointe doit être joignable autrement.
+La carte est `role="dialog"`, nommée par son déclencheur (`aria-labelledby`) ; le déclencheur porte `data-state`. Le focus qui entre dans le déclencheur programme l'ouverture comme le fait le pointeur — après `openDelay`.
+
+La carte de survol de Radix ne sert qu'aux utilisateurs de la souris : elle sort de l'ordre de tabulation tout ce que contient la carte, si bien qu'un lien dans la carte est hors d'atteinte du clavier. Dans nebula, on peut entrer dans la carte. Tant que la carte est ouverte et que son déclencheur a le focus, la carte se place dans l'ordre de tabulation juste après le déclencheur :
+
+- <kbd>Tab</kbd> depuis le déclencheur va au premier contrôle de la carte.
+- <kbd>Tab</kbd> depuis le dernier contrôle de la carte va à ce qui suit le déclencheur dans la page.
+- <kbd>Maj</kbd>+<kbd>Tab</kbd> depuis le premier contrôle de la carte revient au déclencheur, et la carte reste ouverte.
+- <kbd>Échap</kbd> ferme la carte et rend le focus au déclencheur. La carte ne se rouvre pas tant que le focus n'a pas quitté le déclencheur puis n'y est pas revenu.
+- Quand le focus quitte à la fois le déclencheur et la carte, elle se ferme, après `closeDelay`.
+
+Rien ne change pour le pointeur. Une carte sans aucun contrôle est sautée : <kbd>Tab</kbd> depuis le déclencheur continue comme d'habitude.
 
 | Touche | Action |
 |---|---|
-| <kbd>Échap</kbd> | Ferme la carte. |
+| <kbd>Tab</kbd> | Depuis le déclencheur, carte ouverte : entre dans la carte. Depuis le dernier contrôle de la carte : va à ce qui suit le déclencheur. |
+| <kbd>Maj</kbd>+<kbd>Tab</kbd> | Depuis le premier contrôle de la carte : revient au déclencheur. |
+| <kbd>Échap</kbd> | Ferme la carte. Le focus qui était dans la carte revient au déclencheur. |

@@ -200,7 +200,7 @@ Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(an
 
 | Champ | Type | Description |
 |---|---|---|
-| `id` | `string` | Clé stable ; la réponse est rangée sous elle. |
+| `id` | `string` | Clé stable ; la réponse est rangée sous elle, et un formulaire autour du questionnaire la poste sous ce nom. |
 | `prompt` | `Child` | La question, rendue comme titre de l'étape. |
 | `description` | `Child` | Affichée sous la question. Facultative. |
 | `required` | `boolean` | Bloque Suivant tant qu'il n'y a pas de réponse. Facultatif. |
@@ -228,5 +228,7 @@ La racine est une `<section>` décrite par le compteur d'étapes, et le compteur
 La raison du blocage d'une question obligatoire est un paragraphe `role="alert"`, vide jusqu'à une tentative bloquée, si bien qu'il est annoncé dès qu'il apparaît. Les contrôles de la réponse — le champ texte, ou chaque bouton radio ou case à cocher — sont alors marqués `aria-invalid` et reliés à ce paragraphe par `aria-describedby`.
 
 Le composant ne gère aucune touche lui-même : le clavier est celui de ses contrôles natifs — les flèches passent d'un bouton radio à l'autre dans une question, <kbd>Espace</kbd> coche ou décoche une case, <kbd>Tab</kbd> passe de l'un à l'autre et aux boutons.
+
+Les boutons radio d'une question portent un nom créé pour ce questionnaire : deux questionnaires sur une même page ne partagent jamais un groupe radio, dans un formulaire ou non. Un formulaire autour du questionnaire reçoit quand même toutes les réponses : chacune est un champ caché nommé par l'`id` de sa question.
 
 Les textes des boutons, le nom de la barre, le compteur et le message de blocage (`requiredLabel`) sont des props — voir [langues](/fr/nebula/languages).

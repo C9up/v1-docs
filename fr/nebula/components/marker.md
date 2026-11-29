@@ -78,12 +78,23 @@ html`
 |---|---|---|---|
 | `label` | `Child` | — | L'annotation. À omettre pour un simple filet. |
 | `icon` | `Child` | — | Dessinée avant le libellé. Affichée seulement avec un `label`. |
+| `children` | `Slot` | — | Les parties, `MarkerIcon` et `MarkerContent`, à la place de `label` et `icon`. Le marqueur compte alors comme pourvu d'un libellé. |
 | `variant` | `Reactive<'default' \| 'muted' \| 'destructive' \| 'separator' \| 'border'>` | `'default'` | Une couleur : texte atténué, texte plus pâle, ou couleur destructive. Ou une mise en page : `'separator'` dessine les filets en pseudo-éléments, `'border'` souligne le marqueur. Une mise en page apporte ses propres lignes : `rules` n'a alors aucun effet. |
 | `align` | `Reactive<'center' \| 'start'>` | `'start'` | La place du libellé. |
 | `rules` | `boolean` | `false` avec un `label`, `true` sans | Dessine un filet de chaque côté du libellé. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
+| `contentClass` | `Reactive<string>` | — | Sur le `MarkerContent` qui tient `label`. |
+| `dataSlot` | `string` | `'marker'` | Le `data-slot`. Un composant construit sur le marqueur le renomme. |
 
 `label`, `icon` et `rules` sont lus une seule fois, à la construction — un marqueur dont le texte change est reconstruit par la liste où il vit.
+
+### MarkerIcon, MarkerContent
+
+Les parties, telles que shadcn les écrit : `MarkerIcon` est la boîte du glyphe, `aria-hidden`, `MarkerContent` le texte, centré entre les filets d'un marqueur `separator`. Chacune prend `children?: Slot`, `class?: Reactive<string>` et `dataSlot?: string`.
+
+```ts
+Marker({ children: html`${MarkerIcon({ children: BookmarkIcon() })}${MarkerContent({ children: 'Enregistré' })}` })
+```
 
 ### markerVariants
 

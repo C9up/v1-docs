@@ -102,6 +102,9 @@ Button({ type: 'submit', children: 'Créer le compte' })
 | `type` | `Reactive<'button' \| 'submit' \| 'reset'>` | `'button'` | Le `type` natif. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Indispensable en pratique avec les tailles `icon`. |
+| `pressed` | `Reactive<boolean \| undefined>` | — | En fait un bouton bascule : `aria-pressed="true"` ou `"false"`. Absent, pas d'`aria-pressed`. |
+| `dataSlot` | `string` | `'button'` | Le `data-slot`. Une partie construite sur le bouton le renomme. |
+| `dataSize` | `Reactive<string \| undefined>` | la `size` | Le `data-size`. Une partie qui dimensionne le bouton par ses propres classes y nomme sa taille, comme `InputGroupButton`. |
 | `id` | `string` | — | L'`id` de l'élément. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 | `onClick` | `(event: MouseEvent) => void` | — | Gestionnaire de clic. |

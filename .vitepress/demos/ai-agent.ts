@@ -28,6 +28,7 @@ import {
   ListTodoIcon,
   LoaderCircleIcon,
   RouteIcon,
+  Markdown,
   Message,
   MessageContent,
   Plan,
@@ -250,11 +251,13 @@ function reasoning(lang: Lang): TemplateResult {
             ${() =>
               run.busy()
                 ? null
-                : html`<p>${say(
-                    lang,
-                    'Image optimization is the bottleneck. Key its cache on the lockfile and the image directory instead of the commit hash, and the deploy should take under two minutes.',
-                    'Le goulot d’étranglement est l’optimisation des images. Basez sa clé de cache sur le lockfile et le dossier des images plutôt que sur le hash du commit : le déploiement devrait passer sous les deux minutes.',
-                  )}</p>`}
+                : Markdown({
+                    children: say(
+                      lang,
+                      'Image optimization is the bottleneck. Key its cache on the lockfile and the image directory instead of the commit hash, and the deploy should take under two minutes.',
+                      'Le goulot d’étranglement est l’optimisation des images. Basez sa clé de cache sur le lockfile et le dossier des images plutôt que sur le hash du commit : le déploiement devrait passer sous les deux minutes.',
+                    ),
+                  })}
           `,
         }),
       })

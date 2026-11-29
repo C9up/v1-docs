@@ -26,7 +26,7 @@ export default defineConfig({
 })
 ```
 
-`language` est l'autre option : `'js'` ou `'ts'`, ce que `ream nebula:add` copie quand le dossier des composants ne contient ni l'un ni l'autre. Voir [Posséder la source](/fr/nebula/owning-the-source).
+`language` est une autre option : `'js'` ou `'ts'`, ce que `ream nebula:add` copie quand le dossier des composants ne contient ni l'un ni l'autre. Voir [Posséder la source](/fr/nebula/owning-the-source). `tokens` et `darkTokens` changent les couleurs et le rayon : voir [Changer les jetons](#changer-les-jetons).
 
 | Adaptateur | Ce qu'il fait | Ce que vous installez |
 |---|---|---|
@@ -41,6 +41,50 @@ Ces classes sont celles du style **radix-nova** de shadcn, celui que montre son 
 **La limite de l'adaptateur `css`, dite franchement.** `nebula.css` est compilé au moment de la release et couvre les composants tels que publiés. Modifiez un composant copié pour y ajouter une utilitaire que nebula n'a jamais employée et rien ne l'émet : la classe ne fait silencieusement rien. Prenez-le quand vous prenez les composants tels quels ; prenez `tailwind` ou `unocss` quand vous comptez les retoucher.
 
 Un moteur CSS au modèle d'écriture différent — les recettes de Panda, StyleX — ne peut pas passer derrière cette interface : il demanderait une seconde version de chaque composant.
+
+## Changer les jetons
+
+Les couleurs, le rayon et la police des titres sont des propriétés personnalisées CSS, définies dans `@c9up/nebula/theme.css`. Pour en changer certaines, renseignez `tokens` (pour le thème clair) et `darkTokens` (pour `.dark`) dans `config/nebula.ts`. Un jeton que vous omettez garde la valeur de nebula.
+
+```ts
+// config/nebula.ts
+export default defineConfig({
+  adapter: 'tailwind',
+  tokens: {
+    primary: 'oklch(0.55 0.2 260)',
+    'primary-foreground': 'oklch(0.98 0 0)',
+    radius: '0.5rem',
+    'heading-font': '"Inter Display", sans-serif',
+  },
+  darkTokens: {
+    primary: 'oklch(0.7 0.15 260)',
+  },
+})
+```
+
+Une clé est un nom de jeton, avec ou sans le `--` initial : `primary` et `--primary` désignent le même jeton.
+
+nebula écrit ces valeurs dans `nebula.tokens.css`, dans le même dossier que votre feuille de style (`resources/css/nebula.tokens.css` par défaut). Il contient un bloc `:root { … }` et un bloc `.dark { … }`. Votre feuille de style vous appartient et nebula ne la réécrit jamais : les valeurs vont donc dans ce fichier à part. Ce fichier-là appartient à nebula : il est réécrit en entier à chaque fois, ne le modifiez pas.
+
+Après avoir changé `tokens` ou `darkTokens`, réécrivez le fichier :
+
+```sh
+ream nebula:tokens
+```
+
+`ream configure @c9up/nebula` le réécrit aussi.
+
+Chaque adaptateur charge le fichier après les jetons de nebula, donc vos valeurs l'emportent :
+
+| Adaptateur | Où le fichier est chargé |
+|---|---|
+| `tailwind` | `@import "./nebula.tokens.css";` dans la feuille de style, après `@import "@c9up/nebula/theme.css";` |
+| `unocss` | un preflight dans `uno.config.ts`, après celui qui lit `theme.css` |
+| `css` | `@import "./nebula.tokens.css";` dans la feuille de style, après `@import "@c9up/nebula/nebula.css";` |
+
+Une feuille de style ou un `uno.config.ts` produits avant nebula 0.2.8 ne chargent pas ce fichier. `ream nebula:tokens` et `ream configure` nomment alors le fichier et affichent la ligne à ajouter.
+
+**Ce qu'un jeton peut contenir.** Un nom est fait de lettres minuscules, de chiffres et de tirets. Une valeur ne peut contenir ni `;`, ni `{`, ni `}`, ni `<`, ni `>`, ni barre oblique inversée, ni commentaire, ni saut de ligne, ni guillemet non refermé. Ces caractères pourraient terminer la déclaration et ajouter d'autres règles CSS au fichier produit. Une telle entrée arrête la commande avec `E_NEBULA_INVALID_TOKEN`, qui nomme l'entrée, et rien n'est écrit.
 
 ## Aucune dépendance à l'exécution
 

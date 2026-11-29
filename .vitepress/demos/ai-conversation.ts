@@ -5,7 +5,7 @@
  * same file. Each reproduces the demo of shadcn's AI Elements page.
  */
 
-import { each, html, type Signal, signal, type TemplateResult } from '@c9up/aurora'
+import { each, html, memo, type Signal, signal, type TemplateResult } from '@c9up/aurora'
 import {
   Bubble,
   Button,
@@ -27,6 +27,7 @@ import {
   ConversationScrollButton,
   GlobeIcon,
   LoaderCircleIcon,
+  Markdown,
   Message,
   MessageCircleDashedIcon,
   MessageContent,
@@ -115,7 +116,8 @@ function modelMenus(lang: Lang, model: Signal<string>, effort: Signal<string>): 
     ${ModelSelector({
       children: () => html`
         ${ModelSelectorTrigger({
-          label: say(lang, 'Model:', 'Modèle :'),
+          // The button's whole name, as shadcn's `Model: ${name}`.
+          label: () => say(lang, `Model: ${nameOf(models, model())}`, `Modèle : ${nameOf(models, model())}`),
           class: 'ml-auto',
           children: () => nameOf(models, model()),
         })}
@@ -365,9 +367,10 @@ interface ChatMessage {
   role: 'user' | 'assistant'
   text: string
   steps: Signal<readonly Step[]>
-  /** How many blocks of the reply are shown. */
+  /** How many words of the reply are shown. */
   shown: Signal<number>
-  reply: readonly TemplateResult[]
+  /** The reply, in Markdown, cut into words as a stream sends it. */
+  reply: readonly string[]
 }
 
 interface ScriptTurn {
@@ -375,14 +378,9 @@ interface ScriptTurn {
   reasoning?: string
   command: string
   stdout: string
-  reply: readonly TemplateResult[]
+  /** Markdown. */
+  reply: string
 }
-
-const code = (text: string): TemplateResult =>
-  html`<code class="rounded-md bg-muted px-1 py-0.5 font-mono text-[0.8125rem]">${text}</code>`
-
-const snippet = (text: string): TemplateResult =>
-  CodeBlock({ size: 'sm', children: CodeBlockContent({ children: text }) })
 
 function chatScript(lang: Lang): readonly ScriptTurn[] {
   return [
@@ -395,15 +393,31 @@ function chatScript(lang: Lang): readonly ScriptTurn[] {
       ),
       command: 'rg -l ThemeProvider app',
       stdout: 'app/layout.tsx',
-      reply: [
-        html`<p>${say(lang, 'next-themes is already set up in ', 'next-themes est déjà configuré dans ')}${code('app/layout.tsx')}${say(lang, ', so the toggle only has to call ', ', le sélecteur n’a donc qu’à appeler ')}${code('setTheme')}.</p>`,
-        html`<p><strong>${say(lang, 'Changes', 'Modifications')}</strong></p>`,
-        html`<ul class="flex list-disc flex-col gap-1 pl-5">
-          <li>${say(lang, 'Added ', 'Ajout de ')}${code('components/mode-toggle.tsx')}${say(lang, ' with a Light and Dark option.', ' avec une option Clair et une option Sombre.')}</li>
-          <li>${say(lang, 'Put ', 'Ajout de ')}${code('<ModeToggle />')}${say(lang, ' next to the Appearance heading in ', ' à côté du titre Apparence dans ')}${code('app/settings/page.tsx')}.</li>
-        </ul>`,
-        snippet('const { setTheme } = useTheme()'),
-      ],
+      reply: say(
+        lang,
+        `next-themes is already set up in \`app/layout.tsx\`, so the toggle only has to call \`setTheme\`.
+
+**Changes**
+
+- Added \`components/mode-toggle.tsx\` with a Light and Dark option.
+- Put \`<ModeToggle />\` next to the Appearance heading in \`app/settings/page.tsx\`.
+
+\`\`\`tsx
+const { setTheme } = useTheme()
+\`\`\`
+`,
+        `next-themes est déjà configuré dans \`app/layout.tsx\`, le sélecteur n’a donc qu’à appeler \`setTheme\`.
+
+**Modifications**
+
+- Ajout de \`components/mode-toggle.tsx\` avec une option Clair et une option Sombre.
+- Ajout de \`<ModeToggle />\` à côté du titre Apparence dans \`app/settings/page.tsx\`.
+
+\`\`\`tsx
+const { setTheme } = useTheme()
+\`\`\`
+`,
+      ),
     },
     {
       prompt: say(lang, 'Make it follow the system setting by default.', 'Fais-lui suivre le réglage du système par défaut.'),
@@ -414,33 +428,46 @@ function chatScript(lang: Lang): readonly ScriptTurn[] {
       ),
       command: 'rg -n defaultTheme app/layout.tsx',
       stdout: '12:  <ThemeProvider attribute="class" defaultTheme="light">',
-      reply: [
-        html`<p>${say(lang, 'It was set to ', 'Il valait ')}${code('light')}${say(lang, '. I updated the ', '. J’ai mis à jour le ')}${code('ThemeProvider')}${say(lang, ' in ', ' dans ')}${code('app/layout.tsx')} :</p>`,
-        snippet('<ThemeProvider attribute="class" defaultTheme="system" enableSystem>'),
-        html`<p>${say(
-          lang,
-          'New visitors now get the theme from their OS. The toggle also has a ',
-          'Les nouveaux visiteurs reçoivent maintenant le thème de leur système. Le sélecteur a aussi une option ',
-        )}<strong>${say(lang, 'System', 'Système')}</strong>${say(
-          lang,
-          ' option, so anyone who picked Light or Dark can switch back.',
-          ', pour que ceux qui ont choisi Clair ou Sombre puissent revenir en arrière.',
-        )}</p>`,
-      ],
+      reply: say(
+        lang,
+        `It was set to \`light\`. I updated the \`ThemeProvider\` in \`app/layout.tsx\`:
+
+\`\`\`tsx
+<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+\`\`\`
+
+New visitors now get the theme from their OS. The toggle also has a **System** option, so anyone who picked Light or Dark can switch back.
+`,
+        `Il valait \`light\`. J’ai mis à jour le \`ThemeProvider\` dans \`app/layout.tsx\` :
+
+\`\`\`tsx
+<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+\`\`\`
+
+Les nouveaux visiteurs reçoivent maintenant le thème de leur système. Le sélecteur a aussi une option **Système**, pour que ceux qui ont choisi Clair ou Sombre puissent revenir en arrière.
+`,
+      ),
     },
     {
       prompt: say(lang, 'Run the build before I ship it.', 'Lance le build avant que je le livre.'),
       command: 'pnpm build',
       stdout:
         '▲ Next.js 16.0.0\n\n✓ Compiled successfully in 4.2s\n✓ Linting and checking validity of types\n✓ Generating static pages (12/12)',
-      reply: [
-        html`<p>${say(lang, 'The build passes, so it is ready to ship.', 'Le build passe, c’est prêt à livrer.')}</p>`,
-        html`<ul class="flex list-disc flex-col gap-1 pl-5">
-          <li>${say(lang, 'Compiled in ', 'Compilé en ')}<strong>4.2s</strong>.</li>
-          <li>${say(lang, 'No lint or type errors.', 'Aucune erreur de lint ni de type.')}</li>
-          <li>${say(lang, 'Generated all ', 'Les ')}<strong>12</strong>${say(lang, ' static pages.', ' pages statiques ont été générées.')}</li>
-        </ul>`,
-      ],
+      reply: say(
+        lang,
+        `The build passes, so it is ready to ship.
+
+- Compiled in **4.2s**.
+- No lint or type errors.
+- Generated all **12** static pages.
+`,
+        `Le build passe, c’est prêt à livrer.
+
+- Compilé en **4.2s**.
+- Aucune erreur de lint ni de type.
+- Les **12** pages statiques ont été générées.
+`,
+      ),
     },
   ]
 }
@@ -517,23 +544,30 @@ function chat(lang: Lang): TemplateResult {
     'Cette démo ne connaît que les tours prévus. Appuyez sur recommencer pour reprendre.',
   )
 
-  const message = (role: 'user' | 'assistant', body: string, reply: readonly TemplateResult[] = []): ChatMessage => {
+  const message = (role: 'user' | 'assistant', body: string, reply = ''): ChatMessage => {
     count += 1
-    return { id: `message-${count}`, role, text: body, steps: signal<readonly Step[]>([]), shown: signal(0), reply }
+    return {
+      id: `message-${count}`,
+      role,
+      text: body,
+      steps: signal<readonly Step[]>([]),
+      shown: signal(0),
+      reply: reply.split(/(?<=\s)/u),
+    }
   }
 
-  /** Reveals the reply one block at a time, as a stream would. */
+  /** Streams the reply one word at a time. */
   const revealReply = (reply: ChatMessage): void => {
     const tick = (): void => {
       reply.shown(reply.shown() + 1)
-      if (reply.shown() < reply.reply.length) later(160, tick)
+      if (reply.shown() < reply.reply.length) later(16, tick)
       else busy(false)
     }
     later(500, tick)
   }
 
   const play = (turn: ScriptTurn | undefined): void => {
-    const reply = message('assistant', '', turn === undefined ? [html`<p>${fallback}</p>`] : turn.reply)
+    const reply = message('assistant', '', turn === undefined ? fallback : turn.reply)
     messages([...messages(), reply])
     if (turn === undefined) {
       revealReply(reply)
@@ -599,6 +633,8 @@ function chat(lang: Lang): TemplateResult {
         }),
       })
     }
+    // Built once the first word arrives, then fed as the reply grows.
+    const written = memo(() => current.shown() > 0)
     return MessageScrollerItem({
       messageId: current.id,
       children: Message({
@@ -614,7 +650,15 @@ function chat(lang: Lang): TemplateResult {
                       return value.kind === 'reasoning' ? reasoningRow(lang, value) : toolRow(lang, value)
                     }),
                   })}
-            <div class="flex flex-col gap-3 leading-relaxed">${() => current.reply.slice(0, current.shown())}</div>
+            ${() =>
+              written()
+                ? Markdown({
+                    children: () => current.reply.slice(0, current.shown()).join(''),
+                    copyLabel: say(lang, 'Copy', 'Copier'),
+                    copiedLabel: say(lang, 'Copied', 'Copié'),
+                    newTabLabel: say(lang, ' (opens in a new tab)', ' (s’ouvre dans un nouvel onglet)'),
+                  })
+                : null}
           `,
         }),
       }),

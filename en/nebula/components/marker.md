@@ -78,12 +78,23 @@ html`
 |---|---|---|---|
 | `label` | `Child` | — | The annotation. Omit for a plain rule. |
 | `icon` | `Child` | — | Drawn before the label. Only shown with a `label`. |
+| `children` | `Slot` | — | The parts, `MarkerIcon` and `MarkerContent`, in place of `label` and `icon`. The marker then counts as labelled. |
 | `variant` | `Reactive<'default' \| 'muted' \| 'destructive' \| 'separator' \| 'border'>` | `'default'` | A colour: muted text, fainter text, or the destructive colour. Or a layout: `'separator'` draws the rules as pseudo-elements, `'border'` underlines the marker. A layout brings its own lines, so `rules` has no effect with it. |
 | `align` | `Reactive<'center' \| 'start'>` | `'start'` | Where the label sits. |
 | `rules` | `boolean` | `false` with a `label`, `true` without | Draw a rule either side of the label. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
+| `contentClass` | `Reactive<string>` | — | On the `MarkerContent` that holds `label`. |
+| `dataSlot` | `string` | `'marker'` | The `data-slot`. A component built on the marker renames it. |
 
 `label`, `icon` and `rules` are read once, at setup — a marker whose text changes is built again by the list it lives in.
+
+### MarkerIcon, MarkerContent
+
+The parts, as shadcn writes them: `MarkerIcon` is the `aria-hidden` glyph box, `MarkerContent` the text, centred between the rules of a `separator` marker. Each takes `children?: Slot`, `class?: Reactive<string>` and `dataSlot?: string`.
+
+```ts
+Marker({ children: html`${MarkerIcon({ children: BookmarkIcon() })}${MarkerContent({ children: 'Saved' })}` })
+```
 
 ### markerVariants
 

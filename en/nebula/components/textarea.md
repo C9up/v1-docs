@@ -38,7 +38,7 @@ html`
 
 ### With a label and help text
 
-`Textarea` takes no `label` prop: name it with a `<label for>`, or put it in a [Field](/en/nebula/components/field):
+A visible label is better than the `label` prop: name the field with a `<label for>`, or put it in a [Field](/en/nebula/components/field):
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -85,11 +85,16 @@ A read-only field can still be focused and copied from; a disabled one is out of
 | `required` | `Reactive<boolean>` | `false` | Sets the native `required`. |
 | `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid="true"`, which the border and the focus ring key off. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby`: the id of the help text or the error. |
+| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, for a field no `<label>` names. A placeholder is not a name. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 | `dataSlot` | `string` | `'textarea'` | The `data-slot`. A group that styles its control through the slot renames it, as `InputGroupTextarea` does with `input-group-control`. |
 | `onInput` | `(value: string, event: Event) => void` | — | Every keystroke, with the current text. |
 | `onChange` | `(value: string, event: Event) => void` | — | The native `change`: on commit, usually when the field loses focus. |
 | `onBlur` | `(event: FocusEvent) => void` | — | The field lost focus. |
+| `onKeyDown` | `(event: KeyboardEvent) => void` | — | A key went down in the field. |
+| `onPaste` | `(event: ClipboardEvent) => void` | — | Something was pasted; `preventDefault()` keeps it out of the text. |
+| `onCompositionStart` | `(event: CompositionEvent) => void` | — | An input method (Japanese, Chinese…) started composing. |
+| `onCompositionEnd` | `(event: CompositionEvent) => void` | — | The composition ended and its text is committed. |
 
 ### textareaClasses
 

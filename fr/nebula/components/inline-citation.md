@@ -214,11 +214,13 @@ InlineCitation({
 
 ## Accessibilité
 
-Le déclencheur est un vrai bouton : le clavier l'atteint, et le focus ouvre la carte comme le pointeur. La carte est `role="dialog"`, nommée par le déclencheur. Comme toute [HoverCard](/fr/nebula/components/hover-card), elle ne prend pas le focus et <kbd>Tab</kbd> ne l'atteint pas : mettez aussi les liens à un endroit que le clavier atteint, par exemple une liste [Sources](/fr/nebula/components/sources) après la réponse.
+Le déclencheur est un vrai bouton : le clavier l'atteint, et le focus ouvre la carte comme le pointeur. La carte est `role="dialog"`, nommée par le déclencheur. Comme pour toute [HoverCard](/fr/nebula/components/hover-card), une fois la carte ouverte, <kbd>Tab</kbd> depuis le bouton entre dans la carte et atteint le lien de la source. <kbd>Tab</kbd> après le dernier contrôle de la carte continue vers la suite de la phrase, et <kbd>Échap</kbd> ferme la carte et revient au bouton.
 
-Dans le carrousel, le conteneur est une `region` avec `aria-roledescription="carousel"`. Chaque source est un `group` nommé « 2 of 6 », et les sources cachées sont `hidden`. L'index est une région live polie : chaque pas est annoncé.
+Dans le carrousel, le conteneur est une `region` avec `aria-roledescription="carousel"`. Chaque source est un `group` nommé « 2 of 6 », et les sources cachées sont `hidden` : <kbd>Tab</kbd> dans la carte ne rencontre que la source affichée. L'index est une région live polie : chaque pas est annoncé. Quand un pas atteint une extrémité et désactive le bouton qui l'a fait, le focus passe au premier bouton utilisable du carrousel : la carte le garde.
 
 | Touche | Action |
 |---|---|
-| <kbd>Échap</kbd> | Ferme la carte. |
+| <kbd>Tab</kbd> | Depuis le bouton, carte ouverte : entre dans la carte. Depuis le dernier contrôle de la carte : continue après le bouton. |
+| <kbd>Maj</kbd>+<kbd>Tab</kbd> | Depuis le premier contrôle de la carte : revient au bouton. |
+| <kbd>Échap</kbd> | Ferme la carte et revient au bouton. |
 | <kbd>←</kbd> / <kbd>→</kbd> | Dans le carrousel, montre la source précédente ou suivante. |

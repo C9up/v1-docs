@@ -147,6 +147,13 @@ Item({
 | `variant` | `Reactive<ItemVariants['variant']>` | `'default'` | `'default'` (transparente), `'outline'` (bordée) ou `'muted'` (teintée). |
 | `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'`, `'sm'` ou `'xs'`. `'sm'` garde les marges et réduit l'image à 32 px ; `'xs'` est la plus serrée et réduit aussi la description, et l'image à 24 px. Dans un `ItemGroup`, les rangées plus petites sont plus proches. Écrite dans `data-size`. |
 | `href` | `string` | — | Rend la rangée comme un `<a>` vers cette adresse. |
+| `id` | `string` | — | L'`id` de l'élément. |
+| `role` | `string` | — | Le rôle de la rangée, quand elle est plus qu'une boîte : `'alert'` pour une question qui interrompt, `'listitem'` dans un `role="list"`. |
+| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. |
+| `labelledBy` | `Reactive<string \| undefined>` | — | Pose `aria-labelledby` : l'id de ce qui nomme la rangée. |
+| `describedBy` | `Reactive<string \| undefined>` | — | Pose `aria-describedby`. |
+| `live` | `Reactive<'polite' \| 'assertive' \| 'off' \| undefined>` | — | Pose `aria-live`, pour une rangée dont le contenu change pendant la lecture. |
+| `dataSlot` | `string` | `'item'` | Le `data-slot`. Un composant construit sur la rangée le renomme. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 
 ### ItemGroup

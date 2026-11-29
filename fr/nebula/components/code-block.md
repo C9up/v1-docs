@@ -210,10 +210,15 @@ Un `<div>` pour les boutons. Dans un en-tête, il se place en fin de rangée ; d
 |---|---|---|---|
 | `value` | `Reactive<string>` | — | Obligatoire. Le texte mis dans le presse-papiers : le code tel qu'écrit, pas tel que coloré. |
 | `label` | `string` | `'Copy'` | Le nom accessible du bouton. |
-| `copiedLabel` | `string` | `'Copied'` | Son nom pendant deux secondes après une copie, annoncé aussi. |
+| `copiedLabel` | `string` | `'Copied'` | Son nom pendant `timeout` après une copie, annoncé aussi. |
 | `variant` | `ButtonVariants['variant']` | `'ghost'` | Une variante de [Button](/fr/nebula/components/button). |
 | `size` | `ButtonVariants['size']` | `'icon-xs'` | Une taille de Button. |
 | `onClick` | `(event: MouseEvent) => void` | — | Appelé avant la copie. |
+| `onCopy` | `() => void` | — | Appelé une fois le texte dans le presse-papiers. |
+| `onError` | `(error: Error) => void` | — | Appelé quand le presse-papiers manque ou refuse. |
+| `timeout` | `number` | `2000` | Combien de temps le bouton affiche « copié », en ms. |
+| `children` | `Slot` | — | À la place des glyphes de copie et de coche. |
+| `dataSlot` | `string` | `'code-block-copy-button'` | Le `data-slot`. Une partie construite sur le bouton le renomme, comme `TerminalCopyButton`. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 
 ### CodeBlockContent

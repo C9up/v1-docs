@@ -73,7 +73,7 @@ InputGroup({
 
 ### Invalide et désactivé
 
-Le groupe lit l'état de son contrôle. Un contrôle `invalid` passe la bordure et l'anneau du groupe dans la couleur destructive, et un contrôle désactivé atténue tout le groupe. Passez l'état au contrôle :
+Le groupe lit l'état de son contrôle. Un contrôle `invalid` passe la bordure et l'anneau du groupe dans la couleur destructive, et un contrôle désactivé atténue tout le groupe. Un bouton désactivé dans un ajout ne le fait pas : un bouton d'envoi désactivé tant que le champ est vide laisse le champ tel quel. Passez l'état au contrôle :
 
 ```ts
 const invalid = () => errors().has('price')
@@ -110,7 +110,7 @@ html`
 `
 ```
 
-`InputGroupTextarea` ne prend pas de `label` : c'est un `<label>` pointant vers son `id` qui le nomme, ici réservé aux lecteurs d'écran par `sr-only`. Un placeholder n'est pas un nom.
+Ici, un `<label>` qui pointe vers l'`id` du champ le nomme, réservé aux lecteurs d'écran par `sr-only` ; la prop `label` (`aria-label`) fait de même sans élément. Un placeholder n'est pas un nom.
 
 ## API
 
@@ -167,10 +167,12 @@ Un [Textarea](/fr/nebula/components/textarea) avec `inputGroupControlClasses`, `
 | `required` | `Reactive<boolean>` | `false` | Pose le `required` natif. |
 | `invalid` | `Reactive<boolean>` | `false` | Pose `aria-invalid` sur le champ. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Pose `aria-describedby`. |
+| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`, pour un champ qu'aucun `<label>` ne nomme. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 | `onInput` | `(value: string, event: Event) => void` | — | À chaque frappe, avec le texte du champ. |
 | `onChange` | `(value: string, event: Event) => void` | — | À la validation, avec le texte du champ. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Le focus a quitté le champ. |
+| `onKeyDown`, `onPaste`, `onCompositionStart`, `onCompositionEnd` | gestionnaires | — | Comme ceux de [Textarea](/fr/nebula/components/textarea) : le clavier, un collage, la composition d'une méthode de saisie. |
 
 ### InputGroupAddon
 
@@ -185,11 +187,12 @@ Un [Textarea](/fr/nebula/components/textarea) avec `inputGroupControlClasses`, `
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu du bouton. |
-| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Le `type` natif. |
+| `type` | `Reactive<'button' \| 'submit' \| 'reset'>` | `'button'` | Le `type` natif. Il peut changer : un bouton d'envoi devient un bouton d'arrêt. |
 | `variant` | `'default' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link'` | `'ghost'` | L'allure. |
-| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'`, ou toute taille de Button | `'xs'` | Les quatre tailles nommées tiennent dans le groupe. Toute autre taille de Button est passée telle quelle au Button. |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'`, ou toute taille de Button | `'xs'` | Les quatre tailles nommées tiennent dans le groupe et sont écrites dans `data-size`. Toute autre taille de Button passe telle quelle au Button. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Nécessaire en pratique pour les tailles `icon-*`. |
+| `pressed` | `Reactive<boolean \| undefined>` | — | En fait un bouton bascule (`aria-pressed`), comme celui de Button. |
 | `onClick` | `(event: MouseEvent) => void` | — | Gestionnaire de clic. |
 | `class` | `Reactive<string>` | — | Fusionnée après les classes de la taille et `shadow-none`. |
 

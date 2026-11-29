@@ -70,7 +70,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Toggle](/en/nebula/components/toggle) ·
 [VisuallyHidden](/en/nebula/components/visually-hidden)
 
-### Molecules (28)
+### Molecules (29)
 
 [Accordion](/en/nebula/components/accordion) ·
 [Alert](/en/nebula/components/alert) ·
@@ -87,6 +87,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [InputGroup](/en/nebula/components/input-group) ·
 [InputOTP](/en/nebula/components/input-otp) ·
 [Item](/en/nebula/components/item) ·
+[Markdown](/en/nebula/components/markdown) ·
 [Message](/en/nebula/components/message) ·
 [Pagination](/en/nebula/components/pagination) ·
 [PasswordInput](/en/nebula/components/password-input) ·

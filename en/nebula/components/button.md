@@ -102,6 +102,9 @@ Button({ type: 'submit', children: 'Create account' })
 | `type` | `Reactive<'button' \| 'submit' \| 'reset'>` | `'button'` | The native `type`. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. Required in practice for the `icon` sizes. |
+| `pressed` | `Reactive<boolean \| undefined>` | — | Makes it a toggle button: `aria-pressed="true"` or `"false"`. Left out, no `aria-pressed`. |
+| `dataSlot` | `string` | `'button'` | The `data-slot`. A part built on the button renames it. |
+| `dataSize` | `Reactive<string \| undefined>` | the `size` | The `data-size`. A part that sizes the button through its own classes names that size here, as `InputGroupButton` does. |
 | `id` | `string` | — | The element's `id`. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 | `onClick` | `(event: MouseEvent) => void` | — | Click handler. |

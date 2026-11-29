@@ -38,7 +38,7 @@ html`
 
 ### Avec un libellé et un texte d'aide
 
-`Textarea` ne prend pas de prop `label` : nommez-le par un `<label for>`, ou placez-le dans un [Field](/fr/nebula/components/field) :
+Un libellé visible vaut mieux que la prop `label` : nommez le champ par un `<label for>`, ou placez-le dans un [Field](/fr/nebula/components/field) :
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -85,11 +85,16 @@ Un champ en lecture seule peut encore recevoir le focus et être copié ; un cha
 | `required` | `Reactive<boolean>` | `false` | Pose le `required` natif. |
 | `invalid` | `Reactive<boolean>` | — | Pose `aria-invalid="true"`, sur lequel se règlent la bordure et l'anneau de focus. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Pose `aria-describedby` : l'id du texte d'aide ou de l'erreur. |
+| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`, pour un champ qu'aucun `<label>` ne nomme. Un placeholder n'est pas un nom. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 | `dataSlot` | `string` | `'textarea'` | Le `data-slot`. Un groupe qui stylise son contrôle par le slot le renomme, comme `InputGroupTextarea` avec `input-group-control`. |
 | `onInput` | `(value: string, event: Event) => void` | — | À chaque frappe, avec le texte courant. |
 | `onChange` | `(value: string, event: Event) => void` | — | Le `change` natif : à la validation, en général quand le champ perd le focus. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Le champ a perdu le focus. |
+| `onKeyDown` | `(event: KeyboardEvent) => void` | — | Une touche est enfoncée dans le champ. |
+| `onPaste` | `(event: ClipboardEvent) => void` | — | Un collage ; `preventDefault()` le garde hors du texte. |
+| `onCompositionStart` | `(event: CompositionEvent) => void` | — | Une méthode de saisie (japonais, chinois…) commence une composition. |
+| `onCompositionEnd` | `(event: CompositionEvent) => void` | — | La composition est finie et son texte validé. |
 
 ### textareaClasses
 

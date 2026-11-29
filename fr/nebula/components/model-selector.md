@@ -62,7 +62,7 @@ html`<div class="mx-auto w-full max-w-lg py-6">${PromptInput({
         ${PromptInputButton({ variant: 'outline', class: 'rounded-full', label: 'Joindre', children: PlusIcon() })}
         ${ModelSelector({
           children: () => html`
-            ${ModelSelectorTrigger({ label: 'Modèle :', class: 'ml-auto', children: () => nameOf(models, model()) })}
+            ${ModelSelectorTrigger({ label: () => `Modèle : ${nameOf(models, model())}`, class: 'ml-auto', children: () => nameOf(models, model()) })}
             ${ModelSelectorContent({
               children: () =>
                 ModelSelectorList({
@@ -148,7 +148,7 @@ Le bouton qui ouvre le menu, suivi d'un chevron.
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le nom du modèle actuel. |
-| `label` | `Reactive<string \| undefined>` | — | Lu avant le texte, et masqué : `'Modèle :'` nomme le bouton « Modèle : GPT-5 ». |
+| `label` | `Reactive<string \| undefined>` | — | Le nom du bouton (`aria-label`), qui remplace son texte pour un lecteur d'écran : écrivez-le en entier, `` () => `Modèle : ${name()}` ``. |
 | `variant` | `ButtonVariants['variant']` | `'outline'` | La variante du bouton. |
 | `size` | `ButtonVariants['size']` | `'sm'` | `xs`, `sm`, `icon-xs`, `icon-sm` sont les tailles d'InputGroup ; les autres sont celles de Button. |
 | `hideChevron` | `boolean` | `false` | Masque le chevron. |
@@ -206,7 +206,7 @@ Le groupe radio des modèles.
 
 ## Accessibilité
 
-Le déclencheur est un `<button aria-haspopup="menu">` avec `aria-expanded`. Le panneau est un `menu`, et chaque modèle un `menuitemradio` avec `aria-checked`. Donnez un `label` au déclencheur quand son texte n'est que le modèle : un lecteur d'écran dit alors ce que le menu choisit.
+Le déclencheur est un `<button aria-haspopup="menu">` avec `aria-expanded`. Le panneau est un `menu`, et chaque modèle un `menuitemradio` avec `aria-checked`. Donnez un `label` au déclencheur quand son texte n'est que le modèle : un lecteur d'écran dit alors ce que le menu choisit. Le `label` est le nom entier : il nomme aussi le modèle (« Modèle : GPT-5 »).
 
 | Touche | Action |
 |---|---|

@@ -15,7 +15,7 @@ Organism · `organisms/Conversation.ts` · [button](/en/nebula/components/button
 
 <Demo name="chat" :min-height="820" />
 
-The demo plays a scripted agent. Each turn streams a thought and a command into a [Trace](/en/nebula/components/trace), then the reply. The screen around it is this:
+The demo plays a scripted agent. Each turn streams a thought and a command into a [Trace](/en/nebula/components/trace), then the reply, written in [Markdown](/en/nebula/components/markdown) as it streams. The screen around it is this:
 
 ```ts
 import { each, html, signal } from '@c9up/aurora'
@@ -29,6 +29,7 @@ import {
   ConversationScrollButton,
   DropdownMenuSeparator,
   GlobeIcon,
+  Markdown,
   Message,
   MessageCircleDashedIcon,
   MessageContent,
@@ -49,7 +50,7 @@ import {
   TooltipTrigger,
 } from '@c9up/nebula'
 
-// messages, busy, send and reset come from your chat state.
+// messages, busy, send and reset come from your chat state; steps() draws a turn's Trace.
 const render = (message: () => ChatMessage) =>
   message().role === 'user'
     ? MessageScrollerItem({
@@ -62,7 +63,12 @@ const render = (message: () => ChatMessage) =>
       })
     : MessageScrollerItem({
         messageId: message().id,
-        children: Message({ children: MessageContent({ class: 'gap-3', children: reply(message()) }) }),
+        children: Message({
+          children: MessageContent({
+            class: 'gap-3',
+            children: html`${steps(message())}${Markdown({ children: () => message().text })}`,
+          }),
+        }),
       })
 
 Chat({

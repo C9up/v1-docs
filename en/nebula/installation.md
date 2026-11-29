@@ -26,7 +26,7 @@ export default defineConfig({
 })
 ```
 
-`language` is the other option: `'js'` or `'ts'`, what `ream nebula:add` copies when the components folder holds neither. See [Owning the source](/en/nebula/owning-the-source).
+`language` is another option: `'js'` or `'ts'`, what `ream nebula:add` copies when the components folder holds neither. See [Owning the source](/en/nebula/owning-the-source). `tokens` and `darkTokens` change the colours and the radius: see [Changing the tokens](#changing-the-tokens).
 
 | Adapter | What it does | You install |
 |---|---|---|
@@ -41,6 +41,50 @@ The class names are those of shadcn's **radix-nova** style, the one its site sho
 **The `css` adapter's limit, stated plainly.** `nebula.css` is compiled at release time and covers the components as published. Edit a copied component to add a utility nebula never used and nothing emits it — the class silently does nothing. Use it when you take the components as they are; use `tailwind` or `unocss` when you intend to retune them.
 
 A CSS engine with a different authoring model — Panda's recipes, StyleX — cannot go behind this interface: it would need a second version of every component.
+
+## Changing the tokens
+
+The colours, the radius and the heading font are CSS custom properties, defined in `@c9up/nebula/theme.css`. To change some of them, set `tokens` (for the light theme) and `darkTokens` (for `.dark`) in `config/nebula.ts`. A token you leave out keeps nebula's value.
+
+```ts
+// config/nebula.ts
+export default defineConfig({
+  adapter: 'tailwind',
+  tokens: {
+    primary: 'oklch(0.55 0.2 260)',
+    'primary-foreground': 'oklch(0.98 0 0)',
+    radius: '0.5rem',
+    'heading-font': '"Inter Display", sans-serif',
+  },
+  darkTokens: {
+    primary: 'oklch(0.7 0.15 260)',
+  },
+})
+```
+
+A key is a token name, with or without the leading `--`: `primary` and `--primary` are the same token.
+
+nebula writes these values to `nebula.tokens.css`, in the same folder as your stylesheet (`resources/css/nebula.tokens.css` by default). It holds a `:root { … }` block and a `.dark { … }` block. Your stylesheet is yours and nebula never rewrites it, so the values go into this separate file instead. That file is nebula's: it is rewritten whole each time, so do not edit it.
+
+After changing `tokens` or `darkTokens`, rewrite the file:
+
+```sh
+ream nebula:tokens
+```
+
+`ream configure @c9up/nebula` rewrites it too.
+
+Each adapter loads the file after nebula's own tokens, so your values win:
+
+| Adapter | Where the file is loaded |
+|---|---|
+| `tailwind` | `@import "./nebula.tokens.css";` in the stylesheet, after `@import "@c9up/nebula/theme.css";` |
+| `unocss` | a preflight in `uno.config.ts`, after the one that reads `theme.css` |
+| `css` | `@import "./nebula.tokens.css";` in the stylesheet, after `@import "@c9up/nebula/nebula.css";` |
+
+A stylesheet or `uno.config.ts` generated before nebula 0.2.8 does not load the file. `ream nebula:tokens` and `ream configure` then name the file and print the line to add.
+
+**What a token may hold.** A name is lowercase letters, digits and dashes. A value may not contain `;`, `{`, `}`, `<`, `>`, a backslash, a comment, a line break or an unclosed quote. These characters could end the declaration and add other CSS rules to the generated file. Such an entry stops the command with `E_NEBULA_INVALID_TOKEN`, which names the entry, and nothing is written.
 
 ## Zero runtime dependencies
 
