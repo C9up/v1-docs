@@ -241,8 +241,9 @@ Tient l'état et rend l'enveloppe (`flex min-h-svh w-full`) autour de la barre e
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | Les parties de la barre, construites dans `() =>`. |
-| `side` | `'left' \| 'right'` | `'left'` | Le bord où la colonne trace sa bordure, et celui d'où glisse le panneau sur mobile. Sur un écran large, la colonne reste où le balisage la place : pour une barre à droite, placez-la après la page. |
+| `side` | `'left' \| 'right'` | `'left'` | Le bord où la colonne est fixée sur un écran large, et celui d'où glisse le panneau sur mobile. La place qu'elle prend dans la mise en page reste où le balisage la met : pour une barre à droite, placez-la après la page. |
 | `collapsible` | `'icon' \| 'offcanvas' \| 'none'` | `'icon'` | Ce que fait le repli : réduire en icônes, disparaître, ou rien. |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | `'sidebar'` collée au bord, `'floating'` en carte avec une marge, `'inset'` avec la page en carte à côté. |
 | `label` | `string` | `'Sidebar'` | Le nom du point de repère de navigation. Sur mobile, le titre du panneau, qui vaut par défaut `'Navigation'`. |
 | `closeLabel` | `string` | `'Close'` | La croix de fermeture du panneau qu'elle devient sur mobile. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la colonne. |

@@ -241,8 +241,9 @@ Holds the state and renders the wrapper (`flex min-h-svh w-full`) around the sid
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | The sidebar's parts, built in `() =>`. |
-| `side` | `'left' \| 'right'` | `'left'` | The edge the column's border is drawn on, and the one the sheet slides from on mobile. On a wide screen the column stays where the markup puts it: for a right-hand sidebar, place it after the page. |
+| `side` | `'left' \| 'right'` | `'left'` | The edge the column is fixed to on a wide screen, and the one the sheet slides from on mobile. The space it takes in the layout stays where the markup puts it: for a right-hand sidebar, place it after the page. |
 | `collapsible` | `'icon' \| 'offcanvas' \| 'none'` | `'icon'` | What collapsing does: shrink to icons, disappear, or nothing. |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | `'sidebar'` against the edge, `'floating'` as a card with a margin, `'inset'` with the page as a card beside it. |
 | `label` | `string` | `'Sidebar'` | The navigation landmark's name. On mobile, the sheet's title, which defaults to `'Navigation'`. |
 | `closeLabel` | `string` | `'Close'` | The close cross of the sheet it becomes on mobile. |
 | `class` | `Reactive<string>` | — | Merged into the column's classes. |

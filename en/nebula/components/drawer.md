@@ -1,8 +1,8 @@
 # Drawer
 
-A bottom sheet you can swipe away. It is a [Sheet](/en/nebula/components/sheet) from the bottom edge — modal, with a backdrop, focus trapped and returned, page scroll locked, the page behind hidden from assistive technology — plus the one gesture that makes it feel native on a phone: drag the panel down to dismiss it.
+A panel from an edge that you can swipe away, from the bottom unless you choose another edge. It is modal like a [Sheet](/en/nebula/components/sheet): a backdrop, focus trapped and returned, page scroll locked, the page behind hidden from assistive technology. On top of that, it has the gesture that makes it feel native on a phone: drag the panel back toward its edge to close it.
 
-The drag follows rules that separate it from a panel that merely tracks the finger. It goes downward only, since dragging up would peel the panel off its edge. Released more than 120 px down it closes, and so does a quick flick faster than 0.5 px/ms however short — distance alone would ignore the gesture a flick means; anything less springs back. The transition is off while the finger moves, so the panel does not lag it, and back on for the release. The grab handle is decoration: <kbd>Escape</kbd>, the backdrop and a `DrawerClose` do everything the drag does, because a gesture must never be the only way out of a modal surface.
+It moves like shadcn's drawer. It opens and closes in half a second on the curve iOS sheets use, and the backdrop moves with it. While you drag toward the edge, the panel follows the finger and the backdrop fades. Dragged the other way, it resists. Released past a quarter of its size, or with a quick flick, it closes from where it is; otherwise it springs back. A drag never starts in a field, on a part marked `data-drawer-no-drag`, over selected text, in a list scrolled away from its top, or while the panel is still opening: those presses belong to the content. The grab handle is decoration: <kbd>Escape</kbd>, the backdrop and a `DrawerClose` do everything the drag does, because a gesture must never be the only way out of a modal surface.
 
 ```sh
 ream nebula:add drawer
@@ -93,6 +93,7 @@ The state every part reads. Renders no element of its own.
 | `open` | `Reactive<boolean>` | — | Controlled state. While it reads as anything but `undefined`, it wins. |
 | `defaultOpen` | `boolean` | `false` | Starting state when uncontrolled. |
 | `onOpenChange` | `(open: boolean) => void` | — | Told of every change, controlled or not. |
+| `direction` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | The edge the panel comes from, and the one you swipe it back to. |
 | `children` | `Parts` | — | The trigger and the content, in a `() =>`. |
 
 ### DrawerTrigger
@@ -106,12 +107,12 @@ A `<button>` that opens the drawer.
 
 ### DrawerContent
 
-The panel, pinned to the bottom edge. Registers what to render and returns nothing in place.
+The panel, pinned to the drawer's edge. Registers what to render and returns nothing in place.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | The panel's content, in a `() =>`. |
-| `showHandle` | `boolean` | `true` | The grab bar at the top. Decorative. |
+| `showHandle` | `boolean` | `true` | The grab bar at the top of a bottom drawer. Decorative. |
 | `disableDrag` | `boolean` | `false` | Turn off drag-to-dismiss — for a drawer holding a scrollable list. |
 | `class` | `Reactive<string>` | — | Merged into the panel's classes. Read each time the panel opens. |
 
