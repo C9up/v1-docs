@@ -2,7 +2,7 @@
 
 `@c9up/nebula` ports the shadcn/ui set onto [Aurora](/en/guides/frontend/aurora/), organised as atomic design: the same markup, the same classes, the same behaviour, written for a runtime with no build step.
 
-A nebula is the matter stars are born from — this one is the matter interfaces are born from. Seventy-six components across four layers, plus the headless behaviour layer Radix would otherwise provide.
+A nebula is the matter stars are born from — this one is the matter interfaces are born from. Seventy-eight components across four layers, plus the headless behaviour layer Radix would otherwise provide.
 
 ## Two ways to use it
 
@@ -43,7 +43,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 
 ## Components
 
-### Atoms (22)
+### Atoms (23)
 
 [AccessibleIcon](/en/nebula/components/accessible-icon) ·
 [AspectRatio](/en/nebula/components/aspect-ratio) ·
@@ -57,6 +57,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Label](/en/nebula/components/label) ·
 [Marker](/en/nebula/components/marker) ·
 [NativeSelect](/en/nebula/components/native-select) ·
+[PasswordStrength](/en/nebula/components/password-strength) ·
 [Progress](/en/nebula/components/progress) ·
 [ScrollArea](/en/nebula/components/scroll-area) ·
 [Separator](/en/nebula/components/separator) ·
@@ -68,7 +69,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Toggle](/en/nebula/components/toggle) ·
 [VisuallyHidden](/en/nebula/components/visually-hidden)
 
-### Molecules (24)
+### Molecules (25)
 
 [Accordion](/en/nebula/components/accordion) ·
 [Alert](/en/nebula/components/alert) ·
@@ -85,6 +86,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Item](/en/nebula/components/item) ·
 [Message](/en/nebula/components/message) ·
 [Pagination](/en/nebula/components/pagination) ·
+[PasswordInput](/en/nebula/components/password-input) ·
 [Picture](/en/nebula/components/picture) ·
 [PieceMap](/en/nebula/components/piece-map) ·
 [RadioGroup](/en/nebula/components/radio-group) ·
