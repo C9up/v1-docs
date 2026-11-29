@@ -116,8 +116,17 @@ MessageScroller({
 |---|---|---|---|
 | `children` | `Slot` | — | The turns. An accessor for a list that changes. |
 | `label` | `string` | `'Conversation'` | The log's accessible name. |
-| `jumpLabel` | `string` | `'Jump to latest'` | The text of the catch-up button. |
+| `jumpLabel` | `string` | `'Jump to latest'` | The catch-up button's accessible name. The button shows an arrow icon. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. Where the height goes. |
+
+### MessageScrollerItem
+
+Optional wrapper for one turn. It lets the browser skip the layout of turns far off screen (`content-visibility: auto`).
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | The turn. |
+| `class` | `Reactive<string>` | — | Merged into the item's classes. |
 
 ## Accessibility
 

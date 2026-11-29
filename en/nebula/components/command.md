@@ -144,7 +144,7 @@ A search icon and the field.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | `CommandEmpty`, groups, items, separators. |
-| `class` | `Reactive<string>` | — | Merged into the list's classes. It scrolls past 300 px. |
+| `class` | `Reactive<string>` | — | Merged into the list's classes. It scrolls past 288 px (`max-h-72`). |
 
 ### CommandEmpty
 
@@ -172,6 +172,7 @@ Shown only while the query matches nothing.
 | `textValue` | `string` | `children` when it is a string, else `value` | What the filter matches. |
 | `keywords` | `readonly string[]` | `[]` | Extra terms that match the item. |
 | `disabled` | `boolean` | `false` | Leaves the item out of the matches: it is hidden and never runs. |
+| `checked` | `Reactive<boolean>` | `false` | Shows a check mark at the end of the item, for one that stands for a chosen value. Hidden when the item has a `CommandShortcut`. |
 | `onSelect` | `() => void` | — | Runs when the item is chosen. |
 | `class` | `Reactive<string>` | — | Merged into the item's classes. |
 

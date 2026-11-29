@@ -67,7 +67,7 @@ ToggleGroup({
 })
 ```
 
-`statuses` is a signal, so the items are built in an accessor inside the thunk, which runs only once — see [composition](/en/nebula/composition). `spacing: '0'`, the default, joins the items into one bar with only the outer corners rounded; `'default'` leaves a gap between them, each rounded on its own.
+`statuses` is a signal, so the items are built in an accessor inside the thunk, which runs only once — see [composition](/en/nebula/composition). `spacing` is the gap between the items, in spacing units: `2` by default, each item rounded on its own. `0` joins them into one bar with only the outer corners rounded. `'default'` and `'0'` still work and mean `2` and `0`.
 
 ### Outline, with an icon
 
@@ -119,7 +119,8 @@ In `'single'` mode, clicking the item that is on turns it off and leaves the gro
 | `defaultValue` | `string \| readonly string[]` | — | On at first render. Nothing is on without it. |
 | `variant` | `Reactive<'default' \| 'outline'>` | — | The items' look, over their own. Read once, at setup, for the items. |
 | `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | — | The items' size, over their own. Read once, at setup, for the items. |
-| `spacing` | `'default' \| '0'` | `'0'` | `'0'` joins the items into one bar; `'default'` spaces them. |
+| `spacing` | `0 … 8 \| 'default' \| '0'` | `2` | The gap between the items, in spacing units. `0` joins them into one bar. `'default'` is `2`, `'0'` is `0`. Read once, at setup. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A row, or a column of full-width items. Written to `data-orientation`. Read once, at setup. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables every item. |
 | `onValueChange` | `(value: readonly string[]) => void` | — | The values that are on, after each click. |
 | `class` | `Reactive<string>` | — | Merged into the group's classes. |

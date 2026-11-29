@@ -67,7 +67,7 @@ ToggleGroup({
 })
 ```
 
-`statuses` est un signal : les éléments sont donc construits dans un accesseur à l'intérieur du thunk, qui ne s'exécute qu'une fois — voir [composition](/fr/nebula/composition). `spacing: '0'`, le défaut, soude les éléments en une barre dont seuls les coins extérieurs sont arrondis ; `'default'` laisse un écart entre eux, chacun arrondi pour lui-même.
+`statuses` est un signal : les éléments sont donc construits dans un accesseur à l'intérieur du thunk, qui ne s'exécute qu'une fois — voir [composition](/fr/nebula/composition). `spacing` est l'écart entre les éléments, en unités d'espacement : `2` par défaut, chaque élément arrondi pour lui-même. `0` les soude en une barre dont seuls les coins extérieurs sont arrondis. `'default'` et `'0'` marchent toujours et valent `2` et `0`.
 
 ### Contour, avec une icône
 
@@ -119,7 +119,8 @@ En mode `'single'`, cliquer l'élément actif le désactive et laisse le groupe 
 | `defaultValue` | `string \| readonly string[]` | — | Actif au premier rendu. Sans lui, rien n'est actif. |
 | `variant` | `Reactive<'default' \| 'outline'>` | — | L'allure des éléments, au-dessus de la leur. Lu une fois, à la construction, pour les éléments. |
 | `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | — | La taille des éléments, au-dessus de la leur. Lu une fois, à la construction, pour les éléments. |
-| `spacing` | `'default' \| '0'` | `'0'` | `'0'` soude les éléments en une barre ; `'default'` les espace. |
+| `spacing` | `0 … 8 \| 'default' \| '0'` | `2` | L'écart entre les éléments, en unités d'espacement. `0` les soude en une barre. `'default'` vaut `2`, `'0'` vaut `0`. Lu une fois, à la construction. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Une rangée, ou une colonne d'éléments pleine largeur. Écrite dans `data-orientation`. Lu une fois, à la construction. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive tous les éléments. |
 | `onValueChange` | `(value: readonly string[]) => void` | — | Les valeurs actives, après chaque clic. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du groupe. |

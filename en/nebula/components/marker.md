@@ -41,7 +41,7 @@ Marker({ variant: 'destructive', label: 'Context truncated' })
 Marker({ icon: CheckIcon(), label: 'Marked as resolved' })
 ```
 
-An SVG passed as `icon` is sized to 14 px unless it carries its own `size-*` class.
+An SVG passed as `icon` is sized to 16 px unless it carries its own `size-*` class.
 
 ### Without rules, aligned to the start
 
@@ -72,7 +72,7 @@ html`
 |---|---|---|---|
 | `label` | `Child` | — | The annotation. Omit for a plain rule. |
 | `icon` | `Child` | — | Drawn before the label. Only shown with a `label`. |
-| `variant` | `Reactive<'default' \| 'muted' \| 'destructive'>` | `'default'` | The colour: muted text, fainter text, or the destructive colour. |
+| `variant` | `Reactive<'default' \| 'muted' \| 'destructive' \| 'separator' \| 'border'>` | `'default'` | A colour: muted text, fainter text, or the destructive colour. Or a layout: `'separator'` draws the rules as pseudo-elements, `'border'` underlines the marker. A layout brings its own lines, so `rules` has no effect with it. |
 | `align` | `Reactive<'center' \| 'start'>` | `'center'` | Where the label sits. |
 | `rules` | `boolean` | `true` | Draw a rule either side of the label. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |

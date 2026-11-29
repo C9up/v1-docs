@@ -127,7 +127,9 @@ Il n'y a pas de diapositive courante à lire ou à fixer : la position est la po
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `label` | `string` | `'Previous slide'` / `'Next slide'` | Le nom accessible de la flèche. |
-| `class` | `Reactive<string>` | — | Fusionnée après les classes de bouton-icône `outline` et le placement. |
+| `variant` | `ButtonVariants['variant']` | `'outline'` | La variante de bouton de la flèche. |
+| `size` | `ButtonVariants['size']` | `'icon-sm'` | La taille de bouton de la flèche. |
+| `class` | `Reactive<string>` | — | Fusionnée après les classes du bouton et le placement. |
 
 ## Accessibilité
 

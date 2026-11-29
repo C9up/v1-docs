@@ -124,11 +124,15 @@ Message({
 | `timestamp` | `Date \| string` | — | A `Date` or an ISO string, rendered as `<time datetime>`. |
 | `formatTime` | `(date: Date) => string` | short local time | How the timestamp reads. |
 | `align` | `Reactive<'start' \| 'end'>` | `'start'` | `'end'` for the current user's own turn. The row is mirrored only for the constant `'end'`. |
-| `variant` | `Reactive<'default' \| 'accent' \| 'outline' \| 'ghost'>` | `'default'` | The bubble's look. |
+| `variant` | `Reactive<BubbleVariants['variant']>` | `'default'` | The bubble's look — see [Bubble](/en/nebula/components/bubble#api). |
 | `reactions` | `readonly BubbleReaction[]` | — | Passed to the bubble. |
 | `attachments` | `Slot` | — | [Attachments](/en/nebula/components/attachment), under the bubble. |
 | `status` | `Child` | — | Shown under the bubble in place of the timestamp — "Sending…", "Failed". |
 | `class` | `Reactive<string>` | — | Merged into the row's classes. |
+
+### MessageGroup, MessageAvatar, MessageContent, MessageHeader, MessageFooter
+
+The parts a `Message` is built from, exported for a layout of your own. `MessageGroup` stacks messages. `MessageAvatar` frames the avatar and lifts it level with the bubble when a footer follows. `MessageContent` is the column of header, bubble and footer. `MessageHeader` holds the author and `MessageFooter` the time or the status. Each takes `children?: Slot`, `class?: Reactive<string>` and `id?: string`.
 
 ## Accessibility
 

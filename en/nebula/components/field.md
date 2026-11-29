@@ -196,7 +196,8 @@ Without `children`, the separator is a bare rule.
 | `ids` | `FieldIds` | a fresh `fieldIds()` | The set the parts point at. Pass the one you put on the control. |
 | `required` | `boolean` | `false` | Adds an asterisk to `FieldLabel`. Does not set `required` on the control. |
 | `disabled` | `Reactive<boolean>` | — | Sets `data-disabled`, which dims the label. Does not disable the control. |
-| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Label above the control, or text and control side by side. |
+| `invalid` | `Reactive<boolean>` | — | Sets `data-invalid`, which turns the field's text the destructive colour. Does not set `aria-invalid` on the control. |
+| `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | `'vertical'` | Label above the control, text and control side by side, or stacked until the enclosing `FieldGroup` is `md` wide and side by side from there. |
 | `class` | `Reactive<string>` | — | Merged into the field's classes. |
 | `children` | `Parts` | — | The label, the control, the description and the error, in a thunk. |
 
@@ -215,7 +216,7 @@ A `<p>` whose `id` is `ids.description`. Same props as `FieldLabel`.
 
 ### FieldError
 
-A `<p role="alert">` whose `id` is `ids.error`. Stays in the DOM while it has nothing to say, empty and hidden by `empty:hidden`.
+A `<div role="alert">` whose `id` is `ids.error` — a `<div>`, because several messages render as a list. Stays in the DOM while it has nothing to say, empty and hidden by `empty:hidden`.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

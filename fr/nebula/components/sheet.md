@@ -2,7 +2,7 @@
 
 Un panneau qui glisse depuis un bord de l'écran — des filtres, un panier, un menu de navigation sur téléphone. Structurellement c'est un [Dialog](/fr/nebula/components/dialog) épinglé à un côté plutôt que centré, donc tout aussi modal : fond assombri, focus piégé et rendu au déclencheur, défilement de la page bloqué, page derrière masquée aux technologies d'assistance, <kbd>Échap</kbd> et un clic sur le fond pour fermer.
 
-Ce qui change, c'est le mouvement et la forme. Le panneau glisse au lieu de grandir, entre en 500 ms et sort en 300 — une surface qui apparaît veut être remarquée, une surface congédiée veut s'écarter. Un panneau latéral occupe toute la hauteur et les trois quarts de la largeur, plafonné à `max-w-sm` à partir du point de rupture `sm` ; un panneau du haut ou du bas occupe toute la largeur et prend la hauteur de son contenu.
+Ce qui change, c'est le mouvement et la forme. Le panneau apparaît en fondu en glissant de 2,5 rem depuis son bord, en 200 ms, au lieu de grandir ; il repart de la même façon. Un panneau latéral occupe toute la hauteur et les trois quarts de la largeur, plafonné à `max-w-sm` à partir du point de rupture `sm` ; un panneau du haut ou du bas occupe toute la largeur et prend la hauteur de son contenu.
 
 ```sh
 ream nebula:add sheet

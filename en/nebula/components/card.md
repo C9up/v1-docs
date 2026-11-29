@@ -83,11 +83,12 @@ Every part takes the same props, exported as `CardProps`.
 
 ### Card
 
-The surface: border, rounded corners, a light shadow, and a 24 px gap between its parts.
+The surface: a thin ring, rounded corners, and a 16 px gap between its parts (12 px at `size: 'sm'`).
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The header, content and footer. |
+| `size` | `'default' \| 'sm'` | `'default'` | `'sm'` tightens the spacing of every part and the title. Read once, at setup. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 | `id` | `string` | — | The element's `id`. |
 

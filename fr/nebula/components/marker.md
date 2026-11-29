@@ -41,7 +41,7 @@ Marker({ variant: 'destructive', label: 'Contexte tronqué' })
 Marker({ icon: CheckIcon(), label: 'Marqué comme résolu' })
 ```
 
-Un SVG passé en `icon` fait 14 px, sauf s'il porte sa propre classe `size-*`.
+Un SVG passé en `icon` fait 16 px, sauf s'il porte sa propre classe `size-*`.
 
 ### Sans filets, aligné au début
 
@@ -72,7 +72,7 @@ html`
 |---|---|---|---|
 | `label` | `Child` | — | L'annotation. À omettre pour un simple filet. |
 | `icon` | `Child` | — | Dessinée avant le libellé. Affichée seulement avec un `label`. |
-| `variant` | `Reactive<'default' \| 'muted' \| 'destructive'>` | `'default'` | La couleur : texte atténué, texte plus pâle, ou couleur destructive. |
+| `variant` | `Reactive<'default' \| 'muted' \| 'destructive' \| 'separator' \| 'border'>` | `'default'` | Une couleur : texte atténué, texte plus pâle, ou couleur destructive. Ou une mise en page : `'separator'` dessine les filets en pseudo-éléments, `'border'` souligne le marqueur. Une mise en page apporte ses propres lignes : `rules` n'a alors aucun effet. |
 | `align` | `Reactive<'center' \| 'start'>` | `'center'` | La place du libellé. |
 | `rules` | `boolean` | `true` | Dessine un filet de chaque côté du libellé. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |

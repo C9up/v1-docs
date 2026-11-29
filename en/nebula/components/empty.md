@@ -100,12 +100,18 @@ All six take the same props, `EmptyProps`:
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 | `id` | `string` | — | The element's `id`. |
 
+`EmptyMedia` also takes `variant`:
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `'default' \| 'icon'` | `'default'` | `'icon'` sets the icon on a small muted tile; `'default'` draws no tile. |
+
 | Part | `data-slot` | What it is |
 |---|---|---|
-| `Empty` | `empty` | The centred frame, padded more from `md` up. |
+| `Empty` | `empty` | The centred frame. |
 | `EmptyHeader` | `empty-header` | A column for the media, title and description, at most `max-w-sm`. |
-| `EmptyMedia` | `empty-media` | A muted square tile for an icon. |
-| `EmptyTitle` | `empty-title` | The title, large and medium weight. |
+| `EmptyMedia` | `empty-media` | The icon or picture, on a tile with `variant: 'icon'`. |
+| `EmptyTitle` | `empty-title` | The title, in the heading font and medium weight. |
 | `EmptyDescription` | `empty-description` | The muted explanation; links in it are underlined. |
 | `EmptyContent` | `empty-content` | The next step — a button, a form, a link. |
 

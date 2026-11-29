@@ -2,7 +2,7 @@
 
 A panel that slides in from an edge of the screen — filters, a cart, a navigation menu on a phone. Structurally it is a [Dialog](/en/nebula/components/dialog) pinned to a side rather than centred, so it is just as modal: backdrop, focus trapped and returned to the trigger, page scroll locked, the page behind hidden from assistive technology, <kbd>Escape</kbd> and a backdrop click to close.
 
-What differs is the motion and the shape. The panel slides rather than scaling, entering in 500 ms and leaving in 300 — a surface appearing wants to be noticed, one dismissed wants to be out of the way. A side sheet spans the full height and takes three quarters of the width, capped at `max-w-sm` from the `sm` breakpoint; a top or bottom sheet spans the full width and is as tall as its content.
+What differs is the motion and the shape. The panel fades in while it slides 2.5rem from its edge, in 200 ms, rather than scaling; it leaves the same way. A side sheet spans the full height and takes three quarters of the width, capped at `max-w-sm` from the `sm` breakpoint; a top or bottom sheet spans the full width and is as tall as its content.
 
 ```sh
 ream nebula:add sheet

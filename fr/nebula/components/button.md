@@ -94,10 +94,10 @@ Button({ type: 'submit', children: 'Créer le compte' })
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu : du texte, une icône, ou les deux. |
 | `variant` | `Reactive<'default' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link'>` | `'default'` | L'allure. |
-| `size` | `Reactive<'default' \| 'sm' \| 'lg' \| 'icon'>` | `'default'` | `icon` est un carré à la taille d'un glyphe. |
+| `size` | `Reactive<'default' \| 'xs' \| 'sm' \| 'lg' \| 'icon' \| 'icon-xs' \| 'icon-sm' \| 'icon-lg'>` | `'default'` | `icon` est un carré à la taille d'un glyphe ; `icon-xs`, `icon-sm` et `icon-lg` sont le même carré aux hauteurs `xs`, `sm` et `lg`. |
 | `type` | `Reactive<'button' \| 'submit' \| 'reset'>` | `'button'` | Le `type` natif. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
-| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Indispensable en pratique avec `size: 'icon'`. |
+| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Indispensable en pratique avec les tailles `icon`. |
 | `id` | `string` | — | L'`id` de l'élément. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 | `onClick` | `(event: MouseEvent) => void` | — | Gestionnaire de clic. |

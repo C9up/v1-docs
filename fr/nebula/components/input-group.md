@@ -44,7 +44,7 @@ InputGroup({
 })
 ```
 
-Un ajout se place là où il vient dans `children` : mettez un ajout de fin après le contrôle. `align` est écrit dans le `data-align` de l'ajout pour que votre propre CSS s'y accroche ; les classes du groupe ne le lisent pas.
+`align` place l'ajout : `inline-start` avant le contrôle et `inline-end` après, quel que soit leur ordre dans `children` ; `block-start` et `block-end` l'empilent au-dessus ou en dessous et laissent le groupe grandir. Il est écrit dans le `data-align` de l'ajout, que les classes du groupe lisent. Un clic sur la surface de l'ajout donne le focus au champ ; un clic sur un bouton à l'intérieur est laissé au bouton.
 
 ### Un bouton à l'intérieur
 
@@ -121,7 +121,7 @@ html`
 |---|---|---|---|
 | `children` | `Slot` | — | Le contrôle et ses ajouts, dans l'ordre où ils sont dessinés. |
 | `invalid` | `Reactive<boolean>` | `false` | Dessine le groupe dans la couleur destructive (`aria-invalid` sur le groupe). |
-| `disabled` | `Reactive<boolean>` | `false` | Atténue le groupe et bloque le pointeur (`data-disabled`). Ne désactive pas le contrôle. |
+| `disabled` | `Reactive<boolean>` | `false` | Atténue le groupe et bloque le pointeur (`data-disabled="true"`, qui atténue aussi les ajouts). Ne désactive pas le contrôle. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier dans les classes du groupe. |
 
 ### InputGroupInput
@@ -150,7 +150,7 @@ Un [Input](/fr/nebula/components/input) avec `inputGroupControlClasses` fusionn�
 
 ### InputGroupTextarea
 
-Un [Textarea](/fr/nebula/components/textarea) avec `inputGroupControlClasses`, `resize-none` et `py-3` fusionnées avant votre `class`.
+Un [Textarea](/fr/nebula/components/textarea) avec `inputGroupControlClasses`, `resize-none` et `py-2` fusionnées avant votre `class`.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
@@ -174,7 +174,7 @@ Un [Textarea](/fr/nebula/components/textarea) avec `inputGroupControlClasses`, `
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Une icône, une unité, un bouton. Un SVG placé dedans fait 16 px. |
-| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | Écrit dans `data-align`. La position vient de l'ordre dans `children`. |
+| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | Sa place, écrite dans `data-align`. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'ajout. |
 
 ### InputGroupButton
@@ -184,10 +184,11 @@ Un [Textarea](/fr/nebula/components/textarea) avec `inputGroupControlClasses`, `
 | `children` | `Slot` | — | Le contenu du bouton. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Le `type` natif. |
 | `variant` | `'default' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link'` | `'ghost'` | L'allure. |
-| `size` | `'default' \| 'sm' \| 'lg' \| 'icon'` | `'sm'` | La taille. |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'`, ou toute taille de Button | `'xs'` | Les quatre tailles nommées tiennent dans le groupe. Toute autre taille de Button est passée telle quelle au Button. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
+| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Nécessaire en pratique pour les tailles `icon-*`. |
 | `onClick` | `(event: MouseEvent) => void` | — | Gestionnaire de clic. |
-| `class` | `Reactive<string>` | — | Fusionnée après `shadow-none`. |
+| `class` | `Reactive<string>` | — | Fusionnée après les classes de la taille et `shadow-none`. |
 
 ### InputGroupText
 

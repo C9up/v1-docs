@@ -100,12 +100,18 @@ Les six prennent les mêmes props, `EmptyProps` :
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 | `id` | `string` | — | L'`id` de l'élément. |
 
+`EmptyMedia` prend aussi `variant` :
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `variant` | `'default' \| 'icon'` | `'default'` | `'icon'` pose l'icône sur une petite tuile atténuée ; `'default'` ne dessine pas de tuile. |
+
 | Partie | `data-slot` | Ce que c'est |
 |---|---|---|
-| `Empty` | `empty` | Le cadre centré, plus aéré à partir de `md`. |
+| `Empty` | `empty` | Le cadre centré. |
 | `EmptyHeader` | `empty-header` | Une colonne pour l'icône, le titre et la description, au plus `max-w-sm`. |
-| `EmptyMedia` | `empty-media` | Une tuile carrée atténuée pour une icône. |
-| `EmptyTitle` | `empty-title` | Le titre, grand et de graisse moyenne. |
+| `EmptyMedia` | `empty-media` | L'icône ou l'image, sur une tuile avec `variant: 'icon'`. |
+| `EmptyTitle` | `empty-title` | Le titre, dans la police des titres et en graisse moyenne. |
 | `EmptyDescription` | `empty-description` | L'explication atténuée ; ses liens sont soulignés. |
 | `EmptyContent` | `empty-content` | La suite à donner — un bouton, un formulaire, un lien. |
 

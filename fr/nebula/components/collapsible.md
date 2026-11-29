@@ -4,7 +4,7 @@ Un déclencheur qui montre et cache un panneau : « afficher plus », un bloc de
 
 Le panneau s'anime par une grille CSS dont l'unique rangée passe de `0fr` à `1fr` : l'ouverture et la fermeture s'animent sans hauteur mesurée, sans observateur de redimensionnement, et sans hauteur périmée quand le contenu change pendant qu'il est fermé. Il faut pour cela que le panneau fermé reste dans le DOM, et il est donc rendu `inert` : sinon il garderait ses arrêts de tabulation et sa place dans l'arbre d'accessibilité, et un utilisateur au clavier tabulerait dans un contenu absent de l'écran.
 
-Le déclencheur est volontairement nu — une rangée flex sans bordure, sans remplissage ni anneau de focus — parce que son allure dépend entièrement de l'endroit où il se trouve. Stylez-le avec `class`.
+La racine et le déclencheur sont volontairement nus. Ils n'ont aucune classe à eux : ni mise en page, ni bordure, ni remplissage, ni anneau de focus. Leur allure dépend de l'endroit où ils se trouvent. Stylez-les avec `class`.
 
 ```sh
 ream nebula:add collapsible
@@ -76,7 +76,7 @@ Le déclencheur accepte n'importe quelles classes ; `buttonVariants` lui donne l
 import { ChevronsUpDownIcon, buttonVariants } from '@c9up/nebula'
 
 Collapsible({
-  class: 'gap-2',
+  class: 'flex flex-col gap-2',
   children: () => html`
     <div class="flex items-center justify-between">
       <h4 class="text-sm font-semibold">3 dépôts favoris</h4>
@@ -119,7 +119,7 @@ Un collapsible désactivé garde l'état où il se trouve : le déclencheur est 
 | `defaultOpen` | `boolean` | `false` | État de départ quand il n'est pas contrôlé. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive le déclencheur et refuse toute bascule. |
 | `onOpenChange` | `(open: boolean) => void` | — | Appelé à chaque bascule, contrôlé ou non. |
-| `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine (`flex flex-col`). |
+| `class` | `Reactive<string>` | — | Les classes de la racine. Elle n'en a aucune à elle. |
 | `children` | `Parts` | — | Le déclencheur et le contenu, construits en `() =>`. |
 
 ### CollapsibleTrigger
@@ -127,7 +127,7 @@ Un collapsible désactivé garde l'état où il se trouve : le déclencheur est 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu du déclencheur. |
-| `class` | `Reactive<string>` | — | Fusionnée dans les classes du bouton. |
+| `class` | `Reactive<string>` | — | Les classes du bouton. Il n'en a aucune à lui. |
 
 ### CollapsibleContent
 
@@ -140,7 +140,7 @@ Un collapsible désactivé garde l'état où il se trouve : le déclencheur est 
 
 Le déclencheur est un `<button>` natif avec `aria-expanded` et `aria-controls` qui pointe vers le panneau ; le panneau est `role="region"`, avec `aria-labelledby` qui pointe en retour vers le déclencheur. Un panneau fermé est `inert` : hors de l'ordre de tabulation et de l'arbre d'accessibilité. La transition est supprimée sous `prefers-reduced-motion`. `data-state="open"` ou `"closed"` est posé sur la racine, le déclencheur et le panneau.
 
-Le déclencheur ne dessine aucun anneau de focus à lui, et son `outline-none` retire aussi le contour du navigateur : laissé sans style, il ne montre aucun focus. Donnez-lui un anneau par `class`, comme le fait `buttonVariants` dans l'exemple plus haut.
+Le déclencheur ne dessine aucun anneau de focus à lui : laissé sans style, il montre le contour du navigateur. Donnez-lui un anneau par `class`, comme le fait `buttonVariants` dans l'exemple plus haut.
 
 | Touche | Action |
 |---|---|

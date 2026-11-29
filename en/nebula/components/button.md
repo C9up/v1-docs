@@ -94,10 +94,10 @@ Button({ type: 'submit', children: 'Create account' })
 |---|---|---|---|
 | `children` | `Slot` | — | The content: text, an icon, or both. |
 | `variant` | `Reactive<'default' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link'>` | `'default'` | The look. |
-| `size` | `Reactive<'default' \| 'sm' \| 'lg' \| 'icon'>` | `'default'` | `icon` is a square sized for one glyph. |
+| `size` | `Reactive<'default' \| 'xs' \| 'sm' \| 'lg' \| 'icon' \| 'icon-xs' \| 'icon-sm' \| 'icon-lg'>` | `'default'` | `icon` is a square sized for one glyph; `icon-xs`, `icon-sm` and `icon-lg` are the same square at the `xs`, `sm` and `lg` heights. |
 | `type` | `Reactive<'button' \| 'submit' \| 'reset'>` | `'button'` | The native `type`. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
-| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. Required in practice for `size: 'icon'`. |
+| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. Required in practice for the `icon` sizes. |
 | `id` | `string` | — | The element's `id`. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 | `onClick` | `(event: MouseEvent) => void` | — | Click handler. |

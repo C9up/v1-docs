@@ -104,9 +104,14 @@ The separator is a vertical line, drawn for a horizontal group.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `orientation` | `'horizontal' \| 'vertical'` | `'vertical'` | `'vertical'` is the line between two buttons in a row; `'horizontal'` goes between two in a column. Written to `data-orientation`. |
 | `children` | `Slot` | — | Rendered inside the line; normally left empty. |
 | `class` | `Reactive<string>` | — | Merged into the line's classes. |
 | `id` | `string` | — | The element's `id`. |
+
+### buttonGroupVariants
+
+`buttonGroupVariants({ orientation?, class? }): string` — the class list a `ButtonGroup` carries. `ButtonGroupVariants` is the type of its options.
 
 ## Accessibility
 

@@ -394,6 +394,7 @@ Un second bouton sur une rangée — un menu « plus », un bouton de retrait. M
 | `children` | `Slot` | — | En général une icône. |
 | `label` | `string` | — | Le nom accessible du bouton — indispensable pour une icône. |
 | `onClick` | `() => void` | — | Gestionnaire de clic. |
+| `showOnHover` | `boolean` | `false` | Sur grand écran, masque l'action tant que la rangée n'est ni survolée ni focalisée. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 
 ### SidebarMenuBadge

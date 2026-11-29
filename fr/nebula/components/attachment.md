@@ -119,9 +119,41 @@ Une décimale sous 10, aucune au-dessus — « 9.4 MB » est utile, « 941.3 MB 
 | `href` | `string` | — | Ouvre le fichier. Sans lui, la pastille est inerte. |
 | `previewSrc` | `string` | `href` | La source de la vignette, pour une image. |
 | `onRemove` | `() => void` | — | Affiche un bouton de suppression, qui l'appelle. |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Où en est le fichier : une bordure en tirets au repos, un nom qui scintille pendant l'envoi ou le traitement, une teinte rouge en cas d'erreur. Écrit dans `data-state`. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | La tuile à côté du nom, ou au-dessus. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 
 Toutes sauf `class` sont lues une seule fois, à la construction.
+
+Avec `children` et sans `name`, `Attachment` est une racine nue pour les parties ci-dessous. Elle prend alors `children: Slot`, `size?: 'default' | 'sm' | 'xs'`, `state`, `orientation` et `class`.
+
+### AttachmentGroup, AttachmentMedia, AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentActions
+
+Les parties, pour une pièce jointe composée à la main. `AttachmentGroup` est une rangée qui défile et s'arrête sur chaque pièce jointe. `AttachmentMedia` est la tuile, avec `variant?: 'icon' | 'image'` (`'icon'` par défaut). `AttachmentContent` tient `AttachmentTitle` (le nom) et `AttachmentDescription` (une taille, une progression, une erreur). `AttachmentActions` tient les boutons, au-dessus du déclencheur. Chacune prend `children?: Slot` et `class?: Reactive<string>`.
+
+### AttachmentAction
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | L'icône. |
+| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Nécessaire en pratique : l'action est une icône. |
+| `variant` | variante de Button | `'ghost'` | L'allure. |
+| `size` | taille de Button | `'icon-xs'` | La taille. |
+| `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
+| `onClick` | `(event: MouseEvent) => void` | — | Gestionnaire de clic. |
+| `class` | `Reactive<string>` | — | Fusionnée en dernier. |
+
+### AttachmentTrigger
+
+Posé sur toute la pièce jointe, pour qu'elle forme une seule cible. Un lien avec `href`, un bouton sans.
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | Un texte caché qui nomme la cible, en général en `sr-only`. |
+| `href` | `string` | — | Ouvre le fichier. |
+| `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. |
+| `onClick` | `(event: MouseEvent) => void` | — | Gestionnaire de clic. |
+| `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 
 ### formatBytes
 

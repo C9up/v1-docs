@@ -127,7 +127,9 @@ There is no current slide to read or set: the position is the scroll position, a
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` | `'Previous slide'` / `'Next slide'` | The arrow's accessible name. |
-| `class` | `Reactive<string>` | — | Merged after the outline icon-button classes and the placement. |
+| `variant` | `ButtonVariants['variant']` | `'outline'` | The arrow's button variant. |
+| `size` | `ButtonVariants['size']` | `'icon-sm'` | The arrow's button size. |
+| `class` | `Reactive<string>` | — | Merged after the button classes and the placement. |
 
 ## Accessibility
 

@@ -100,6 +100,10 @@ The title (medium weight, one line) and the description (muted, wrapping). Each 
 | `class` | `Reactive<string>` | — | Merged last. |
 | `id` | `string` | — | The element's `id`. |
 
+### AlertAction
+
+A `<div>` pinned to the top-right corner, for a dismiss button or a link. The alert makes room for it on the right. Same props as `AlertTitle`.
+
 ### alertVariants
 
 `alertVariants({ variant?, class? }): string` — the class list an `Alert` carries.

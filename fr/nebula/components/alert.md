@@ -100,6 +100,10 @@ Le titre (graisse moyenne, une ligne) et la description (atténuée, sur plusieu
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 | `id` | `string` | — | L'`id` de l'élément. |
 
+### AlertAction
+
+Un `<div>` fixé dans le coin en haut à droite, pour un bouton de fermeture ou un lien. L'alerte lui fait de la place à droite. Mêmes props qu'`AlertTitle`.
+
 ### alertVariants
 
 `alertVariants({ variant?, class? }): string` — la liste de classes que porte une `Alert`.

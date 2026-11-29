@@ -149,6 +149,7 @@ Renders nothing where it is written: the menu portals the panel when it opens, 2
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The row's content. |
+| `inset` | `boolean` | `false` | Indents the row to line up with rows that have an icon. |
 | `checked` | `Reactive<boolean>` | `false` | Whether the check mark shows. |
 | `onCheckedChange` | `(checked: boolean) => void` | — | Called with the opposite of `checked`. |
 | `disabled` | `boolean` | `false` | Dims the row and makes it unreachable. |
@@ -169,6 +170,7 @@ Renders nothing where it is written: the menu portals the panel when it opens, 2
 |---|---|---|---|
 | `value` | `string` | — | Required. Compared with the group's `value`. |
 | `children` | `Slot` | — | The row's content. |
+| `inset` | `boolean` | `false` | Indents the row to line up with rows that have an icon. |
 | `disabled` | `boolean` | `false` | Dims the row and makes it unreachable. |
 | `class` | `Reactive<string>` | — | Merged into the row's classes. |
 

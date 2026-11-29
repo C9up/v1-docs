@@ -116,8 +116,17 @@ MessageScroller({
 |---|---|---|---|
 | `children` | `Slot` | — | Les tours. Un accesseur pour une liste qui change. |
 | `label` | `string` | `'Conversation'` | Le nom accessible du fil. |
-| `jumpLabel` | `string` | `'Jump to latest'` | Le texte du bouton de rattrapage. |
+| `jumpLabel` | `string` | `'Jump to latest'` | Le nom accessible du bouton de rattrapage. Le bouton affiche une flèche. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. C'est là que va la hauteur. |
+
+### MessageScrollerItem
+
+Enveloppe facultative d'un tour. Le navigateur peut ainsi sauter la mise en page des tours loin de l'écran (`content-visibility: auto`).
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | Le tour. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'élément. |
 
 ## Accessibilité
 

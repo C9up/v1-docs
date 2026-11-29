@@ -394,6 +394,7 @@ A second button on a row — a "more" menu, a remove button. Hidden while collap
 | `children` | `Slot` | — | Usually an icon. |
 | `label` | `string` | — | The button's accessible name — needed for an icon. |
 | `onClick` | `() => void` | — | Click handler. |
+| `showOnHover` | `boolean` | `false` | On wide screens, hide the action until the row is hovered or holds focus. |
 | `class` | `Reactive<string>` | — | Merged last. |
 
 ### SidebarMenuBadge

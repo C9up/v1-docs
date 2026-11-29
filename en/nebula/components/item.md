@@ -115,7 +115,7 @@ html`<a href="/settings/billing" class="${itemVariants({ variant: 'outline', siz
 |---|---|---|---|
 | `children` | `Slot` | — | The parts: media, content, actions. |
 | `variant` | `Reactive<ItemVariants['variant']>` | `'default'` | `'default'` (transparent), `'outline'` (bordered) or `'muted'` (tinted). |
-| `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'` or `'sm'`, which tightens padding and gap. |
+| `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'`, `'sm'` or `'xs'`, the tightest, which also shrinks the description and the image. Written to `data-size`. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 
 ### ItemGroup
@@ -131,6 +131,7 @@ html`<a href="/settings/billing" class="${itemVariants({ variant: 'outline', siz
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | An icon, an avatar or an image, at the start of the row. |
+| `variant` | `'default' \| 'icon' \| 'image'` | `'default'` | `'icon'` sizes an icon to 16 px; `'image'` crops a picture to a square that follows the item's size. |
 | `class` | `Reactive<string>` | — | Merged last. |
 | `id` | `string` | — | The element's `id`. |
 
@@ -166,6 +167,10 @@ html`<a href="/settings/billing" class="${itemVariants({ variant: 'outline', siz
 | `class` | `Reactive<string>` | — | Merged last. |
 | `id` | `string` | — | The element's `id`. |
 
+### ItemHeader, ItemFooter
+
+Full-width rows above and under the media and content, with their ends pushed apart. Both take `children?: Slot`, `class?: Reactive<string>` and `id?: string`.
+
 ### ItemSeparator
 
 | Prop | Type | Default | Description |
@@ -173,6 +178,10 @@ html`<a href="/settings/billing" class="${itemVariants({ variant: 'outline', siz
 | `children` | `Slot` | — | Leave it empty: the separator is a 1 px rule, and content would spill out of it. |
 | `class` | `Reactive<string>` | — | Merged last. |
 | `id` | `string` | — | The element's `id`. |
+
+### itemMediaVariants
+
+`itemMediaVariants({ variant?, class? }): string` — the class list an `ItemMedia` carries. `ItemMediaVariants` is the type of its options.
 
 ### itemVariants
 

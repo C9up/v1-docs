@@ -124,11 +124,15 @@ Message({
 | `timestamp` | `Date \| string` | — | Une `Date` ou une chaîne ISO, rendue en `<time datetime>`. |
 | `formatTime` | `(date: Date) => string` | heure locale courte | Comment se lit l'horodatage. |
 | `align` | `Reactive<'start' \| 'end'>` | `'start'` | `'end'` pour le tour de l'utilisateur courant. La rangée n'est inversée que pour la constante `'end'`. |
-| `variant` | `Reactive<'default' \| 'accent' \| 'outline' \| 'ghost'>` | `'default'` | L'allure de la bulle. |
+| `variant` | `Reactive<BubbleVariants['variant']>` | `'default'` | L'allure de la bulle — voir [Bubble](/fr/nebula/components/bubble#api). |
 | `reactions` | `readonly BubbleReaction[]` | — | Transmis à la bulle. |
 | `attachments` | `Slot` | — | Des [Attachment](/fr/nebula/components/attachment), sous la bulle. |
 | `status` | `Child` | — | Affiché sous la bulle à la place de l'horodatage — « Envoi… », « Échec ». |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la rangée. |
+
+### MessageGroup, MessageAvatar, MessageContent, MessageHeader, MessageFooter
+
+Les parties dont un `Message` est fait, exportées pour une mise en page à vous. `MessageGroup` empile des messages. `MessageAvatar` encadre l'avatar et le remonte au niveau de la bulle quand un pied suit. `MessageContent` est la colonne de l'en-tête, de la bulle et du pied. `MessageHeader` tient l'auteur et `MessageFooter` l'heure ou le statut. Chacune prend `children?: Slot`, `class?: Reactive<string>` et `id?: string`.
 
 ## Accessibilité
 

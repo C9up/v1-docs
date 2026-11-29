@@ -99,6 +99,8 @@ The browser has already moved the thumb when `onCheckedChange` runs. Writing the
 | `name` | `string` | — | The name the switch is posted under: `"on"` when on, nothing when off. |
 | `checked` | `Reactive<boolean>` | `false` | Bound to the `checked` property. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
+| `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid="true"`, which draws the ring and border in the destructive colour. |
+| `size` | `Reactive<'sm' \| 'default'>` | `'default'` | `'sm'` is a smaller switch, for dense rows. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, for a switch no `<label>` names. |
 | `class` | `Reactive<string>` | — | Merged into the wrapper's classes — the box that sets the switch's size. |
 | `onCheckedChange` | `(checked: boolean, event: Event) => void` | — | The switch was flipped, with its new state. |

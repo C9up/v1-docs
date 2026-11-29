@@ -28,11 +28,13 @@ export default defineConfig({
 
 | Adaptateur | Ce qu'il fait | Ce que vous installez |
 |---|---|---|
-| `tailwind` | Tailwind v4, configuré en CSS. Ce que shadcn vise lui-même. | `tailwindcss @tailwindcss/cli` |
-| `unocss` | `presetWind4` — même syntaxe de classes, sans PostCSS, plus rapide. | `unocss @unocss/cli` |
+| `tailwind` | Tailwind v4, configuré en CSS. Ce que shadcn vise lui-même. | `tailwindcss @tailwindcss/cli tw-animate-css` |
+| `unocss` | `presetWind4` — même syntaxe de classes, sans PostCSS, plus rapide. | `unocss @unocss/cli unocss-preset-animations` |
 | `css` | Rien. nebula livre une feuille précompilée. | — |
 
 Les trois consomment les mêmes noms de classes, ce qui permet à un seul jeu de composants de les servir tous. Voir aussi la page [Tailwind CSS](/fr/guides/frontend/tailwind).
+
+Ces classes sont celles du style **radix-nova** de shadcn, celui que montre son site. Elles demandent quelques éléments en plus des utilitaires de Tailwind : les variantes `data-open:` et suivantes, l'échelle de rayons jusqu'à `rounded-4xl`, une police de titre `font-heading` (définissez `--heading-font` pour la changer) et les utilitaires de shadcn `no-scrollbar`, `scroll-fade-*` et `shimmer`. Les adaptateurs `tailwind` et `css` fournissent tout cela. Avec `unocss`, ces trois derniers utilitaires sont sans effet : une barre de défilement reste visible là où elle serait masquée, et un bord ne s'estompe pas.
 
 **La limite de l'adaptateur `css`, dite franchement.** `nebula.css` est compilé au moment de la release et couvre les composants tels que publiés. Modifiez un composant copié pour y ajouter une utilitaire que nebula n'a jamais employée et rien ne l'émet : la classe ne fait silencieusement rien. Prenez-le quand vous prenez les composants tels quels ; prenez `tailwind` ou `unocss` quand vous comptez les retoucher.
 

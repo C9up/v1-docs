@@ -106,6 +106,7 @@ InputOTP({
 | `slotLabel` | `(position: number, length: number) => string` | `` `Character ${position} of ${length}` `` | Each box's accessible name, from its 1-based position. |
 | `name` | `string` | — | The hidden input's `name`: the code posts as one field. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables every box. |
+| `invalid` | `Reactive<boolean>` | `false` | Sets `aria-invalid` on every box, which draws them and their group in the destructive colour. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
 | `onValueChange` | `(value: string) => void` | — | The joined code after every change. |
 | `onComplete` | `(value: string) => void` | — | Fired when a change leaves every box filled. |

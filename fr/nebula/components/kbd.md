@@ -65,6 +65,15 @@ Kbd({ children: html`${ArrowRightIcon({ class: 'size-3' })}` })
 | `children` | `Slot` | — | Le nom ou le symbole de la touche. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la touche. |
 
+### KbdGroup
+
+Regroupe les touches d'un même raccourci, comme `Ctrl` `K`, avec un espacement régulier.
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | Les touches `Kbd` du raccourci. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes du groupe. |
+
 ## Accessibilité
 
 Un `<kbd>` natif, lu comme le texte qu'il contient. Un symbole comme `⌘` est lu par son nom, s'il l'est, et différemment d'un lecteur d'écran à l'autre ; quand le raccourci compte, la phrase qui l'entoure peut nommer la touche en toutes lettres. La touche ne capte pas le pointeur et ne peut pas être sélectionnée : un clic ou un glisser sur elle va à ce qui se trouve dessous.

@@ -176,7 +176,7 @@ An `<a>`, drawn with [Button](/en/nebula/components/button)'s variants: `outline
 | `children` | `Slot` | — | The page number. |
 | `href` | `string` | — | The destination. Without it the `<a>` has no link role and is out of the tab order. |
 | `isActive` | `Reactive<boolean>` | `false` | The page the user is on. Sets `aria-current="page"`. |
-| `size` | `'default' \| 'icon'` | `'icon'` | `icon` is a square for a number. |
+| `size` | any Button size | `'icon'` | `icon` is a square for a number. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets `aria-disabled`, dims the link and cancels its clicks. |
 | `onSelect` | `(event: MouseEvent) => void` | — | Cancels the navigation and runs instead. Without it, an `href` navigates. |
 | `aria-label` | `string` | — | The accessible name. |

@@ -96,11 +96,13 @@ Bubble({
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu. |
-| `variant` | `Reactive<'default' \| 'accent' \| 'outline' \| 'ghost'>` | `'default'` | L'allure. `accent` prend la couleur primaire, pour vos propres messages. |
-| `align` | `Reactive<'start' \| 'end'>` | `'start'` | Le côté, dans le sens d'écriture. |
-| `reactions` | `readonly BubbleReaction[]` | — | Des boutons bascule sous le contenu. Lu à la construction. |
+| `variant` | `Reactive<'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive' \| 'accent'>` | `'default'` | L'allure. `default` prend la couleur primaire ; `accent` est son ancien nom. Écrite dans `data-variant`. |
+| `align` | `Reactive<'start' \| 'end'>` | `'start'` | Le côté, dans le sens d'écriture. Écrit dans `data-align` ; il agit dans une colonne flex, comme un `BubbleGroup` ou un `Message`. |
+| `reactions` | `readonly BubbleReaction[]` | — | Des boutons bascule dans une pastille, sur un coin de la bulle. Lu à la construction. |
+| `reactionsSide` | `'top' \| 'bottom'` | `'bottom'` | Le bord que chevauche la pastille des réactions. |
+| `reactionsAlign` | `'start' \| 'end'` | `'end'` | Le coin où se place la pastille des réactions. |
 | `collapsible` | `boolean` | `false` | Tronque un contenu long derrière un bouton. |
-| `collapsedLines` | `number` | `6` | Lignes affichées une fois replié. |
+| `collapsedLines` | `number` | `6` | Lignes affichées une fois replié, de 1 à 12. Une valeur hors de cet intervalle y est ramenée. |
 | `expandLabel` | `string` | `'Show more'` | Le texte du bouton une fois replié. |
 | `collapseLabel` | `string` | `'Show less'` | Le texte du bouton une fois déplié. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
@@ -113,6 +115,10 @@ Bubble({
 | `count` | `number` | — | Combien de personnes ont réagi. Masqué s'il est absent. |
 | `active` | `boolean` | `false` | L'utilisateur courant a réagi avec celle-ci. Pose `aria-pressed`. |
 | `onToggle` | `() => void` | — | Appelé au clic. |
+
+### BubbleGroup, BubbleContent, BubbleReactions
+
+Les parties, pour une bulle composée à la main. `BubbleGroup` empile des bulles en colonne. `BubbleContent` est la boîte qui porte la couleur. `BubbleReactions` est la pastille fixée à un coin ; elle prend `side` et `align`, comme `reactionsSide` et `reactionsAlign` plus haut. Chacune prend `children?: Slot` et `class?: Reactive<string>`. `bubbleContentClasses` et `bubbleReactionsVariants({ side?, align?, class? })` sont leurs listes de classes.
 
 ### bubbleVariants
 

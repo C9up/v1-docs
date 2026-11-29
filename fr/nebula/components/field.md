@@ -196,7 +196,8 @@ Sans `children`, le séparateur est un simple filet.
 | `ids` | `FieldIds` | un nouveau `fieldIds()` | Le jeu que visent les parties. Passez celui que vous avez posé sur le contrôle. |
 | `required` | `boolean` | `false` | Ajoute un astérisque à `FieldLabel`. Ne pose pas `required` sur le contrôle. |
 | `disabled` | `Reactive<boolean>` | — | Pose `data-disabled`, qui estompe le libellé. Ne désactive pas le contrôle. |
-| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Libellé au-dessus du contrôle, ou texte et contrôle côte à côte. |
+| `invalid` | `Reactive<boolean>` | — | Pose `data-invalid`, qui passe le texte du champ dans la couleur destructive. Ne pose pas `aria-invalid` sur le contrôle. |
+| `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | `'vertical'` | Libellé au-dessus du contrôle, texte et contrôle côte à côte, ou empilés jusqu'à ce que le `FieldGroup` parent atteigne la largeur `md`, puis côte à côte. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du champ. |
 | `children` | `Parts` | — | Le libellé, le contrôle, la description et l'erreur, dans un thunk. |
 
@@ -215,7 +216,7 @@ Un `<p>` dont l'`id` vaut `ids.description`. Mêmes props que `FieldLabel`.
 
 ### FieldError
 
-Un `<p role="alert">` dont l'`id` vaut `ids.error`. Reste dans le DOM tant qu'il n'a rien à dire, vide et masqué par `empty:hidden`.
+Un `<div role="alert">` dont l'`id` vaut `ids.error` — un `<div>`, car plusieurs messages s'affichent en liste. Reste dans le DOM tant qu'il n'a rien à dire, vide et masqué par `empty:hidden`.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|

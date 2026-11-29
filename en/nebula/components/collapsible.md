@@ -4,7 +4,7 @@ A trigger that shows and hides one panel: "show more", an advanced-settings bloc
 
 The panel animates with a CSS grid whose single row goes from `0fr` to `1fr`, which animates the open and close with no measured height, no resize observer, and no stale height when the content changes while closed. That needs the closed panel to stay in the DOM, so it is made `inert`: otherwise it would keep its tab stops and its place in the accessibility tree, and a keyboard user would tab into content that is not on screen.
 
-The trigger is deliberately bare — a flex row with no border, padding or focus ring — because what it looks like depends entirely on where it sits. Style it with `class`.
+The root and the trigger are deliberately bare — no class of their own, so no layout, border, padding or focus ring — because what they look like depends entirely on where they sit. Style them with `class`.
 
 ```sh
 ream nebula:add collapsible
@@ -76,7 +76,7 @@ The trigger takes any classes; `buttonVariants` gives it a button's look and its
 import { ChevronsUpDownIcon, buttonVariants } from '@c9up/nebula'
 
 Collapsible({
-  class: 'gap-2',
+  class: 'flex flex-col gap-2',
   children: () => html`
     <div class="flex items-center justify-between">
       <h4 class="text-sm font-semibold">3 starred repositories</h4>
@@ -119,7 +119,7 @@ A disabled collapsible keeps whatever state it is in: the trigger is disabled an
 | `defaultOpen` | `boolean` | `false` | Starting state when uncontrolled. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables the trigger and refuses every toggle. |
 | `onOpenChange` | `(open: boolean) => void` | — | Called on every toggle, controlled or not. |
-| `class` | `Reactive<string>` | — | Merged into the root's classes (`flex flex-col`). |
+| `class` | `Reactive<string>` | — | The root's classes. It has none of its own. |
 | `children` | `Parts` | — | The trigger and the content, built in `() =>`. |
 
 ### CollapsibleTrigger
@@ -127,7 +127,7 @@ A disabled collapsible keeps whatever state it is in: the trigger is disabled an
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The trigger's content. |
-| `class` | `Reactive<string>` | — | Merged into the button's classes. |
+| `class` | `Reactive<string>` | — | The button's classes. It has none of its own. |
 
 ### CollapsibleContent
 
@@ -140,7 +140,7 @@ A disabled collapsible keeps whatever state it is in: the trigger is disabled an
 
 The trigger is a native `<button>` with `aria-expanded` and `aria-controls` pointing at the panel; the panel is `role="region"`, with `aria-labelledby` pointing back at the trigger. A closed panel is `inert`: out of the tab order and the accessibility tree. The transition is dropped under `prefers-reduced-motion`. `data-state="open"` or `"closed"` is set on the root, the trigger and the panel.
 
-The trigger draws no focus ring of its own, and its `outline-none` also removes the browser's outline: left unstyled, it shows no focus at all. Give it a ring through `class`, as `buttonVariants` does in the example above.
+The trigger draws no focus ring of its own: left unstyled, it shows the browser's outline. Give it a ring through `class`, as `buttonVariants` does in the example above.
 
 | Key | Action |
 |---|---|

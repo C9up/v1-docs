@@ -69,7 +69,7 @@ html`<a href="/inbox" class="${badgeVariants({ variant: 'secondary' })}">3 unrea
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Text, an icon, or both. |
-| `variant` | `Reactive<'default' \| 'secondary' \| 'destructive' \| 'outline'>` | `'default'` | The look. |
+| `variant` | `Reactive<'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'>` | `'default'` | The look. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 
 ### badgeVariants

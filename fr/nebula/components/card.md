@@ -83,11 +83,12 @@ Toutes les parties prennent les mêmes props, exportées sous le nom `CardProps`
 
 ### Card
 
-La surface : bordure, coins arrondis, ombre légère, et 24 px d'écart entre ses parties.
+La surface : un anneau fin, des coins arrondis, et 16 px d'écart entre ses parties (12 px avec `size: 'sm'`).
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | L'en-tête, le contenu et le pied. |
+| `size` | `'default' \| 'sm'` | `'default'` | `'sm'` resserre les marges de toutes les parties et le titre. Lu une fois, à la construction. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 | `id` | `string` | — | L'`id` de l'élément. |
 

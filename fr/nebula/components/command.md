@@ -144,7 +144,7 @@ Une icône de recherche et le champ.
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | `CommandEmpty`, groupes, éléments, séparateurs. |
-| `class` | `Reactive<string>` | — | Fusionnée dans les classes de la liste. Elle défile au-delà de 300 px. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes de la liste. Elle défile au-delà de 288 px (`max-h-72`). |
 
 ### CommandEmpty
 
@@ -172,6 +172,7 @@ Affiché seulement tant que la recherche ne trouve rien.
 | `textValue` | `string` | `children` si c'est une chaîne, sinon `value` | Ce que compare le filtre. |
 | `keywords` | `readonly string[]` | `[]` | Des termes supplémentaires qui trouvent l'élément. |
 | `disabled` | `boolean` | `false` | Écarte l'élément des correspondances : il est masqué et ne s'exécute jamais. |
+| `checked` | `Reactive<boolean>` | `false` | Affiche une coche au bout de l'élément, pour un élément qui représente une valeur choisie. Masquée quand l'élément a un `CommandShortcut`. |
 | `onSelect` | `() => void` | — | S'exécute quand l'élément est choisi. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'élément. |
 

@@ -96,11 +96,13 @@ Bubble({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The content. |
-| `variant` | `Reactive<'default' \| 'accent' \| 'outline' \| 'ghost'>` | `'default'` | The look. `accent` is the primary colour, for your own messages. |
-| `align` | `Reactive<'start' \| 'end'>` | `'start'` | The side, in the writing direction. |
-| `reactions` | `readonly BubbleReaction[]` | — | Toggle buttons under the content. Read at setup. |
+| `variant` | `Reactive<'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive' \| 'accent'>` | `'default'` | The look. `default` is the primary colour; `accent` is its older name. Written to `data-variant`. |
+| `align` | `Reactive<'start' \| 'end'>` | `'start'` | The side, in the writing direction. Written to `data-align`; it takes effect in a flex column, such as a `BubbleGroup` or a `Message`. |
+| `reactions` | `readonly BubbleReaction[]` | — | Toggle buttons in a pill on a corner of the bubble. Read at setup. |
+| `reactionsSide` | `'top' \| 'bottom'` | `'bottom'` | The edge the reaction pill straddles. |
+| `reactionsAlign` | `'start' \| 'end'` | `'end'` | The corner the reaction pill sits in. |
 | `collapsible` | `boolean` | `false` | Clamp long content behind a toggle. |
-| `collapsedLines` | `number` | `6` | Lines shown while collapsed. |
+| `collapsedLines` | `number` | `6` | Lines shown while collapsed, from 1 to 12. A value outside is brought back into that range. |
 | `expandLabel` | `string` | `'Show more'` | The toggle's text while collapsed. |
 | `collapseLabel` | `string` | `'Show less'` | The toggle's text while expanded. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
@@ -113,6 +115,10 @@ Bubble({
 | `count` | `number` | — | How many people reacted. Hidden when absent. |
 | `active` | `boolean` | `false` | The current user has reacted with this one. Sets `aria-pressed`. |
 | `onToggle` | `() => void` | — | Called on click. |
+
+### BubbleGroup, BubbleContent, BubbleReactions
+
+The parts, for a bubble laid out by hand. `BubbleGroup` stacks bubbles in a column. `BubbleContent` is the box that carries the colour. `BubbleReactions` is the pill pinned to a corner and takes `side` and `align`, as `reactionsSide` and `reactionsAlign` above. Each takes `children?: Slot` and `class?: Reactive<string>`. `bubbleContentClasses` and `bubbleReactionsVariants({ side?, align?, class? })` are their class lists.
 
 ### bubbleVariants
 

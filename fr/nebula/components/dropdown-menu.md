@@ -234,6 +234,7 @@ Ne rend rien là où il est écrit : le menu place le panneau dans un portail à
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu de l'entrée. |
+| `inset` | `boolean` | `false` | Décale l'entrée pour l'aligner sur les entrées qui ont une icône. |
 | `checked` | `Reactive<boolean>` | `false` | Si la coche s'affiche. |
 | `onCheckedChange` | `(checked: boolean) => void` | — | Appelée avec l'inverse de `checked`. |
 | `disabled` | `boolean` | `false` | Estompe l'entrée et la rend inatteignable. |
@@ -254,6 +255,7 @@ Ne rend rien là où il est écrit : le menu place le panneau dans un portail à
 |---|---|---|---|
 | `value` | `string` | — | Obligatoire. Comparée à la `value` du groupe. |
 | `children` | `Slot` | — | Le contenu de l'entrée. |
+| `inset` | `boolean` | `false` | Décale l'entrée pour l'aligner sur les entrées qui ont une icône. |
 | `disabled` | `boolean` | `false` | Estompe l'entrée et la rend inatteignable. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'entrée. |
 

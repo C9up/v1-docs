@@ -99,6 +99,8 @@ Le navigateur a déjà déplacé le curseur quand `onCheckedChange` s'exécute. 
 | `name` | `string` | — | Le nom sous lequel l'interrupteur est envoyé : `"on"` quand il est activé, rien sinon. |
 | `checked` | `Reactive<boolean>` | `false` | Liée à la propriété `checked`. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
+| `invalid` | `Reactive<boolean>` | — | Pose `aria-invalid="true"`, qui dessine l'anneau et la bordure dans la couleur destructive. |
+| `size` | `Reactive<'sm' \| 'default'>` | `'default'` | `'sm'` donne un interrupteur plus petit, pour les lignes serrées. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`, pour un interrupteur qu'aucun `<label>` ne nomme. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'enveloppe — la boîte qui fixe la taille de l'interrupteur. |
 | `onCheckedChange` | `(checked: boolean, event: Event) => void` | — | L'interrupteur a été basculé, avec son nouvel état. |

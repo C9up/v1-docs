@@ -146,6 +146,7 @@ Field({
 | `required` | `Reactive<boolean>` | `false` | Pose le `required` natif. |
 | `invalid` | `Reactive<boolean>` | — | Pose `aria-invalid="true"`, qui dessine la bordure dans la couleur destructive. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Pose `aria-describedby`. |
+| `size` | `Reactive<'sm' \| 'default'>` | `'default'` | `'sm'` donne un contrôle plus bas, pour une barre d'outils ou un filtre de tableau. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier dans les classes du `<select>`. Pour changer la largeur du contrôle, utiliser `wrapperClass`. |
 | `wrapperClass` | `Reactive<string>` | — | Dimensionne le contrôle entier, chevron compris : fusionnée par-dessus le `w-full` de l'enveloppe, donc `wrapperClass: 'w-40'` donne un contrôle de 10rem. Une largeur passée par `class` ne rétrécit que le `<select>` et laisse le chevron au bout d'une boîte pleine largeur. |
 | `onValueChange` | `(value: string, event: Event) => void` | — | Le `change` natif, avec la valeur choisie. |

@@ -106,6 +106,7 @@ InputOTP({
 | `slotLabel` | `(position: number, length: number) => string` | `` `Character ${position} of ${length}` `` | Le nom accessible de chaque case, d'après sa position comptée depuis 1. |
 | `name` | `string` | — | Le `name` du champ caché : le code s'envoie comme un seul champ. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive toutes les cases. |
+| `invalid` | `Reactive<boolean>` | `false` | Pose `aria-invalid` sur chaque case, ce qui dessine les cases et leur groupe dans la couleur destructive. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 | `onValueChange` | `(value: string) => void` | — | Le code assemblé après chaque changement. |
 | `onComplete` | `(value: string) => void` | — | Déclenché quand un changement laisse toutes les cases remplies. |

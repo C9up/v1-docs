@@ -119,9 +119,41 @@ One decimal below 10, none above — "9.4 MB" is useful, "941.3 MB" is noise. Un
 | `href` | `string` | — | Opens the file. Without it the chip is inert. |
 | `previewSrc` | `string` | `href` | The thumbnail's source, for an image. |
 | `onRemove` | `() => void` | — | Shows a remove button, which calls it. |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Where the file is in its life: a dashed border while idle, a shimmering name while it uploads or is processed, a red tint on error. Written to `data-state`. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | The tile beside the name, or above it. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
 
 All but `class` are read once, at setup.
+
+Given `children` and no `name`, `Attachment` is a bare root for the parts below. It then takes `children: Slot`, `size?: 'default' | 'sm' | 'xs'`, `state`, `orientation` and `class`.
+
+### AttachmentGroup, AttachmentMedia, AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentActions
+
+The parts, for an attachment assembled by hand. `AttachmentGroup` is a row that scrolls and snaps to each attachment. `AttachmentMedia` is the tile, with `variant?: 'icon' | 'image'` (default `'icon'`). `AttachmentContent` holds `AttachmentTitle` (the name) and `AttachmentDescription` (a size, a progress, an error). `AttachmentActions` holds the buttons, above the trigger. Each takes `children?: Slot` and `class?: Reactive<string>`.
+
+### AttachmentAction
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | The icon. |
+| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. Required in practice: the action is an icon. |
+| `variant` | Button variant | `'ghost'` | The look. |
+| `size` | Button size | `'icon-xs'` | The size. |
+| `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
+| `onClick` | `(event: MouseEvent) => void` | — | Click handler. |
+| `class` | `Reactive<string>` | — | Merged last. |
+
+### AttachmentTrigger
+
+Laid over the whole attachment, so the chip is one target. A link with `href`, a button without.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | Hidden text naming the target, usually in `sr-only`. |
+| `href` | `string` | — | Opens the file. |
+| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. |
+| `onClick` | `(event: MouseEvent) => void` | — | Click handler. |
+| `class` | `Reactive<string>` | — | Merged last. |
 
 ### formatBytes
 

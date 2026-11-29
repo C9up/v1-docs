@@ -65,6 +65,15 @@ Kbd({ children: html`${ArrowRightIcon({ class: 'size-3' })}` })
 | `children` | `Slot` | — | The key's name or symbol. |
 | `class` | `Reactive<string>` | — | Merged into the key's classes. |
 
+### KbdGroup
+
+Wraps the keys of one shortcut, such as `Ctrl` `K`, and spaces them evenly.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | The `Kbd` keys of the shortcut. |
+| `class` | `Reactive<string>` | — | Merged into the group's classes. |
+
 ## Accessibility
 
 A native `<kbd>`, read as the text it holds. A symbol such as `⌘` is read by its name, if at all, and differently from one screen reader to the next; where the shortcut matters, the sentence around it can name the key in words. The key does not catch the pointer and cannot be selected, so a click or a drag on it goes to what lies beneath.
