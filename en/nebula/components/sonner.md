@@ -12,6 +12,8 @@ Organism · `organisms/Sonner.ts` · no dependencies
 
 ## Usage
 
+<Demo name="sonner" :min-height="240" />
+
 ```ts
 import { Sonner, sonnerToast } from '@c9up/nebula'
 

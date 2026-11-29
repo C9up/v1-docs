@@ -14,6 +14,8 @@ Molécule · `molecules/Collapsible.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="collapsible" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Molécule · `molecules/Item.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="item" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Organism · `organisms/Form.ts` · [Button](/en/nebula/components/button), [Fiel
 
 ## Usage
 
+<Demo name="form" />
+
 ```ts
 import { form } from '@c9up/aurora'
 import { Form, SubmitButton, TextField, bind } from '@c9up/nebula'

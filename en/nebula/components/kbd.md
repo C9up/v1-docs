@@ -10,6 +10,8 @@ Atom · `atoms/Kbd.ts` · no dependencies
 
 ## Usage
 
+<Demo name="kbd" />
+
 ```ts
 import { Kbd } from '@c9up/nebula'
 

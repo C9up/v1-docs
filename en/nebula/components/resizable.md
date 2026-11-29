@@ -14,6 +14,8 @@ Molecule · `molecules/Resizable.ts` · no dependencies
 
 ## Usage
 
+<Demo name="resizable" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@c9up/nebula'

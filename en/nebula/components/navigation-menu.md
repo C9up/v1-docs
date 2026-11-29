@@ -12,6 +12,8 @@ Organism · `organisms/NavigationMenu.ts` · no dependencies
 
 ## Usage
 
+<Demo name="navigation-menu" :min-height="340" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import {

@@ -10,6 +10,8 @@ Molecule · `molecules/PieceMap.ts` · no dependencies
 
 ## Usage
 
+<Demo name="piece-map" />
+
 ```ts
 import { PieceMap } from '@c9up/nebula'
 

@@ -12,6 +12,8 @@ Organisme · `organisms/HoverCard.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="hover-card" :min-height="220" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Molecule · `molecules/Empty.ts` · no dependencies
 
 ## Usage
 
+<Demo name="empty" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@c9up/nebula'

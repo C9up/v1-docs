@@ -12,6 +12,8 @@ Atome · `atoms/Image.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="image" />
+
 ```ts
 import { Image } from '@c9up/nebula'
 

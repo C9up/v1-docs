@@ -14,6 +14,8 @@ Molécule · `molecules/Tabs.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="tabs" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@c9up/nebula'

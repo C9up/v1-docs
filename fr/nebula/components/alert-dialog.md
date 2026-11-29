@@ -12,6 +12,8 @@ Organisme · `organisms/AlertDialog.ts` · [Button](/fr/nebula/components/button
 
 ## Utilisation
 
+<Demo name="alert-dialog" :min-height="300" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import {

@@ -12,6 +12,8 @@ Atom · `atoms/Skeleton.ts` · no dependencies
 
 ## Usage
 
+<Demo name="skeleton" />
+
 ```ts
 import { Skeleton } from '@c9up/nebula'
 

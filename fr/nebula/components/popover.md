@@ -12,6 +12,8 @@ Organisme · `organisms/Popover.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="popover" :min-height="320" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { buttonVariants, Popover, PopoverContent, PopoverTrigger } from '@c9up/nebula'

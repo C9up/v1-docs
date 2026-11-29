@@ -12,6 +12,8 @@ Atome · `atoms/Avatar.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="avatar" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Avatar, AvatarFallback, AvatarImage } from '@c9up/nebula'

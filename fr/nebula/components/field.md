@@ -12,6 +12,8 @@ Molécule · `molecules/Field.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="field" />
+
 ```ts
 import { html, signal } from '@c9up/aurora'
 import { Field, FieldDescription, FieldError, FieldLabel, Input, fieldIds } from '@c9up/nebula'

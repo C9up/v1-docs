@@ -12,6 +12,8 @@ Molecule · `molecules/Table.ts` · no dependencies
 
 ## Usage
 
+<Demo name="table" />
+
 ```ts
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@c9up/nebula'
 

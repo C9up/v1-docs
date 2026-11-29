@@ -14,6 +14,8 @@ Organisme · `organisms/Calendar.ts` · [Button](/fr/nebula/components/button)
 
 ## Utilisation
 
+<Demo name="calendar" />
+
 ```ts
 import { signal } from '@c9up/aurora'
 import { Calendar } from '@c9up/nebula'

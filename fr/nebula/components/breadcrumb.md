@@ -10,6 +10,8 @@ Molécule · `molecules/Breadcrumb.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="breadcrumb" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Atome · `atoms/Label.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="label" />
+
 ```ts
 import { Label } from '@c9up/nebula'
 

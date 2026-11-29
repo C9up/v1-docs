@@ -12,6 +12,8 @@ Molecule · `molecules/Typography.ts` · no dependencies
 
 ## Usage
 
+<Demo name="typography" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { H1, Lead, P } from '@c9up/nebula'

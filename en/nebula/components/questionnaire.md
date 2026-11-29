@@ -12,6 +12,8 @@ Organism · `organisms/Questionnaire.ts` · [Button](/en/nebula/components/butto
 
 ## Usage
 
+<Demo name="questionnaire" />
+
 ```ts
 import { Questionnaire } from '@c9up/nebula'
 

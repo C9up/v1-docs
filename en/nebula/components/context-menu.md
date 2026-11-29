@@ -14,6 +14,8 @@ Organism · `organisms/ContextMenu.ts` · no dependencies
 
 ## Usage
 
+<Demo name="context-menu" :min-height="320" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Template · `templates/SettingsLayout.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="settings-layout" />
+
 ```ts
 import { SettingsLayout } from '@c9up/nebula'
 

@@ -12,6 +12,8 @@ Molécule · `molecules/Bubble.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="bubble" />
+
 ```ts
 import { Bubble } from '@c9up/nebula'
 

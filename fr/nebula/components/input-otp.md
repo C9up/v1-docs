@@ -12,6 +12,8 @@ Molécule · `molecules/InputOTP.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="input-otp" />
+
 ```ts
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@c9up/nebula'
 

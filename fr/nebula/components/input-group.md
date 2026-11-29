@@ -12,6 +12,8 @@ Molécule · `molecules/InputGroup.ts` · [button](/fr/nebula/components/button)
 
 ## Utilisation
 
+<Demo name="input-group" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { InputGroup, InputGroupAddon, InputGroupInput, SearchIcon } from '@c9up/nebula'

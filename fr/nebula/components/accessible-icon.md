@@ -12,6 +12,8 @@ Atome · `atoms/AccessibleIcon.ts` · [VisuallyHidden](/fr/nebula/components/vis
 
 ## Utilisation
 
+<Demo name="accessible-icon" />
+
 ```ts
 import { AccessibleIcon, XIcon } from '@c9up/nebula'
 

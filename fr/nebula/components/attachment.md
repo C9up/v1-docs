@@ -12,6 +12,8 @@ Molécule · `molecules/Attachment.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="attachment" />
+
 ```ts
 import { Attachment } from '@c9up/nebula'
 

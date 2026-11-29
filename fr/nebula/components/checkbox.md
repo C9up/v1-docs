@@ -12,6 +12,8 @@ Atome · `atoms/Checkbox.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="checkbox" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Checkbox, Label } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Organisme · `organisms/Sidebar.ts` · [button](/fr/nebula/components/button), [
 
 ## Utilisation
 
+<Demo name="sidebar" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import {

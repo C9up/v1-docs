@@ -12,6 +12,8 @@ Molécule · `molecules/Alert.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="alert" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Alert, AlertDescription, AlertTitle } from '@c9up/nebula'

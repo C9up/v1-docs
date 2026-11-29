@@ -12,6 +12,8 @@ Atome · `atoms/Marker.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="marker" />
+
 ```ts
 import { Marker } from '@c9up/nebula'
 

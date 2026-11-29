@@ -12,6 +12,8 @@ Atom · `atoms/Avatar.ts` · no dependencies
 
 ## Usage
 
+<Demo name="avatar" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Avatar, AvatarFallback, AvatarImage } from '@c9up/nebula'

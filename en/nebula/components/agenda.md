@@ -14,6 +14,8 @@ Organism · `organisms/Agenda.ts`
 
 ## Usage
 
+<Demo name="agenda" />
+
 ```ts
 import { signal } from '@c9up/aurora'
 import { Agenda, type AgendaEvent } from '@c9up/nebula'

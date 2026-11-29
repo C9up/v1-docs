@@ -12,6 +12,8 @@ Molecule · `molecules/Message.ts` · [Avatar](/en/nebula/components/avatar), [B
 
 ## Usage
 
+<Demo name="message" />
+
 ```ts
 import { Message } from '@c9up/nebula'
 

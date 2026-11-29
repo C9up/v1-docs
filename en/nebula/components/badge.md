@@ -10,6 +10,8 @@ Atom · `atoms/Badge.ts` · no dependencies
 
 ## Usage
 
+<Demo name="badge" />
+
 ```ts
 import { Badge } from '@c9up/nebula'
 

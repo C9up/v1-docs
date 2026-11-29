@@ -12,6 +12,8 @@ Atom · `atoms/Label.ts` · no dependencies
 
 ## Usage
 
+<Demo name="label" />
+
 ```ts
 import { Label } from '@c9up/nebula'
 

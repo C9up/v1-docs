@@ -12,6 +12,8 @@ Organisme · `organisms/Sheet.ts` · [Dialog](/fr/nebula/components/dialog)
 
 ## Utilisation
 
+<Demo name="sheet" :min-height="400" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import {

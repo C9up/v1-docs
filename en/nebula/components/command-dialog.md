@@ -14,6 +14,8 @@ Organism · `organisms/CommandDialog.ts` · [command](/en/nebula/components/comm
 
 ## Usage
 
+<Demo name="command-dialog" :min-height="380" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from '@c9up/nebula'

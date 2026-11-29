@@ -12,6 +12,8 @@ Atome · `atoms/Switch.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="switch" />
+
 ```ts
 import { Switch } from '@c9up/nebula'
 

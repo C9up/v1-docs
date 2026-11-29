@@ -12,6 +12,8 @@ Template · `templates/AppShell.ts` · no dependencies
 
 ## Usage
 
+<Demo name="app-shell" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { AppShell } from '@c9up/nebula'

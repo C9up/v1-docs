@@ -12,6 +12,8 @@ Atom · `atoms/Image.ts` · no dependencies
 
 ## Usage
 
+<Demo name="image" />
+
 ```ts
 import { Image } from '@c9up/nebula'
 

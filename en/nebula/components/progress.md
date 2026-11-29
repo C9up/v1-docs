@@ -12,6 +12,8 @@ Atom · `atoms/Progress.ts` · no dependencies
 
 ## Usage
 
+<Demo name="progress" />
+
 ```ts
 import { Progress } from '@c9up/nebula'
 

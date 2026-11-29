@@ -14,6 +14,8 @@ Molécule · `molecules/Accordion.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="accordion" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@c9up/nebula'

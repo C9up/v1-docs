@@ -12,6 +12,8 @@ Molecule · `molecules/Picture.ts` · [Image](/en/nebula/components/image)
 
 ## Usage
 
+<Demo name="picture" />
+
 ```ts
 import { Picture } from '@c9up/nebula'
 

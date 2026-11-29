@@ -12,6 +12,8 @@ Atom · `atoms/Textarea.ts` · no dependencies
 
 ## Usage
 
+<Demo name="textarea" />
+
 ```ts
 import { Textarea } from '@c9up/nebula'
 

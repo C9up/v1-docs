@@ -14,6 +14,8 @@ Atome · `atoms/ScrollArea.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="scroll-area" />
+
 ```ts
 import { ScrollArea } from '@c9up/nebula'
 

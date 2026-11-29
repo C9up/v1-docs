@@ -10,6 +10,8 @@ Template · `templates/AuthLayout.ts` · no dependencies
 
 ## Usage
 
+<Demo name="auth-layout" />
+
 ```ts
 import { AuthLayout } from '@c9up/nebula'
 

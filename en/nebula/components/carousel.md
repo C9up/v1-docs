@@ -12,6 +12,8 @@ Organism · `organisms/Carousel.ts` · [Button](/en/nebula/components/button)
 
 ## Usage
 
+<Demo name="carousel" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@c9up/nebula'

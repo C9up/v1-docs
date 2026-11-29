@@ -14,6 +14,8 @@ Atom · `atoms/Slider.ts` · no dependencies
 
 ## Usage
 
+<Demo name="slider" />
+
 ```ts
 import { signal } from '@c9up/aurora'
 import { Slider } from '@c9up/nebula'

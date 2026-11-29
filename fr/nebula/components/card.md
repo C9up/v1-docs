@@ -12,6 +12,8 @@ Molécule · `molecules/Card.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="card" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@c9up/nebula'

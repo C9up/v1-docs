@@ -14,6 +14,8 @@ Organisme · `organisms/DropdownMenu.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="dropdown-menu" :min-height="280" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@c9up/nebula'

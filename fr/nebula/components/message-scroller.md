@@ -12,6 +12,8 @@ Organisme · `organisms/MessageScroller.ts` · [Button](/fr/nebula/components/bu
 
 ## Utilisation
 
+<Demo name="message-scroller" />
+
 ```ts
 import { Message, MessageScroller } from '@c9up/nebula'
 

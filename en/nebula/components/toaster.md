@@ -16,6 +16,8 @@ Organism · `organisms/Toaster.ts` · no dependencies
 
 ## Usage
 
+<Demo name="toaster" :min-height="240" />
+
 ```ts
 import { Toaster, toast } from '@c9up/nebula'
 

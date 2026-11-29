@@ -14,6 +14,8 @@ Organisme · `organisms/Command.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="command" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@c9up/nebula'

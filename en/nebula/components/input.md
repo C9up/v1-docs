@@ -12,6 +12,8 @@ Atom · `atoms/Input.ts` · no dependencies
 
 ## Usage
 
+<Demo name="input" />
+
 ```ts
 import { Input } from '@c9up/nebula'
 

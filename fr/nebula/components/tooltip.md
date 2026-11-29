@@ -14,6 +14,8 @@ Organisme · `organisms/Tooltip.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="tooltip" :min-height="130" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Button, SearchIcon, Tooltip, TooltipContent, TooltipTrigger } from '@c9up/nebula'

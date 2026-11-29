@@ -12,6 +12,8 @@ Atom · `atoms/Spinner.ts` · no dependencies
 
 ## Usage
 
+<Demo name="spinner" />
+
 ```ts
 import { Spinner } from '@c9up/nebula'
 

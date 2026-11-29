@@ -12,6 +12,8 @@ Atome · `atoms/NativeSelect.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="native-select" />
+
 ```ts
 import { NativeSelect } from '@c9up/nebula'
 

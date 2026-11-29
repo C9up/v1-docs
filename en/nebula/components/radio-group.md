@@ -12,6 +12,8 @@ Molecule · `molecules/RadioGroup.ts` · no dependencies
 
 ## Usage
 
+<Demo name="radio-group" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { RadioGroup, RadioGroupItem } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Molécule · `molecules/Toolbar.ts` · [button](/fr/nebula/components/button), [
 
 ## Utilisation
 
+<Demo name="toolbar" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '@c9up/nebula'

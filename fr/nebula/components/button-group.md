@@ -12,6 +12,8 @@ Molécule · `molecules/ButtonGroup.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="button-group" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Button, ButtonGroup } from '@c9up/nebula'

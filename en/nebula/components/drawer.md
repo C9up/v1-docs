@@ -12,6 +12,8 @@ Organism · `organisms/Drawer.ts` · [Dialog](/en/nebula/components/dialog)
 
 ## Usage
 
+<Demo name="drawer" :min-height="420" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import {

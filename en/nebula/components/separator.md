@@ -10,6 +10,8 @@ Atom · `atoms/Separator.ts` · no dependencies
 
 ## Usage
 
+<Demo name="separator" />
+
 ```ts
 import { Separator } from '@c9up/nebula'
 

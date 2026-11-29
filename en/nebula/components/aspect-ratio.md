@@ -12,6 +12,8 @@ Atom · `atoms/AspectRatio.ts` · no dependencies
 
 ## Usage
 
+<Demo name="aspect-ratio" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { AspectRatio } from '@c9up/nebula'

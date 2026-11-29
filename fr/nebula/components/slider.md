@@ -14,6 +14,8 @@ Atome · `atoms/Slider.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="slider" />
+
 ```ts
 import { signal } from '@c9up/aurora'
 import { Slider } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Atom · `atoms/Toggle.ts` · no dependencies
 
 ## Usage
 
+<Demo name="toggle" />
+
 ```ts
 import { signal } from '@c9up/aurora'
 import { Toggle } from '@c9up/nebula'

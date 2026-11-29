@@ -14,6 +14,8 @@ Organism · `organisms/Combobox.ts` · [command](/en/nebula/components/command),
 
 ## Usage
 
+<Demo name="combobox" :min-height="340" />
+
 ```ts
 import { Combobox } from '@c9up/nebula'
 

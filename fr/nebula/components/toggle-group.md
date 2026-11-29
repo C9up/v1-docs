@@ -14,6 +14,8 @@ Molécule · `molecules/ToggleGroup.ts` · [toggle](/fr/nebula/components/toggle
 
 ## Utilisation
 
+<Demo name="toggle-group" />
+
 ```ts
 import { html, signal } from '@c9up/aurora'
 import { ToggleGroup, ToggleGroupItem } from '@c9up/nebula'

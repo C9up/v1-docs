@@ -12,6 +12,8 @@ Organisme · `organisms/NavigationMenu.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="navigation-menu" :min-height="340" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import {

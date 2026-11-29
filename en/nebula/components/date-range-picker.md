@@ -14,6 +14,8 @@ Organism · `organisms/DateRangePicker.ts` · [Button](/en/nebula/components/but
 
 ## Usage
 
+<Demo name="date-range-picker" :min-height="440" />
+
 ```ts
 import { DateRangePicker } from '@c9up/nebula'
 

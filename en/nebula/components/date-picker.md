@@ -12,6 +12,8 @@ Organism · `organisms/DatePicker.ts` · [Button](/en/nebula/components/button),
 
 ## Usage
 
+<Demo name="date-picker" :min-height="440" />
+
 ```ts
 import { DatePicker } from '@c9up/nebula'
 

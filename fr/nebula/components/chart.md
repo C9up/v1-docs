@@ -16,6 +16,8 @@ Organisme · `organisms/Chart.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="chart" />
+
 ```ts
 import { Chart } from '@c9up/nebula'
 

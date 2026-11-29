@@ -12,6 +12,8 @@ Molecule · `molecules/Pagination.ts` · [Button](/en/nebula/components/button)
 
 ## Usage
 
+<Demo name="pagination" />
+
 ```ts
 import {
   Pagination,

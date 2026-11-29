@@ -14,6 +14,8 @@ Organism · `organisms/Menubar.ts` · no dependencies
 
 ## Usage
 
+<Demo name="menubar" :min-height="260" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from '@c9up/nebula'

@@ -12,6 +12,8 @@ Atom · `atoms/VisuallyHidden.ts` · no dependencies
 
 ## Usage
 
+<Demo name="visually-hidden" />
+
 ```ts
 import { VisuallyHidden } from '@c9up/nebula'
 
