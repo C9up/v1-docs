@@ -16,12 +16,21 @@ Organism · `organisms/HoverCard.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@c9up/nebula'
+import { Button, HoverCard, HoverCardContent, HoverCardTrigger } from '@c9up/nebula'
 
 HoverCard({
+  openDelay: 10,
+  closeDelay: 100,
   children: () => html`
-    ${HoverCardTrigger({ href: '/people/ada', children: '@ada' })}
-    ${HoverCardContent({ children: 'Ada Lovelace — wrote the first published program.' })}
+    ${HoverCardTrigger({ children: Button({ variant: 'link', children: 'Hover Here' }) })}
+    ${HoverCardContent({
+      class: 'flex w-64 flex-col gap-0.5',
+      children: html`
+        <div class="font-semibold">@nextjs</div>
+        <div>The React Framework – created and maintained by @vercel.</div>
+        <div class="mt-1 text-xs text-muted-foreground">Joined December 2021</div>
+      `,
+    })}
   `,
 })
 ```
@@ -132,7 +141,7 @@ The card, 256 px wide. Registers what to render and returns nothing in place.
 | `children` | `Slot` | — | The card's content. Read once, at setup. |
 | `side` | `Side` | `'bottom'` | `'top' \| 'right' \| 'bottom' \| 'left'`. Flips when there is no room. |
 | `align` | `Align` | `'center'` | `'start' \| 'center' \| 'end'` along that side. |
-| `sideOffset` | `number` | `8` | The gap between the trigger and the card, in px. |
+| `sideOffset` | `number` | `4` | The gap between the trigger and the card, in px. |
 | `class` | `Reactive<string>` | — | Merged into the card's classes. Read each time the card opens. |
 
 ## Accessibility

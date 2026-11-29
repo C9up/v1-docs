@@ -17,20 +17,33 @@ Organisme · `organisms/Sheet.ts` · [Dialog](/fr/nebula/components/dialog)
 ```ts
 import { html } from '@c9up/aurora'
 import {
-  buttonVariants, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader,
-  SheetTitle, SheetTrigger,
+  Button, buttonVariants, Input, Label,
+  Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger,
 } from '@c9up/nebula'
 
 Sheet({
   children: () => html`
-    ${SheetTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Filtres' })}
+    ${SheetTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Ouvrir' })}
     ${SheetContent({
       children: () => html`
         ${SheetHeader({ children: html`
-          ${SheetTitle({ children: 'Filtres' })}
-          ${SheetDescription({ children: 'Affinez la liste.' })}
+          ${SheetTitle({ children: 'Modifier le profil' })}
+          ${SheetDescription({ children: 'Modifiez votre profil ici. Cliquez sur Enregistrer quand vous avez terminé.' })}
         ` })}
-        ${SheetFooter({ children: SheetClose({ class: buttonVariants(), children: 'Terminé' }) })}
+        <div class="grid flex-1 auto-rows-min gap-6 px-4">
+          <div class="grid gap-3">
+            ${Label({ for: 'sheet-demo-name', children: 'Nom' })}
+            ${Input({ id: 'sheet-demo-name', value: 'Pedro Duarte' })}
+          </div>
+          <div class="grid gap-3">
+            ${Label({ for: 'sheet-demo-username', children: 'Nom d’utilisateur' })}
+            ${Input({ id: 'sheet-demo-username', value: '@peduarte' })}
+          </div>
+        </div>
+        ${SheetFooter({ children: html`
+          ${Button({ type: 'submit', children: 'Enregistrer' })}
+          ${SheetClose({ class: buttonVariants({ variant: 'outline' }), children: 'Fermer' })}
+        ` })}
       `,
     })}
   `,

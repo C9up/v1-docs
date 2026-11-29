@@ -1,6 +1,6 @@
 # Marker
 
-An inline annotation in a stream of content — "Yesterday", "3 unread", "Ada joined the conversation", "Context truncated". A line that is *about* the conversation rather than part of it, drawn as a label between two thin rules.
+An inline annotation in a stream of content — "Yesterday", "3 unread", "Ada joined the conversation", "Context truncated". A line that is *about* the conversation rather than part of it: an icon and its text at the start of the line, or, with `variant: 'separator'`, a label centred between two thin rules.
 
 Its role depends on whether it says something. A bare rule between two days is structure, a `separator`; a label like "Context truncated" is information the reader needs, a `status`, and would be lost if it were announced as a mere boundary. The rules either side are `<span>`s with a background, not an `<hr>`: a horizontal rule cannot sit either side of a label without absolute positioning and a background matched to whatever is behind it, which breaks the moment the surface changes.
 
@@ -15,9 +15,15 @@ Atom · `atoms/Marker.ts` · no dependencies
 <Demo name="marker" />
 
 ```ts
-import { Marker } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { GitBranchIcon, Marker, SearchIcon, Spinner } from '@c9up/nebula'
 
-Marker({ label: 'Yesterday' })
+html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
+  ${Marker({ icon: GitBranchIcon(), label: 'Switched to a new branch' })}
+  ${Marker({ icon: Spinner({}), label: html`<span class="shimmer">Thinking...</span>` })}
+  ${Marker({ variant: 'separator', label: 'Conversation compacted' })}
+  ${Marker({ icon: SearchIcon(), label: 'Explored 4 files' })}
+</div>`
 ```
 
 ## Examples
@@ -43,13 +49,13 @@ Marker({ icon: CheckIcon(), label: 'Marked as resolved' })
 
 An SVG passed as `icon` is sized to 16 px unless it carries its own `size-*` class.
 
-### Without rules, aligned to the start
+### With rules, centred
 
 ```ts
-Marker({ label: 'Edited', rules: false, align: 'start' })
+Marker({ variant: 'muted', label: 'Edited', rules: true, align: 'center' })
 ```
 
-`rules: false` drops both lines and leaves the label alone; `align: 'start'` moves it to the inline start.
+`rules: true` draws a line either side of the label, for a marker that also takes a colour; `align: 'center'` centres it. `variant: 'separator'` does both with its own lines.
 
 ### Between turns
 
@@ -59,7 +65,7 @@ import { Marker, Message } from '@c9up/nebula'
 
 html`
   ${Message({ author: 'Ada', children: 'See you tomorrow.' })}
-  ${Marker({ label: 'Today' })}
+  ${Marker({ variant: 'separator', label: 'Today' })}
   ${Message({ author: 'Ada', children: 'Morning!' })}
 `
 ```
@@ -73,8 +79,8 @@ html`
 | `label` | `Child` | — | The annotation. Omit for a plain rule. |
 | `icon` | `Child` | — | Drawn before the label. Only shown with a `label`. |
 | `variant` | `Reactive<'default' \| 'muted' \| 'destructive' \| 'separator' \| 'border'>` | `'default'` | A colour: muted text, fainter text, or the destructive colour. Or a layout: `'separator'` draws the rules as pseudo-elements, `'border'` underlines the marker. A layout brings its own lines, so `rules` has no effect with it. |
-| `align` | `Reactive<'center' \| 'start'>` | `'center'` | Where the label sits. |
-| `rules` | `boolean` | `true` | Draw a rule either side of the label. |
+| `align` | `Reactive<'center' \| 'start'>` | `'start'` | Where the label sits. |
+| `rules` | `boolean` | `false` with a `label`, `true` without | Draw a rule either side of the label. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 
 `label`, `icon` and `rules` are read once, at setup — a marker whose text changes is built again by the list it lives in.

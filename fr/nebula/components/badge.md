@@ -13,9 +13,15 @@ Atome · `atoms/Badge.ts` · aucune dépendance
 <Demo name="badge" />
 
 ```ts
+import { html } from '@c9up/aurora'
 import { Badge } from '@c9up/nebula'
 
-Badge({ children: 'Nouveau' })
+html`<div class="flex w-full flex-wrap justify-center gap-2">
+  ${Badge({ children: 'Badge' })}
+  ${Badge({ variant: 'secondary', children: 'Secondaire' })}
+  ${Badge({ variant: 'destructive', children: 'Destructif' })}
+  ${Badge({ variant: 'outline', children: 'Contour' })}
+</div>`
 ```
 
 ## Exemples

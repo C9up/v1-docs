@@ -4,7 +4,7 @@ A stack of sections, each a header that shows or hides the panel under it. One s
 
 Choosing one section means closing the others, so the accordion has to know every section at once. The group owns the set of open values and each item asks whether it is in it — that is what the context carries, and why the items are built inside the accordion's `() =>`. Each item then provides a context of its own, so its trigger and its panel share their ids without the value being repeated on each.
 
-The panel animates with a CSS grid whose single row goes from `0fr` to `1fr`: no measured height, nothing stale when the content changes while closed. A closed panel stays in the DOM for that transition, and is made `inert` so it holds no tab stops.
+A closed panel carries `hidden`, which the server writes too: it is neither painted, tabbable nor read. It opens and closes with shadcn's `accordion-down` and `accordion-up` animations: before each move the panel measures its height and sets `--radix-accordion-content-height` through the CSSOM, which a strict CSP allows, and it stays shown until the closing animation ends.
 
 ```sh
 ream nebula:add accordion
@@ -20,17 +20,51 @@ Molecule · `molecules/Accordion.ts` · no dependencies
 import { html } from '@c9up/aurora'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@c9up/nebula'
 
+const questions = [
+  {
+    value: 'shipping',
+    question: 'What are your shipping options?',
+    answer: say(
+      lang,
+      'We offer standard (5-7 days), express (2-3 days), and overnight shipping. Free shipping on international orders.',
+      'Nous proposons la livraison standard (5 à 7 jours), express (2 à 3 jours) et en 24 h. Livraison offerte à l’international.',
+    ),
+  },
+  {
+    value: 'returns',
+    question: 'What is your return policy?',
+    answer: say(
+      lang,
+      'Returns accepted within 30 days. Items must be unused and in original packaging. Refunds processed within 5-7 business days.',
+      'Retours acceptés sous 30 jours. Les articles doivent être neufs et dans leur emballage d’origine. Remboursement sous 5 à 7 jours ouvrables.',
+    ),
+  },
+  {
+    value: 'support',
+    question: 'How can I contact customer support?',
+    answer: say(
+      lang,
+      'Reach us via email, live chat, or phone. We respond within 24 hours during business days.',
+      'Écrivez-nous par e-mail, par chat ou par téléphone. Nous répondons sous 24 h les jours ouvrables.',
+    ),
+  },
+]
+
 Accordion({
-  children: () => html`
-    ${AccordionItem({ value: 'shipping', children: () => html`
-      ${AccordionTrigger({ children: 'Shipping' })}
-      ${AccordionContent({ children: 'Two to four working days.' })}
-    ` })}
-    ${AccordionItem({ value: 'returns', children: () => html`
-      ${AccordionTrigger({ children: 'Returns' })}
-      ${AccordionContent({ children: 'Thirty days, in the original packaging.' })}
-    ` })}
-  `,
+  type: 'single',
+  collapsible: true,
+  defaultValue: 'shipping',
+  class: 'max-w-lg',
+  children: () =>
+    questions.map((entry) =>
+      AccordionItem({
+        value: entry.value,
+        children: () => html`
+          ${AccordionTrigger({ children: entry.question })}
+          ${AccordionContent({ children: entry.answer })}
+        `,
+      }),
+    ),
 })
 ```
 
@@ -81,13 +115,13 @@ Accordion({
 
 In `multiple` mode each section opens and closes on its own. `onValueChange` receives the whole open set after every change, in both modes — `[]` when everything is closed.
 
-### One section always open
+### Closing every section
 
-A single accordion can normally be closed entirely: clicking the open header closes it. `collapsible: false` keeps the last open section open, for a panel where one section must always be showing:
+A single accordion keeps its open section open: clicking that header changes nothing, and the header says so with `aria-disabled="true"`. `collapsible: true` lets it close, leaving no section open:
 
 ```ts
 Accordion({
-  collapsible: false,
+  collapsible: true,
   defaultValue: 'plan',
   children: () => html`
     ${AccordionItem({ value: 'plan', children: () => html`
@@ -102,7 +136,25 @@ Accordion({
 })
 ```
 
-Give it a `defaultValue` too: `collapsible: false` only stops a section from closing, it does not open one.
+`collapsible` only matters in `'single'` mode: in `'multiple'` mode every section closes on its own.
+
+### Controlled
+
+Pass `value` and the app owns the open set; a click asks for a change through `onValueChange`. A signal holding a string works for a single accordion:
+
+```ts
+import { signal } from '@c9up/aurora'
+
+const open = signal('plan')
+
+Accordion({
+  value: open,
+  onValueChange: (next) => open(next[0] ?? ''),
+  children: () => html`…`,
+})
+```
+
+`value` wins on every read as long as it reads as something other than `undefined`.
 
 ### A disabled section
 
@@ -132,11 +184,12 @@ The header stays visible and dimmed; it cannot be clicked and the arrow keys pas
 | `children` | `Parts` | — | The `AccordionItem`s, built in `() =>`. |
 | `type` | `'single' \| 'multiple'` | `'single'` | `'single'` closes the open section when another opens. Read once, at setup. |
 | `defaultValue` | `string \| readonly string[]` | — | Open at first render: one value, or several for `'multiple'`. Nothing is open without it. |
-| `collapsible` | `boolean` | `true` | In `'single'` mode, whether the open section can be closed, leaving none open. |
-| `onValueChange` | `(open: readonly string[]) => void` | — | The open set after each change. |
+| `value` | `Reactive<string \| readonly string[] \| undefined>` | — | The open section(s), controlled. Wins over the accordion's own state while it reads as defined. |
+| `collapsible` | `boolean` | `false` | In `'single'` mode, whether the open section can be closed, leaving none open. |
+| `disabled` | `Reactive<boolean>` | `false` | Disables every section. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Which arrows move between headers. |
+| `onValueChange` | `(open: readonly string[]) => void` | — | The open set after each change, controlled or not. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
-
-The open set lives in the accordion: there is no controlled `value`. `onValueChange` is how the app learns what is open.
 
 ### AccordionItem
 
@@ -159,19 +212,20 @@ The open set lives in the accordion: there is no controlled `value`. `onValueCha
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The panel's content. |
-| `class` | `Reactive<string>` | — | Merged into the inner box that holds the content (`pt-0 pb-4`), not the animated wrapper. |
+| `class` | `Reactive<string>` | — | Merged into the inner box that holds the content (`pt-0 pb-2.5`), not the animated panel. |
 
 ## Accessibility
 
-Each header is a `<button>` inside an `<h3>`, with `aria-expanded` and `aria-controls` pointing at its panel; the panel is `role="region"` with `aria-labelledby` pointing back at the header. A closed panel is `inert`: out of the tab order and the accessibility tree while it stays in the DOM. The transition is dropped under `prefers-reduced-motion`. `data-state="open"` or `"closed"` is set on the item, the header and the panel for styling.
+Each header is a `<button>` inside an `<h3>`, with `aria-expanded` and `aria-controls` pointing at its panel; the panel is `role="region"` with `aria-labelledby` pointing back at the header. A closed panel is `hidden`: out of the tab order and the accessibility tree. The animation is dropped under `prefers-reduced-motion`. The open header of a single accordion that cannot close carries `aria-disabled="true"`. `data-state="open"` or `"closed"` and `data-orientation` are set on the item, the header and the panel for styling.
 
-The headers are one tab stop, and the arrows move between them:
+Every header is a tab stop, as in Radix, and the arrows also move between them:
 
 | Key | Action |
 |---|---|
-| <kbd>Tab</kbd> | Enters the headers on the one last reached with the arrows — the first, to begin with — then leaves them. |
-| <kbd>ArrowDown</kbd> | Next header, wrapping from the last to the first. |
-| <kbd>ArrowUp</kbd> | Previous header, wrapping from the first to the last. |
+| <kbd>Tab</kbd> | Next header, then out of the accordion. |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Opens or closes the section. |
+| <kbd>ArrowDown</kbd> | Next header, wrapping from the last to the first. With `orientation: 'horizontal'`, <kbd>ArrowRight</kbd>, mirrored in right-to-left text. |
+| <kbd>ArrowUp</kbd> | Previous header, wrapping from the first to the last. With `orientation: 'horizontal'`, <kbd>ArrowLeft</kbd>. |
 | <kbd>Home</kbd> | First header. |
 | <kbd>End</kbd> | Last header. |
 

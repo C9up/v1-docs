@@ -15,9 +15,49 @@ Molecule · `molecules/Bubble.ts` · no dependencies
 <Demo name="bubble" />
 
 ```ts
-import { Bubble } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@c9up/nebula'
 
-Bubble({ children: 'Are we still on for Thursday?' })
+html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
+  ${Bubble({ align: 'end', children: 'Hey there! what’s up?' })}
+  ${BubbleGroup({
+    children: html`
+      ${Bubble({ variant: 'muted', children: 'Hey! Want to see chat bubbles?' })}
+      ${Bubble({
+        variant: 'muted',
+        composed: true,
+        children: html`
+          ${BubbleContent({
+            children: say(
+              lang,
+              'I can group messages, switch sides, and keep the whole thread easy to scan.',
+              'Je regroupe les messages, je change de côté et le fil reste facile à parcourir.',
+            ),
+          })}
+          ${BubbleReactions({ label: 'Reaction: thumbs up', children: html`<span>👍</span>` })}
+        `,
+      })}
+    `,
+  })}
+  ${Bubble({ align: 'end', children: 'Sure. Hit me with your best demo.' })}
+  ${Bubble({
+    variant: 'muted',
+    composed: true,
+    children: html`
+      ${BubbleContent({
+        children: say(
+          lang,
+          'Yes. You are reading a demo that is demoing itself. Very meta. Very on-brand.',
+          'Oui. Vous lisez une démo qui se démontre elle-même. Très méta. Très dans le ton.',
+        ),
+      })}
+      ${BubbleReactions({
+        label: 'Reactions: thumbs up, fire, eyes, and 2 more',
+        children: html`<span>👍</span><span>🔥</span><span>👀</span><span>+2</span>`,
+      })}
+    `,
+  })}
+</div>`
 ```
 
 ## Examples
@@ -95,7 +135,8 @@ Bubble({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | The content. |
+| `children` | `Slot` | — | The content, in a content box the bubble adds. With `composed`, the parts. |
+| `composed` | `boolean` | `false` | The children are the bubble's parts — a `BubbleContent` and, if any, a `BubbleReactions` — as shadcn writes them, and no content box is added. `reactions` and `collapsible` then do nothing. |
 | `variant` | `Reactive<'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive' \| 'accent'>` | `'default'` | The look. `default` is the primary colour; `accent` is its older name. Written to `data-variant`. |
 | `align` | `Reactive<'start' \| 'end'>` | `'start'` | The side, in the writing direction. Written to `data-align`; it takes effect in a flex column, such as a `BubbleGroup` or a `Message`. |
 | `reactions` | `readonly BubbleReaction[]` | — | Toggle buttons in a pill on a corner of the bubble. Read at setup. |
@@ -118,7 +159,7 @@ Bubble({
 
 ### BubbleGroup, BubbleContent, BubbleReactions
 
-The parts, for a bubble laid out by hand. `BubbleGroup` stacks bubbles in a column. `BubbleContent` is the box that carries the colour. `BubbleReactions` is the pill pinned to a corner and takes `side` and `align`, as `reactionsSide` and `reactionsAlign` above. Each takes `children?: Slot` and `class?: Reactive<string>`. `bubbleContentClasses` and `bubbleReactionsVariants({ side?, align?, class? })` are their class lists.
+The parts, for a bubble laid out by hand. `BubbleGroup` stacks bubbles in a column. `BubbleContent` is the box that carries the colour. `BubbleReactions` is the pill pinned to a corner and takes `side` and `align`, as `reactionsSide` and `reactionsAlign` above, and `label`: a pill that only shows reactions is then one image (`role="img"`) named by it, such as "Reactions: thumbs up". They go in a `Bubble` with `composed: true`, as in the demo. Each takes `children?: Slot` and `class?: Reactive<string>`. `bubbleContentClasses` and `bubbleReactionsVariants({ side?, align?, class? })` are their class lists.
 
 ### bubbleVariants
 

@@ -2,7 +2,7 @@
 
 A button that stays pressed: bold, mute, a filter switched on. It is announced as a toggle button with `aria-pressed`, not as a checkbox, because its effect applies at once — it is not a value collected for a form. A screen reader says "toggle button, pressed", which is what the user needs to hear.
 
-A toggle holds no state of its own. `pressed` says how it is drawn and `onPressedChange` asks for the opposite; nothing changes until the app writes the new value back. A signal does both, which is the usual way to wire one.
+Left to itself, a toggle flips when clicked, starting from `defaultPressed`. Given `pressed`, it is controlled: `pressed` says how it is drawn and `onPressedChange` asks for the opposite; nothing changes until the app writes the new value back. A signal does both.
 
 ```sh
 ream nebula:add toggle
@@ -15,15 +15,18 @@ Atom · `atoms/Toggle.ts` · no dependencies
 <Demo name="toggle" />
 
 ```ts
-import { signal } from '@c9up/aurora'
-import { Toggle } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { BookmarkIcon, Toggle } from '@c9up/nebula'
 
-const bold = signal(false)
-
-Toggle({ pressed: bold, onPressedChange: bold, label: 'Bold', children: 'B' })
+Toggle({
+  label: 'Toggle bookmark',
+  size: 'sm',
+  variant: 'outline',
+  children: html`${BookmarkIcon({ class: 'group-data-[state=on]/toggle:fill-foreground' })} Bookmark`,
+})
 ```
 
-Without `pressed` the toggle never shows as pressed, whatever is clicked: it draws what it is given.
+With no `pressed`, the toggle keeps its own state: a click flips it, and `onPressedChange` is still told.
 
 ## Examples
 
@@ -84,14 +87,15 @@ Several toggles that act as one control belong in a [ToggleGroup](/en/nebula/com
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The content: text, an icon, or both. |
-| `pressed` | `Reactive<boolean>` | `false` | Whether it is drawn and announced as pressed. |
+| `pressed` | `Reactive<boolean \| undefined>` | — | Controlled: whether it is drawn and announced as pressed. A click only asks to change it. |
+| `defaultPressed` | `boolean` | `false` | The state an uncontrolled toggle starts in. |
 | `variant` | `Reactive<'default' \| 'outline'>` | `'default'` | The look. |
 | `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | `'default'` | 36, 32 or 40 px high. |
-| `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
+| `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled` and `data-disabled`. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. Required in practice when the content is an icon or a single letter. |
 | `value` | `string` | — | Written to `data-value`, for host CSS or tests to find the toggle by. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
-| `onPressedChange` | `(pressed: boolean) => void` | — | Called on click with the opposite of the current `pressed`. |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Called on click with the opposite of the current state, controlled or not. |
 
 ### toggleVariants
 

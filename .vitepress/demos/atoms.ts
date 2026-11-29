@@ -3,6 +3,7 @@
 import { html, signal, type TemplateResult } from '@c9up/aurora'
 import {
   AccessibleIcon,
+  ArrowUpIcon,
   AspectRatio,
   Avatar,
   AvatarBadge,
@@ -11,15 +12,28 @@ import {
   AvatarGroupCount,
   AvatarImage,
   Badge,
+  BookmarkIcon,
   Button,
   buttonVariants,
-  CheckIcon,
   Checkbox,
   ChevronDownIcon,
   ChevronUpIcon,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+  fieldIds,
+  GitBranchIcon,
   Image,
   Input,
+  Item,
+  ItemContent,
+  ItemMedia,
+  ItemTitle,
   Kbd,
+  KbdGroup,
   Label,
   Marker,
   NativeSelect,
@@ -39,6 +53,7 @@ import {
 } from '@c9up/nebula'
 import { type Demo, type Lang, say } from './shared'
 
+
 /** Pictures from the docs' own public folder, so a demo needs no network. */
 const PICTURES = {
   database: '/images/features/database.webp',
@@ -48,14 +63,9 @@ const PICTURES = {
 }
 
 function buttons(lang: Lang): TemplateResult {
-  return html`<div class="flex flex-wrap items-center gap-3">
-    ${Button({ children: say(lang, 'Save', 'Enregistrer') })}
-    ${Button({ variant: 'secondary', children: say(lang, 'Secondary', 'Secondaire') })}
-    ${Button({ variant: 'outline', children: say(lang, 'Outline', 'Contour') })}
-    ${Button({ variant: 'ghost', children: say(lang, 'Ghost', 'Discret') })}
-    ${Button({ variant: 'destructive', children: say(lang, 'Delete', 'Supprimer') })}
-    ${Button({ variant: 'link', children: say(lang, 'Link', 'Lien') })}
-    ${Button({ disabled: true, children: say(lang, 'Disabled', 'Désactivé') })}
+  return html`<div class="flex flex-wrap items-center gap-2 md:flex-row">
+    ${Button({ variant: 'outline', children: say(lang, 'Button', 'Bouton') })}
+    ${Button({ variant: 'outline', size: 'icon', label: say(lang, 'Submit', 'Envoyer'), children: ArrowUpIcon() })}
   </div>`
 }
 
@@ -85,91 +95,131 @@ function accessibleIcon(lang: Lang): TemplateResult {
 }
 
 function aspectRatio(lang: Lang): TemplateResult {
-  return html`<div class="w-full max-w-lg">
+  return html`<div class="w-full max-w-sm">
     ${AspectRatio({
       ratio: 16 / 9,
-      class: 'bg-muted overflow-hidden rounded-lg',
+      class: 'rounded-lg bg-muted',
       children: html`<img
         src="${PICTURES.architecture}"
-        alt="${say(lang, 'The architecture of a REAM app', 'L’architecture d’une app REAM')}"
-        class="h-full w-full object-cover"
+        alt="${say(lang, 'Photo', 'Photo')}"
+        class="size-full rounded-lg object-cover grayscale dark:brightness-20"
       >`,
     })}
   </div>`
 }
 
-function avatar(lang: Lang): TemplateResult {
-  return html`<div class="flex flex-wrap items-center gap-6">
+function avatar(_lang: Lang): TemplateResult {
+  return html`<div class="flex flex-row flex-wrap items-center gap-6 md:gap-12">
     ${Avatar({
       children: () => html`
-        ${AvatarImage({ src: PICTURES.frontend, alt: 'Ada Lovelace' })}
-        ${AvatarFallback({ children: 'AL' })}
+        ${AvatarImage({ src: PICTURES.frontend, alt: '@shadcn', class: 'grayscale' })}
+        ${AvatarFallback({ children: 'CN' })}
       `,
     })}
-    ${Avatar({ children: () => AvatarFallback({ children: 'GH' }) })}
     ${Avatar({
-      size: 'lg',
       children: () => html`
-        ${AvatarImage({ src: PICTURES.database, alt: 'Alan Turing' })}
-        ${AvatarFallback({ children: 'AT' })}
-        ${AvatarBadge({ class: 'bg-green-600' })}
+        ${AvatarImage({ src: PICTURES.database, alt: '@evilrabbit' })}
+        ${AvatarFallback({ children: 'ER' })}
+        ${AvatarBadge({ class: 'bg-green-600 dark:bg-green-800' })}
       `,
     })}
     ${AvatarGroup({
+      class: 'grayscale',
       children: html`
-        ${Avatar({ children: () => AvatarFallback({ children: 'AL' }) })}
-        ${Avatar({ children: () => AvatarFallback({ children: 'GH' }) })}
-        ${Avatar({ children: () => AvatarFallback({ children: 'MH' }) })}
-        ${AvatarGroupCount({
-          children: html`<span aria-label="${say(lang, '3 more', '3 de plus')}">+3</span>`,
+        ${Avatar({
+          children: () => html`
+            ${AvatarImage({ src: PICTURES.frontend, alt: '@shadcn' })}
+            ${AvatarFallback({ children: 'CN' })}
+          `,
         })}
+        ${Avatar({
+          children: () => html`
+            ${AvatarImage({ src: PICTURES.realtime, alt: '@maxleiter' })}
+            ${AvatarFallback({ children: 'LR' })}
+          `,
+        })}
+        ${Avatar({
+          children: () => html`
+            ${AvatarImage({ src: PICTURES.database, alt: '@evilrabbit' })}
+            ${AvatarFallback({ children: 'ER' })}
+          `,
+        })}
+        ${AvatarGroupCount({ children: '+3' })}
       `,
     })}
   </div>`
 }
 
 function badges(lang: Lang): TemplateResult {
-  return html`<div class="flex flex-wrap items-center gap-2">
-    ${Badge({ children: say(lang, 'Active', 'Actif') })}
-    ${Badge({ variant: 'secondary', children: say(lang, 'Draft', 'Brouillon') })}
-    ${Badge({ variant: 'destructive', children: say(lang, 'Overdue', 'En retard') })}
-    ${Badge({ variant: 'outline', children: 'v2.4' })}
-    ${Badge({ variant: 'secondary', children: html`${CheckIcon()} ${say(lang, 'Verified', 'Vérifié')}` })}
+  return html`<div class="flex w-full flex-wrap justify-center gap-2">
+    ${Badge({ children: 'Badge' })}
+    ${Badge({ variant: 'secondary', children: say(lang, 'Secondary', 'Secondaire') })}
+    ${Badge({ variant: 'destructive', children: say(lang, 'Destructive', 'Destructif') })}
+    ${Badge({ variant: 'outline', children: say(lang, 'Outline', 'Contour') })}
   </div>`
 }
 
 function checkbox(lang: Lang): TemplateResult {
-  const invoices = ['1042', '1043', '1044']
-  const selected = signal<readonly string[]>(['1043'])
-  const invoice = (number: string): string => say(lang, `Invoice ${number}`, `Facture ${number}`)
-  return html`<div class="flex flex-col gap-4">
-    <div class="flex items-center gap-2">
-      ${Checkbox({ id: 'terms', name: 'terms', required: true })}
-      ${Label({ for: 'terms', children: say(lang, 'I accept the terms', 'J’accepte les conditions') })}
-    </div>
-    <div class="flex flex-col gap-2 rounded-md border p-3">
-      <div class="flex items-center gap-2">
-        ${Checkbox({
-          id: 'all-invoices',
-          checked: () => selected().length === invoices.length,
-          indeterminate: () => selected().length > 0 && selected().length < invoices.length,
-          onCheckedChange: (checked) => selected(checked ? invoices : []),
-        })}
-        ${Label({ for: 'all-invoices', children: say(lang, 'All invoices', 'Toutes les factures') })}
-      </div>
-      ${invoices.map(
-        (number) => html`<div class="flex items-center gap-2 pl-6">
-          ${Checkbox({
-            id: `invoice-${number}`,
-            checked: () => selected().includes(number),
-            onCheckedChange: (checked) =>
-              selected(checked ? [...selected(), number] : selected().filter((id) => id !== number)),
+  const accept = say(lang, 'Accept terms and conditions', 'Accepter les conditions générales')
+  const enable = say(lang, 'Enable notifications', 'Activer les notifications')
+  return FieldGroup({
+    class: 'max-w-sm',
+    children: html`
+      ${Field({
+        orientation: 'horizontal',
+        children: () => html`
+          ${Checkbox({ id: 'terms-checkbox', name: 'terms-checkbox' })}
+          ${Label({ for: 'terms-checkbox', children: accept })}
+        `,
+      })}
+      ${Field({
+        orientation: 'horizontal',
+        children: () => html`
+          ${Checkbox({ id: 'terms-checkbox-2', name: 'terms-checkbox-2', defaultChecked: true })}
+          ${FieldContent({
+            children: html`
+              ${FieldLabel({ for: 'terms-checkbox-2', children: accept })}
+              ${FieldDescription({
+                children: say(
+                  lang,
+                  'By clicking this checkbox, you agree to the terms.',
+                  'En cochant cette case, vous acceptez les conditions.',
+                ),
+              })}
+            `,
           })}
-          ${Label({ for: `invoice-${number}`, children: invoice(number) })}
-        </div>`,
-      )}
-    </div>
-  </div>`
+        `,
+      })}
+      ${Field({
+        orientation: 'horizontal',
+        disabled: true,
+        children: () => html`
+          ${Checkbox({ id: 'toggle-checkbox', name: 'toggle-checkbox', disabled: true })}
+          ${FieldLabel({ for: 'toggle-checkbox', children: enable })}
+        `,
+      })}
+      ${FieldLabel({
+        children: Field({
+          orientation: 'horizontal',
+          children: () => html`
+            ${Checkbox({ id: 'toggle-checkbox-2', name: 'toggle-checkbox-2' })}
+            ${FieldContent({
+              children: html`
+                ${FieldTitle({ children: enable })}
+                ${FieldDescription({
+                  children: say(
+                    lang,
+                    'You can enable or disable notifications at any time.',
+                    'Vous pouvez activer ou désactiver les notifications à tout moment.',
+                  ),
+                })}
+              `,
+            })}
+          `,
+        }),
+      })}
+    `,
+  })
 }
 
 function image(lang: Lang): TemplateResult {
@@ -191,146 +241,90 @@ function image(lang: Lang): TemplateResult {
 }
 
 function input(lang: Lang): TemplateResult {
-  const query = signal('')
-  return html`<div class="flex w-full max-w-sm flex-col gap-4">
-    <div class="grid gap-2">
-      ${Label({ for: 'email', children: say(lang, 'Email', 'E-mail') })}
-      ${Input({ id: 'email', name: 'email', type: 'email', autocomplete: 'email', placeholder: 'ada@example.ch' })}
-    </div>
-    <div class="grid gap-2">
-      ${Input({
-        type: 'search',
-        label: say(lang, 'Search members', 'Rechercher des membres'),
-        placeholder: say(lang, 'Search…', 'Rechercher…'),
-        value: query,
-        onInput: (value) => query(value),
+  const apiKey = fieldIds()
+  return Field({
+    ids: apiKey,
+    children: () => html`
+      ${FieldLabel({ children: say(lang, 'API Key', 'Clé d’API') })}
+      ${Input({ id: apiKey.control, type: 'password', placeholder: 'sk-...', describedBy: apiKey.describedBy })}
+      ${FieldDescription({
+        children: say(
+          lang,
+          'Your API key is encrypted and stored securely.',
+          'Votre clé d’API est chiffrée et stockée en sécurité.',
+        ),
       })}
-      <p class="text-muted-foreground text-sm">${() =>
-        query() === '' ? say(lang, 'Type to search.', 'Tapez pour rechercher.') : `${say(lang, 'Searching for', 'Recherche de')} « ${query()} »`}</p>
-    </div>
-  </div>`
+    `,
+  })
 }
 
-function kbd(lang: Lang): TemplateResult {
-  return html`<div class="flex flex-col gap-3 text-sm">
-    <p>${say(lang, 'Press', 'Appuyez sur')} ${Kbd({ children: '⌘' })} ${Kbd({ children: 'K' })} ${say(lang, 'to search.', 'pour rechercher.')}</p>
-    <p>${Kbd({ children: say(lang, 'Esc', 'Échap') })} ${say(lang, 'closes the dialog.', 'ferme la boîte de dialogue.')}</p>
+function kbd(_lang: Lang): TemplateResult {
+  return html`<div class="flex flex-col items-center gap-4">
+    ${KbdGroup({
+      children: html`${Kbd({ children: '⌘' })}${Kbd({ children: '⇧' })}${Kbd({ children: '⌥' })}${Kbd({ children: '⌃' })}`,
+    })}
+    ${KbdGroup({ children: html`${Kbd({ children: 'Ctrl' })}<span>+</span>${Kbd({ children: 'B' })}` })}
   </div>`
 }
 
 function label(lang: Lang): TemplateResult {
-  return html`<div class="flex w-full max-w-sm flex-col gap-4">
-    <div class="grid gap-2">
-      ${Label({ for: 'company', children: say(lang, 'Company', 'Entreprise') })}
-      ${Input({ id: 'company', name: 'company' })}
-    </div>
-    <div class="flex items-center gap-2">
-      ${Checkbox({ id: 'newsletter', name: 'newsletter' })}
-      ${Label({ for: 'newsletter', children: say(lang, 'Send me the newsletter', 'Envoyez-moi la lettre d’information') })}
-    </div>
+  return html`<div class="flex gap-2">
+    ${Checkbox({ id: 'terms' })}
+    ${Label({ for: 'terms', children: say(lang, 'Accept terms and conditions', 'Accepter les conditions générales') })}
   </div>`
 }
 
 function marker(lang: Lang): TemplateResult {
-  return html`<div class="flex w-full flex-col gap-4">
-    ${Marker({ label: say(lang, 'Yesterday', 'Hier') })}
-    ${Marker({ variant: 'muted', label: say(lang, 'Ada joined the conversation', 'Ada a rejoint la conversation') })}
-    ${Marker({ variant: 'destructive', label: say(lang, 'Context truncated', 'Contexte tronqué') })}
-    ${Marker({ icon: CheckIcon(), label: say(lang, 'Marked as resolved', 'Marqué comme résolu') })}
-    ${Marker({ label: say(lang, 'Edited', 'Modifié'), rules: false, align: 'start' })}
+  return html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
+    ${Marker({ icon: GitBranchIcon(), label: say(lang, 'Switched to a new branch', 'Passé sur une nouvelle branche') })}
+    ${Marker({ icon: Spinner({}), label: html`<span class="shimmer">${say(lang, 'Thinking...', 'Réflexion...')}</span>` })}
+    ${Marker({ variant: 'separator', label: say(lang, 'Conversation compacted', 'Conversation compactée') })}
+    ${Marker({ icon: SearchIcon(), label: say(lang, 'Explored 4 files', '4 fichiers explorés') })}
   </div>`
 }
 
 function nativeSelect(lang: Lang): TemplateResult {
-  const timezone = signal('Europe/Zurich')
-  return html`<div class="flex w-full max-w-sm flex-col gap-4">
-    <div class="grid gap-2">
-      ${Label({ for: 'country', children: say(lang, 'Country', 'Pays') })}
-      ${NativeSelect({
-        id: 'country',
-        name: 'country',
-        placeholder: say(lang, 'Choose a country', 'Choisissez un pays'),
-        options: [
-          { value: 'ch', label: say(lang, 'Switzerland', 'Suisse') },
-          { value: 'fr', label: 'France' },
-          { value: 'de', label: say(lang, 'Germany', 'Allemagne') },
-        ],
-      })}
-    </div>
-    <div class="grid gap-2">
-      ${Label({ for: 'timezone', children: say(lang, 'Time zone', 'Fuseau horaire') })}
-      ${NativeSelect({
-        id: 'timezone',
-        name: 'timezone',
-        value: timezone,
-        onValueChange: (value) => timezone(value),
-        options: [
-          { value: 'Europe/Zurich', label: 'Zurich', group: 'Europe' },
-          { value: 'Europe/Paris', label: 'Paris', group: 'Europe' },
-          { value: 'America/New_York', label: 'New York', group: say(lang, 'America', 'Amérique') },
-          { value: 'America/Los_Angeles', label: 'Los Angeles', group: say(lang, 'America', 'Amérique') },
-        ],
-      })}
-      <p class="text-muted-foreground text-sm">${() => `${say(lang, 'Value: ', 'Valeur : ')}${timezone()}`}</p>
-    </div>
-  </div>`
+  return NativeSelect({
+    wrapperClass: 'w-fit',
+    options: [
+      { value: '', label: say(lang, 'Select status', 'Choisir un statut') },
+      { value: 'todo', label: say(lang, 'Todo', 'À faire') },
+      { value: 'in-progress', label: say(lang, 'In Progress', 'En cours') },
+      { value: 'done', label: say(lang, 'Done', 'Terminé') },
+      { value: 'cancelled', label: say(lang, 'Cancelled', 'Annulé') },
+    ],
+  })
 }
 
 function progress(lang: Lang): TemplateResult {
-  const step = signal(1)
-  const stepLabel = (): string => say(lang, `Step ${step()} of 4`, `Étape ${step()} sur 4`)
-  return html`<div class="flex w-full max-w-sm flex-col gap-6">
-    <div class="grid gap-2">
-      <p class="text-sm font-medium">${say(lang, 'Profile completion', 'Profil complété')}</p>
-      ${Progress({ value: 40, label: say(lang, 'Profile completion', 'Profil complété') })}
-    </div>
-    <div class="grid gap-2">
-      <p class="text-sm font-medium">${stepLabel}</p>
-      ${Progress({ value: step, max: 4, label: stepLabel })}
-      <div class="flex gap-2">
-        ${Button({
-          variant: 'outline',
-          size: 'sm',
-          disabled: () => step() === 1,
-          onClick: () => step(Math.max(step() - 1, 1)),
-          children: say(lang, 'Back', 'Retour'),
-        })}
-        ${Button({
-          size: 'sm',
-          disabled: () => step() === 4,
-          onClick: () => step(Math.min(step() + 1, 4)),
-          children: say(lang, 'Next', 'Suivant'),
-        })}
-      </div>
-    </div>
-  </div>`
+  const value = signal(13)
+  setTimeout(() => value(66), 500)
+  return Progress({ value, label: say(lang, 'Progress', 'Progression'), class: 'w-[60%]' })
 }
 
 function scrollArea(lang: Lang): TemplateResult {
-  const tags = Array.from({ length: 30 }, (_, index) => `v1.2.0-beta.${30 - index}`)
+  const tags = Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`)
   return ScrollArea({
-    class: 'max-h-48 w-40 rounded-md border',
+    class: 'h-72 w-48 rounded-md border',
     children: html`<div class="p-4">
-      <h4 class="mb-3 text-sm leading-none font-medium">${say(lang, 'Tags', 'Étiquettes')}</h4>
-      ${tags.map((tag) => html`<div class="text-sm">${tag}</div>${Separator({ class: 'my-1' })}`)}
+      <h4 class="mb-4 text-sm leading-none font-medium">${say(lang, 'Tags', 'Étiquettes')}</h4>
+      ${tags.map((tag) => html`<div class="text-sm">${tag}</div>${Separator({ class: 'my-2' })}`)}
     </div>`,
   })
 }
 
 function separator(lang: Lang): TemplateResult {
-  return html`<div class="w-full max-w-sm">
-    <div class="flex flex-col gap-1">
-      <h4 class="text-sm leading-none font-medium">nebula</h4>
-      <p class="text-muted-foreground text-sm">${say(lang, 'Components you own, on aurora.', 'Des composants à vous, sur aurora.')}</p>
+  return html`<div class="flex max-w-sm flex-col gap-4 text-sm">
+    <div class="flex flex-col gap-1.5">
+      <div class="leading-none font-medium">nebula</div>
+      <div class="text-muted-foreground">${say(lang, 'The Foundation for your Design System', 'La base de votre design system')}</div>
     </div>
-    ${Separator({ class: 'my-6' })}
-    <div class="flex h-5 items-center gap-4 text-sm">
-      <span>Blog</span>
-      ${Separator({ orientation: 'vertical' })}
-      <span>${say(lang, 'Docs', 'Documentation')}</span>
-      ${Separator({ orientation: 'vertical' })}
-      <span>${say(lang, 'Source', 'Sources')}</span>
-    </div>
+    ${Separator({})}
+    <div>${say(
+      lang,
+      'A set of beautifully designed components that you can customize, extend, and build on.',
+      'Des composants soignés que vous pouvez adapter, étendre et prendre comme base.',
+    )}</div>
   </div>`
 }
 
@@ -340,96 +334,63 @@ function skeleton(lang: Lang): TemplateResult {
     aria-busy="true"
     aria-label="${say(lang, 'Loading the profile', 'Chargement du profil')}"
   >
-    ${Skeleton({ class: 'size-10 rounded-full' })}
-    <div class="flex flex-col gap-2">
-      ${Skeleton({ class: 'h-4 w-64' })}
-      ${Skeleton({ class: 'h-4 w-40' })}
+    ${Skeleton({ class: 'h-12 w-12 rounded-full' })}
+    <div class="space-y-2">
+      ${Skeleton({ class: 'h-4 w-[250px]' })}
+      ${Skeleton({ class: 'h-4 w-[200px]' })}
     </div>
   </div>`
 }
 
 function slider(lang: Lang): TemplateResult {
-  const budget = signal(500)
-  return html`<div class="flex w-full max-w-sm flex-col gap-3">
-    <div class="flex items-center justify-between">
-      ${Label({ for: 'budget', children: say(lang, 'Monthly budget', 'Budget mensuel') })}
-      <span class="text-muted-foreground text-sm">${() => `CHF ${budget()}`}</span>
-    </div>
-    ${Slider({
-      id: 'budget',
-      name: 'budget',
-      min: 0,
-      max: 2000,
-      step: 50,
-      value: budget,
-      onValueChange: (value) => budget(value),
-    })}
-  </div>`
+  return Slider({
+    defaultValue: 75,
+    max: 100,
+    step: 1,
+    label: say(lang, 'Volume', 'Volume'),
+    class: 'mx-auto w-full max-w-xs',
+  })
 }
 
 function spinner(lang: Lang): TemplateResult {
-  const saving = signal(false)
-  return html`<div class="flex flex-wrap items-center gap-6">
-    <span class="flex items-center gap-2 text-sm">
-      ${Spinner({ label: say(lang, 'Loading invoices', 'Chargement des factures') })}
-      ${say(lang, 'Loading invoices…', 'Chargement des factures…')}
-    </span>
-    ${Spinner({ class: 'size-8 text-muted-foreground', label: say(lang, 'Loading', 'Chargement') })}
-    ${Button({
-      disabled: saving,
-      onClick: () => {
-        saving(true)
-        setTimeout(() => saving(false), 1500)
-      },
-      children: () =>
-        saving()
-          ? html`${Spinner({ label: say(lang, 'Saving', 'Enregistrement') })} ${say(lang, 'Save', 'Enregistrer')}`
-          : say(lang, 'Save', 'Enregistrer'),
+  return html`<div class="flex w-full max-w-xs flex-col gap-4 [--radius:1rem]">
+    ${Item({
+      variant: 'muted',
+      children: html`
+        ${ItemMedia({ children: Spinner({}) })}
+        ${ItemContent({
+          children: ItemTitle({
+            class: 'line-clamp-1',
+            children: say(lang, 'Processing payment...', 'Paiement en cours...'),
+          }),
+        })}
+        ${ItemContent({
+          class: 'flex-none justify-end',
+          children: html`<span class="text-sm tabular-nums">${say(lang, '$100.00', '100,00 $')}</span>`,
+        })}
+      `,
     })}
   </div>`
 }
 
 function switches(lang: Lang): TemplateResult {
-  const airplane = signal(false)
-  return html`<div class="flex flex-col gap-4">
-    <div class="flex items-center gap-2">
-      ${Switch({ id: 'airplane-mode', checked: airplane, onCheckedChange: (on) => airplane(on) })}
-      ${Label({ for: 'airplane-mode', children: say(lang, 'Airplane mode', 'Mode avion') })}
-    </div>
-    <p class="text-muted-foreground text-sm">${() =>
-      airplane() ? say(lang, 'Airplane mode is on.', 'Le mode avion est activé.') : say(lang, 'Airplane mode is off.', 'Le mode avion est désactivé.')}</p>
+  return html`<div class="flex items-center space-x-2">
+    ${Switch({ id: 'airplane-mode' })}
+    ${Label({ for: 'airplane-mode', children: say(lang, 'Airplane Mode', 'Mode avion') })}
   </div>`
 }
 
 function textarea(lang: Lang): TemplateResult {
-  const note = signal('')
-  return html`<div class="flex w-full max-w-lg flex-col gap-2">
-    ${Label({ for: 'bio', children: say(lang, 'Bio', 'Présentation') })}
-    ${Textarea({
-      id: 'bio',
-      name: 'bio',
-      placeholder: say(lang, 'A few words about you', 'Quelques mots sur vous'),
-      value: note,
-      onInput: (value) => note(value),
-    })}
-    <p class="text-muted-foreground text-sm">${() => `${note().length} / 500`}</p>
-  </div>`
+  return Textarea({ placeholder: say(lang, 'Type your message here.', 'Tapez votre message ici.') })
 }
 
 function toggle(lang: Lang): TemplateResult {
-  const bold = signal(false)
-  const italic = signal(true)
-  const done = signal(false)
-  return html`<div class="flex flex-wrap items-center gap-2">
-    ${Toggle({ pressed: bold, onPressedChange: bold, label: say(lang, 'Bold', 'Gras'), children: html`<b>B</b>` })}
-    ${Toggle({ pressed: italic, onPressedChange: italic, label: say(lang, 'Italic', 'Italique'), children: html`<i>I</i>` })}
-    ${Toggle({
-      variant: 'outline',
-      pressed: done,
-      onPressedChange: done,
-      children: html`${CheckIcon()} ${say(lang, 'Done', 'Terminé')}`,
-    })}
-  </div>`
+  return Toggle({
+    label: say(lang, 'Toggle bookmark', 'Basculer le favori'),
+    size: 'sm',
+    variant: 'outline',
+    children: html`${BookmarkIcon({ class: 'group-data-[state=on]/toggle:fill-foreground' })} ${say(lang, 'Bookmark', 'Favori')}`,
+  })
 }
 
 function visuallyHidden(lang: Lang): TemplateResult {

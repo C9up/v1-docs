@@ -22,7 +22,7 @@ Tout texte qu'un composant écrit de lui-même peut être remplacé, et la plupa
 | `ResizableHandle` | `label` |
 | `Questionnaire` | `progressLabel`, `counterLabel(position, total)` |
 | `SettingsLayout` | `navLabel` |
-| `Toaster` | `closeButtonAriaLabel` |
+| `Toaster` (Toast) | `label` (`"Notifications"`), `closeLabel` (`"Close toast"`) |
 | `Sidebar` (repère sur ordinateur et titre de la feuille mobile) | `label` |
 | `Spinner` | `label` (`"Loading"`) |
 | `Bubble` | `expandLabel`, `collapseLabel` |
@@ -34,7 +34,7 @@ Les noms des mois et des jours n'en ont pas besoin : `Calendar` les formate avec
 
 ## De droite à gauche
 
-Il n'y a pas de `DirectionProvider`. La direction est déjà sur la page — `<html dir="rtl">`, un attribut `dir` sur un panneau, une feuille de style qui pose `direction` — et le style calculé répond à chacun d'eux. Un fournisseur serait une seconde source de vérité qui contredirait la première sans rien dire, donc nebula lit le style calculé partout où il doit savoir dans quel sens on avance. Les flèches gauche et droite de `Tabs`, `Toolbar` et `Accordion` le suivent, et les contrôles natifs — un `RadioGroup`, un `Slider` — sont reflétés par le navigateur lui-même. Pas encore : les flèches des sous-menus et de la barre de menus, `Calendar`, `InputOTP` et `Carousel` lisent <kbd>ArrowLeft</kbd> et <kbd>ArrowRight</kbd> physiquement.
+La direction est déjà sur la page — `<html dir="rtl">`, un attribut `dir` sur un panneau, une feuille de style qui pose `direction` — et le style calculé répond à chacun d'eux ; nebula le lit partout où il doit savoir dans quel sens on avance. [DirectionProvider](/fr/nebula/components/direction) le fixe depuis un arbre de composants en écrivant ce même attribut `dir`, au lieu de garder une seconde réponse dans un contexte. Les flèches gauche et droite de `Tabs`, `Toolbar` et `Accordion` le suivent, et les contrôles natifs — un `RadioGroup`, un `Slider` — sont reflétés par le navigateur lui-même. Pas encore : les flèches des sous-menus et de la barre de menus, `Calendar`, `InputOTP` et `Carousel` lisent <kbd>ArrowLeft</kbd> et <kbd>ArrowRight</kbd> physiquement.
 
 Le moteur de placement se reflète de la même façon. Les placements s'écrivent physiquement — `"right-start"` pour un sous-menu — parce que c'est ce qui se lit clairement à l'appel, et `resolvePosition` les retourne quand l'ancre calcule `direction: rtl`. `autoPosition` le relit sur l'ancre à chaque mise à jour, donc aucun composant ne passe de drapeau et un changement de langue en cours de session déplace les surfaces ouvertes avec lui.
 

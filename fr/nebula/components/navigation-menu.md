@@ -2,7 +2,7 @@
 
 La navigation principale d'un site : une rangée de liens, dont certains ouvrent un panneau d'autres liens. C'est un `<nav>` de liens, jamais un `menu` — un menu est une liste de commandes, et annoncer une navigation comme un menu d'application propose aux utilisateurs de lecteur d'écran les mauvais raccourcis.
 
-Il y a un seul panneau pour toute la barre, comme dans [Menubar](/fr/nebula/components/menubar) : un seul est ouvert à la fois, et passer d'un déclencheur à l'autre change son ancre et son contenu. Ce sont les délais qui le rendent utilisable au pointeur. L'ouverture attend 150 ms, pour que traverser la barre ne fasse pas clignoter chaque panneau au passage ; la fermeture attend 250 ms, pour qu'aller en diagonale d'un déclencheur vers son panneau ne le congédie pas à mi-chemin. Un simple lien de la barre ferme au survol un panneau ouvert, parce que le pointeur a quitté cette branche.
+Il y a un seul panneau pour toute la barre, comme dans [Menubar](/fr/nebula/components/menubar) : un seul est ouvert à la fois, et passer d'un déclencheur à l'autre change son ancre et son contenu. Ce sont les délais qui le rendent utilisable au pointeur. L'ouverture attend 200 ms, pour que traverser la barre ne fasse pas clignoter chaque panneau au passage ; dès qu'un panneau est ouvert, et pendant 300 ms après sa fermeture, le suivant s'ouvre tout de suite. La fermeture attend 150 ms, pour qu'aller en diagonale d'un déclencheur vers son panneau ne le congédie pas à mi-chemin. Le panneau s'ouvre sous le début de la barre, quel que soit le déclencheur qui l'a ouvert, comme le viewport de Radix. Un simple lien de la barre ferme au survol un panneau ouvert, parce que le pointeur a quitté cette branche.
 
 ```sh
 ream nebula:add navigation-menu
@@ -17,20 +17,47 @@ Organisme · `organisms/NavigationMenu.ts` · aucune dépendance
 ```ts
 import { html } from '@c9up/aurora'
 import {
-  NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink,
-  NavigationMenuList, NavigationMenuTrigger,
+  NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList,
+  NavigationMenuTrigger, navigationMenuTriggerStyle,
 } from '@c9up/nebula'
+
+const components = [
+  { href: '#alert-dialog', title: 'Alert Dialog', text: 'Une boîte de dialogue modale qui interrompt l’utilisateur avec un contenu important et attend une réponse.' },
+  { href: '#hover-card', title: 'Hover Card', text: 'Pour prévisualiser le contenu derrière un lien.' },
+  { href: '#progress', title: 'Progress', text: 'Affiche l’avancement d’une tâche, le plus souvent sous forme de barre de progression.' },
+  { href: '#scroll-area', title: 'Scroll-area', text: 'Sépare le contenu, visuellement ou sémantiquement.' },
+  { href: '#tabs', title: 'Tabs', text: 'Des sections superposées, les panneaux d’onglets, affichées une à la fois.' },
+  { href: '#tooltip', title: 'Tooltip', text: 'Une bulle qui renseigne sur un élément quand il reçoit le focus du clavier ou que la souris le survole.' },
+]
+
+const listItem = (href: string, title: string, text: string) =>
+  html`<li>${NavigationMenuLink({
+    href,
+    children: html`<div class="flex flex-col gap-1 text-sm">
+      <div class="leading-none font-medium">${title}</div>
+      <div class="line-clamp-2 text-muted-foreground">${text}</div>
+    </div>`,
+  })}</li>`
 
 NavigationMenu({
   children: () => NavigationMenuList({ children: html`
     ${NavigationMenuItem({ children: () => html`
-      ${NavigationMenuTrigger({ children: 'Produits' })}
-      ${NavigationMenuContent({ children: () => html`
-        ${NavigationMenuLink({ href: '/analytics', children: 'Statistiques' })}
-        ${NavigationMenuLink({ href: '/reports', children: 'Rapports' })}
-      ` })}
+      ${NavigationMenuTrigger({ children: 'Pour commencer' })}
+      ${NavigationMenuContent({ children: () => html`<ul class="w-96">
+        ${listItem('#introduction', 'Introduction', 'Des composants réutilisables construits avec Tailwind CSS.')}
+        ${listItem('#installation', 'Installation', 'Installer les dépendances et structurer votre application.')}
+        ${listItem('#typography', 'Typographie', 'Les styles des titres, paragraphes, listes…')}
+      </ul>` })}
     ` })}
-    ${NavigationMenuItem({ children: () => NavigationMenuLink({ href: '/pricing', children: 'Tarifs' }) })}
+    ${NavigationMenuItem({ class: 'hidden md:flex', children: () => html`
+      ${NavigationMenuTrigger({ children: 'Composants' })}
+      ${NavigationMenuContent({ children: () => html`<ul class="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+        ${components.map((component) => listItem(component.href, component.title, component.text))}
+      </ul>` })}
+    ` })}
+    ${NavigationMenuItem({
+      children: () => NavigationMenuLink({ href: '#docs', class: navigationMenuTriggerStyle(), children: 'Docs' }),
+    })}
   ` }),
 })
 ```
@@ -73,12 +100,12 @@ Un lien actif porte `aria-current="page"` et `data-active="true"`, que ses class
 
 ### Un lien qui ressemble à un déclencheur
 
-Un simple lien placé dans la barre entre des déclencheurs doit en avoir l'allure. `triggerClasses` est la liste de classes du déclencheur :
+Un simple lien placé dans la barre entre des déclencheurs doit en avoir l'allure. `navigationMenuTriggerStyle()` renvoie les classes du déclencheur, comme celui de shadcn :
 
 ```ts
-import { NavigationMenuItem, NavigationMenuLink, triggerClasses } from '@c9up/nebula'
+import { NavigationMenuItem, NavigationMenuLink, navigationMenuTriggerStyle } from '@c9up/nebula'
 
-NavigationMenuItem({ children: () => NavigationMenuLink({ href: '/docs', class: triggerClasses, children: 'Documentation' }) })
+NavigationMenuItem({ children: () => NavigationMenuLink({ href: '/docs', class: navigationMenuTriggerStyle(), children: 'Documentation' }) })
 ```
 
 ### Viewport et indicateur
@@ -155,9 +182,9 @@ Une petite flèche, affichée tant qu'un panneau est ouvert.
 |---|---|---|---|
 | `class` | `Reactive<string>` | — | Fusionnée dans ses classes. |
 
-### triggerClasses
+### navigationMenuTriggerStyle
 
-`triggerClasses: string` — la liste de classes que porte un `NavigationMenuTrigger`, pour un lien qui doit en avoir l'air.
+`navigationMenuTriggerStyle(): string` — les classes que porte un `NavigationMenuTrigger`, pour un lien qui doit en avoir l'air. La même liste est exportée sous la constante `triggerClasses`.
 
 ## Accessibilité
 

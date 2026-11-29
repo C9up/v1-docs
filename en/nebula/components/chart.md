@@ -19,24 +19,74 @@ Organism · `organisms/Chart.ts` · no dependencies
 <Demo name="chart" />
 
 ```ts
-import { Chart } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Chart, type ChartDatum } from '@c9up/nebula'
 
-Chart({
-  label: 'Visitors per month',
-  categoryKey: 'month',
-  data: [
-    { month: 'Jan', desktop: 186, mobile: 80 },
-    { month: 'Feb', desktop: 305, mobile: 200 },
-    { month: 'Mar', desktop: 237, mobile: 120 },
-  ],
-  series: [
-    { key: 'desktop', label: 'Desktop' },
-    { key: 'mobile', label: 'Mobile' },
-  ],
+// Visitors per day in April 2024: [desktop, mobile].
+const visitors: [number, number][] = [[222, 150], [97, 180], [167, 120], /* … */ [454, 380]]
+
+const data: ChartDatum[] = visitors.map(([desktop, mobile], index) => ({
+  date: new Date(2024, 3, index + 1),
+  desktop,
+  mobile,
+}))
+const series = {
+  desktop: { key: 'desktop', label: 'Desktop', color: 'var(--chart-2)' },
+  mobile: { key: 'mobile', label: 'Mobile', color: 'var(--chart-1)' },
+}
+const total = {
+  desktop: visitors.reduce((sum, [desktop]) => sum + desktop, 0),
+  mobile: visitors.reduce((sum, [, mobile]) => sum + mobile, 0),
+}
+const day = new Intl.DateTimeFormat('en-GB', { month: 'short', day: 'numeric' })
+const activeChart = signal<'desktop' | 'mobile'>('desktop')
+
+const tab = (key: 'desktop' | 'mobile') => html`<button
+  type="button"
+  data-active="${() => (activeChart() === key ? 'true' : 'false')}"
+  class="relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l data-[active=true]:bg-muted/50 sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+  @click="${() => activeChart(key)}"
+>
+  <span class="text-xs text-muted-foreground">${series[key].label}</span>
+  <span class="text-lg leading-none font-bold sm:text-3xl">${total[key].toLocaleString('en-GB')}</span>
+</button>`
+
+Card({
+  class: 'py-0 pb-4',
+  children: html`
+    ${CardHeader({
+      class: 'flex flex-col items-stretch border-b p-0! sm:flex-row',
+      children: html`
+        <div class="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:py-0!">
+          ${CardTitle({ children: 'Bar Chart - Interactive' })}
+          ${CardDescription({ children: 'Showing total visitors for the last 3 months' })}
+        </div>
+        <div class="flex">${tab('desktop')}${tab('mobile')}</div>
+      `,
+    })}
+    ${CardContent({
+      class: 'px-2 sm:p-6',
+      // Rebuilt when the tab changes: a chart reads its series once.
+      children: html`${() =>
+        Chart({
+          type: 'bar',
+          label: 'Visitors per day',
+          categoryKey: 'date',
+          data,
+          series: [series[activeChart()]],
+          height: 250,
+          valueAxis: false,
+          legend: false,
+          locale: 'en-GB',
+          formatCategory: (category) => (category instanceof Date ? day.format(category) : String(category)),
+          class: 'aspect-auto h-[250px] w-full',
+        })}`,
+    })}
+  `,
 })
 ```
 
-Each datum is one category: `categoryKey` names the property holding its label — a string, a number or a `Date` — and each series names the property holding its value. A value that is missing, `null` or not a finite number is a gap: the line breaks, the area stops, no bar is drawn, and the table writes `—`. Drawing it as `0` would invent a number. A value with a gap on both sides is drawn as a dot. The legend under the chart lists the series with their colours.
+Each datum is one category: `categoryKey` names the property holding its label — a string, a number or a `Date` — and each series names the property holding its value. A value that is missing, `null` or not a finite number is a gap: the line breaks, the area stops, no bar is drawn, and the table writes `—`. Drawing it as `0` would invent a number. A value with a gap on both sides is drawn as a dot. The legend under the chart lists the series with their colours; `legend: false` leaves it out, and `valueAxis: false` leaves out the value ticks, so the plot takes the whole width and only the gridlines remain.
 
 Category labels are thinned to the room they have: every second, fifth or tenth one is written, whichever keeps the widest from touching its neighbour. The server thins for a nominal 600 px; the browser thins again for the plot's real width, and again whenever it changes.
 
@@ -133,6 +183,8 @@ html`${() => Chart({ label: 'Visitors per month', categoryKey: 'month', data: li
 | `type` | `'line' \| 'area' \| 'bar'` | `'line'` | How the series are drawn. |
 | `height` | `number` | `240` | The chart's height in pixels, category labels included. |
 | `grid` | `boolean` | `true` | Draws a gridline at each value tick. |
+| `valueAxis` | `boolean` | `true` | Writes the value ticks in a gutter left of the plot. |
+| `legend` | `boolean` | `true` | Lists the series under the plot. |
 | `domain` | `readonly [ChartBound, ChartBound]` | `['auto', 'auto']` | The value axis' ends; each a number, kept exactly, or `'auto'`. |
 | `zero` | `boolean` | `true` | Stretches an `'auto'` end to include zero. Always on for bars. |
 | `reversed` | `boolean` | `false` | Draws the smallest value at the top. |
@@ -175,4 +227,4 @@ The chart is a `<figure>`. Its drawings are `aria-hidden`; the plot around them 
 | <kbd>Home</kbd> <kbd>End</kbd> | First, last category. |
 | <kbd>Esc</kbd> | Stops pointing. |
 
-The category pointed at — by the keyboard or the pointer — gets a dashed guide, a dot on each value and a tooltip; the same text (`Mar — Desktop: 237, Mobile: 120`) goes to a polite live region, and the tooltip itself is `aria-hidden` so it is not read twice. Leaving the plot or blurring it clears the pointing.
+The category pointed at — by the keyboard or the pointer — gets a guide line and a dot on each value — in a bar chart, its whole slot filled in muted under the bars — and a tooltip; the same text (`Mar — Desktop: 237, Mobile: 120`) goes to a polite live region, and the tooltip itself is `aria-hidden` so it is not read twice. Leaving the plot or blurring it clears the pointing.

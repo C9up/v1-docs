@@ -16,12 +16,21 @@ Organisme · `organisms/HoverCard.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@c9up/nebula'
+import { Button, HoverCard, HoverCardContent, HoverCardTrigger } from '@c9up/nebula'
 
 HoverCard({
+  openDelay: 10,
+  closeDelay: 100,
   children: () => html`
-    ${HoverCardTrigger({ href: '/people/ada', children: '@ada' })}
-    ${HoverCardContent({ children: 'Ada Lovelace — a écrit le premier programme publié.' })}
+    ${HoverCardTrigger({ children: Button({ variant: 'link', children: 'Survolez ici' }) })}
+    ${HoverCardContent({
+      class: 'flex w-64 flex-col gap-0.5',
+      children: html`
+        <div class="font-semibold">@nextjs</div>
+        <div>Le framework React – créé et maintenu par @vercel.</div>
+        <div class="mt-1 text-xs text-muted-foreground">Inscrit en décembre 2021</div>
+      `,
+    })}
   `,
 })
 ```
@@ -132,7 +141,7 @@ La carte, large de 256 px. Enregistre ce qu'il faut rendre et ne rend rien sur p
 | `children` | `Slot` | — | Le contenu de la carte. Lu une fois, à la mise en place. |
 | `side` | `Side` | `'bottom'` | `'top' \| 'right' \| 'bottom' \| 'left'`. Bascule quand la place manque. |
 | `align` | `Align` | `'center'` | `'start' \| 'center' \| 'end'` le long de ce côté. |
-| `sideOffset` | `number` | `8` | L'écart entre le déclencheur et la carte, en px. |
+| `sideOffset` | `number` | `4` | L'écart entre le déclencheur et la carte, en px. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la carte. Lue à chaque ouverture. |
 
 ## Accessibilité

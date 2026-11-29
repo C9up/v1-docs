@@ -18,12 +18,13 @@ Atome · `atoms/NativeSelect.ts` · aucune dépendance
 import { NativeSelect } from '@c9up/nebula'
 
 NativeSelect({
-  name: 'country',
-  placeholder: 'Choisir un pays',
+  wrapperClass: 'w-fit',
   options: [
-    { value: 'ch', label: 'Suisse' },
-    { value: 'fr', label: 'France' },
-    { value: 'de', label: 'Allemagne' },
+    { value: '', label: 'Choisir un statut' },
+    { value: 'todo', label: 'À faire' },
+    { value: 'in-progress', label: 'En cours' },
+    { value: 'done', label: 'Terminé' },
+    { value: 'cancelled', label: 'Annulé' },
   ],
 })
 ```

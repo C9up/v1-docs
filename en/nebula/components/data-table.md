@@ -10,33 +10,102 @@ Everything happens on an in-memory array: sorting compares values, the filter sc
 ream nebula:add data-table
 ```
 
-Organism · `organisms/DataTable.ts` · [Checkbox](/en/nebula/components/checkbox), [Input](/en/nebula/components/input), [Pagination](/en/nebula/components/pagination), [Table](/en/nebula/components/table)
+Organism · `organisms/DataTable.ts` · [Button](/en/nebula/components/button), [Checkbox](/en/nebula/components/checkbox), [DropdownMenu](/en/nebula/components/dropdown-menu), [Input](/en/nebula/components/input), [Pagination](/en/nebula/components/pagination), [Table](/en/nebula/components/table)
 
 ## Usage
 
 <Demo name="data-table" />
 
 ```ts
-import { DataTable } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import {
+  buttonVariants, type Column, DataTable, DropdownMenu, DropdownMenuContent, DropdownMenuGroup,
+  DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, MoreHorizontalIcon,
+} from '@c9up/nebula'
 
-interface Member {
+interface Payment {
+  id: string
+  amount: number
+  status: 'pending' | 'processing' | 'success' | 'failed'
   email: string
-  name: string
-  role: string
-  joined: Date
 }
 
-DataTable<Member>({
-  columns: [
-    { key: 'name', header: 'Name' },
-    { key: 'email', header: 'Email' },
-  ],
-  rows: members,
-  rowKey: (member) => member.email,
+const payments: Payment[] = [
+  { id: 'm5gr84i9', amount: 316, status: 'success', email: 'ken99@example.com' },
+  { id: '3u1reuv4', amount: 242, status: 'success', email: 'Abe45@example.com' },
+  { id: 'derv1ws0', amount: 837, status: 'processing', email: 'Monserrat44@example.com' },
+  { id: '5kma53ae', amount: 874, status: 'success', email: 'Silas22@example.com' },
+  { id: 'bhqecj4p', amount: 721, status: 'failed', email: 'carmella@example.com' },
+]
+
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+
+const actions = (payment: Payment) =>
+  DropdownMenu({
+    children: () => html`${DropdownMenuTrigger({
+      class: buttonVariants({ variant: 'ghost', size: 'icon-xs' }),
+      children: html`<span class="sr-only">Open menu</span>${MoreHorizontalIcon()}`,
+    })}${DropdownMenuContent({
+      align: 'end',
+      class: 'w-40',
+      children: () => html`
+        ${DropdownMenuGroup({
+          children: html`
+            ${DropdownMenuLabel({ children: 'Actions' })}
+            ${DropdownMenuItem({ onSelect: () => navigator.clipboard.writeText(payment.id), children: 'Copy payment ID' })}
+          `,
+        })}
+        ${DropdownMenuGroup({
+          children: html`
+            ${DropdownMenuItem({ children: 'View customer' })}
+            ${DropdownMenuItem({ children: 'View payment details' })}
+          `,
+        })}
+      `,
+    })}`,
+  })
+
+const columns: Column<Payment>[] = [
+  {
+    key: 'status',
+    header: 'Status',
+    sortable: false,
+    hideable: true,
+    cell: (payment) => html`<div class="capitalize">${payment.status}</div>`,
+  },
+  {
+    key: 'email',
+    header: 'Email',
+    hideable: true,
+    cell: (payment) => html`<div class="lowercase">${payment.email}</div>`,
+  },
+  {
+    key: 'amount',
+    header: html`<div class="text-right">Amount</div>`,
+    sortable: false,
+    hideable: true,
+    cell: (payment) => html`<div class="text-right font-medium">${money.format(payment.amount)}</div>`,
+  },
+  { key: 'actions', header: '', sortable: false, cell: actions },
+]
+
+DataTable<Payment>({
+  class: 'w-full',
+  columns,
+  rows: payments,
+  rowKey: (payment) => payment.id,
+  selectable: true,
+  selectAllLabel: 'Select all',
+  selectRowLabel: () => 'Select row',
+  pageSize: 10,
+  pagination: 'simple',
+  selectionSummary: (selected, total) => `${selected} of ${total} row(s) selected.`,
+  filterPlaceholder: 'Filter emails...',
+  filterMatch: (payment, query) => payment.email.toLowerCase().includes(query),
 })
 ```
 
-A column without `cell` shows the row's property named by its `key`. Every column sorts unless it says otherwise: a click on its header sorts ascending, a second descending, and a click on another column starts that one ascending.
+A column without `cell` shows the row's property named by its `key`. Every column sorts unless it says otherwise: its header is a ghost button, and a click on it sorts ascending, a second descending, and a click on another column starts that one ascending.
 
 ## Examples
 
@@ -174,6 +243,9 @@ A key left out of `paginationLabels` keeps its English default.
 | `selectRowLabel` | `(row: Row) => string` | `` `Select row ${key}` `` | A row checkbox's accessible name. |
 | `paginationLabels` | `Partial<PaginationLabels>` | the [Pagination](/en/nebula/components/pagination#paginationlabels) defaults | The pager's words. |
 | `onSelectionChange` | `(keys: readonly string[]) => void` | — | The selected keys, after every change. |
+| `selectionSummary` | `(selected: number, total: number) => Child` | — | With `selectable`, a line under the table counting the selected rows among those the filter keeps. |
+| `pagination` | `'numbered' \| 'simple'` | `'numbered'` | The page links, or a Previous and a Next button. |
+| `columnsLabel` | `string` | `'Columns'` | The button of the columns menu, shown once a column is `hideable`. |
 | `emptyMessage` | `Child` | `'No results.'` | Shown across the table when no row is left. |
 | `class` | `string` | — | Merged into the root's classes. |
 
@@ -186,17 +258,20 @@ A key left out of `paginationLabels` keeps its English default.
 | `cell` | `(row: Row) => Child` | the property named by `key` | Renders the cell. Strings, numbers and booleans show as they are, `null` and `undefined` as an empty cell, anything else through `String()`. |
 | `sortable` | `boolean` | sortable unless `false` | `false` takes the column out of sorting. |
 | `sortValue` | `(row: Row) => string \| number` | the property named by `key` | What to compare when sorting. |
+| `hideable` | `boolean` | `false` | Lists the column in the columns menu, where it can be hidden. |
+| `menuLabel` | `string` | `key` | The column's name in the columns menu. |
 | `class` | `string` | — | Classes for the column's header and cells. |
 
 ## Accessibility
 
-A sortable header carries `aria-sort` — `none`, `ascending` or `descending`: the chevron says which column is sorted to anyone who can see it, the attribute says it to everyone else. A column with `sortable: false` has none. The checkboxes are named by `selectAllLabel` and `selectRowLabel`, a selected row is marked `data-state="selected"`, and the filter is an `<input type="search">` named by `filterLabel`.
+A sortable header holds a button that sorts, and carries `aria-sort` — `none`, `ascending` or `descending`: the chevron says which column is sorted to anyone who can see it, the attribute says it to everyone else. A column with `sortable: false` has none. The checkboxes are named by `selectAllLabel` and `selectRowLabel`, a selected row is marked `data-state="selected"`, and the filter is an `<input type="search">` named by `filterLabel`.
 
 | Key | Action |
 |---|---|
-| <kbd>Tab</kbd> | Reaches the filter box and the checkboxes. |
+| <kbd>Tab</kbd> | Reaches the filter box, the columns menu, the sort buttons, the checkboxes and the Previous / Next buttons. |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Sorts by the focused header. |
 | <kbd>Space</kbd> | Toggles the focused checkbox. |
 
-Sorting and the pager answer the pointer: the header cells are not focusable, and the pager's links carry no `href`, which leaves them out of the tab order. A table that must be fully operable from the keyboard is composed from [Table](/en/nebula/components/table) and [Pagination](/en/nebula/components/pagination), with a button in each sortable header and an `href` on each page link.
+The numbered pager's links carry no `href`, which leaves them out of the tab order; `pagination: 'simple'` pages with two buttons the keyboard reaches. A server-paged table is composed from [Table](/en/nebula/components/table) and [Pagination](/en/nebula/components/pagination), with an `href` on each page link.
 
 The filter placeholder and name, the checkbox names, the empty message and the pager's words are built-in English; the props above replace them — see [languages](/en/nebula/languages).

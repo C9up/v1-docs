@@ -19,11 +19,13 @@ import { html } from '@c9up/aurora'
 import { RadioGroup, RadioGroupItem } from '@c9up/nebula'
 
 RadioGroup({
-  name: 'plan',
-  defaultValue: 'free',
+  name: 'density',
+  defaultValue: 'comfortable',
+  class: 'w-fit',
   children: () => html`
-    ${RadioGroupItem({ value: 'free', children: 'Gratuit' })}
-    ${RadioGroupItem({ value: 'pro', children: 'Pro' })}
+    ${RadioGroupItem({ value: 'default', children: 'Par défaut' })}
+    ${RadioGroupItem({ value: 'comfortable', children: 'Confortable' })}
+    ${RadioGroupItem({ value: 'compact', children: 'Compact' })}
   `,
 })
 ```

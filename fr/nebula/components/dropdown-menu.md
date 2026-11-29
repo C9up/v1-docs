@@ -18,15 +18,52 @@ Organisme · `organisms/DropdownMenu.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@c9up/nebula'
+import {
+  buttonVariants, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@c9up/nebula'
+
+const item = (label: string, shortcut?: string) =>
+  DropdownMenuItem({ children: html`${label}${shortcut === undefined ? null : DropdownMenuShortcut({ children: shortcut })}` })
 
 DropdownMenu({
   children: () => html`
-    ${DropdownMenuTrigger({ children: 'Ouvrir' })}
-    ${DropdownMenuContent({ children: () => html`
-      ${DropdownMenuItem({ children: 'Profil', onSelect: () => openProfile() })}
-      ${DropdownMenuItem({ children: 'Se déconnecter', onSelect: () => logOut() })}
-    ` })}
+    ${DropdownMenuTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Ouvrir' })}
+    ${DropdownMenuContent({
+      class: 'w-40',
+      align: 'start',
+      children: () => html`
+        ${DropdownMenuGroup({ children: html`
+          ${DropdownMenuLabel({ children: 'Mon compte' })}
+          ${item('Profil', '⇧⌘P')}
+          ${item('Facturation', '⌘B')}
+          ${item('Réglages', '⌘S')}
+        ` })}
+        ${DropdownMenuSeparator({})}
+        ${DropdownMenuGroup({ children: html`
+          ${item('Équipe')}
+          ${DropdownMenuSub({ children: () => html`
+            ${DropdownMenuSubTrigger({ children: 'Inviter des membres' })}
+            ${DropdownMenuSubContent({ children: () => html`
+              ${item('E-mail')}
+              ${item('Message')}
+              ${DropdownMenuSeparator({})}
+              ${item('Plus…')}
+            ` })}
+          ` })}
+          ${item('Nouvelle équipe', '⌘+T')}
+        ` })}
+        ${DropdownMenuSeparator({})}
+        ${DropdownMenuGroup({ children: html`
+          ${item('GitHub')}
+          ${item('Assistance')}
+          ${DropdownMenuItem({ disabled: true, children: 'API' })}
+        ` })}
+        ${DropdownMenuSeparator({})}
+        ${DropdownMenuGroup({ children: item('Se déconnecter', '⇧⌘Q') })}
+      `,
+    })}
   `,
 })
 ```

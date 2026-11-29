@@ -18,19 +18,34 @@ Organisme · `organisms/Dialog.ts` · [Button](/fr/nebula/components/button)
 import { html } from '@c9up/aurora'
 import {
   Button, buttonVariants,
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Field, FieldGroup, Input, Label,
 } from '@c9up/nebula'
 
 Dialog({
   children: () => html`
-    ${DialogTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Modifier le profil' })}
+    ${DialogTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Ouvrir la boîte de dialogue' })}
     ${DialogContent({
+      class: 'sm:max-w-sm',
       children: () => html`
         ${DialogHeader({ children: html`
           ${DialogTitle({ children: 'Modifier le profil' })}
-          ${DialogDescription({ children: 'Changez votre nom et votre e-mail.' })}
+          ${DialogDescription({ children: 'Modifiez votre profil ici. Cliquez sur Enregistrer quand vous avez terminé.' })}
         ` })}
-        ${DialogFooter({ children: Button({ children: 'Enregistrer', onClick: () => save() }) })}
+        ${FieldGroup({ children: html`
+          ${Field({ children: () => html`
+            ${Label({ for: 'name-1', children: 'Nom' })}
+            ${Input({ id: 'name-1', name: 'name', value: 'Pedro Duarte' })}
+          ` })}
+          ${Field({ children: () => html`
+            ${Label({ for: 'username-1', children: 'Nom d’utilisateur' })}
+            ${Input({ id: 'username-1', name: 'username', value: '@peduarte' })}
+          ` })}
+        ` })}
+        ${DialogFooter({ children: html`
+          ${DialogClose({ class: buttonVariants({ variant: 'outline' }), children: 'Annuler' })}
+          ${Button({ type: 'submit', children: 'Enregistrer' })}
+        ` })}
       `,
     })}
   `,

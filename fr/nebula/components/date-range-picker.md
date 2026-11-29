@@ -89,12 +89,12 @@ DateRangePicker({
 
 ## Accessibilité
 
-Comme pour [DatePicker](/fr/nebula/components/date-picker#accessibilite) : le déclencheur est un `<button>` avec `aria-haspopup="dialog"`, `aria-expanded` et `aria-controls` ; la fenêtre est un `role="dialog"` nommé par `labels.dialog` ; elle s'ouvre sur le début choisi — ou aujourd'hui — plutôt que sur la flèche de mois, garde le focus tant qu'elle est ouverte et le rend au déclencheur quand une période complète ou <kbd>Échap</kbd> la ferme — un clic à l'extérieur laisse le focus là où ce clic le met.
+Comme pour [DatePicker](/fr/nebula/components/date-picker#accessibilite) : le déclencheur est un `<button>` avec `aria-haspopup="dialog"`, `aria-expanded` et `aria-controls` ; la fenêtre est un `role="dialog"` nommé par `labels.dialog` ; elle s'ouvre sur le début choisi — ou aujourd'hui — plutôt que sur la flèche de mois, n'est pas modale — le focus qui en sort la ferme — et rend le focus au déclencheur quand une période complète ou <kbd>Échap</kbd> la ferme — un clic à l'extérieur laisse le focus là où ce clic le met.
 
 | Touche | Action |
 |---|---|
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> sur le déclencheur | Ouvre ou ferme la fenêtre. |
-| <kbd>Tab</kbd> / <kbd>Maj</kbd>+<kbd>Tab</kbd> | Passe des flèches de mois à la grille, en bouclant dans la fenêtre. |
+| <kbd>Tab</kbd> / <kbd>Maj</kbd>+<kbd>Tab</kbd> | Passe des flèches de mois à la grille ; au-delà, le focus quitte la fenêtre, qui se ferme. |
 | <kbd>Échap</kbd> | Ferme la fenêtre, en gardant une période à moitié choisie. |
 | Flèches, <kbd>Page préc.</kbd>/<kbd>Page suiv.</kbd>, <kbd>Début</kbd>/<kbd>Fin</kbd> | Comme dans le [Calendar](/fr/nebula/components/calendar#accessibilite). |
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> sur un jour | Fixe une borne ; la seconde ferme la fenêtre. |

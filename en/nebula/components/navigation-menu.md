@@ -2,7 +2,7 @@
 
 A site's top-level navigation: a row of links, some of which open a panel of further links. It is a `<nav>` of links, never a `menu` — a menu is a list of commands, and announcing navigation as an application menu offers screen-reader users the wrong shortcuts.
 
-There is one panel for the whole bar, as in [Menubar](/en/nebula/components/menubar): only one is ever open, and moving between triggers changes its anchor and contents. The delays are what make it usable with a pointer. Opening waits 150 ms, so crossing the bar does not flash every panel on the way; closing waits 250 ms, so travelling diagonally from a trigger into its panel does not dismiss it halfway. A plain link in the bar closes an open panel on hover, because the pointer has left that branch.
+There is one panel for the whole bar, as in [Menubar](/en/nebula/components/menubar): only one is ever open, and moving between triggers changes its anchor and contents. The delays are what make it usable with a pointer. Opening waits 200 ms, so crossing the bar does not flash every panel on the way; once a panel is open, and for 300 ms after one closes, the next opens at once. Closing waits 150 ms, so travelling diagonally from a trigger into its panel does not dismiss it halfway. The panel opens under the start of the bar, whichever trigger opened it, as Radix's viewport does. A plain link in the bar closes an open panel on hover, because the pointer has left that branch.
 
 ```sh
 ream nebula:add navigation-menu
@@ -17,20 +17,47 @@ Organism · `organisms/NavigationMenu.ts` · no dependencies
 ```ts
 import { html } from '@c9up/aurora'
 import {
-  NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink,
-  NavigationMenuList, NavigationMenuTrigger,
+  NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList,
+  NavigationMenuTrigger, navigationMenuTriggerStyle,
 } from '@c9up/nebula'
+
+const components = [
+  { href: '#alert-dialog', title: 'Alert Dialog', text: 'A modal dialog that interrupts the user with important content and expects a response.' },
+  { href: '#hover-card', title: 'Hover Card', text: 'For sighted users to preview content available behind a link.' },
+  { href: '#progress', title: 'Progress', text: 'Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.' },
+  { href: '#scroll-area', title: 'Scroll-area', text: 'Visually or semantically separates content.' },
+  { href: '#tabs', title: 'Tabs', text: 'A set of layered sections of content—known as tab panels—that are displayed one at a time.' },
+  { href: '#tooltip', title: 'Tooltip', text: 'A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.' },
+]
+
+const listItem = (href: string, title: string, text: string) =>
+  html`<li>${NavigationMenuLink({
+    href,
+    children: html`<div class="flex flex-col gap-1 text-sm">
+      <div class="leading-none font-medium">${title}</div>
+      <div class="line-clamp-2 text-muted-foreground">${text}</div>
+    </div>`,
+  })}</li>`
 
 NavigationMenu({
   children: () => NavigationMenuList({ children: html`
     ${NavigationMenuItem({ children: () => html`
-      ${NavigationMenuTrigger({ children: 'Products' })}
-      ${NavigationMenuContent({ children: () => html`
-        ${NavigationMenuLink({ href: '/analytics', children: 'Analytics' })}
-        ${NavigationMenuLink({ href: '/reports', children: 'Reports' })}
-      ` })}
+      ${NavigationMenuTrigger({ children: 'Getting started' })}
+      ${NavigationMenuContent({ children: () => html`<ul class="w-96">
+        ${listItem('#introduction', 'Introduction', 'Re-usable components built with Tailwind CSS.')}
+        ${listItem('#installation', 'Installation', 'How to install dependencies and structure your app.')}
+        ${listItem('#typography', 'Typography', 'Styles for headings, paragraphs, lists...etc')}
+      </ul>` })}
     ` })}
-    ${NavigationMenuItem({ children: () => NavigationMenuLink({ href: '/pricing', children: 'Pricing' }) })}
+    ${NavigationMenuItem({ class: 'hidden md:flex', children: () => html`
+      ${NavigationMenuTrigger({ children: 'Components' })}
+      ${NavigationMenuContent({ children: () => html`<ul class="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+        ${components.map((component) => listItem(component.href, component.title, component.text))}
+      </ul>` })}
+    ` })}
+    ${NavigationMenuItem({
+      children: () => NavigationMenuLink({ href: '#docs', class: navigationMenuTriggerStyle(), children: 'Docs' }),
+    })}
   ` }),
 })
 ```
@@ -73,12 +100,12 @@ An active link carries `aria-current="page"` and `data-active="true"`, which its
 
 ### A link that looks like a trigger
 
-A plain link sitting in the bar between triggers should have their look. `triggerClasses` is the trigger's class list:
+A plain link sitting in the bar between triggers should have their look. `navigationMenuTriggerStyle()` returns the trigger's classes, as shadcn's does:
 
 ```ts
-import { NavigationMenuItem, NavigationMenuLink, triggerClasses } from '@c9up/nebula'
+import { NavigationMenuItem, NavigationMenuLink, navigationMenuTriggerStyle } from '@c9up/nebula'
 
-NavigationMenuItem({ children: () => NavigationMenuLink({ href: '/docs', class: triggerClasses, children: 'Docs' }) })
+NavigationMenuItem({ children: () => NavigationMenuLink({ href: '/docs', class: navigationMenuTriggerStyle(), children: 'Docs' }) })
 ```
 
 ### Viewport and indicator
@@ -155,9 +182,9 @@ A small arrow, shown while a panel is open.
 |---|---|---|---|
 | `class` | `Reactive<string>` | — | Merged into its classes. |
 
-### triggerClasses
+### navigationMenuTriggerStyle
 
-`triggerClasses: string` — the class list a `NavigationMenuTrigger` carries, for a link that should look like one.
+`navigationMenuTriggerStyle(): string` — the classes a `NavigationMenuTrigger` carries, for a link that should look like one. The same list is exported as the constant `triggerClasses`.
 
 ## Accessibility
 

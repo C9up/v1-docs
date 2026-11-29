@@ -19,9 +19,11 @@ import { html } from '@c9up/aurora'
 import { InputGroup, InputGroupAddon, InputGroupInput, SearchIcon } from '@c9up/nebula'
 
 InputGroup({
+  class: 'max-w-xs',
   children: html`
+    ${InputGroupInput({ label: 'Search', placeholder: 'Search...' })}
     ${InputGroupAddon({ children: SearchIcon() })}
-    ${InputGroupInput({ name: 'q', type: 'search', label: 'Search', placeholder: 'Search…' })}
+    ${InputGroupAddon({ align: 'inline-end', children: '12 results' })}
   `,
 })
 ```

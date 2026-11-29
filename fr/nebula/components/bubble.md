@@ -15,9 +15,49 @@ Molécule · `molecules/Bubble.ts` · aucune dépendance
 <Demo name="bubble" />
 
 ```ts
-import { Bubble } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@c9up/nebula'
 
-Bubble({ children: 'On se voit toujours jeudi ?' })
+html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
+  ${Bubble({ align: 'end', children: 'Salut ! Quoi de neuf ?' })}
+  ${BubbleGroup({
+    children: html`
+      ${Bubble({ variant: 'muted', children: 'Salut ! Vous voulez voir des bulles de chat ?' })}
+      ${Bubble({
+        variant: 'muted',
+        composed: true,
+        children: html`
+          ${BubbleContent({
+            children: say(
+              lang,
+              'I can group messages, switch sides, and keep the whole thread easy to scan.',
+              'Je regroupe les messages, je change de côté et le fil reste facile à parcourir.',
+            ),
+          })}
+          ${BubbleReactions({ label: 'Réaction : pouce levé', children: html`<span>👍</span>` })}
+        `,
+      })}
+    `,
+  })}
+  ${Bubble({ align: 'end', children: 'Allez. Montrez-moi votre meilleure démo.' })}
+  ${Bubble({
+    variant: 'muted',
+    composed: true,
+    children: html`
+      ${BubbleContent({
+        children: say(
+          lang,
+          'Yes. You are reading a demo that is demoing itself. Very meta. Very on-brand.',
+          'Oui. Vous lisez une démo qui se démontre elle-même. Très méta. Très dans le ton.',
+        ),
+      })}
+      ${BubbleReactions({
+        label: 'Réactions : pouce levé, feu, yeux et 2 autres',
+        children: html`<span>👍</span><span>🔥</span><span>👀</span><span>+2</span>`,
+      })}
+    `,
+  })}
+</div>`
 ```
 
 ## Exemples
@@ -95,7 +135,8 @@ Bubble({
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | Le contenu. |
+| `children` | `Slot` | — | Le contenu, dans une boîte que la bulle ajoute. Avec `composed`, les parties. |
+| `composed` | `boolean` | `false` | Les enfants sont les parties de la bulle — un `BubbleContent` et, s'il y a lieu, un `BubbleReactions` — comme shadcn les écrit, et aucune boîte n'est ajoutée. `reactions` et `collapsible` ne font alors rien. |
 | `variant` | `Reactive<'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive' \| 'accent'>` | `'default'` | L'allure. `default` prend la couleur primaire ; `accent` est son ancien nom. Écrite dans `data-variant`. |
 | `align` | `Reactive<'start' \| 'end'>` | `'start'` | Le côté, dans le sens d'écriture. Écrit dans `data-align` ; il agit dans une colonne flex, comme un `BubbleGroup` ou un `Message`. |
 | `reactions` | `readonly BubbleReaction[]` | — | Des boutons bascule dans une pastille, sur un coin de la bulle. Lu à la construction. |
@@ -118,7 +159,7 @@ Bubble({
 
 ### BubbleGroup, BubbleContent, BubbleReactions
 
-Les parties, pour une bulle composée à la main. `BubbleGroup` empile des bulles en colonne. `BubbleContent` est la boîte qui porte la couleur. `BubbleReactions` est la pastille fixée à un coin ; elle prend `side` et `align`, comme `reactionsSide` et `reactionsAlign` plus haut. Chacune prend `children?: Slot` et `class?: Reactive<string>`. `bubbleContentClasses` et `bubbleReactionsVariants({ side?, align?, class? })` sont leurs listes de classes.
+Les parties, pour une bulle composée à la main. `BubbleGroup` empile des bulles en colonne. `BubbleContent` est la boîte qui porte la couleur. `BubbleReactions` est la pastille fixée à un coin ; elle prend `side` et `align`, comme `reactionsSide` et `reactionsAlign` plus haut, et `label` : une pastille qui ne fait que montrer des réactions devient alors une seule image (`role="img"`) nommée par lui, comme « Réactions : pouce levé ». Elles vont dans une `Bubble` avec `composed: true`, comme dans la démo. Chacune prend `children?: Slot` et `class?: Reactive<string>`. `bubbleContentClasses` et `bubbleReactionsVariants({ side?, align?, class? })` sont leurs listes de classes.
 
 ### bubbleVariants
 

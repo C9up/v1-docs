@@ -4,7 +4,7 @@ Several panels in one place, one shown at a time, chosen from a row of tabs.
 
 A trigger and its panel find each other through the `value` they share: the ids are minted once per value by the context, so neither part has to know the other exists, and they can be built in any order. Selection follows focus — arrowing to a tab shows its panel — which is the right default when panels are already rendered and switching costs nothing; `activateOnFocus: false` is there for panels that fetch on display, where arrowing past three tabs would fire three requests.
 
-Hidden panels stay mounted, so a half-filled form or a scroll position inside one survives a trip to another tab. They carry `hidden`, which keeps them out of the layout and the accessibility tree without removing them from the DOM.
+Unlike Radix's, which unmount, hidden panels stay mounted, so a half-filled form or a scroll position inside one survives a trip to another tab. They carry `hidden`, which keeps them out of the layout and the accessibility tree without removing them from the DOM.
 
 ```sh
 ream nebula:add tabs
@@ -18,17 +18,79 @@ Molecule · `molecules/Tabs.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@c9up/nebula'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@c9up/nebula'
+
+const panels = [
+  {
+    value: 'overview',
+    title: 'Overview',
+    description: say(
+      lang,
+      'View your key metrics and recent project activity. Track progress across all your active projects.',
+      'Vos indicateurs clés et l’activité récente. Suivez l’avancement de tous vos projets en cours.',
+    ),
+    body: 'You have 12 active projects and 3 pending tasks.',
+  },
+  {
+    value: 'analytics',
+    title: 'Analytics',
+    description: say(
+      lang,
+      'Track performance and user engagement metrics. Monitor trends and identify growth opportunities.',
+      'Suivez les performances et l’engagement. Repérez les tendances et les occasions de croissance.',
+    ),
+    body: 'Page views are up 25% compared to last month.',
+  },
+  {
+    value: 'reports',
+    title: 'Reports',
+    description: say(
+      lang,
+      'Generate and download your detailed reports. Export data in multiple formats for analysis.',
+      'Générez et téléchargez vos rapports détaillés. Exportez les données en plusieurs formats.',
+    ),
+    body: 'You have 5 reports ready and available to export.',
+  },
+  {
+    value: 'settings',
+    title: 'Settings',
+    description: say(
+      lang,
+      'Manage your account preferences and options. Customize your experience to fit your needs.',
+      'Gérez les préférences de votre compte. Adaptez l’outil à vos besoins.',
+    ),
+    body: 'Configure notifications, security, and themes.',
+  },
+]
 
 Tabs({
-  defaultValue: 'account',
+  defaultValue: 'overview',
+  class: 'w-[400px]',
   children: () => html`
-    ${TabsList({ children: html`
-      ${TabsTrigger({ value: 'account', children: 'Account' })}
-      ${TabsTrigger({ value: 'password', children: 'Password' })}
-    ` })}
-    ${TabsContent({ value: 'account', children: 'Your profile.' })}
-    ${TabsContent({ value: 'password', children: 'Change your password.' })}
+    ${TabsList({ children: panels.map((panel) => TabsTrigger({ value: panel.value, children: panel.title })) })}
+    ${panels.map((panel) =>
+      TabsContent({
+        value: panel.value,
+        children: Card({
+          children: html`
+            ${CardHeader({
+              children: html`${CardTitle({ children: panel.title })}${CardDescription({ children: panel.description })}`,
+            })}
+            ${CardContent({ class: 'text-sm text-muted-foreground', children: panel.body })}
+          `,
+        }),
+      }),
+    )}
   `,
 })
 ```
@@ -188,7 +250,7 @@ The arrows now only move focus; <kbd>Enter</kbd>, <kbd>Space</kbd> or a click se
 
 ## Accessibility
 
-The WAI-ARIA tabs pattern: the list is `role="tablist"` with `aria-orientation`; each trigger is `role="tab"` with `aria-selected` and `aria-controls` pointing at its panel; each panel is `role="tabpanel"` with `aria-labelledby` pointing back at its tab, and `tabindex="0"` so <kbd>Tab</kbd> from the list reaches the panel even when it holds nothing focusable. `data-state="active"` or `"inactive"` is set on each tab for styling.
+The WAI-ARIA tabs pattern: the list is `role="tablist"` with `aria-orientation`; each trigger is `role="tab"` with `aria-selected` and `aria-controls` pointing at its panel; each panel is `role="tabpanel"` with `aria-labelledby` pointing back at its tab, and `tabindex="0"` so <kbd>Tab</kbd> from the list reaches the panel even when it holds nothing focusable. `data-state="active"` or `"inactive"` and `data-orientation` are set on each tab and each panel for styling.
 
 The list is one tab stop:
 

@@ -15,9 +15,13 @@ Atome · `atoms/Progress.ts` · aucune dépendance
 <Demo name="progress" />
 
 ```ts
+import { signal } from '@c9up/aurora'
 import { Progress } from '@c9up/nebula'
 
-Progress({ value: 40, label: 'Profil complété' })
+const value = signal(13)
+setTimeout(() => value(66), 500)
+
+Progress({ value, label: 'Progression', class: 'w-[60%]' })
 ```
 
 ## Exemples
@@ -74,4 +78,4 @@ Progress({ value: 72, class: 'h-1' })
 
 ## Accessibilité
 
-`role="progressbar"` avec `aria-valuemin="0"`, `aria-valuemax` égal à `max` et `aria-valuenow` à la `value` bornée — absent quand `value` vaut `null`. Une barre de progression a besoin d'un nom pour être annoncée autrement que comme « barre de progression » : donnez-lui un `label`. Le composant ne prend aucun autre attribut : `label` est le seul moyen de la nommer. Elle n'est pas focalisable et ne gère aucune touche.
+`role="progressbar"` avec `aria-valuemin="0"`, `aria-valuemax` égal à `max` et `aria-valuenow` à la `value` bornée, et `aria-valuetext` à cette valeur en pourcentage (`"66%"`) — tous deux absents quand `value` vaut `null`. La barre et son remplissage portent le `data-state` de Radix (`loading`, `complete`, `indeterminate`), `data-value` et `data-max`, pour que le CSS de l'hôte s'y accroche. Une barre de progression a besoin d'un nom pour être annoncée autrement que comme « barre de progression » : donnez-lui un `label`. Le composant ne prend aucun autre attribut : `label` est le seul moyen de la nommer. Elle n'est pas focalisable et ne gère aucune touche.

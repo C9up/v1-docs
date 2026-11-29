@@ -14,16 +14,53 @@ Molécule · `molecules/Breadcrumb.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@c9up/nebula'
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  buttonVariants,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@c9up/nebula'
 
 Breadcrumb({
+  'aria-label': 'fil d’Ariane',
   children: BreadcrumbList({
     children: html`
-      ${BreadcrumbItem({ children: BreadcrumbLink({ href: '/', children: 'Accueil' }) })}
+      ${BreadcrumbItem({ children: BreadcrumbLink({ href: '#', children: 'Accueil' }) })}
       ${BreadcrumbSeparator()}
-      ${BreadcrumbItem({ children: BreadcrumbLink({ href: '/settings', children: 'Réglages' }) })}
+      ${BreadcrumbItem({
+        children: DropdownMenu({
+          children: () => html`
+            ${DropdownMenuTrigger({
+              class: buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+              children: html`${BreadcrumbEllipsis()}<span class="sr-only">Ouvrir le menu</span>`,
+            })}
+            ${DropdownMenuContent({
+              align: 'start',
+              children: () =>
+                DropdownMenuGroup({
+                  children: html`
+                    ${DropdownMenuItem({ children: 'Documentation' })}
+                    ${DropdownMenuItem({ children: 'Thèmes' })}
+                    ${DropdownMenuItem({ children: 'GitHub' })}
+                  `,
+                }),
+            })}
+          `,
+        }),
+      })}
       ${BreadcrumbSeparator()}
-      ${BreadcrumbItem({ children: BreadcrumbPage({ children: 'Profil' }) })}
+      ${BreadcrumbItem({ children: BreadcrumbLink({ href: '#', children: 'Composants' }) })}
+      ${BreadcrumbSeparator()}
+      ${BreadcrumbItem({ children: BreadcrumbPage({ children: 'Fil d’Ariane' }) })}
     `,
   }),
 })

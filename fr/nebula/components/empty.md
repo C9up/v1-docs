@@ -16,15 +16,43 @@ Molécule · `molecules/Empty.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@c9up/nebula'
+import {
+  ArrowUpRightIcon,
+  Button,
+  buttonVariants,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  FolderCodeIcon,
+} from '@c9up/nebula'
 
 Empty({
-  children: EmptyHeader({
-    children: html`
-      ${EmptyTitle({ children: 'Aucune facture pour le moment' })}
-      ${EmptyDescription({ children: 'Les factures que vous envoyez apparaissent ici.' })}
-    `,
-  }),
+  children: html`
+    ${EmptyHeader({
+      children: html`
+        ${EmptyMedia({ variant: 'icon', children: FolderCodeIcon() })}
+        ${EmptyTitle({ children: 'Aucun projet' })}
+        ${EmptyDescription({
+          children: say(
+            lang,
+            'You haven’t created any projects yet. Get started by creating your first project.',
+            'Vous n’avez encore créé aucun projet. Commencez par créer votre premier projet.',
+          ),
+        })}
+      `,
+    })}
+    ${EmptyContent({
+      class: 'flex-row justify-center gap-2',
+      children: html`
+        ${Button({ children: 'Créer un projet' })}
+        ${Button({ variant: 'outline', children: 'Importer un projet' })}
+      `,
+    })}
+    <a href="#" class="${buttonVariants({ variant: 'link', size: 'sm', class: 'text-muted-foreground' })}">En savoir plus ${ArrowUpRightIcon()}</a>
+  `,
 })
 ```
 

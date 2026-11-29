@@ -17,19 +17,16 @@ Molécule · `molecules/ToggleGroup.ts` · [toggle](/fr/nebula/components/toggle
 <Demo name="toggle-group" />
 
 ```ts
-import { html, signal } from '@c9up/aurora'
-import { ToggleGroup, ToggleGroupItem } from '@c9up/nebula'
-
-const align = signal('left')
+import { html } from '@c9up/aurora'
+import { BoldIcon, ItalicIcon, ToggleGroup, ToggleGroupItem, UnderlineIcon } from '@c9up/nebula'
 
 ToggleGroup({
-  type: 'single',
-  defaultValue: 'left',
-  onValueChange: (value) => align(value[0] ?? 'left'),
+  variant: 'outline',
+  type: 'multiple',
   children: () => html`
-    ${ToggleGroupItem({ value: 'left', children: 'Gauche' })}
-    ${ToggleGroupItem({ value: 'center', children: 'Centre' })}
-    ${ToggleGroupItem({ value: 'right', children: 'Droite' })}
+    ${ToggleGroupItem({ value: 'bold', ariaLabel: 'Gras', children: BoldIcon() })}
+    ${ToggleGroupItem({ value: 'italic', ariaLabel: 'Italique', children: ItalicIcon() })}
+    ${ToggleGroupItem({ value: 'strikethrough', ariaLabel: 'Barré', children: UnderlineIcon() })}
   `,
 })
 ```
@@ -107,7 +104,7 @@ Le `disabled` du groupe suit son accesseur et désactive tous les éléments ; l
 
 ### Effacer le choix
 
-En mode `'single'`, cliquer l'élément actif le désactive et laisse le groupe vide — `onValueChange` reçoit `[]`. C'est la différence avec un [RadioGroup](/fr/nebula/components/radio-group), qui en garde toujours un ; traitez le cas vide, comme le fait le `?? 'left'` de l'utilisation.
+En mode `'single'`, cliquer l'élément actif le désactive et laisse le groupe vide — `onValueChange` reçoit `[]`. C'est la différence avec un [RadioGroup](/fr/nebula/components/radio-group), qui en garde toujours un ; traitez le cas vide : `value[0]` vaut alors `undefined`.
 
 ## API
 
@@ -121,12 +118,11 @@ En mode `'single'`, cliquer l'élément actif le désactive et laisse le groupe 
 | `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | — | La taille des éléments, au-dessus de la leur. Lu une fois, à la construction, pour les éléments. |
 | `spacing` | `0 … 8 \| 'default' \| '0'` | `2` | L'écart entre les éléments, en unités d'espacement. `0` les soude en une barre. `'default'` vaut `2`, `'0'` vaut `0`. Lu une fois, à la construction. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Une rangée, ou une colonne d'éléments pleine largeur. Écrite dans `data-orientation`. Lu une fois, à la construction. |
+| `value` | `Reactive<string \| readonly string[] \| undefined>` | — | Les éléments actifs, en contrôlé. L'emporte sur l'état du groupe tant qu'elle se lit comme définie. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive tous les éléments. |
-| `onValueChange` | `(value: readonly string[]) => void` | — | Les valeurs actives, après chaque clic. |
+| `onValueChange` | `(value: readonly string[]) => void` | — | Les valeurs actives, après chaque clic, contrôlé ou non. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du groupe. |
 | `children` | `Parts` | — | Les `ToggleGroupItem`, construits en `() =>`. |
-
-La sélection vit dans le groupe : il n'y a pas de `value` contrôlée. `onValueChange` est la façon dont l'application l'apprend.
 
 ### ToggleGroupItem
 
@@ -142,13 +138,15 @@ La sélection vit dans le groupe : il n'y a pas de `value` contrôlée. `onValue
 
 ## Accessibilité
 
-`type: 'single'` rend `role="radiogroup"`, avec `role="radio"` et `aria-checked` sur chaque élément ; `type: 'multiple'` rend `role="group"`, avec `aria-pressed` sur chaque élément et aucun rôle. `data-state="on"` ou `"off"` est posé sur chaque élément pour le style, et l'élément qui a le focus passe au-dessus de ses voisins pour que son anneau ne soit pas caché sous eux.
+`type: 'single'` rend `role="radiogroup"`, avec `role="radio"` et `aria-checked` sur chaque élément ; `type: 'multiple'` rend `role="toolbar"`, comme Radix, avec `aria-pressed` sur chaque élément et aucun rôle. `data-state="on"` ou `"off"` est posé sur chaque élément pour le style, et l'élément qui a le focus passe au-dessus de ses voisins pour que son anneau ne soit pas caché sous eux.
 
 Le groupe ne prend aucun nom à lui. Là où son rôle ne ressort pas clairement de ce qui l'entoure, placez-le dans un `FieldSet` avec un `FieldLegend` (voir [Field](/fr/nebula/components/field)) : le `<fieldset>` est annoncé avec sa légende avant les éléments.
 
-Chaque élément est un `<button>` natif et son propre arrêt de tabulation ; le groupe n'ajoute aucune navigation aux flèches.
+Comme celui de Radix, le groupe est un seul arrêt de tabulation, et les flèches circulent entre ses éléments :
 
 | Touche | Action |
 |---|---|
-| <kbd>Tab</kbd> | Passe à l'élément suivant, puis sort du groupe. |
+| <kbd>Tab</kbd> | Entre dans le groupe sur le dernier élément qui a eu le focus — sinon le premier actif, sinon le premier — puis en sort. |
+| <kbd>ArrowRight</kbd> / <kbd>ArrowLeft</kbd> | Élément suivant ou précédent, en bouclant aux extrémités, inversé en écriture de droite à gauche. <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> avec `orientation: 'vertical'`. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Premier ou dernier élément. |
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> | Active ou désactive l'élément qui a le focus (le clic du bouton natif). |

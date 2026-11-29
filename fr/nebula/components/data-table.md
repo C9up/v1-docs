@@ -10,33 +10,108 @@ Tout se passe sur un tableau en mémoire : le tri compare des valeurs, le filtre
 ream nebula:add data-table
 ```
 
-Organisme · `organisms/DataTable.ts` · [Checkbox](/fr/nebula/components/checkbox), [Input](/fr/nebula/components/input), [Pagination](/fr/nebula/components/pagination), [Table](/fr/nebula/components/table)
+Organisme · `organisms/DataTable.ts` · [Button](/fr/nebula/components/button), [Checkbox](/fr/nebula/components/checkbox), [DropdownMenu](/fr/nebula/components/dropdown-menu), [Input](/fr/nebula/components/input), [Pagination](/fr/nebula/components/pagination), [Table](/fr/nebula/components/table)
 
 ## Utilisation
 
 <Demo name="data-table" />
 
 ```ts
-import { DataTable } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import {
+  buttonVariants, type Column, DataTable, DropdownMenu, DropdownMenuContent, DropdownMenuGroup,
+  DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, MoreHorizontalIcon,
+} from '@c9up/nebula'
 
-interface Member {
+interface Payment {
+  id: string
+  amount: number
+  status: 'pending' | 'processing' | 'success' | 'failed'
   email: string
-  name: string
-  role: string
-  joined: Date
 }
 
-DataTable<Member>({
-  columns: [
-    { key: 'name', header: 'Nom' },
-    { key: 'email', header: 'E-mail' },
-  ],
-  rows: members,
-  rowKey: (member) => member.email,
+const payments: Payment[] = [
+  { id: 'm5gr84i9', amount: 316, status: 'success', email: 'ken99@example.com' },
+  { id: '3u1reuv4', amount: 242, status: 'success', email: 'Abe45@example.com' },
+  { id: 'derv1ws0', amount: 837, status: 'processing', email: 'Monserrat44@example.com' },
+  { id: '5kma53ae', amount: 874, status: 'success', email: 'Silas22@example.com' },
+  { id: 'bhqecj4p', amount: 721, status: 'failed', email: 'carmella@example.com' },
+]
+
+const money = new Intl.NumberFormat('fr-CH', { style: 'currency', currency: 'USD' })
+
+const actions = (payment: Payment) =>
+  DropdownMenu({
+    children: () => html`${DropdownMenuTrigger({
+      class: buttonVariants({ variant: 'ghost', size: 'icon-xs' }),
+      children: html`<span class="sr-only">Ouvrir le menu</span>${MoreHorizontalIcon()}`,
+    })}${DropdownMenuContent({
+      align: 'end',
+      class: 'w-40',
+      children: () => html`
+        ${DropdownMenuGroup({
+          children: html`
+            ${DropdownMenuLabel({ children: 'Actions' })}
+            ${DropdownMenuItem({ onSelect: () => navigator.clipboard.writeText(payment.id), children: 'Copier l’ID du paiement' })}
+          `,
+        })}
+        ${DropdownMenuGroup({
+          children: html`
+            ${DropdownMenuItem({ children: 'Voir le client' })}
+            ${DropdownMenuItem({ children: 'Voir le paiement' })}
+          `,
+        })}
+      `,
+    })}`,
+  })
+
+const columns: Column<Payment>[] = [
+  {
+    key: 'status',
+    header: 'Statut',
+    menuLabel: 'statut',
+    sortable: false,
+    hideable: true,
+    cell: (payment) => html`<div class="capitalize">${payment.status}</div>`,
+  },
+  {
+    key: 'email',
+    header: 'Email',
+    menuLabel: 'e-mail',
+    hideable: true,
+    cell: (payment) => html`<div class="lowercase">${payment.email}</div>`,
+  },
+  {
+    key: 'amount',
+    header: html`<div class="text-right">Montant</div>`,
+    menuLabel: 'montant',
+    sortable: false,
+    hideable: true,
+    cell: (payment) => html`<div class="text-right font-medium">${money.format(payment.amount)}</div>`,
+  },
+  { key: 'actions', header: '', sortable: false, cell: actions },
+]
+
+DataTable<Payment>({
+  class: 'w-full',
+  columns,
+  rows: payments,
+  rowKey: (payment) => payment.id,
+  selectable: true,
+  selectAllLabel: 'Tout sélectionner',
+  selectRowLabel: () => 'Sélectionner la ligne',
+  pageSize: 10,
+  pagination: 'simple',
+  selectionSummary: (selected, total) => `${selected} sur ${total} ligne(s) sélectionnée(s).`,
+  filterPlaceholder: 'Filtrer les e-mails...',
+  filterMatch: (payment, query) => payment.email.toLowerCase().includes(query),
+  columnsLabel: 'Colonnes',
+  emptyMessage: 'Aucun résultat.',
+  paginationLabels: { previous: 'Précédent', next: 'Suivant' },
 })
 ```
 
-Une colonne sans `cell` affiche la propriété de la ligne nommée par sa `key`. Toute colonne se trie sauf si elle dit le contraire : un clic sur son en-tête trie en ordre croissant, un second en décroissant, et un clic sur une autre colonne la trie à son tour en croissant.
+Une colonne sans `cell` affiche la propriété de la ligne nommée par sa `key`. Toute colonne se trie sauf si elle dit le contraire : son en-tête est un bouton discret, et un clic dessus trie en ordre croissant, un second en décroissant, et un clic sur une autre colonne la trie à son tour en croissant.
 
 ## Exemples
 
@@ -174,6 +249,9 @@ Une clé absente de `paginationLabels` garde son défaut anglais.
 | `selectRowLabel` | `(row: Row) => string` | `` `Select row ${key}` `` | Le nom accessible de la case d'une ligne. |
 | `paginationLabels` | `Partial<PaginationLabels>` | les défauts de [Pagination](/fr/nebula/components/pagination#paginationlabels) | Les mots de la pagination. |
 | `onSelectionChange` | `(keys: readonly string[]) => void` | — | Les clés sélectionnées, après chaque changement. |
+| `selectionSummary` | `(selected: number, total: number) => Child` | — | Avec `selectable`, une ligne sous le tableau qui compte les lignes choisies parmi celles que garde le filtre. |
+| `pagination` | `'numbered' \| 'simple'` | `'numbered'` | Les liens de page, ou un bouton Précédent et un bouton Suivant. |
+| `columnsLabel` | `string` | `'Columns'` | Le bouton du menu des colonnes, affiché dès qu'une colonne est `hideable`. |
 | `emptyMessage` | `Child` | `'No results.'` | Affiché sur toute la largeur quand il ne reste aucune ligne. |
 | `class` | `string` | — | Fusionnée dans les classes de la racine. |
 
@@ -186,17 +264,20 @@ Une clé absente de `paginationLabels` garde son défaut anglais.
 | `cell` | `(row: Row) => Child` | la propriété nommée par `key` | Rend la cellule. Chaînes, nombres et booléens s'affichent tels quels, `null` et `undefined` en cellule vide, le reste par `String()`. |
 | `sortable` | `boolean` | triable sauf `false` | `false` retire la colonne du tri. |
 | `sortValue` | `(row: Row) => string \| number` | la propriété nommée par `key` | Ce qu'on compare pour trier. |
+| `hideable` | `boolean` | `false` | Range la colonne dans le menu des colonnes, où vous pouvez la masquer. |
+| `menuLabel` | `string` | `key` | Le nom de la colonne dans le menu des colonnes. |
 | `class` | `string` | — | Classes de l'en-tête et des cellules de la colonne. |
 
 ## Accessibilité
 
-Un en-tête triable porte `aria-sort` — `none`, `ascending` ou `descending` : le chevron dit quelle colonne est triée à qui peut le voir, l'attribut le dit à tous les autres. Une colonne `sortable: false` n'en a pas. Les cases à cocher sont nommées par `selectAllLabel` et `selectRowLabel`, une ligne sélectionnée est marquée `data-state="selected"`, et le filtre est un `<input type="search">` nommé par `filterLabel`.
+Un en-tête triable contient un bouton qui trie, et porte `aria-sort` — `none`, `ascending` ou `descending` : le chevron dit quelle colonne est triée à qui peut le voir, l'attribut le dit à tous les autres. Une colonne `sortable: false` n'en a pas. Les cases à cocher sont nommées par `selectAllLabel` et `selectRowLabel`, une ligne sélectionnée est marquée `data-state="selected"`, et le filtre est un `<input type="search">` nommé par `filterLabel`.
 
 | Touche | Action |
 |---|---|
-| <kbd>Tab</kbd> | Atteint le champ de filtre et les cases à cocher. |
+| <kbd>Tab</kbd> | Atteint le champ de filtre, le menu des colonnes, les boutons de tri, les cases à cocher et les boutons Précédent / Suivant. |
+| <kbd>Entrée</kbd> / <kbd>Espace</kbd> | Trie selon l'en-tête qui a le focus. |
 | <kbd>Espace</kbd> | Coche ou décoche la case qui a le focus. |
 
-Le tri et la pagination répondent au pointeur : les cellules d'en-tête ne prennent pas le focus, et les liens de la pagination n'ont pas de `href`, ce qui les sort de l'ordre de tabulation. Un tableau qui doit s'utiliser entièrement au clavier se compose avec [Table](/fr/nebula/components/table) et [Pagination](/fr/nebula/components/pagination), avec un bouton dans chaque en-tête triable et un `href` sur chaque lien de page.
+Les liens de la pagination numérotée n'ont pas de `href`, ce qui les sort de l'ordre de tabulation ; `pagination: 'simple'` pagine avec deux boutons que le clavier atteint. Un tableau paginé côté serveur se compose avec [Table](/fr/nebula/components/table) et [Pagination](/fr/nebula/components/pagination), avec un `href` sur chaque lien de page.
 
 Le texte d'attente et le nom du filtre, les noms des cases, le message vide et les mots de la pagination sont en anglais par défaut ; les props ci-dessus les remplacent — voir [langues](/fr/nebula/languages).

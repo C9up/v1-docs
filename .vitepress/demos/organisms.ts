@@ -4,16 +4,75 @@
  * page are in overlays.ts.
  */
 
-import { form, html, signal, type TemplateResult } from '@c9up/aurora'
+import { each, form, html, signal, type TemplateResult } from '@c9up/aurora'
 import {
   Agenda,
+  Separator,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+  BreadcrumbList,
+  BreadcrumbLink,
+  BreadcrumbItem,
+  Breadcrumb,
+  sidebarMenuButtonVariants,
+  Trash2Icon,
+  SquareTerminalIcon,
+  SparklesIcon,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  SidebarMenuSub,
+  SidebarHeader,
+  SidebarFooter,
+  Settings2Icon,
+  PieChartIcon,
+  MapIcon,
+  LogOutIcon,
+  GalleryVerticalEndIcon,
+  FrameIcon,
+  ForwardIcon,
+  FolderIcon,
+  DropdownMenuShortcut,
+  CommandIcon,
+  CollapsibleTrigger,
+  CollapsibleContent,
+  Collapsible,
+  ChevronsUpDownIcon,
+  ChevronRightIcon,
+  BotIcon,
+  BookOpenIcon,
+  BellIcon,
+  BadgeCheckIcon,
+  AvatarImage,
+  AvatarFallback,
+  Avatar,
+  AudioWaveformIcon,
+  UserIcon,
+  TelescopeIcon,
+  SmileIcon,
+  SettingsIcon,
+  RotateCwIcon,
+  PlusIcon,
+  PaperclipIcon,
+  MessageCircleDashedIcon,
+  ImageIcon,
+  GlobeIcon,
+  EmptyMedia,
+  CreditCardIcon,
+  CalculatorIcon,
+  ArrowUpIcon,
   type AgendaChange,
   type AgendaEvent,
   type Answers,
-  Badge,
   Button,
   Calendar,
   CalendarIcon,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
   Carousel,
   CarouselContent,
   CarouselItem,
@@ -31,20 +90,37 @@ import {
   CommandSeparator,
   CommandShortcut,
   DataTable,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
   Form,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
   Message,
   MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+  MoreHorizontalIcon,
   type Question,
   Questionnaire,
-  SearchIcon,
   Sidebar,
   SidebarContent,
   SidebarGroup,
-  SidebarGroupContent,
   SidebarGroupLabel,
   SidebarInset,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -55,7 +131,13 @@ import {
   sonnerToast,
   TextField,
   Toaster,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   bind,
+  buttonVariants,
+  cn,
+  inputGroupButtonVariants,
   toast,
 } from '@c9up/nebula'
 import { type Demo, type Lang, say } from './shared'
@@ -63,67 +145,103 @@ import { type Demo, type Lang, say } from './shared'
 /** The locale a demo formats dates and numbers in. */
 const localeOf = (lang: Lang): string => (lang === 'fr' ? 'fr-CH' : 'en-GB')
 
-/** A line under a demo that tells what the last action did. */
-function status(lang: Lang, last: () => string | undefined): TemplateResult {
-  return html`<p class="text-muted-foreground text-sm">${() =>
-    `${say(lang, 'Last action: ', 'Dernière action : ')}${last() ?? '—'}`}</p>`
-}
-
-interface Member {
-  name: string
+interface Payment {
+  id: string
+  amount: number
+  status: 'pending' | 'processing' | 'success' | 'failed'
   email: string
-  role: string
-  joined: Date
 }
 
-const MEMBERS: readonly Member[] = [
-  { name: 'Ada Lovelace', email: 'ada@example.ch', role: 'Admin', joined: new Date(2024, 2, 4) },
-  { name: 'Alan Turing', email: 'alan@example.ch', role: 'Editor', joined: new Date(2025, 0, 17) },
-  { name: 'Grace Hopper', email: 'grace@example.ch', role: 'Editor', joined: new Date(2023, 8, 29) },
-  { name: 'Margaret Hamilton', email: 'margaret@example.ch', role: 'Viewer', joined: new Date(2025, 5, 2) },
-  { name: 'Edsger Dijkstra', email: 'edsger@example.ch', role: 'Viewer', joined: new Date(2024, 10, 11) },
-  { name: 'Barbara Liskov', email: 'barbara@example.ch', role: 'Admin', joined: new Date(2022, 4, 23) },
+const PAYMENTS: readonly Payment[] = [
+  { id: 'm5gr84i9', amount: 316, status: 'success', email: 'ken99@example.com' },
+  { id: '3u1reuv4', amount: 242, status: 'success', email: 'Abe45@example.com' },
+  { id: 'derv1ws0', amount: 837, status: 'processing', email: 'Monserrat44@example.com' },
+  { id: '5kma53ae', amount: 874, status: 'success', email: 'Silas22@example.com' },
+  { id: 'bhqecj4p', amount: 721, status: 'failed', email: 'carmella@example.com' },
 ]
 
+const STATUS_FR: Record<Payment['status'], string> = {
+  pending: 'en attente',
+  processing: 'en cours',
+  success: 'réussi',
+  failed: 'échoué',
+}
+
 function dataTable(lang: Lang): TemplateResult {
-  const joined = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' })
-  const columns: readonly Column<Member>[] = [
-    { key: 'name', header: say(lang, 'Name', 'Nom') },
-    { key: 'email', header: 'Email' },
+  const money = new Intl.NumberFormat(lang === 'fr' ? 'fr-CH' : 'en-US', { style: 'currency', currency: 'USD' })
+  const actions = (payment: Payment): TemplateResult =>
+    DropdownMenu({
+      children: () => html`${DropdownMenuTrigger({
+        class: buttonVariants({ variant: 'ghost', size: 'icon-xs' }),
+        children: html`<span class="sr-only">${say(lang, 'Open menu', 'Ouvrir le menu')}</span>${MoreHorizontalIcon()}`,
+      })}${DropdownMenuContent({
+        align: 'end',
+        class: 'w-40',
+        children: () => html`
+          ${DropdownMenuGroup({
+            children: html`
+              ${DropdownMenuLabel({ children: 'Actions' })}
+              ${DropdownMenuItem({
+                onSelect: () => void navigator.clipboard?.writeText(payment.id),
+                children: say(lang, 'Copy payment ID', 'Copier l’ID du paiement'),
+              })}
+            `,
+          })}
+          ${DropdownMenuGroup({
+            children: html`
+              ${DropdownMenuItem({ children: say(lang, 'View customer', 'Voir le client') })}
+              ${DropdownMenuItem({ children: say(lang, 'View payment details', 'Voir le paiement') })}
+            `,
+          })}
+        `,
+      })}`,
+    })
+  const columns: readonly Column<Payment>[] = [
     {
-      key: 'role',
-      header: say(lang, 'Role', 'Rôle'),
-      cell: (member) => Badge({ variant: 'secondary', children: member.role }),
+      key: 'status',
+      header: say(lang, 'Status', 'Statut'),
+      menuLabel: say(lang, 'status', 'statut'),
+      sortable: false,
+      hideable: true,
+      cell: (payment) =>
+        html`<div class="capitalize">${lang === 'fr' ? STATUS_FR[payment.status] : payment.status}</div>`,
     },
     {
-      key: 'joined',
-      header: say(lang, 'Joined', 'Arrivée'),
-      cell: (member) => joined.format(member.joined),
-      sortValue: (member) => member.joined.getTime(),
+      key: 'email',
+      header: 'Email',
+      menuLabel: say(lang, 'email', 'e-mail'),
+      hideable: true,
+      cell: (payment) => html`<div class="lowercase">${payment.email}</div>`,
+      sortValue: (payment) => payment.email.toLowerCase(),
     },
+    {
+      key: 'amount',
+      header: html`<div class="text-right">${say(lang, 'Amount', 'Montant')}</div>`,
+      menuLabel: say(lang, 'amount', 'montant'),
+      sortable: false,
+      hideable: true,
+      cell: (payment) => html`<div class="text-right font-medium">${money.format(payment.amount)}</div>`,
+    },
+    { key: 'actions', header: '', sortable: false, cell: actions },
   ]
-  return html`<div class="w-full">${DataTable<Member>({
+  return DataTable<Payment>({
+    class: 'w-full',
     columns,
-    rows: MEMBERS,
-    rowKey: (member) => member.email,
-    pageSize: 4,
-    filterPlaceholder: say(lang, 'Filter by name or email…', 'Filtrer par nom ou e-mail…'),
-    filterLabel: say(lang, 'Filter members', 'Filtrer les membres'),
-    ...(lang === 'fr'
-      ? {
-          paginationLabels: {
-            navigation: 'Pagination',
-            previous: 'Précédent',
-            previousPage: 'Page précédente',
-            next: 'Suivant',
-            nextPage: 'Page suivante',
-            morePages: 'Autres pages',
-          },
-        }
-      : {}),
-    filterMatch: (member, query) =>
-      member.name.toLowerCase().includes(query) || member.email.toLowerCase().includes(query),
-  })}</div>`
+    rows: PAYMENTS,
+    rowKey: (payment) => payment.id,
+    selectable: true,
+    selectAllLabel: say(lang, 'Select all', 'Tout sélectionner'),
+    selectRowLabel: () => say(lang, 'Select row', 'Sélectionner la ligne'),
+    pageSize: 10,
+    pagination: 'simple',
+    selectionSummary: (selected, total) =>
+      say(lang, `${selected} of ${total} row(s) selected.`, `${selected} sur ${total} ligne(s) sélectionnée(s).`),
+    filterPlaceholder: say(lang, 'Filter emails...', 'Filtrer les e-mails...'),
+    filterMatch: (payment, query) => payment.email.toLowerCase().includes(query),
+    columnsLabel: say(lang, 'Columns', 'Colonnes'),
+    emptyMessage: say(lang, 'No results.', 'Aucun résultat.'),
+    ...(lang === 'fr' ? { paginationLabels: { previous: 'Précédent', next: 'Suivant' } } : {}),
+  })
 }
 
 function agenda(lang: Lang): TemplateResult {
@@ -209,126 +327,173 @@ function agenda(lang: Lang): TemplateResult {
 }
 
 function calendar(lang: Lang): TemplateResult {
-  const day = signal<Date | undefined>(undefined)
-  const long = new Intl.DateTimeFormat(localeOf(lang), { dateStyle: 'full' })
-  return html`<div class="flex flex-col gap-3">
-    ${Calendar({
-      value: day,
-      onValueChange: (picked) => day(picked),
-      locale: localeOf(lang),
-      class: 'rounded-md border',
-      ...(lang === 'fr' ? { labels: { previousMonth: 'Mois précédent', nextMonth: 'Mois suivant' } } : {}),
-    })}
-    <p class="text-muted-foreground text-sm">${() => {
-      const picked = day()
-      return `${say(lang, 'Picked: ', 'Choisi : ')}${picked === undefined ? '—' : long.format(picked)}`
-    }}</p>
-  </div>`
+  const date = signal<Date | undefined>(new Date())
+  return Calendar({
+    value: date,
+    onValueChange: date,
+    class: 'rounded-lg border',
+    captionLayout: 'dropdown',
+    locale: localeOf(lang),
+    ...(lang === 'fr'
+      ? {
+          labels: {
+            previousMonth: 'Mois précédent',
+            nextMonth: 'Mois suivant',
+            monthDropdown: 'Choisir le mois',
+            yearDropdown: 'Choisir l’année',
+          },
+        }
+      : {}),
+  })
 }
 
 function carousel(lang: Lang): TemplateResult {
-  const slides = [
-    { title: say(lang, 'Starter', 'Découverte'), price: 'CHF 0' },
-    { title: say(lang, 'Team', 'Équipe'), price: 'CHF 12' },
-    { title: say(lang, 'Business', 'Entreprise'), price: 'CHF 49' },
-    { title: say(lang, 'Enterprise', 'Grand compte'), price: say(lang, 'On request', 'Sur demande') },
-  ]
   const french = lang === 'fr'
-  // The arrows sit 3rem outside the strip: room for them.
-  return html`<div class="w-full" style="padding-inline: 3rem">${Carousel({
-    label: say(lang, 'Plans', 'Formules'),
-    ...(french ? { roleDescription: 'carrousel' } : {}),
+  return Carousel({
+    class: 'w-full max-w-[12rem] sm:max-w-xs',
+    ...(french ? { label: 'Carrousel', roleDescription: 'carrousel' } : {}),
     children: () => html`
       ${CarouselContent({
-        children: slides.map((slide) =>
+        children: Array.from({ length: 5 }, (_unused, index) =>
           CarouselItem({
             ...(french
               ? { roleDescription: 'diapositive', label: (position: number, count: number) => `${position} sur ${count}` }
               : {}),
-            children: html`<div class="bg-muted flex h-32 flex-col items-center justify-center gap-1 rounded-lg border">
-              <span class="text-lg font-semibold">${slide.title}</span>
-              <span class="text-muted-foreground text-sm">${slide.price}</span>
-            </div>`,
+            children: html`<div class="p-1">${Card({
+              children: CardContent({
+                class: 'flex aspect-square items-center justify-center p-6',
+                children: html`<span class="text-4xl font-semibold">${index + 1}</span>`,
+              }),
+            })}</div>`,
           }),
         ),
       })}
       ${CarouselPrevious(french ? { label: 'Diapositive précédente' } : {})}
       ${CarouselNext(french ? { label: 'Diapositive suivante' } : {})}
     `,
-  })}</div>`
+  })
 }
 
+/** Visitors per day, desktop then mobile, for April 2024. */
+const VISITORS: readonly (readonly [number, number])[] = [
+  [222, 150], [97, 180], [167, 120], [242, 260], [373, 290], [301, 340], [245, 180], [409, 320],
+  [59, 110], [261, 190], [327, 350], [292, 210], [342, 380], [137, 220], [120, 170], [138, 190],
+  [446, 360], [364, 410], [243, 180], [89, 150], [137, 200], [224, 170], [138, 230], [387, 290],
+  [215, 250], [75, 130], [383, 420], [122, 180], [315, 240], [454, 380],
+]
+
 function chart(lang: Lang): TemplateResult {
-  const months =
-    lang === 'fr'
-      ? ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin']
-      : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
-  const desktop = [186, 305, 237, 73, 209, 214]
-  const mobile = [80, 200, 120, 190, 130, 140]
-  const data: ChartDatum[] = months.map((month, index) => ({
-    month,
-    desktop: desktop[index],
-    mobile: mobile[index],
+  const data: ChartDatum[] = VISITORS.map(([desktop, mobile], index) => ({
+    date: new Date(2024, 3, index + 1),
+    desktop,
+    mobile,
   }))
-  const series = [
-    { key: 'desktop', label: say(lang, 'Desktop', 'Ordinateur') },
-    { key: 'mobile', label: say(lang, 'Mobile', 'Mobile') },
-  ]
-  return html`<div class="w-full">${Chart({
-    type: 'bar',
-    label: say(lang, 'Visitors per month', 'Visiteurs par mois'),
-    categoryKey: 'month',
-    data,
-    series,
-    height: 220,
-    locale: localeOf(lang),
-    ...(lang === 'fr'
-      ? { roleDescription: 'graphique', keyboardHint: 'Les flèches lisent chaque catégorie.' }
-      : {}),
+  const series = {
+    desktop: { key: 'desktop', label: say(lang, 'Desktop', 'Ordinateur'), color: 'var(--chart-2)' },
+    mobile: { key: 'mobile', label: say(lang, 'Mobile', 'Mobile'), color: 'var(--chart-1)' },
+  }
+  const total = {
+    desktop: VISITORS.reduce((sum, [desktop]) => sum + desktop, 0),
+    mobile: VISITORS.reduce((sum, [, mobile]) => sum + mobile, 0),
+  }
+  const day = new Intl.DateTimeFormat(localeOf(lang), { month: 'short', day: 'numeric' })
+  const count = new Intl.NumberFormat(localeOf(lang))
+  const activeChart = signal<'desktop' | 'mobile'>('desktop')
+  const tab = (key: 'desktop' | 'mobile'): TemplateResult => html`<button
+    type="button"
+    data-active="${() => (activeChart() === key ? 'true' : 'false')}"
+    class="relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l data-[active=true]:bg-muted/50 sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+    @click="${() => activeChart(key)}"
+  >
+    <span class="text-xs text-muted-foreground">${series[key].label}</span>
+    <span class="text-lg leading-none font-bold sm:text-3xl">${count.format(total[key])}</span>
+  </button>`
+  // The preview stretches the card to the page's width, as shadcn's does.
+  return html`<div class="w-full">${Card({
+    class: 'py-0 pb-4',
+    children: html`
+      ${CardHeader({
+        class: 'flex flex-col items-stretch border-b p-0! sm:flex-row',
+        children: html`
+          <div class="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:py-0!">
+            ${CardTitle({ children: say(lang, 'Bar Chart - Interactive', 'Graphique en barres - Interactif') })}
+            ${CardDescription({
+              children: say(
+                lang,
+                'Showing total visitors for the last 3 months',
+                'Total des visiteurs sur les 3 derniers mois',
+              ),
+            })}
+          </div>
+          <div class="flex">${tab('desktop')}${tab('mobile')}</div>
+        `,
+      })}
+      ${CardContent({
+        class: 'px-2 sm:p-6',
+        children: html`${() =>
+          Chart({
+            type: 'bar',
+            label: say(lang, 'Visitors per day', 'Visiteurs par jour'),
+            categoryKey: 'date',
+            data,
+            series: [series[activeChart()]],
+            height: 250,
+            valueAxis: false,
+            legend: false,
+            locale: localeOf(lang),
+            formatCategory: (category) => (category instanceof Date ? day.format(category) : String(category)),
+            class: 'aspect-auto h-[250px] w-full',
+            ...(lang === 'fr'
+              ? { roleDescription: 'graphique', keyboardHint: 'Les flèches lisent chaque catégorie.' }
+              : {}),
+          })}`,
+      })}
+    `,
   })}</div>`
 }
 
 function command(lang: Lang): TemplateResult {
-  const last = signal<string | undefined>(undefined)
-  const item = (value: string, en: string, fr: string, shortcut?: string): TemplateResult =>
+  const entry = (
+    value: string,
+    text: string,
+    options: { icon?: TemplateResult; shortcut?: string; disabled?: boolean } = {},
+  ): TemplateResult =>
     CommandItem({
       value,
-      textValue: say(lang, en, fr),
-      onSelect: () => last(say(lang, en, fr)),
-      children:
-        shortcut === undefined
-          ? say(lang, en, fr)
-          : html`${say(lang, en, fr)}${CommandShortcut({ children: shortcut })}`,
+      textValue: text,
+      disabled: options.disabled,
+      children: html`${options.icon ?? null}<span>${text}</span>${
+        options.shortcut === undefined ? null : CommandShortcut({ children: options.shortcut })
+      }`,
     })
-  return html`<div class="flex w-full max-w-lg flex-col gap-3">
-    ${Command({
-      class: 'rounded-lg border shadow-md',
-      children: () => html`
-        ${CommandInput({ placeholder: say(lang, 'Type a command or search…', 'Tapez une commande ou cherchez…') })}
-        ${CommandList({
-          children: () => html`
-            ${CommandEmpty({ children: say(lang, 'No results found.', 'Aucun résultat.') })}
-            ${CommandGroup({
-              heading: say(lang, 'Files', 'Fichiers'),
-              children: () => html`
-                ${item('new', 'New file', 'Nouveau fichier', '⌘N')}
-                ${item('save', 'Save', 'Enregistrer', '⌘S')}
-              `,
-            })}
-            ${CommandSeparator({})}
-            ${CommandGroup({
-              heading: say(lang, 'Help', 'Aide'),
-              children: () => html`
-                ${item('docs', 'Documentation', 'Documentation')}
-                ${item('shortcuts', 'Keyboard shortcuts', 'Raccourcis clavier')}
-              `,
-            })}
-          `,
-        })}
-      `,
-    })}
-    ${status(lang, last)}
-  </div>`
+  return Command({
+    class: 'max-w-sm rounded-lg border',
+    children: () => html`
+      ${CommandInput({ placeholder: say(lang, 'Type a command or search...', 'Tapez une commande ou cherchez...') })}
+      ${CommandList({
+        children: () => html`
+          ${CommandEmpty({ children: say(lang, 'No results found.', 'Aucun résultat.') })}
+          ${CommandGroup({
+            heading: say(lang, 'Suggestions', 'Suggestions'),
+            children: () => html`
+              ${entry('calendar', say(lang, 'Calendar', 'Agenda'), { icon: CalendarIcon() })}
+              ${entry('emoji', say(lang, 'Search Emoji', 'Chercher un emoji'), { icon: SmileIcon() })}
+              ${entry('calculator', say(lang, 'Calculator', 'Calculatrice'), { icon: CalculatorIcon(), disabled: true })}
+            `,
+          })}
+          ${CommandSeparator({})}
+          ${CommandGroup({
+            heading: say(lang, 'Settings', 'Réglages'),
+            children: () => html`
+              ${entry('profile', say(lang, 'Profile', 'Profil'), { icon: UserIcon(), shortcut: '⌘P' })}
+              ${entry('billing', say(lang, 'Billing', 'Facturation'), { icon: CreditCardIcon(), shortcut: '⌘B' })}
+              ${entry('settings', say(lang, 'Settings', 'Réglages'), { icon: SettingsIcon(), shortcut: '⌘S' })}
+            `,
+          })}
+        `,
+      })}
+    `,
+  })
 }
 
 function formDemo(lang: Lang): TemplateResult {
@@ -377,220 +542,631 @@ function formDemo(lang: Lang): TemplateResult {
   </div>`
 }
 
-interface Turn {
-  id: number
-  author: string
-  mine: boolean
+interface ChatTurn {
+  id: string
+  role: 'user' | 'assistant'
   text: string
-  sentAt: Date
+}
+
+/** The conversation shadcn's demo plays: four questions and their answers. */
+function chatScript(lang: Lang): readonly ChatTurn[] {
+  const turns: [string, string][] = [
+    [
+      "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around.",
+      'Je construis un chat pour notre application et le défilement me rend fou. Chaque fois que l’IA envoie une réponse en continu, tout le fil saute.',
+    ],
+    [
+      "That's the classic streaming scroll problem. Wrap your message list in `MessageScroller` and turn on `autoScroll` — the viewport pins to the bottom as tokens arrive, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent.",
+      'C’est le problème classique du défilement en continu. Placez la liste des messages dans `MessageScroller` et activez `autoScroll` : la vue reste collée en bas pendant que le texte arrive, et vous voyez toujours les derniers mots se poser.\n\nLe point important : le défilement automatique n’agit que si le lecteur est déjà en bas. Dès qu’il remonte pour relire, il s’efface et la position est gardée. Le texte arrive en douceur sans aller contre l’intention du lecteur.',
+    ],
+    [
+      'Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top.',
+      'D’accord, mais quand quelqu’un envoie un nouveau message, la vue reste brutale — comme si toute la conversation se rechargeait depuis le haut.',
+    ],
+    [
+      'MessageScrollerItem fixes that with turn anchoring. Set `scrollAnchor` on the turn that should settle near the top instead of blindly snapping to the document bottom.\n\nIt also leaves a small peek of the previous exchange visible above the anchor, so context isn\'t lost. The reply starts in view without that disorienting jump you get from a plain overflow container.',
+      'MessageScrollerItem règle ça en ancrant les tours. Mettez `scrollAnchor` sur le tour qui doit se poser près du haut, au lieu de sauter tout en bas.\n\nIl laisse aussi voir un peu de l’échange précédent au-dessus de l’ancre, pour ne pas perdre le contexte. La réponse commence à l’écran, sans le saut déroutant d’un simple conteneur qui défile.',
+    ],
+    [
+      "And if they've scrolled up to re-read an older answer? I don't want to yank them back down.",
+      'Et s’il est remonté pour relire une ancienne réponse ? Je ne veux pas le ramener en bas de force.',
+    ],
+    [
+      "You won't. Auto-scroll only runs when the viewport is already pinned to the bottom, so scrolling up is a deliberate opt-out — their place in the thread stays put even as new tokens keep arriving below.\n\nWhen there is content they haven't seen yet, `MessageScrollerButton` appears at the bottom of the viewport. One tap jumps them back to the newest message and re-engages auto-scroll. Same pattern as Slack or iMessage: quiet when you're caught up, helpful when you're not.",
+      'Vous ne le ferez pas. Le défilement automatique n’agit que si la vue est déjà collée en bas : remonter est un choix délibéré, et la place du lecteur reste la même pendant que la suite arrive en dessous.\n\nQuand il reste du contenu non lu, `MessageScrollerButton` apparaît en bas de la vue. Un appui ramène au message le plus récent et relance le défilement automatique. Comme Slack ou iMessage : discret quand vous êtes à jour, utile sinon.',
+    ],
+    ['Last one — does this work with assistive tech?', 'Dernière question : est-ce que ça marche avec les technologies d’assistance ?'],
+    [
+      '`MessageScrollerContent` sets `role="log"` and `aria-relevant="additions"` by default, so screen readers announce new messages as they stream in.\n\nThe scroll button is a real `<button>` with an sr-only label, and it\'s removed from the tab order when you\'re already at the bottom — no ghost focus stops.',
+      '`MessageScrollerContent` pose `role="log"` et `aria-relevant="additions"` par défaut : les lecteurs d’écran annoncent les nouveaux messages à mesure qu’ils arrivent.\n\nLe bouton de défilement est un vrai `<button>` avec un nom masqué, et il sort de l’ordre de tabulation quand vous êtes déjà en bas — pas d’arrêt de focus fantôme.',
+    ],
+  ]
+  return turns.map(([en, fr], index) => ({
+    id: `turn-${index + 1}`,
+    role: index % 2 === 0 ? 'user' : 'assistant',
+    text: say(lang, en, fr),
+  }))
 }
 
 function messageScroller(lang: Lang): TemplateResult {
-  const time = new Intl.DateTimeFormat(localeOf(lang), { timeStyle: 'short' })
-  const at = (minutes: number): Date => new Date(2026, 10, 16, 9, minutes)
-  const turns = signal<readonly Turn[]>([
-    { id: 1, author: 'Ada', mine: false, text: say(lang, 'Hi! Is the report ready?', 'Salut ! Le rapport est prêt ?'), sentAt: at(2) },
-    { id: 2, author: say(lang, 'You', 'Vous'), mine: true, text: say(lang, 'Almost, one chart left.', 'Presque, il reste un graphique.'), sentAt: at(3) },
-    { id: 3, author: 'Ada', mine: false, text: say(lang, 'Great, send it when it is done.', 'Parfait, envoie-le quand il est fini.'), sentAt: at(4) },
-    { id: 4, author: say(lang, 'You', 'Vous'), mine: true, text: say(lang, 'Will do.', 'Ça marche.'), sentAt: at(5) },
-    { id: 5, author: 'Ada', mine: false, text: say(lang, 'Thanks!', 'Merci !'), sentAt: at(6) },
-  ])
-  const replies = [
-    say(lang, 'Here it is.', 'Le voici.'),
-    say(lang, 'I added the March figures.', 'J’ai ajouté les chiffres de mars.'),
-    say(lang, 'Tell me if anything is missing.', 'Dis-moi s’il manque quelque chose.'),
-  ]
-  const send = (): void => {
-    const list = turns()
-    const last = list.at(-1)
-    turns([
-      ...list,
-      {
-        id: (last?.id ?? 0) + 1,
-        author: say(lang, 'You', 'Vous'),
-        mine: true,
-        text: replies[list.length % replies.length] ?? '',
-        sentAt: at(list.length + 2),
-      },
-    ])
+  const script = chatScript(lang)
+  // As shadcn's demo: the first exchange is there, the rest is queued.
+  const initial = script.slice(0, 2)
+  const turns = signal<readonly ChatTurn[]>(initial)
+  const busy = signal(false)
+  const timers = new Set<ReturnType<typeof setTimeout>>()
+  const later = (ms: number, run: () => void): void => {
+    const timer = setTimeout(() => {
+      timers.delete(timer)
+      run()
+    }, ms)
+    timers.add(timer)
   }
-  return html`<div class="flex w-full max-w-lg flex-col gap-3">
-    <div style="height: 16rem">${MessageScroller({
-      label: say(lang, 'Conversation with Ada', 'Conversation avec Ada'),
-      jumpLabel: say(lang, 'Jump to latest', 'Aller au dernier message'),
-      class: 'h-full rounded-lg border',
+  const next = (): ChatTurn | undefined => {
+    const list = turns()
+    const queued = script[list.length]
+    return queued?.role === 'user' ? queued : undefined
+  }
+  /** The reply arrives word by word, every 20 ms, as the demo's transport. */
+  const stream = (reply: ChatTurn): void => {
+    const words = reply.text.split(/(?<=\s)/u)
+    let shown = 0
+    turns([...turns(), { ...reply, text: '' }])
+    const tick = (): void => {
+      shown += 1
+      turns(turns().map((turn) => (turn.id === reply.id ? { ...turn, text: words.slice(0, shown).join('') } : turn)))
+      if (shown < words.length) later(20, tick)
+      else busy(false)
+    }
+    later(20, tick)
+  }
+  const send = (event: Event): void => {
+    event.preventDefault()
+    const question = next()
+    if (question === undefined || busy()) return
+    busy(true)
+    turns([...turns(), question])
+    const reply = script[turns().length]
+    if (reply === undefined) {
+      busy(false)
+      return
+    }
+    later(1000, () => stream(reply))
+  }
+  const reset = (): void => {
+    for (const timer of timers) clearTimeout(timer)
+    timers.clear()
+    busy(false)
+    turns(initial)
+  }
+  const paragraphs = (text: string): TemplateResult =>
+    html`${text.split('\n\n').map((part) => html`<p>${part}</p>`)}`
+  const render = (turn: () => ChatTurn): TemplateResult =>
+    MessageScrollerItem({
+      messageId: turn().id,
+      scrollAnchor: turn().role === 'user',
       children: () =>
-        turns().map((turn) =>
-          Message({
-            author: turn.mine ? undefined : turn.author,
-            align: turn.mine ? 'end' : 'start',
-            variant: turn.mine ? 'accent' : 'default',
-            timestamp: turn.sentAt,
-            formatTime: (date) => time.format(date),
-            children: turn.text,
-          }),
-        ),
-    })}</div>
-    <div>${Button({ variant: 'outline', onClick: send, children: say(lang, 'Send a reply', 'Envoyer une réponse') })}</div>
-  </div>`
+        turn().role === 'user'
+          ? Message({ align: 'end', variant: 'secondary', children: turn().text })
+          : Message({
+              variant: 'ghost',
+              children: html`<div class="flex flex-col gap-3">${paragraphs(turn().text)}</div>`,
+            }),
+    })
+  return MessageScrollerProvider({
+    children: () => html`<div class="relative flex w-full flex-col gap-4">
+      ${Card({
+        class: 'mx-auto h-140 w-full max-w-sm gap-0',
+        children: html`
+          ${CardHeader({
+            class: 'gap-1 border-b',
+            children: html`
+              ${CardTitle({ children: say(lang, 'New Chat', 'Nouvelle discussion') })}
+              ${CardDescription({ children: say(lang, 'How can I help you today?', 'Comment puis-je vous aider ?') })}
+              ${CardAction({
+                children: Tooltip({
+                  children: () => html`
+                    ${TooltipTrigger({
+                      children: Button({
+                        variant: 'outline',
+                        size: 'icon',
+                        label: say(lang, 'Reset conversation', 'Recommencer la conversation'),
+                        disabled: busy,
+                        onClick: reset,
+                        children: RotateCwIcon(),
+                      }),
+                    })}
+                    ${TooltipContent({ children: html`<p>${say(lang, 'Reset', 'Recommencer')}</p>` })}
+                  `,
+                }),
+              })}
+            `,
+          })}
+          ${CardContent({
+            class: 'flex-1 overflow-hidden p-0',
+            children: html`
+              <div class="h-full" ?hidden="${() => turns().length > 0}">${Empty({
+                class: 'h-full',
+                children: EmptyHeader({
+                  children: html`
+                    ${EmptyMedia({ variant: 'icon', children: MessageCircleDashedIcon() })}
+                    ${EmptyTitle({ children: say(lang, 'Morning, shadcn!', 'Bonjour, shadcn !') })}
+                    ${EmptyDescription({
+                      children: say(
+                        lang,
+                        'What are we working on today? Press send to start a new conversation',
+                        'Sur quoi travaillons-nous aujourd’hui ? Appuyez sur envoyer pour commencer une conversation',
+                      ),
+                    })}
+                  `,
+                }),
+              })}</div>
+              <div class="h-full" ?hidden="${() => turns().length === 0}">${MessageScroller({
+                children: html`
+                  ${MessageScrollerViewport({
+                    label: say(lang, 'Messages', 'Messages'),
+                    children: MessageScrollerContent({
+                      busy,
+                      class: 'p-(--card-spacing)',
+                      children: each(turns, (turn) => turn.id, render),
+                    }),
+                  })}
+                  ${MessageScrollerButton({ label: say(lang, 'Scroll to end', 'Aller à la fin') })}
+                `,
+              })}</div>
+            `,
+          })}
+          ${CardFooter({
+            class: 'flex-col gap-2',
+            children: html`<form class="w-full" @submit="${send}">${InputGroup({
+              children: html`
+                <div class="h-14 w-full px-3 py-2.5">
+                  <span class="line-clamp-2 opacity-60 data-[status=ready]:opacity-100" data-status="${() => (busy() ? 'streaming' : 'ready')}">${() => {
+                    const queued = next()
+                    return queued === undefined
+                      ? html`<span class="text-muted-foreground">${say(lang, 'No messages queued. Reset the conversation.', 'Plus aucun message en attente. Recommencez la conversation.')}</span>`
+                      : queued.text
+                  }}</span>
+                </div>
+                ${InputGroupAddon({
+                  align: 'block-end',
+                  class: 'pt-1',
+                  children: html`
+                    ${DropdownMenu({
+                      children: () => html`${DropdownMenuTrigger({
+                        class: cn(buttonVariants({ variant: 'outline' }), inputGroupButtonVariants({ size: 'icon-sm' })),
+                        children: html`${PlusIcon()}<span class="sr-only">${say(lang, 'Add files', 'Ajouter des fichiers')}</span>`,
+                      })}${DropdownMenuContent({
+                        align: 'start',
+                        side: 'top',
+                        class: 'w-44',
+                        children: () => html`
+                          ${DropdownMenuItem({ children: html`${PaperclipIcon()}${say(lang, 'Add Photos & Files', 'Ajouter photos et fichiers')}` })}
+                          ${DropdownMenuSeparator({})}
+                          ${DropdownMenuItem({ children: html`${ImageIcon()}${say(lang, 'Create Image', 'Créer une image')}` })}
+                          ${DropdownMenuItem({ children: html`${TelescopeIcon()}${say(lang, 'Deep Research', 'Recherche approfondie')}` })}
+                          ${DropdownMenuItem({ children: html`${GlobeIcon()}${say(lang, 'Web Search', 'Recherche web')}` })}
+                        `,
+                      })}`,
+                    })}
+                    ${InputGroupButton({
+                      type: 'submit',
+                      variant: 'default',
+                      size: 'icon-sm',
+                      disabled: () => next() === undefined || busy(),
+                      class: 'ml-auto',
+                      children: html`${ArrowUpIcon()}<span class="sr-only">${say(lang, 'Send', 'Envoyer')}</span>`,
+                    })}
+                  `,
+                })}
+              `,
+            })}</form>`,
+          })}
+        `,
+      })}
+      <div class="px-0.5 text-center text-xs text-muted-foreground">${say(
+        lang,
+        'Demo is read only. Press send to send messages.',
+        'La démo est en lecture seule. Appuyez sur envoyer pour envoyer les messages.',
+      )}</div>
+    </div>`,
+  })
 }
 
 function questionnaire(lang: Lang): TemplateResult {
-  const done = signal<Answers | undefined>(undefined)
+  const choice = (title: string, detail: string): TemplateResult =>
+    html`<span class="font-medium">${title}</span><span class="text-muted-foreground">${detail}</span>`
   const questions: Question[] = [
-    { id: 'name', type: 'text', prompt: say(lang, 'Your name?', 'Votre nom ?'), required: true },
     {
-      id: 'plan',
+      id: 'direction',
       type: 'single',
-      prompt: say(lang, 'Which plan are you on?', 'Quelle formule avez-vous ?'),
+      required: true,
+      prompt: say(lang, 'What should the agent build next?', 'Que doit construire l’agent ensuite ?'),
+      description: say(lang, 'Choose a direction or describe another task.', 'Choisissez une direction ou décrivez une autre tâche.'),
       options: [
-        { value: 'free', label: say(lang, 'Free', 'Gratuite') },
-        { value: 'team', label: say(lang, 'Team', 'Équipe'), description: say(lang, 'Up to 20 seats', 'Jusqu’à 20 places') },
+        {
+          value: 'tool-calls',
+          label: choice(
+            say(lang, 'Tool call timeline', 'Chronologie des appels d’outils'),
+            say(lang, 'Show what the agent ran and what came back.', 'Montrer ce que l’agent a lancé et ce qui est revenu.'),
+          ),
+        },
+        {
+          value: 'approvals',
+          label: choice(
+            say(lang, 'Approval checkpoints', 'Points de validation'),
+            say(lang, 'Ask before sensitive or destructive actions.', 'Demander avant les actions sensibles ou destructrices.'),
+          ),
+        },
+        {
+          value: 'handoffs',
+          label: choice(
+            say(lang, 'Sub-agent handoffs', 'Passages aux sous-agents'),
+            say(lang, 'Make delegated work and results easier to follow.', 'Rendre le travail délégué et ses résultats plus faciles à suivre.'),
+          ),
+        },
       ],
     },
     {
-      id: 'features',
+      id: 'signals',
       type: 'multiple',
-      prompt: say(lang, 'What do you use?', 'Qu’utilisez-vous ?'),
-      description: say(lang, 'Tick everything that applies.', 'Cochez tout ce qui s’applique.'),
+      prompt: say(lang, 'What should every progress update include?', 'Que doit contenir chaque point d’avancement ?'),
+      description: say(lang, 'Select all that apply, or skip this question.', 'Cochez tout ce qui s’applique, ou passez cette question.'),
       options: [
-        { value: 'reports', label: say(lang, 'Reports', 'Rapports') },
-        { value: 'exports', label: say(lang, 'Exports', 'Exports') },
-        { value: 'api', label: say(lang, 'The API', 'L’API') },
+        { value: 'progress', label: say(lang, 'Progress', 'Avancement') },
+        { value: 'decisions', label: say(lang, 'Decisions', 'Décisions') },
+        { value: 'risks', label: say(lang, 'Risks', 'Risques') },
+        { value: 'next-step', label: say(lang, 'Next step', 'Prochaine étape') },
+      ],
+    },
+    {
+      id: 'timing',
+      type: 'single',
+      required: true,
+      prompt: say(lang, 'When should work begin?', 'Quand le travail doit-il commencer ?'),
+      description: say(lang, 'Choose when the agent should begin the work.', 'Choisissez quand l’agent doit commencer.'),
+      options: [
+        { value: 'now', label: say(lang, 'Start now', 'Commencer maintenant') },
+        { value: 'next-cycle', label: say(lang, 'Next development cycle', 'Prochain cycle de développement') },
+        { value: 'backlog', label: say(lang, 'Add it to the backlog', 'L’ajouter au backlog') },
       ],
     },
   ]
-  return html`<div class="flex w-full max-w-lg flex-col gap-3">
-    ${Questionnaire({
-      questions,
-      onComplete: (answers) => done(answers),
-      ...(lang === 'fr'
-        ? {
-            backLabel: 'Retour',
-            nextLabel: 'Suivant',
-            skipLabel: 'Passer',
-            submitLabel: 'Envoyer',
-            progressLabel: 'Progression',
-            counterLabel: (position: number, total: number) => `Question ${position} sur ${total}`,
-          }
-        : {}),
-    })}
-    <p class="text-muted-foreground text-sm" role="status">${() => {
-      const answers = done()
-      return answers === undefined ? '' : `${say(lang, 'Sent: ', 'Envoyé : ')}${JSON.stringify(answers)}`
-    }}</p>
-  </div>`
+  const none = say(lang, 'None', 'Aucun')
+  const text = (answer: Answers[string] | undefined): string =>
+    answer === undefined ? none : typeof answer === 'string' ? answer : answer.join(', ') || none
+  return html`${Sonner(lang === 'fr' ? { containerAriaLabel: 'Notifications' } : {})}${Questionnaire({
+    class: 'mx-auto max-w-md',
+    questions,
+    nextLabel: say(lang, 'Next', 'Suivant'),
+    submitLabel: say(lang, 'Save plan', 'Enregistrer le plan'),
+    onComplete: (answers) =>
+      sonnerToast(say(lang, 'Agent plan saved', 'Plan de l’agent enregistré'), {
+        description: say(
+          lang,
+          `Direction: ${text(answers.direction)} · Progress signals: ${text(answers.signals)} · Timing: ${text(answers.timing)}`,
+          `Direction : ${text(answers.direction)} · Points d’avancement : ${text(answers.signals)} · Moment : ${text(answers.timing)}`,
+        ),
+      }),
+    ...(lang === 'fr'
+      ? {
+          backLabel: 'Retour',
+          skipLabel: 'Passer',
+          progressLabel: 'Progression',
+          counterLabel: (position: number, total: number) => `Question ${position} sur ${total}`,
+        }
+      : {}),
+  })}`
 }
 
 function sidebar(lang: Lang): TemplateResult {
-  const path = signal('/inbox')
-  const entry = (href: string, en: string, fr: string, icon?: TemplateResult): TemplateResult =>
-    SidebarMenuButton({
-      href: `#${href}`,
-      tooltip: say(lang, en, fr),
-      active: () => path() === href,
-      onClick: () => path(href),
-      children: html`${icon ?? null}<span>${say(lang, en, fr)}</span>`,
+  const teams = [
+    { name: 'Acme Inc', logo: GalleryVerticalEndIcon, plan: 'Enterprise' },
+    { name: 'Acme Corp.', logo: AudioWaveformIcon, plan: 'Startup' },
+    { name: 'Evil Corp.', logo: CommandIcon, plan: say(lang, 'Free', 'Gratuit') },
+  ]
+  const navMain = [
+    {
+      title: say(lang, 'Playground', 'Bac à sable'),
+      icon: SquareTerminalIcon,
+      isActive: true,
+      items: [say(lang, 'History', 'Historique'), say(lang, 'Starred', 'Favoris'), say(lang, 'Settings', 'Réglages')],
+    },
+    {
+      title: say(lang, 'Models', 'Modèles'),
+      icon: BotIcon,
+      items: ['Genesis', 'Explorer', 'Quantum'],
+    },
+    {
+      title: 'Documentation',
+      icon: BookOpenIcon,
+      items: [
+        'Introduction',
+        say(lang, 'Get Started', 'Premiers pas'),
+        say(lang, 'Tutorials', 'Tutoriels'),
+        say(lang, 'Changelog', 'Journal des modifications'),
+      ],
+    },
+    {
+      title: say(lang, 'Settings', 'Réglages'),
+      icon: Settings2Icon,
+      items: [
+        say(lang, 'General', 'Général'),
+        say(lang, 'Team', 'Équipe'),
+        say(lang, 'Billing', 'Facturation'),
+        say(lang, 'Limits', 'Limites'),
+      ],
+    },
+  ]
+  const projects = [
+    { name: say(lang, 'Design Engineering', 'Ingénierie du design'), icon: FrameIcon },
+    { name: say(lang, 'Sales & Marketing', 'Ventes et marketing'), icon: PieChartIcon },
+    { name: say(lang, 'Travel', 'Voyages'), icon: MapIcon },
+  ]
+  // A picture from the docs' own public folder, as the avatar demo uses.
+  const user = { name: 'shadcn', email: 'm@example.com', avatar: '/images/features/frontend.webp' }
+  const activeTeam = signal(teams[0])
+  const openLook = 'data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
+
+  const teamSwitcher = (): TemplateResult =>
+    SidebarMenu({
+      children: SidebarMenuItem({
+        children: DropdownMenu({
+          children: () => html`${DropdownMenuTrigger({
+            class: cn(sidebarMenuButtonVariants({ size: 'lg' }), openLook),
+            children: () => {
+              const team = activeTeam()
+              return team === undefined
+                ? null
+                : html`<div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">${team.logo({ class: 'size-4' })}</div>
+                    <div class="grid flex-1 text-left text-sm leading-tight">
+                      <span class="truncate font-medium">${team.name}</span>
+                      <span class="truncate text-xs">${team.plan}</span>
+                    </div>
+                    ${ChevronsUpDownIcon({ class: 'ml-auto' })}`
+            },
+          })}${DropdownMenuContent({
+            class: 'min-w-56 rounded-lg',
+            align: 'start',
+            side: 'right',
+            sideOffset: 4,
+            children: () => html`
+              ${DropdownMenuGroup({
+                children: html`
+                  ${DropdownMenuLabel({ class: 'text-xs text-muted-foreground', children: say(lang, 'Teams', 'Équipes') })}
+                  ${teams.map((team, index) =>
+                    DropdownMenuItem({
+                      class: 'gap-2 p-2',
+                      onSelect: () => activeTeam(team),
+                      children: html`<div class="flex size-6 items-center justify-center rounded-md border">${team.logo({ class: 'size-3.5 shrink-0' })}</div>
+                        ${team.name}${DropdownMenuShortcut({ children: `⌘${index + 1}` })}`,
+                    }),
+                  )}
+                `,
+              })}
+              ${DropdownMenuSeparator({})}
+              ${DropdownMenuGroup({
+                children: DropdownMenuItem({
+                  class: 'gap-2 p-2',
+                  children: html`<div class="flex size-6 items-center justify-center rounded-md border bg-transparent">${PlusIcon({ class: 'size-4' })}</div>
+                    <div class="font-medium text-muted-foreground">${say(lang, 'Add team', 'Ajouter une équipe')}</div>`,
+                }),
+              })}
+            `,
+          })}`,
+        }),
+      }),
     })
-  return html`<div class="w-full overflow-hidden rounded-lg border" style="height: 18rem">${SidebarProvider({
-    class: 'min-h-0 h-full',
+
+  const navMainGroup = (): TemplateResult =>
+    SidebarGroup({
+      children: html`
+        ${SidebarGroupLabel({ children: say(lang, 'Platform', 'Plateforme') })}
+        ${SidebarMenu({
+          children: navMain.map((item) =>
+            SidebarMenuItem({
+              children: Collapsible({
+                defaultOpen: item.isActive === true,
+                class: 'group/collapsible',
+                children: () => html`
+                  ${CollapsibleTrigger({
+                    class: sidebarMenuButtonVariants({}),
+                    children: html`${item.icon()}<span>${item.title}</span>${ChevronRightIcon({
+                      class: 'ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90',
+                    })}`,
+                  })}
+                  ${CollapsibleContent({
+                    children: SidebarMenuSub({
+                      children: item.items.map((title) =>
+                        SidebarMenuSubItem({
+                          children: SidebarMenuSubButton({ href: '#', children: html`<span>${title}</span>` }),
+                        }),
+                      ),
+                    }),
+                  })}
+                `,
+              }),
+            }),
+          ),
+        })}
+      `,
+    })
+
+  const navProjects = (): TemplateResult =>
+    SidebarGroup({
+      class: 'group-data-[collapsible=icon]:hidden',
+      children: html`
+        ${SidebarGroupLabel({ children: say(lang, 'Projects', 'Projets') })}
+        ${SidebarMenu({
+          children: html`
+            ${projects.map((project) =>
+              SidebarMenuItem({
+                children: html`
+                  ${SidebarMenuButton({ href: '#', children: html`${project.icon()}<span>${project.name}</span>` })}
+                  ${DropdownMenu({
+                    children: () => html`${DropdownMenuTrigger({
+                      class: 'absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0 group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0',
+                      children: html`${MoreHorizontalIcon()}<span class="sr-only">${say(lang, 'More', 'Plus')}</span>`,
+                    })}${DropdownMenuContent({
+                      class: 'w-48 rounded-lg',
+                      side: 'right',
+                      align: 'start',
+                      children: () => html`
+                        ${DropdownMenuGroup({
+                          children: html`
+                            ${DropdownMenuItem({ children: html`${FolderIcon({ class: 'text-muted-foreground' })}<span>${say(lang, 'View Project', 'Voir le projet')}</span>` })}
+                            ${DropdownMenuItem({ children: html`${ForwardIcon({ class: 'text-muted-foreground' })}<span>${say(lang, 'Share Project', 'Partager le projet')}</span>` })}
+                          `,
+                        })}
+                        ${DropdownMenuSeparator({})}
+                        ${DropdownMenuGroup({
+                          children: DropdownMenuItem({ children: html`${Trash2Icon({ class: 'text-muted-foreground' })}<span>${say(lang, 'Delete Project', 'Supprimer le projet')}</span>` }),
+                        })}
+                      `,
+                    })}`,
+                  })}
+                `,
+              }),
+            )}
+            ${SidebarMenuItem({
+              children: SidebarMenuButton({
+                class: 'text-sidebar-foreground/70',
+                children: html`${MoreHorizontalIcon({ class: 'text-sidebar-foreground/70' })}<span>${say(lang, 'More', 'Plus')}</span>`,
+              }),
+            })}
+          `,
+        })}
+      `,
+    })
+
+  const userAvatar = (): TemplateResult =>
+    Avatar({
+      class: 'h-8 w-8 rounded-lg',
+      children: () => html`${AvatarImage({ src: user.avatar, alt: user.name })}${AvatarFallback({ class: 'rounded-lg', children: 'CN' })}`,
+    })
+  const userLines = html`<div class="grid flex-1 text-left text-sm leading-tight">
+    <span class="truncate font-medium">${user.name}</span>
+    <span class="truncate text-xs">${user.email}</span>
+  </div>`
+  const navUser = (): TemplateResult =>
+    SidebarMenu({
+      children: SidebarMenuItem({
+        children: DropdownMenu({
+          children: () => html`${DropdownMenuTrigger({
+            class: cn(sidebarMenuButtonVariants({ size: 'lg' }), openLook),
+            children: html`${userAvatar()}${userLines}${ChevronsUpDownIcon({ class: 'ml-auto size-4' })}`,
+          })}${DropdownMenuContent({
+            class: 'min-w-56 rounded-lg',
+            side: 'right',
+            align: 'end',
+            sideOffset: 4,
+            children: () => html`
+              ${DropdownMenuGroup({
+                children: DropdownMenuLabel({
+                  class: 'p-0 font-normal',
+                  children: html`<div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">${userAvatar()}<div class="grid flex-1 text-left text-sm leading-tight">
+                    <span class="truncate font-medium">${user.name}</span>
+                    <span class="truncate text-xs">${user.email}</span>
+                  </div></div>`,
+                }),
+              })}
+              ${DropdownMenuSeparator({})}
+              ${DropdownMenuGroup({ children: DropdownMenuItem({ children: html`${SparklesIcon()}${say(lang, 'Upgrade to Pro', 'Passer à Pro')}` }) })}
+              ${DropdownMenuSeparator({})}
+              ${DropdownMenuGroup({
+                children: html`
+                  ${DropdownMenuItem({ children: html`${BadgeCheckIcon()}${say(lang, 'Account', 'Compte')}` })}
+                  ${DropdownMenuItem({ children: html`${CreditCardIcon()}${say(lang, 'Billing', 'Facturation')}` })}
+                  ${DropdownMenuItem({ children: html`${BellIcon()}Notifications` })}
+                `,
+              })}
+              ${DropdownMenuSeparator({})}
+              ${DropdownMenuGroup({ children: DropdownMenuItem({ children: html`${LogOutIcon()}${say(lang, 'Log out', 'Se déconnecter')}` }) })}
+            `,
+          })}`,
+        }),
+      }),
+    })
+
+  // The demo frame stands in for the page: the provider fills it, and the
+  // column, fixed to the viewport in an app, fills the provider. The frame is
+  // narrower than shadcn's 768 px breakpoint, so the desktop layout is kept
+  // down to 640 px; under that the column is a sheet again.
+  return html`<div class="h-[36rem] w-full overflow-hidden rounded-lg border">${SidebarProvider({
+    class: 'h-full min-h-0',
+    mobileBreakpoint: 640,
     children: () => html`
       ${Sidebar({
+        collapsible: 'icon',
+        class: 'h-full',
         label: say(lang, 'Main navigation', 'Navigation principale'),
         closeLabel: say(lang, 'Close', 'Fermer'),
-        class: 'h-full',
         children: () => html`
-          ${SidebarContent({
-            children: SidebarGroup({
-              children: html`
-                ${SidebarGroupLabel({ children: say(lang, 'Workspace', 'Espace de travail') })}
-                ${SidebarGroupContent({
-                  children: SidebarMenu({
-                    children: html`
-                      ${SidebarMenuItem({
-                        children: html`${entry('/inbox', 'Inbox', 'Boîte de réception', SearchIcon())}${SidebarMenuBadge({ children: '3' })}`,
-                      })}
-                      ${SidebarMenuItem({ children: entry('/calendar', 'Calendar', 'Agenda', CalendarIcon()) })}
-                      ${SidebarMenuItem({ children: entry('/reports', 'Reports', 'Rapports') })}
-                    `,
-                  }),
-                })}
-              `,
-            }),
-          })}
-          ${SidebarRail({ label: say(lang, 'Toggle the menu', 'Afficher ou masquer le menu') })}
+          ${SidebarHeader({ children: teamSwitcher() })}
+          ${SidebarContent({ children: html`${navMainGroup()}${navProjects()}` })}
+          ${SidebarFooter({ children: navUser() })}
+          ${SidebarRail({ label: say(lang, 'Toggle Sidebar', 'Afficher ou masquer le menu') })}
         `,
       })}
       ${SidebarInset({
-        children: html`
-          <header class="flex h-12 items-center gap-2 border-b px-2">
-            ${SidebarTrigger({ label: say(lang, 'Toggle the menu', 'Afficher ou masquer le menu') })}
-            <span class="text-sm font-medium">${() => path()}</span>
-          </header>
-          <div class="text-muted-foreground p-4 text-sm">${say(
-            lang,
-            'The page sits here. Below 768 px wide, the menu opens as a sheet from the trigger.',
-            'La page se place ici. Sous 768 px de large, le menu s’ouvre en panneau depuis le bouton.',
-          )}</div>
-        `,
+        children: html`<header class="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+          <div class="flex items-center gap-2 px-4">
+            ${SidebarTrigger({ class: '-ml-1', label: say(lang, 'Toggle Sidebar', 'Afficher ou masquer le menu') })}
+            ${Separator({ orientation: 'vertical', class: 'mr-2 data-[orientation=vertical]:h-4' })}
+            ${Breadcrumb({
+              children: BreadcrumbList({
+                children: html`
+                  ${BreadcrumbItem({
+                    class: 'hidden md:block',
+                    children: BreadcrumbLink({ href: '#', children: say(lang, 'Build Your Application', 'Construire votre application') }),
+                  })}
+                  ${BreadcrumbSeparator({ class: 'hidden md:block' })}
+                  ${BreadcrumbItem({ children: BreadcrumbPage({ children: say(lang, 'Data Fetching', 'Chargement des données') }) })}
+                `,
+              }),
+            })}
+          </div>
+        </header>`,
       })}
     `,
   })}</div>`
 }
 
 function sonner(lang: Lang): TemplateResult {
-  return html`<div class="flex flex-wrap gap-3">
-    ${Sonner({
-      richColors: true,
-      closeButton: true,
-      ...(lang === 'fr'
-        ? { containerAriaLabel: 'Notifications', toastOptions: { closeButtonAriaLabel: 'Fermer la notification' } }
-        : {}),
-    })}
-    ${Button({
-      variant: 'outline',
-      onClick: () =>
-        sonnerToast(say(lang, 'Event created', 'Événement créé'), {
-          description: say(lang, 'Sunday, 9:00', 'Dimanche, 9 h 00'),
-          action: { label: say(lang, 'Undo', 'Annuler'), onClick: () => {} },
-        }),
-      children: say(lang, 'Create an event', 'Créer un événement'),
-    })}
-    ${Button({
-      variant: 'outline',
-      onClick: () => sonnerToast.success(say(lang, 'Changes saved', 'Modifications enregistrées')),
-      children: say(lang, 'Save', 'Enregistrer'),
-    })}
-    ${Button({
-      variant: 'outline',
-      onClick: () => sonnerToast.error(say(lang, 'Could not save', 'Échec de l’enregistrement')),
-      children: say(lang, 'Fail', 'Échouer'),
-    })}
-  </div>`
+  return html`${Sonner(
+    lang === 'fr'
+      ? { containerAriaLabel: 'Notifications', toastOptions: { closeButtonAriaLabel: 'Fermer la notification' } }
+      : {},
+  )}${Button({
+    variant: 'outline',
+    onClick: () =>
+      sonnerToast(say(lang, 'Event has been created', 'L’événement a été créé'), {
+        description: say(lang, 'Sunday, December 03, 2023 at 9:00 AM', 'Dimanche 3 décembre 2023 à 9 h 00'),
+        action: { label: say(lang, 'Undo', 'Annuler'), onClick: () => {} },
+      }),
+    children: say(lang, 'Show Toast', 'Afficher le toast'),
+  })}`
 }
 
-function toaster(lang: Lang): TemplateResult {
-  return html`<div class="flex flex-wrap gap-3">
-    ${Toaster(lang === 'fr' ? { closeButtonAriaLabel: 'Fermer la notification' } : {})}
-    ${Button({
-      variant: 'outline',
-      onClick: () =>
-        toast.success(
-          say(lang, 'Changes saved', 'Modifications enregistrées'),
-          say(lang, 'They are live for everyone.', 'Elles sont visibles par tous.'),
-        ),
-      children: say(lang, 'Save', 'Enregistrer'),
-    })}
-    ${Button({
-      variant: 'outline',
-      onClick: () =>
-        toast.error(
-          say(lang, 'Could not save', 'Échec de l’enregistrement'),
-          say(lang, 'The server did not answer.', 'Le serveur n’a pas répondu.'),
-        ),
-      children: say(lang, 'Fail', 'Échouer'),
-    })}
-  </div>`
+function toastDemo(lang: Lang): TemplateResult {
+  function showToast(): void {
+    const id = toast.add({
+      title: say(lang, 'Event created', 'Événement créé'),
+      description: say(lang, 'Sunday, December 3 at 9:00 AM', 'Dimanche 3 décembre à 9 h 00'),
+      actionProps: {
+        children: say(lang, 'Undo', 'Annuler'),
+        onClick() {
+          toast.close(id)
+        },
+      },
+    })
+  }
+
+  return html`${Toaster(lang === 'fr' ? { closeLabel: 'Fermer la notification' } : {})}${Button({
+    variant: 'outline',
+    onClick: showToast,
+    children: say(lang, 'Show Toast', 'Afficher le toast'),
+  })}`
 }
 
 export const ORGANISMS: Record<string, Demo> = {
@@ -605,5 +1181,5 @@ export const ORGANISMS: Record<string, Demo> = {
   questionnaire,
   sidebar,
   sonner,
-  toaster,
+  toast: toastDemo,
 }

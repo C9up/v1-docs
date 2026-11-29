@@ -17,19 +17,16 @@ Molecule · `molecules/ToggleGroup.ts` · [toggle](/en/nebula/components/toggle)
 <Demo name="toggle-group" />
 
 ```ts
-import { html, signal } from '@c9up/aurora'
-import { ToggleGroup, ToggleGroupItem } from '@c9up/nebula'
-
-const align = signal('left')
+import { html } from '@c9up/aurora'
+import { BoldIcon, ItalicIcon, ToggleGroup, ToggleGroupItem, UnderlineIcon } from '@c9up/nebula'
 
 ToggleGroup({
-  type: 'single',
-  defaultValue: 'left',
-  onValueChange: (value) => align(value[0] ?? 'left'),
+  variant: 'outline',
+  type: 'multiple',
   children: () => html`
-    ${ToggleGroupItem({ value: 'left', children: 'Left' })}
-    ${ToggleGroupItem({ value: 'center', children: 'Center' })}
-    ${ToggleGroupItem({ value: 'right', children: 'Right' })}
+    ${ToggleGroupItem({ value: 'bold', ariaLabel: 'Toggle bold', children: BoldIcon() })}
+    ${ToggleGroupItem({ value: 'italic', ariaLabel: 'Toggle italic', children: ItalicIcon() })}
+    ${ToggleGroupItem({ value: 'strikethrough', ariaLabel: 'Toggle strikethrough', children: UnderlineIcon() })}
   `,
 })
 ```
@@ -107,7 +104,7 @@ The group's `disabled` follows its accessor and disables every item; an item's o
 
 ### Clearing the choice
 
-In `'single'` mode, clicking the item that is on turns it off and leaves the group empty — `onValueChange` receives `[]`. That is the difference with a [RadioGroup](/en/nebula/components/radio-group), which always keeps one; handle the empty case, as the `?? 'left'` in the usage does.
+In `'single'` mode, clicking the item that is on turns it off and leaves the group empty — `onValueChange` receives `[]`. That is the difference with a [RadioGroup](/en/nebula/components/radio-group), which always keeps one; handle the empty case: `value[0]` is then `undefined`.
 
 ## API
 
@@ -121,12 +118,11 @@ In `'single'` mode, clicking the item that is on turns it off and leaves the gro
 | `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | — | The items' size, over their own. Read once, at setup, for the items. |
 | `spacing` | `0 … 8 \| 'default' \| '0'` | `2` | The gap between the items, in spacing units. `0` joins them into one bar. `'default'` is `2`, `'0'` is `0`. Read once, at setup. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A row, or a column of full-width items. Written to `data-orientation`. Read once, at setup. |
+| `value` | `Reactive<string \| readonly string[] \| undefined>` | — | The items that are on, controlled. Wins over the group's own state while it reads as defined. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables every item. |
-| `onValueChange` | `(value: readonly string[]) => void` | — | The values that are on, after each click. |
+| `onValueChange` | `(value: readonly string[]) => void` | — | The values that are on, after each click, controlled or not. |
 | `class` | `Reactive<string>` | — | Merged into the group's classes. |
 | `children` | `Parts` | — | The `ToggleGroupItem`s, built in `() =>`. |
-
-The selection lives in the group: there is no controlled `value`. `onValueChange` is how the app learns it.
 
 ### ToggleGroupItem
 
@@ -142,13 +138,15 @@ The selection lives in the group: there is no controlled `value`. `onValueChange
 
 ## Accessibility
 
-`type: 'single'` renders `role="radiogroup"` with `role="radio"` and `aria-checked` on each item; `type: 'multiple'` renders `role="group"` with `aria-pressed` on each item and no role. `data-state="on"` or `"off"` is set on every item for styling, and the focused item is raised above its neighbours so its ring is not hidden under them.
+`type: 'single'` renders `role="radiogroup"` with `role="radio"` and `aria-checked` on each item; `type: 'multiple'` renders `role="toolbar"`, as Radix's, with `aria-pressed` on each item and no role. `data-state="on"` or `"off"` is set on every item for styling, and the focused item is raised above its neighbours so its ring is not hidden under them.
 
 The group takes no name of its own. Where its purpose is not plain from what surrounds it, put it in a `FieldSet` with a `FieldLegend` (see [Field](/en/nebula/components/field)): the `<fieldset>` is announced with its legend before the items.
 
-Each item is a native `<button>` and its own tab stop; the group adds no arrow-key navigation.
+As Radix's, the group is one tab stop, and the arrows move between its items:
 
 | Key | Action |
 |---|---|
-| <kbd>Tab</kbd> | Moves to the next item, then out of the group. |
+| <kbd>Tab</kbd> | Enters the group on the item last focused — else the first one on, else the first — then leaves it. |
+| <kbd>ArrowRight</kbd> / <kbd>ArrowLeft</kbd> | Next or previous item, wrapping at the ends, mirrored in right-to-left text. <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> with `orientation: 'vertical'`. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | First or last item. |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Turns the focused item on or off (the native button's click). |

@@ -15,21 +15,140 @@ Molécule · `molecules/Field.ts` · aucune dépendance
 <Demo name="field" />
 
 ```ts
-import { html, signal } from '@c9up/aurora'
-import { Field, FieldDescription, FieldError, FieldLabel, Input, fieldIds } from '@c9up/nebula'
+import { html, type TemplateResult } from '@c9up/aurora'
+import {
+  Button,
+  Checkbox,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  fieldIds,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  Input,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@c9up/nebula'
 
-const ids = fieldIds()
-const error = signal<string | undefined>(undefined)
+const name = fieldIds()
+const number = fieldIds()
+const month = fieldIds()
+const year = fieldIds()
+const cvv = fieldIds()
+const same = fieldIds()
+const comments = fieldIds()
+const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+const years = ['2024', '2025', '2026', '2027', '2028', '2029']
+const select = (ids: typeof month, placeholder: string, values: string[]): TemplateResult =>
+  Select({
+    children: () => html`
+      ${SelectTrigger({ id: ids.control, children: SelectValue({ placeholder }) })}
+      ${SelectContent({
+        children: () => SelectGroup({ children: () => values.map((value) => SelectItem({ value, children: value })) }),
+      })}
+    `,
+  })
 
-Field({
-  ids,
-  children: () => html`
-    ${FieldLabel({ children: 'E-mail' })}
-    ${Input({ id: ids.control, type: 'email', describedBy: ids.describedBy, invalid: () => error() !== undefined })}
-    ${FieldDescription({ children: 'Nous ne le communiquons jamais.' })}
-    ${FieldError({ children: error })}
+html`<div class="w-full max-w-md"><form>${FieldGroup({
+  children: html`
+    ${FieldSet({
+      children: html`
+        ${FieldLegend({ children: 'Moyen de paiement' })}
+        ${FieldDescription({ children: 'Toutes les transactions sont sécurisées et chiffrées' })}
+        ${FieldGroup({
+          children: html`
+            ${Field({
+              ids: name,
+              children: () => html`
+                ${FieldLabel({ children: 'Nom sur la carte' })}
+                ${Input({ id: name.control, placeholder: 'Evil Rabbit', required: true })}
+              `,
+            })}
+            ${Field({
+              ids: number,
+              children: () => html`
+                ${FieldLabel({ children: 'Numéro de carte' })}
+                ${Input({ id: number.control, placeholder: '1234 5678 9012 3456', required: true, describedBy: number.describedBy })}
+                ${FieldDescription({ children: 'Saisissez les 16 chiffres de votre carte' })}
+              `,
+            })}
+            <div class="grid grid-cols-3 gap-4">
+              ${Field({
+                ids: month,
+                children: () => html`
+                  ${FieldLabel({ children: 'Mois' })}
+                  ${select(month, 'MM', months)}
+                `,
+              })}
+              ${Field({
+                ids: year,
+                children: () => html`
+                  ${FieldLabel({ children: 'Année' })}
+                  ${select(year, 'AAAA', years)}
+                `,
+              })}
+              ${Field({
+                ids: cvv,
+                children: () => html`
+                  ${FieldLabel({ children: 'CVV' })}
+                  ${Input({ id: cvv.control, placeholder: '123', required: true })}
+                `,
+              })}
+            </div>
+          `,
+        })}
+      `,
+    })}
+    ${FieldSeparator()}
+    ${FieldSet({
+      children: html`
+        ${FieldLegend({ children: 'Adresse de facturation' })}
+        ${FieldDescription({
+          children: 'L’adresse de facturation liée à votre moyen de paiement',
+        })}
+        ${FieldGroup({
+          children: Field({
+            ids: same,
+            orientation: 'horizontal',
+            children: () => html`
+              ${Checkbox({ id: same.control, defaultChecked: true })}
+              ${FieldLabel({ class: 'font-normal', children: 'Identique à l’adresse de livraison' })}
+            `,
+          }),
+        })}
+      `,
+    })}
+    ${FieldSet({
+      children: FieldGroup({
+        children: Field({
+          ids: comments,
+          children: () => html`
+            ${FieldLabel({ children: 'Commentaires' })}
+            ${Textarea({
+              id: comments.control,
+              placeholder: 'Ajoutez un commentaire si besoin',
+              class: 'resize-none',
+            })}
+          `,
+        }),
+      }),
+    })}
+    ${Field({
+      orientation: 'horizontal',
+      children: () => html`
+        ${Button({ type: 'submit', children: 'Envoyer' })}
+        ${Button({ variant: 'outline', type: 'button', children: 'Annuler' })}
+      `,
+    })}
   `,
-})
+})}</form></div>`
 ```
 
 `children` est typé `Parts` : `FieldLabel`, `FieldDescription` et `FieldError` lisent les ids du champ, ils sont donc construits dans le thunk — voir [composition](/fr/nebula/composition).
@@ -164,7 +283,7 @@ FieldSet({
 })
 ```
 
-Le texte d'aide sous la légende est un simple paragraphe : `FieldLabel`, `FieldDescription` et `FieldError` lisent les ids d'un champ, et hors d'un `Field` ils lèvent une erreur faute d'en trouver un.
+Le texte d'aide sous la légende peut aussi être un `FieldDescription`, comme dans la démo. Hors d'un `Field`, `FieldDescription` et `FieldError` ne prennent pas d'`id`, et `FieldLabel` pointe vers le contrôle que vous nommez avec `for`.
 
 ### Un filet entre deux possibilités
 
@@ -207,12 +326,13 @@ Un `<label>` dont le `for` vaut `ids.control` et l'`id` vaut `ids.label`. Un `<l
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
+| `for` | `string` | l'`ids.control` du champ | L'id du contrôle. Pour un libellé hors d'un `Field`, comme une carte de choix autour d'un champ entier. |
 | `children` | `Slot` | — | La légende. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du libellé. |
 
 ### FieldDescription
 
-Un `<p>` dont l'`id` vaut `ids.description`. Mêmes props que `FieldLabel`.
+Un `<p>` dont l'`id` vaut `ids.description` dans un `Field`. Prend `children` et `class`.
 
 ### FieldError
 

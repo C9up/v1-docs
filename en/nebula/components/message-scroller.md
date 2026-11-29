@@ -1,8 +1,12 @@
 # MessageScroller
 
-A conversation that stays pinned to its newest message. The whole component is one rule and its exception: **follow the bottom, but never yank the reader.** A log that always scrolls to the end is unusable the moment you scroll up to re-read something and a new message arrives; one that never scrolls is unusable in the ordinary case. So the scroller remembers whether the reader was at the bottom when the content grew: if they were, it follows; if they had scrolled away, it holds their place and shows a "Jump to latest" button.
+A conversation that follows its newest message without yanking the reader. It is shadcn's set of parts — a provider, the root, the viewport, the content, the items and the scroll buttons — with the behaviour of shadcn's own primitive:
 
-Growth is watched with a `ResizeObserver` on the content, not by counting children. An image finishing its load, a code block wrapping, a reply streamed token by token — none of them adds a child, and all of them move the bottom. "At the bottom" allows 24 px of slack, because a scroll position is fractional on a scaled display and an exact comparison would decide the reader had left when they had not.
+- **Following the end.** With `autoScroll`, the viewport stays at the end while text arrives, but only while the reader is there. A wheel, a touch move or a scrolling key hands the viewport to the reader; reaching the end again follows again.
+- **Anchored turns.** An item marked `scrollAnchor` — the user's own question — is scrolled to the top of the viewport when it is added, with a 64 px peek of the turn before it, instead of the view jumping to the bottom. The reply then grows under it. A spacer after the items makes the room while the reply is still short.
+- **The first measure.** Until the scroller has moved to its first position (the end, by default), the root and the viewport carry `data-pending-scroll`, which hides the viewport: the log never flashes at the top.
+- **Items added above.** Older turns loaded at the top keep the view where it was.
+- **The edges.** `data-scrollable="start end"` says which way there is more to read, and a `MessageScrollerButton` for that direction becomes active.
 
 ```sh
 ream nebula:add message-scroller
@@ -14,94 +18,103 @@ Organism · `organisms/MessageScroller.ts` · [Button](/en/nebula/components/but
 
 <Demo name="message-scroller" />
 
-```ts
-import { Message, MessageScroller } from '@c9up/nebula'
+The demo replays a scripted conversation: Send adds the next question, the reply streams in word by word, and the question settles at the top of the viewport. The scroller's part of it:
 
-MessageScroller({
-  label: 'Support chat',
-  class: 'h-96',
-  children: () => messages().map((m) => Message({ author: m.author, timestamp: m.sentAt, children: m.text })),
+```ts
+import { each, html, signal } from '@c9up/aurora'
+import {
+  Card, CardContent, Message, MessageScroller, MessageScrollerButton, MessageScrollerContent,
+  MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport,
+} from '@c9up/nebula'
+
+interface ChatTurn { id: string; role: 'user' | 'assistant'; text: string }
+
+const turns = signal<readonly ChatTurn[]>(firstExchange)
+const busy = signal(false)
+
+MessageScrollerProvider({
+  children: () => html`${Card({
+    class: 'mx-auto h-140 w-full max-w-sm gap-0',
+    children: html`
+      ${/* CardHeader: "New Chat", "How can I help you today?", a reset button */ ''}
+      ${CardContent({
+        class: 'flex-1 overflow-hidden p-0',
+        children: MessageScroller({
+          children: html`
+            ${MessageScrollerViewport({
+              children: MessageScrollerContent({
+                busy,
+                class: 'p-(--card-spacing)',
+                children: each(turns, (turn) => turn.id, (turn) =>
+                  MessageScrollerItem({
+                    messageId: turn().id,
+                    scrollAnchor: turn().role === 'user',
+                    children: () =>
+                      turn().role === 'user'
+                        ? Message({ align: 'end', variant: 'secondary', children: turn().text })
+                        : Message({ variant: 'ghost', children: turn().text }),
+                  }),
+                ),
+              }),
+            })}
+            ${MessageScrollerButton({})}
+          `,
+        }),
+      })}
+      ${/* CardFooter: the queued question and the Send button */ ''}
+    `,
+  })}`,
 })
 ```
 
-The scroller fills the height its parent gives it and scrolls inside it: give it a height (`h-96`), or put it in a flex column that bounds it.
+The viewport scrolls inside the height its parent gives it: the card's `h-140` here. A viewport without a height of its own grows with its content and never scrolls.
 
 ## Examples
 
-### A list that grows
-
-`children` is a [Slot](/en/nebula/composition#reactive-props): an accessor re-renders the list whenever the signal it reads changes, and the scroller follows if the reader was at the bottom.
+### Following a streamed reply
 
 ```ts
-import { signal } from '@c9up/aurora'
-import { Message, MessageScroller } from '@c9up/nebula'
-
-interface Turn { id: string; author: string; mine: boolean; text: string; sentAt: string }
-
-const turns = signal<readonly Turn[]>([])
-
-MessageScroller({
-  label: 'Conversation with Ada',
-  class: 'h-[60vh]',
-  children: () =>
-    turns().map((turn) =>
-      Message({
-        author: turn.mine ? undefined : turn.author,
-        align: turn.mine ? 'end' : 'start',
-        variant: turn.mine ? 'accent' : 'default',
-        timestamp: turn.sentAt,
-        children: turn.text,
-      }),
-    ),
-})
-
-socket.on('message', (turn: Turn) => turns([...turns(), turn]))
-```
-
-### A streamed reply
-
-A reply that grows in place moves the bottom without adding a node, and the observer catches it all the same. The growing text is an accessor inside the message:
-
-```ts
-import { signal } from '@c9up/aurora'
-import { Message, MessageScroller } from '@c9up/nebula'
-
-const reply = signal('')
-
-MessageScroller({
-  class: 'h-96',
-  children: Message({ author: 'Assistant', children: () => reply() }),
-})
-
-for await (const token of stream) reply(reply() + token)
-```
-
-### Days and notices between turns
-
-A [Marker](/en/nebula/components/marker) is the line that is *about* the conversation rather than part of it:
-
-```ts
-import { html } from '@c9up/aurora'
-import { Marker, Message, MessageScroller } from '@c9up/nebula'
-
-MessageScroller({
-  class: 'h-96',
-  children: html`
-    ${Marker({ label: 'Yesterday' })}
-    ${Message({ author: 'Ada', children: 'Can you send the report?' })}
-    ${Marker({ label: 'Today' })}
-    ${Message({ align: 'end', variant: 'accent', children: 'Here it is.' })}
-  `,
+MessageScrollerProvider({
+  autoScroll: true,
+  children: () => MessageScroller({
+    class: 'h-96',
+    children: html`
+      ${MessageScrollerViewport({
+        children: MessageScrollerContent({
+          children: () => turns().map((turn) => MessageScrollerItem({ messageId: turn.id, children: turn.text })),
+        }),
+      })}
+      ${MessageScrollerButton({})}
+    `,
+  }),
 })
 ```
 
-### Replacing the built-in texts
+Growth is watched with a `ResizeObserver` on the content and on the viewport, and items with a `MutationObserver`: a reply that grows in place moves the end without adding a node, and the scroller follows it all the same.
 
-The log's name and the button's text are built in English. Pass your own for another language, or for words that fit the product:
+### Commands and state
+
+Inside the provider, three functions read it during a component's setup, as shadcn's hooks are called from a render:
+
+```ts
+import { useMessageScroller, useMessageScrollerScrollable, useMessageScrollerVisibility } from '@c9up/nebula'
+
+const { scrollToEnd, scrollToStart, scrollToMessage } = useMessageScroller()
+const scrollable = useMessageScrollerScrollable() // signal: { start, end }
+const visibility = useMessageScrollerVisibility() // signal: { currentAnchorId, visibleMessageIds }
+
+scrollToMessage('turn-4', { align: 'start', behavior: 'smooth' })
+```
+
+`scrollToMessage` finds an item by its `messageId`; asked before the item exists, it waits for it. The visibility is watched only while a component that called `useMessageScrollerVisibility` is mounted.
+
+### The one-call form
+
+Outside a provider, `MessageScroller` builds its own: provider (following the end), viewport, content and end button, around the turns you give it.
 
 ```ts
 MessageScroller({
-  label: 'Support conversation',
+  label: 'Support chat',
   jumpLabel: 'Back to the latest message',
   class: 'h-96',
   children: () => messages().map((m) => Message({ author: m.author, children: m.text })),
@@ -110,28 +123,80 @@ MessageScroller({
 
 ## API
 
+### MessageScrollerProvider
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `autoScroll` | `boolean` | `false` | Follow the end while the reader is there. |
+| `defaultScrollPosition` | `'start' \| 'end' \| 'last-anchor'` | `'end'` | Where the first items open. `'last-anchor'` opens on the last anchored turn. |
+| `scrollEdgeThreshold` | `number` | `8` | How far from an edge still counts as at it, in px. |
+| `scrollPreviousItemPeek` | `number` | `64` | How much of the turn before an anchor stays in view, in px. |
+| `scrollMargin` | `number` | `0` | Room kept above a message scrolled to, in px. |
+| `children` | `Parts` | — | The scroller and whatever reads it. |
+
 ### MessageScroller
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | The turns. An accessor for a list that changes. |
-| `label` | `string` | `'Conversation'` | The log's accessible name. |
-| `jumpLabel` | `string` | `'Jump to latest'` | The catch-up button's accessible name. The button shows an arrow icon. |
+| `children` | `Slot` | — | Inside a provider: the viewport and the buttons. Outside one: the turns. |
+| `label` | `string` | `'Messages'` | Outside a provider: the viewport's name. |
+| `jumpLabel` | `string` | `'Scroll to end'` | Outside a provider: the end button's name. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. Where the height goes. |
 
-### MessageScrollerItem
+### MessageScrollerViewport
 
-Optional wrapper for one turn. It lets the browser skip the layout of turns far off screen (`content-visibility: auto`).
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | The content. |
+| `label` | `string` | `'Messages'` | The region's accessible name. |
+| `role` | `string` | `'region'` | The viewport's role. |
+| `preserveScrollOnPrepend` | `boolean` | `true` | Keep the view in place when items are added above. |
+| `class` | `Reactive<string>` | — | Merged into the viewport's classes. |
+
+### MessageScrollerContent
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `Slot` | — | The items. |
+| `role` | `string` | `'log'` | The list's role. |
+| `busy` | `Reactive<boolean>` | — | Sets `aria-busy` while a reply streams in. |
+| `spacerClass` | `string` | — | Classes for the spacer after the items. |
+| `class` | `Reactive<string>` | — | Merged into the content's classes. |
+
+### MessageScrollerItem
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The turn. |
-| `class` | `Reactive<string>` | — | Merged into the item's classes. |
+| `messageId` | `string` | — | Names the item for `scrollToMessage` and the visibility state. |
+| `scrollAnchor` | `boolean` | `false` | Scroll the item to the top when it is added. |
+| `class` | `Reactive<string>` | — | Merged into the item's classes. The item lets the browser skip the layout of turns far off screen (`content-visibility: auto`). |
+
+### MessageScrollerButton
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `direction` | `'start' \| 'end'` | `'end'` | Which edge it scrolls to. |
+| `behavior` | `ScrollBehavior` | `'smooth'` | How it scrolls there. |
+| `variant` | Button `variant` | `'secondary'` | The button's look. |
+| `size` | Button `size` | `'icon-sm'` | The button's size. |
+| `label` | `string` | `'Scroll to end'` / `'Scroll to start'` | The hidden name next to the arrow. |
+| `children` | `Slot` | an arrow and `label` | Replaces the content. |
+| `onClick` | `(event: MouseEvent) => void` | — | Runs first; `preventDefault()` cancels the scroll. |
+| `class` | `Reactive<string>` | — | Merged into the button's classes. |
+
+### Functions
+
+| Function | Returns |
+|---|---|
+| `useMessageScroller()` | `{ scrollToEnd(options?), scrollToStart(options?), scrollToMessage(id, options?) }`, each `true` when it could act. `options` is `{ align?, behavior?, scrollMargin? }`, `align` one of `'start' \| 'center' \| 'end' \| 'nearest'`. |
+| `useMessageScrollerScrollable()` | A signal of `{ start: boolean; end: boolean }`. |
+| `useMessageScrollerVisibility()` | A signal of `{ currentAnchorId: string \| null; visibleMessageIds: readonly string[] }`. |
 
 ## Accessibility
 
-The scrolling viewport is `role="log"` with `aria-live="polite"`: new turns are announced as they arrive, without interrupting what is being read. It is named by `label` and is focusable (`tabindex="0"`), so a keyboard user can scroll it with the browser's own keys — arrows, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>. The scroller handles no key of its own.
+The viewport is a focusable `role="region"` named by `label`, so a keyboard user scrolls it with the browser's own keys; those keys, like a wheel or a touch move, hand the viewport to the reader. The content is `role="log"` with `aria-relevant="additions"`: screen readers announce new turns as they arrive.
 
-The catch-up button is a native `<button>`, `hidden` — out of the page and the tab order — while the reader is at the bottom. Clicking it scrolls smoothly to the newest message.
+A scroll button is a native `<button>` with a hidden name. While there is nothing more to read its way, it is `inert`, out of the tab order, and faded out. Clicking it blurs it and scrolls.
 
-Both texts are built in: `label` replaces `"Conversation"` and `jumpLabel` replaces `"Jump to latest"` — see [languages](/en/nebula/languages).
+The names are built in English: `label` on the viewport and the button replaces them — see [languages](/en/nebula/languages).

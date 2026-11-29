@@ -17,17 +17,65 @@ Organisme · `organisms/ContextMenu.ts` · aucune dépendance
 <Demo name="context-menu" :min-height="320" />
 
 ```ts
-import { html } from '@c9up/aurora'
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import {
+  ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem,
+  ContextMenuLabel, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut,
+  ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger,
+} from '@c9up/nebula'
+
+const bookmarks = signal(true)
+const fullUrls = signal(false)
+const person = signal<string | undefined>('pedro')
 
 ContextMenu({
   children: () => html`
-    ${ContextMenuTrigger({ class: 'rounded-md border border-dashed p-12 text-sm', children: 'Clic droit ici' })}
-    ${ContextMenuContent({ children: () => html`
-      ${ContextMenuItem({ children: 'Couper', onSelect: () => cut() })}
-      ${ContextMenuItem({ children: 'Copier', onSelect: () => copy() })}
-      ${ContextMenuItem({ children: 'Coller', onSelect: () => paste() })}
-    ` })}
+    ${ContextMenuTrigger({
+      class: 'flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed text-sm',
+      children: html`
+        <span class="hidden pointer-fine:inline-block">Clic droit ici</span>
+        <span class="hidden pointer-coarse:inline-block">Appui long ici</span>
+      `,
+    })}
+    ${ContextMenuContent({
+      class: 'w-48',
+      children: () => html`
+        ${ContextMenuGroup({ children: html`
+          ${ContextMenuItem({ children: html`Précédent${ContextMenuShortcut({ children: '⌘[' })}` })}
+          ${ContextMenuItem({ disabled: true, children: html`Suivant${ContextMenuShortcut({ children: '⌘]' })}` })}
+          ${ContextMenuItem({ children: html`Actualiser${ContextMenuShortcut({ children: '⌘R' })}` })}
+          ${ContextMenuSub({ children: () => html`
+            ${ContextMenuSubTrigger({ children: 'Plus d’outils' })}
+            ${ContextMenuSubContent({ class: 'w-44', children: () => html`
+              ${ContextMenuGroup({ children: html`
+                ${ContextMenuItem({ children: 'Enregistrer la page…' })}
+                ${ContextMenuItem({ children: 'Créer un raccourci…' })}
+                ${ContextMenuItem({ children: 'Nommer la fenêtre…' })}
+              ` })}
+              ${ContextMenuSeparator({})}
+              ${ContextMenuGroup({ children: ContextMenuItem({ children: 'Outils de développement' }) })}
+              ${ContextMenuSeparator({})}
+              ${ContextMenuGroup({ children: ContextMenuItem({ variant: 'destructive', children: 'Supprimer' }) })}
+            ` })}
+          ` })}
+        ` })}
+        ${ContextMenuSeparator({})}
+        ${ContextMenuGroup({ children: html`
+          ${ContextMenuCheckboxItem({ checked: bookmarks, onCheckedChange: bookmarks, children: 'Afficher les favoris' })}
+          ${ContextMenuCheckboxItem({ checked: fullUrls, onCheckedChange: fullUrls, children: 'Afficher les URL complètes' })}
+        ` })}
+        ${ContextMenuSeparator({})}
+        ${ContextMenuGroup({ children: ContextMenuRadioGroup({
+          value: person,
+          onValueChange: person,
+          children: () => html`
+            ${ContextMenuLabel({ children: 'Personnes' })}
+            ${ContextMenuRadioItem({ value: 'pedro', children: 'Pedro Duarte' })}
+            ${ContextMenuRadioItem({ value: 'colm', children: 'Colm Tuite' })}
+          `,
+        }) })}
+      `,
+    })}
   `,
 })
 ```

@@ -1,6 +1,6 @@
 # Alert
 
-An inline message about the content around it — a notice above a form, a warning at the top of a settings page, an error where something failed. It stays in the page, unlike a [toast](/en/nebula/components/toaster).
+An inline message about the content around it — a notice above a form, a warning at the top of a settings page, an error where something failed. It stays in the page, unlike a [toast](/en/nebula/components/toast).
 
 Only the destructive variant is a live region. `role="alert"` interrupts a screen reader the moment the element appears: right for an error, wrong for the informational variant, which would talk over whatever the user was reading to announce something they did not ask about. The default variant is a `note` instead. The layout is a grid, which lets an optional leading icon line up with the title while the description wraps under both, without either part knowing whether the other is there.
 
@@ -16,14 +16,36 @@ Molecule · `molecules/Alert.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Alert, AlertDescription, AlertTitle } from '@c9up/nebula'
+import { Alert, AlertDescription, AlertTitle, CircleCheckIcon, InfoIcon } from '@c9up/nebula'
 
-Alert({
-  children: html`
-    ${AlertTitle({ children: 'Heads up' })}
-    ${AlertDescription({ children: 'Invoices are now sent on the first of the month.' })}
-  `,
-})
+html`<div class="grid w-full max-w-md items-start gap-4">
+  ${Alert({
+    children: html`
+      ${CircleCheckIcon()}
+      ${AlertTitle({ children: 'Payment successful' })}
+      ${AlertDescription({
+        children: say(
+          lang,
+          'Your payment of $29.99 has been processed. A receipt has been sent to your email address.',
+          'Votre paiement de 29,99 $ a été traité. Un reçu a été envoyé à votre adresse e-mail.',
+        ),
+      })}
+    `,
+  })}
+  ${Alert({
+    children: html`
+      ${InfoIcon()}
+      ${AlertTitle({ children: 'New feature available' })}
+      ${AlertDescription({
+        children: say(
+          lang,
+          'We’ve added dark mode support. You can enable it in your account settings.',
+          'Le mode sombre est arrivé. Vous pouvez l’activer dans les réglages de votre compte.',
+        ),
+      })}
+    `,
+  })}
+</div>`
 ```
 
 ## Examples

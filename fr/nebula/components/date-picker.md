@@ -2,7 +2,7 @@
 
 Un [Calendar](/fr/nebula/components/calendar) dans un popover, derrière un bouton. L'assemblage a l'air trivial et cache trois détails faciles à rater : nebula le livre plutôt que de laisser chaque projet les redécouvrir.
 
-Le popover se ferme sur un choix — un sélecteur qui reste ouvert après coup laisse l'utilisateur chercher la sortie — et le focus revient au déclencheur, si bien que l'ordre de tabulation ne repart pas du haut de la page. Le déclencheur affiche la date par `Intl.DateTimeFormat` dans la `locale`, pas dans un ordre américain que tous les autres doivent déchiffrer. Et un champ caché porte la valeur en ISO `YYYY-MM-DD`, ce qu'attend un serveur — jamais le texte localisé du bouton.
+Le popover se ferme sur un choix — un sélecteur qui reste ouvert après coup laisse l'utilisateur chercher la sortie — et le focus revient au déclencheur, si bien que l'ordre de tabulation ne repart pas du haut de la page. Le déclencheur affiche la date en entier (« 29 novembre 2026 ») par `Intl.DateTimeFormat` dans la `locale`, avec un chevron au bout, pas dans un ordre américain que tous les autres doivent déchiffrer. Et un champ caché porte la valeur en ISO `YYYY-MM-DD`, ce qu'attend un serveur — jamais le texte localisé du bouton.
 
 ```sh
 ream nebula:add date-picker
@@ -17,7 +17,7 @@ Organisme · `organisms/DatePicker.ts` · [Button](/fr/nebula/components/button)
 ```ts
 import { DatePicker } from '@c9up/nebula'
 
-DatePicker({ name: 'due' })
+DatePicker({ name: 'due', class: 'w-[212px]', placeholder: 'Choisissez une date' })
 ```
 
 Dans un `<form>`, cela envoie `due=2026-03-14`, ou `due=` tant que rien n'est choisi.
@@ -107,12 +107,12 @@ DatePicker({
 
 ## Accessibilité
 
-Le déclencheur est un `<button>` avec `aria-haspopup="dialog"`, `aria-expanded`, et `aria-controls` qui pointe sur la fenêtre tant qu'elle est ouverte. La fenêtre est un `role="dialog"` nommé par `labels.dialog`. À l'ouverture, le focus va sur le jour choisi — ou aujourd'hui — et non sur la flèche du mois précédent, où la première flèche du clavier changerait de mois au lieu de déplacer d'un jour. Le focus reste dans la fenêtre jusqu'à sa fermeture. La fermer par un choix ou <kbd>Échap</kbd> rend le focus au déclencheur ; un clic à l'extérieur la ferme et laisse le focus là où ce clic le met.
+Le déclencheur est un `<button>` avec `aria-haspopup="dialog"`, `aria-expanded`, et `aria-controls` qui pointe sur la fenêtre tant qu'elle est ouverte. La fenêtre est un `role="dialog"` nommé par `labels.dialog`. À l'ouverture, le focus va sur le jour choisi — ou aujourd'hui — et non sur la flèche du mois précédent, où la première flèche du clavier changerait de mois au lieu de déplacer d'un jour. La fenêtre n'est pas modale, comme le popover de Radix : le focus peut en sortir, et en sortir la ferme. La fermer par un choix ou <kbd>Échap</kbd> rend le focus au déclencheur ; un clic à l'extérieur la ferme et laisse le focus là où ce clic le met.
 
 | Touche | Action |
 |---|---|
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> sur le déclencheur | Ouvre ou ferme la fenêtre. |
-| <kbd>Tab</kbd> / <kbd>Maj</kbd>+<kbd>Tab</kbd> | Passe des flèches de mois à la grille, en bouclant dans la fenêtre. |
+| <kbd>Tab</kbd> / <kbd>Maj</kbd>+<kbd>Tab</kbd> | Passe des flèches de mois à la grille ; au-delà, le focus quitte la fenêtre, qui se ferme. |
 | <kbd>Échap</kbd> | Ferme la fenêtre. |
 | Flèches, <kbd>Page préc.</kbd>/<kbd>Page suiv.</kbd>, <kbd>Début</kbd>/<kbd>Fin</kbd>, <kbd>Entrée</kbd> | Comme dans le [Calendar](/fr/nebula/components/calendar#accessibilite) ; <kbd>Entrée</kbd> choisit et ferme. |
 

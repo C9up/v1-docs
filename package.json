@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",
-    "preview": "vitepress preview"
+    "preview": "vitepress preview",
+    "demo-css": "node --experimental-strip-types ../packages/nebula/scripts/build-css.ts --source .vitepress/demos --out .vitepress/theme/nebula-demo.css",
+    "demo-css:watch": "node --experimental-strip-types ../packages/nebula/scripts/build-css.ts --source .vitepress/demos --out .vitepress/theme/nebula-demo.css --watch"
   },
   "devDependencies": {
     "vitepress": "2.0.0-alpha.21"

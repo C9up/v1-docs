@@ -17,23 +17,90 @@ Organisme · `organisms/Menubar.ts` · aucune dépendance
 <Demo name="menubar" :min-height="260" />
 
 ```ts
-import { html } from '@c9up/aurora'
-import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import {
+  Menubar, MenubarCheckboxItem, MenubarContent, MenubarGroup, MenubarItem, MenubarMenu, MenubarRadioGroup,
+  MenubarRadioItem, MenubarSeparator, MenubarShortcut, MenubarSub, MenubarSubContent, MenubarSubTrigger,
+  MenubarTrigger,
+} from '@c9up/nebula'
+
+const bookmarksBar = signal(false)
+const fullUrls = signal(true)
+const profile = signal<string | undefined>('benoit')
+const item = (label: string, shortcut?: string) =>
+  MenubarItem({ children: html`${label}${shortcut === undefined ? null : MenubarShortcut({ children: shortcut })}` })
 
 Menubar({
+  class: 'w-72',
   children: () => html`
     ${MenubarMenu({ children: () => html`
       ${MenubarTrigger({ children: 'Fichier' })}
       ${MenubarContent({ children: () => html`
-        ${MenubarItem({ children: 'Nouvel onglet', onSelect: () => newTab() })}
-        ${MenubarItem({ children: 'Imprimer…', onSelect: () => print() })}
+        ${MenubarGroup({ children: html`
+          ${item('Nouvel onglet', '⌘T')}
+          ${item('Nouvelle fenêtre', '⌘N')}
+          ${MenubarItem({ disabled: true, children: 'Nouvelle fenêtre privée' })}
+        ` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarSub({ children: () => html`
+          ${MenubarSubTrigger({ children: 'Partager' })}
+          ${MenubarSubContent({ children: () => MenubarGroup({ children: html`
+            ${item('Envoyer le lien')}
+            ${item('Messages')}
+            ${item('Notes')}
+          ` }) })}
+        ` }) })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: item('Imprimer…', '⌘P') })}
       ` })}
     ` })}
     ${MenubarMenu({ children: () => html`
       ${MenubarTrigger({ children: 'Édition' })}
       ${MenubarContent({ children: () => html`
-        ${MenubarItem({ children: 'Annuler', onSelect: () => undo() })}
-        ${MenubarItem({ children: 'Rétablir', onSelect: () => redo() })}
+        ${MenubarGroup({ children: html`${item('Annuler', '⌘Z')}${item('Rétablir', '⇧⌘Z')}` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarSub({ children: () => html`
+          ${MenubarSubTrigger({ children: 'Rechercher' })}
+          ${MenubarSubContent({ children: () => html`
+            ${MenubarGroup({ children: item('Chercher sur le web') })}
+            ${MenubarSeparator({})}
+            ${MenubarGroup({ children: html`${item('Rechercher…')}${item('Suivant')}${item('Précédent')}` })}
+          ` })}
+        ` }) })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: html`${item('Couper')}${item('Copier')}${item('Coller')}` })}
+      ` })}
+    ` })}
+    ${MenubarMenu({ children: () => html`
+      ${MenubarTrigger({ children: 'Affichage' })}
+      ${MenubarContent({ class: 'w-44', children: () => html`
+        ${MenubarGroup({ children: html`
+          ${MenubarCheckboxItem({ checked: bookmarksBar, onCheckedChange: bookmarksBar, children: 'Barre des favoris' })}
+          ${MenubarCheckboxItem({ checked: fullUrls, onCheckedChange: fullUrls, children: 'URL complètes' })}
+        ` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: html`
+          ${MenubarItem({ inset: true, children: html`Actualiser${MenubarShortcut({ children: '⌘R' })}` })}
+          ${MenubarItem({ inset: true, disabled: true, children: html`Forcer l’actualisation${MenubarShortcut({ children: '⇧⌘R' })}` })}
+        ` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarItem({ inset: true, children: 'Plein écran' }) })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarItem({ inset: true, children: 'Masquer la barre latérale' }) })}
+      ` })}
+    ` })}
+    ${MenubarMenu({ children: () => html`
+      ${MenubarTrigger({ children: 'Profils' })}
+      ${MenubarContent({ children: () => html`
+        ${MenubarRadioGroup({ value: profile, onValueChange: profile, children: () => html`
+          ${MenubarRadioItem({ value: 'andy', children: 'Andy' })}
+          ${MenubarRadioItem({ value: 'benoit', children: 'Benoit' })}
+          ${MenubarRadioItem({ value: 'luis', children: 'Luis' })}
+        ` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarItem({ inset: true, children: 'Modifier…' }) })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarItem({ inset: true, children: 'Ajouter un profil…' }) })}
       ` })}
     ` })}
   `,
@@ -276,7 +343,7 @@ Monte ses enfants à la fin de `container`, hors de la place du composant dans l
 
 La barre est `role="menubar"` et chaque déclencheur un `<button>` avec `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded`, et `aria-controls` tant que son menu est ouvert. Le panneau est `role="menu"`, nommé par le déclencheur ouvert via `aria-labelledby`. Les entrées sont `menuitem`, `menuitemcheckbox` ou `menuitemradio`, les deux dernières avec `aria-checked` ; une entrée simple, à cocher ou radio désactivée a `aria-disabled="true"`. Une entrée de sous-menu a `aria-haspopup="menu"`, et `aria-expanded` avec `aria-controls` tant que son sous-menu est ouvert.
 
-Ouvert au clavier, le focus arrive sur la première entrée du menu ; ouvert au pointeur, c'est le panneau lui-même qui prend le focus, pour que les flèches et Échap l'atteignent plutôt que la page derrière. Quand le menu se ferme alors que le focus est dans son panneau principal, le focus revient à son déclencheur. Chaque déclencheur est un arrêt de tabulation à lui seul. <kbd>ArrowRight</kbd> sur une entrée de sous-menu est aussi pris par la barre, qui passe au menu suivant : ouvrez un sous-menu avec <kbd>Entrée</kbd>, <kbd>Espace</kbd> ou le pointeur.
+Ouvert au clavier, le focus arrive sur la première entrée du menu ; ouvert au pointeur, c'est le panneau lui-même qui prend le focus, pour que les flèches et Échap l'atteignent plutôt que la page derrière. Quand le menu se ferme alors que le focus est dans son panneau principal, le focus revient à son déclencheur. La barre est un seul arrêt de tabulation, comme celle de Radix : <kbd>Tab</kbd> arrive sur le dernier déclencheur qui a eu le focus (le premier au départ), et les flèches passent d'un déclencheur à l'autre. <kbd>ArrowRight</kbd> sur une entrée de sous-menu est aussi pris par la barre, qui passe au menu suivant : ouvrez un sous-menu avec <kbd>Entrée</kbd>, <kbd>Espace</kbd> ou le pointeur.
 
 | Touche | Action |
 |---|---|

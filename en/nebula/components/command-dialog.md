@@ -18,22 +18,36 @@ Organism · `organisms/CommandDialog.ts` · [command](/en/nebula/components/comm
 
 ```ts
 import { html } from '@c9up/aurora'
-import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from '@c9up/nebula'
+import {
+  CalendarIcon, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+  CommandSeparator, CommandShortcut, Kbd,
+} from '@c9up/nebula'
+
+html`<p class="text-muted-foreground text-sm">Press ${Kbd({ children: html`<span class="text-xs">⌘</span>J` })}</p>`
 
 CommandDialog({
-  shortcut: 'k',
+  shortcut: 'j',
   children: () => html`
-    ${CommandInput({})}
+    ${CommandInput({ placeholder: 'Type a command or search...' })}
     ${CommandList({ children: () => html`
       ${CommandEmpty({ children: 'No results found.' })}
-      ${CommandItem({ value: 'new', children: 'New file', onSelect: () => createFile() })}
-      ${CommandItem({ value: 'settings', children: 'Settings', onSelect: () => openSettings() })}
+      ${CommandGroup({ heading: 'Suggestions', children: () => html`
+        ${CommandItem({ value: 'calendar', children: html`${CalendarIcon()}<span>Calendar</span>` })}
+        ${CommandItem({ value: 'emoji', children: html`<span>Search Emoji</span>` })}
+        ${CommandItem({ value: 'calculator', children: html`<span>Calculator</span>` })}
+      ` })}
+      ${CommandSeparator({})}
+      ${CommandGroup({ heading: 'Settings', children: () => html`
+        ${CommandItem({ value: 'profile', children: html`<span>Profile</span>${CommandShortcut({ children: '⌘P' })}` })}
+        ${CommandItem({ value: 'billing', children: html`<span>Billing</span>${CommandShortcut({ children: '⌘B' })}` })}
+        ${CommandItem({ value: 'settings', children: html`<span>Settings</span>${CommandShortcut({ children: '⌘S' })}` })}
+      ` })}
     ` })}
   `,
 })
 ```
 
-<kbd>⌘</kbd>+<kbd>K</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> opens and closes it — either modifier, on every platform, so nothing sniffs the user agent. `children` is a thunk, passed straight to the `Command` inside — see [composition](/en/nebula/composition).
+<kbd>⌘</kbd>+<kbd>J</kbd> or <kbd>Ctrl</kbd>+<kbd>J</kbd> (`shortcut: 'j'`) opens and closes it — either modifier, on every platform, so nothing sniffs the user agent. `children` is a thunk, passed straight to the `Command` inside — see [composition](/en/nebula/composition).
 
 ## Examples
 
@@ -109,14 +123,14 @@ CommandDialog({
 | `onOpenChange` | `(open: boolean) => void` | — | Every request to open or close. |
 | `onSelect` | `(value: string) => void` | — | Called with the chosen item's `value`, before the dialog closes. |
 | `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Passed to the `Command` — see [its filter](/en/nebula/components/command#your-own-filter). |
-| `title` | `Child` | `'Command palette'` | The dialog's accessible name. |
-| `description` | `Child` | — | Read after the title. Always visually hidden. |
+| `title` | `Child` | `'Command Palette'` | The dialog's accessible name. |
+| `description` | `Child` | `'Search for a command to run...'` | Read after the title. Always visually hidden. |
 | `showTitle` | `boolean` | `false` | Shows the title above the field. |
 | `contentClass` | `Reactive<string>` | — | Merged into the panel's classes. |
 
 ## Accessibility
 
-The panel is `role="dialog"` with `aria-modal="true"`, named by its title through `aria-labelledby` and described by `description` through `aria-describedby` when there is one. While it is open, the rest of the page is hidden from assistive technology with `aria-hidden`, focus is trapped inside, and the page does not scroll.
+The panel is `role="dialog"` with `aria-modal="true"`, named by its title through `aria-labelledby` and described by `description` through `aria-describedby`. While it is open, the rest of the page is hidden from assistive technology with `aria-hidden`, focus is trapped inside, and the page does not scroll.
 
 On open, focus goes to the search field rather than the first focusable element — the point of the palette is that you can start typing at once. On close, focus goes back to whatever held it before. Inside, the keys are [Command's](/en/nebula/components/command#accessibility).
 
@@ -128,4 +142,4 @@ On open, focus goes to the search field rather than the first focusable element 
 | <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Highlight the next or previous match. |
 | <kbd>Enter</kbd> | Run the highlighted item and close the palette. |
 
-The title defaults to the English "Command palette": `title` replaces it, and `CommandInput`'s `placeholder` replaces the field's — see [languages](/en/nebula/languages).
+The title and the description default to the English "Command Palette" and "Search for a command to run...": `title` and `description` replace them, and `CommandInput`'s `placeholder` replaces the field's — see [languages](/en/nebula/languages).

@@ -89,12 +89,12 @@ DateRangePicker({
 
 ## Accessibility
 
-As [DatePicker](/en/nebula/components/date-picker#accessibility): the trigger is a `<button>` with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`; the popup is `role="dialog"` named by `labels.dialog`; it opens on the selected start — or today — rather than on the month arrow, keeps focus inside while open, and returns it to the trigger when a complete span or <kbd>Escape</kbd> closes it — a click outside leaves focus where that click puts it.
+As [DatePicker](/en/nebula/components/date-picker#accessibility): the trigger is a `<button>` with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`; the popup is `role="dialog"` named by `labels.dialog`; it opens on the selected start — or today — rather than on the month arrow, is not modal — focus leaving it closes it — and returns focus to the trigger when a complete span or <kbd>Escape</kbd> closes it — a click outside leaves focus where that click puts it.
 
 | Key | Action |
 |---|---|
 | <kbd>Enter</kbd> / <kbd>Space</kbd> on the trigger | Opens or closes the popup. |
-| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between the month arrows and the grid, wrapping inside the popup. |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between the month arrows and the grid; past either end, focus leaves the popup, which closes. |
 | <kbd>Escape</kbd> | Closes the popup, keeping a half-picked span. |
 | Arrows, <kbd>Page Up</kbd>/<kbd>Page Down</kbd>, <kbd>Home</kbd>/<kbd>End</kbd> | As in the [Calendar](/en/nebula/components/calendar#accessibility). |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> on a day | Fixes one end; the second closes the popup. |

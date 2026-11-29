@@ -1,6 +1,6 @@
 # Alert
 
-Un message en ligne sur le contenu qui l'entoure — un avis au-dessus d'un formulaire, un avertissement en haut d'une page de réglages, une erreur là où quelque chose a échoué. Il reste dans la page, contrairement à une [notification](/fr/nebula/components/toaster).
+Un message en ligne sur le contenu qui l'entoure — un avis au-dessus d'un formulaire, un avertissement en haut d'une page de réglages, une erreur là où quelque chose a échoué. Il reste dans la page, contrairement à une [notification](/fr/nebula/components/toast).
 
 Seule la variante destructive est une région live. `role="alert"` interrompt un lecteur d'écran à l'instant où l'élément apparaît : juste pour une erreur, faux pour la variante informative, qui couvrirait ce que l'utilisateur lisait pour annoncer une chose qu'il n'a pas demandée. La variante par défaut est une `note`. La mise en page est une grille, ce qui permet à une icône de tête facultative de s'aligner sur le titre pendant que la description passe à la ligne sous les deux, sans qu'aucune partie ait à savoir si l'autre est là.
 
@@ -16,14 +16,36 @@ Molécule · `molecules/Alert.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Alert, AlertDescription, AlertTitle } from '@c9up/nebula'
+import { Alert, AlertDescription, AlertTitle, CircleCheckIcon, InfoIcon } from '@c9up/nebula'
 
-Alert({
-  children: html`
-    ${AlertTitle({ children: 'À noter' })}
-    ${AlertDescription({ children: 'Les factures partent désormais le premier du mois.' })}
-  `,
-})
+html`<div class="grid w-full max-w-md items-start gap-4">
+  ${Alert({
+    children: html`
+      ${CircleCheckIcon()}
+      ${AlertTitle({ children: 'Paiement réussi' })}
+      ${AlertDescription({
+        children: say(
+          lang,
+          'Your payment of $29.99 has been processed. A receipt has been sent to your email address.',
+          'Votre paiement de 29,99 $ a été traité. Un reçu a été envoyé à votre adresse e-mail.',
+        ),
+      })}
+    `,
+  })}
+  ${Alert({
+    children: html`
+      ${InfoIcon()}
+      ${AlertTitle({ children: 'Nouvelle fonctionnalité' })}
+      ${AlertDescription({
+        children: say(
+          lang,
+          'We’ve added dark mode support. You can enable it in your account settings.',
+          'Le mode sombre est arrivé. Vous pouvez l’activer dans les réglages de votre compte.',
+        ),
+      })}
+    `,
+  })}
+</div>`
 ```
 
 ## Exemples

@@ -18,15 +18,52 @@ Organism · `organisms/DropdownMenu.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@c9up/nebula'
+import {
+  buttonVariants, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@c9up/nebula'
+
+const item = (label: string, shortcut?: string) =>
+  DropdownMenuItem({ children: html`${label}${shortcut === undefined ? null : DropdownMenuShortcut({ children: shortcut })}` })
 
 DropdownMenu({
   children: () => html`
-    ${DropdownMenuTrigger({ children: 'Open' })}
-    ${DropdownMenuContent({ children: () => html`
-      ${DropdownMenuItem({ children: 'Profile', onSelect: () => openProfile() })}
-      ${DropdownMenuItem({ children: 'Log out', onSelect: () => logOut() })}
-    ` })}
+    ${DropdownMenuTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Open' })}
+    ${DropdownMenuContent({
+      class: 'w-40',
+      align: 'start',
+      children: () => html`
+        ${DropdownMenuGroup({ children: html`
+          ${DropdownMenuLabel({ children: 'My Account' })}
+          ${item('Profile', '⇧⌘P')}
+          ${item('Billing', '⌘B')}
+          ${item('Settings', '⌘S')}
+        ` })}
+        ${DropdownMenuSeparator({})}
+        ${DropdownMenuGroup({ children: html`
+          ${item('Team')}
+          ${DropdownMenuSub({ children: () => html`
+            ${DropdownMenuSubTrigger({ children: 'Invite users' })}
+            ${DropdownMenuSubContent({ children: () => html`
+              ${item('Email')}
+              ${item('Message')}
+              ${DropdownMenuSeparator({})}
+              ${item('More...')}
+            ` })}
+          ` })}
+          ${item('New Team', '⌘+T')}
+        ` })}
+        ${DropdownMenuSeparator({})}
+        ${DropdownMenuGroup({ children: html`
+          ${item('GitHub')}
+          ${item('Support')}
+          ${DropdownMenuItem({ disabled: true, children: 'API' })}
+        ` })}
+        ${DropdownMenuSeparator({})}
+        ${DropdownMenuGroup({ children: item('Log out', '⇧⌘Q') })}
+      `,
+    })}
   `,
 })
 ```

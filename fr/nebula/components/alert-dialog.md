@@ -22,18 +22,20 @@ import {
 } from '@c9up/nebula'
 
 AlertDialog({
-  onConfirm: () => remove(),
+  onConfirm: () => deleteAccount(),
   children: () => html`
-    ${AlertDialogTrigger({ class: buttonVariants({ variant: 'destructive' }), children: 'Supprimer' })}
+    ${AlertDialogTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Afficher la boîte de dialogue' })}
     ${AlertDialogContent({
       children: () => html`
         ${AlertDialogHeader({ children: html`
-          ${AlertDialogTitle({ children: 'Supprimer ce projet ?' })}
-          ${AlertDialogDescription({ children: 'Ses fichiers et son historique partent avec lui. Impossible de revenir en arrière.' })}
+          ${AlertDialogTitle({ children: 'Êtes-vous absolument sûr ?' })}
+          ${AlertDialogDescription({
+            children: 'Cette action est irréversible. Elle supprimera définitivement votre compte de nos serveurs.',
+          })}
         ` })}
         ${AlertDialogFooter({ children: html`
           ${AlertDialogCancel({ children: 'Annuler' })}
-          ${AlertDialogAction({ variant: 'destructive', children: 'Supprimer' })}
+          ${AlertDialogAction({ children: 'Continuer' })}
         ` })}
       `,
     })}

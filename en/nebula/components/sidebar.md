@@ -1,6 +1,6 @@
 # Sidebar
 
-The application's navigation column, with two presentations from one definition — a sidebar is less a component than a layout decision that changes with the viewport. On a wide screen it is a column beside the content, collapsible to a strip of icons or out of sight. Below 768 px it is a [Sheet](/en/nebula/components/sheet) that slides over the page: a 16rem column on a phone leaves nothing for the content. Both presentations read the same open state, so on a phone the sheet is shown whenever the state is open, and closing it collapses the wide column too.
+The application's navigation column, with two presentations from one definition — a sidebar is less a component than a layout decision that changes with the viewport. On a wide screen it is a column beside the content, collapsible to a strip of icons or out of sight. Below 768 px — or the provider's `mobileBreakpoint` — it is a [Sheet](/en/nebula/components/sheet) that slides over the page: a 16rem column on a phone leaves nothing for the content. Both presentations read the same open state, so on a phone the sheet is shown whenever the state is open, and closing it collapses the wide column too.
 
 Whether it is open lives in a cookie, `nebula:sidebar`, kept for a year, not in `localStorage`. The server renders the shell, and only a cookie is readable there: with `localStorage` the sidebar would render expanded, then snap shut once the page hydrates, on every load. For the server to read it, list it in the cookies Aurora's `renderPage` may read — `cookies: ['nebula:sidebar']`. That state is one signal for the whole page, shared by every sidebar part, so a trigger in a header outside the provider still works. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> toggles it, the convention of every editor that has a sidebar.
 
@@ -15,35 +15,108 @@ Organism · `organisms/Sidebar.ts` · [button](/en/nebula/components/button), [i
 <Demo name="sidebar" />
 
 ```ts
-import { html } from '@c9up/aurora'
+import { html, signal } from '@c9up/aurora'
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
+  Avatar, AvatarFallback, AvatarImage, BookOpenIcon, BotIcon, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
+  BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, ChevronRightIcon, ChevronsUpDownIcon, Collapsible,
+  CollapsibleContent, CollapsibleTrigger, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuTrigger, FrameIcon, GalleryVerticalEndIcon, Separator, Sidebar, SidebarContent, SidebarFooter,
+  SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton,
+  SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail,
+  SidebarTrigger, SquareTerminalIcon, cn, sidebarMenuButtonVariants,
 } from '@c9up/nebula'
 
+const navMain = [
+  { title: 'Playground', icon: SquareTerminalIcon, isActive: true, items: ['History', 'Starred', 'Settings'] },
+  { title: 'Models', icon: BotIcon, items: ['Genesis', 'Explorer', 'Quantum'] },
+  { title: 'Documentation', icon: BookOpenIcon, items: ['Introduction', 'Get Started'] },
+]
+const openLook = 'data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
+
 SidebarProvider({
+  // The demo's frame is narrower than 768 px: keep the column down to 640.
+  mobileBreakpoint: 640,
   children: () => html`
     ${Sidebar({
-      children: () => SidebarContent({
-        children: SidebarMenu({ children: html`
-          ${SidebarMenuItem({ children: SidebarMenuButton({ href: '/', active: true, children: 'Home' }) })}
-          ${SidebarMenuItem({ children: SidebarMenuButton({ href: '/inbox', children: 'Inbox' }) })}
-        ` }),
-      }),
+      collapsible: 'icon',
+      children: () => html`
+        ${SidebarHeader({
+          // TeamSwitcher: a dropdown on a large menu button.
+          children: SidebarMenu({ children: SidebarMenuItem({ children: DropdownMenu({
+            children: () => html`${DropdownMenuTrigger({
+              class: cn(sidebarMenuButtonVariants({ size: 'lg' }), openLook),
+              children: html`<div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">${GalleryVerticalEndIcon({ class: 'size-4' })}</div>
+                <div class="grid flex-1 text-left text-sm leading-tight">
+                  <span class="truncate font-medium">Acme Inc</span>
+                  <span class="truncate text-xs">Enterprise</span>
+                </div>${ChevronsUpDownIcon({ class: 'ml-auto' })}`,
+            })}${DropdownMenuContent({ class: 'min-w-56 rounded-lg', align: 'start', side: 'right', sideOffset: 4, children: () => html`…` })}`,
+          }) }) }),
+        })}
+        ${SidebarContent({ children: html`
+          ${SidebarGroup({ children: html`
+            ${SidebarGroupLabel({ children: 'Platform' })}
+            ${SidebarMenu({ children: navMain.map((item) => SidebarMenuItem({
+              children: Collapsible({
+                defaultOpen: item.isActive === true,
+                class: 'group/collapsible',
+                children: () => html`
+                  ${CollapsibleTrigger({
+                    class: sidebarMenuButtonVariants({}),
+                    children: html`${item.icon()}<span>${item.title}</span>${ChevronRightIcon({
+                      class: 'ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90',
+                    })}`,
+                  })}
+                  ${CollapsibleContent({ children: SidebarMenuSub({ children: item.items.map((title) =>
+                    SidebarMenuSubItem({ children: SidebarMenuSubButton({ href: '#', children: html`<span>${title}</span>` }) }),
+                  ) }) })}
+                `,
+              }),
+            })) })}
+          ` })}
+          ${SidebarGroup({ class: 'group-data-[collapsible=icon]:hidden', children: html`
+            ${SidebarGroupLabel({ children: 'Projects' })}
+            ${SidebarMenu({ children: SidebarMenuItem({
+              children: SidebarMenuButton({ href: '#', children: html`${FrameIcon()}<span>Design Engineering</span>` }),
+            }) })}
+          ` })}
+        ` })}
+        ${SidebarFooter({
+          // NavUser: the avatar, the name and the email, on a dropdown.
+          children: SidebarMenu({ children: SidebarMenuItem({ children: DropdownMenu({
+            children: () => html`${DropdownMenuTrigger({
+              class: cn(sidebarMenuButtonVariants({ size: 'lg' }), openLook),
+              children: html`${Avatar({
+                class: 'h-8 w-8 rounded-lg',
+                children: () => html`${AvatarImage({ src: user.avatar, alt: user.name })}${AvatarFallback({ class: 'rounded-lg', children: 'CN' })}`,
+              })}<div class="grid flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-medium">shadcn</span>
+                <span class="truncate text-xs">m@example.com</span>
+              </div>${ChevronsUpDownIcon({ class: 'ml-auto size-4' })}`,
+            })}${DropdownMenuContent({ class: 'min-w-56 rounded-lg', side: 'right', align: 'end', sideOffset: 4, children: () => html`…` })}`,
+          }) }) }),
+        })}
+        ${SidebarRail({})}
+      `,
     })}
     ${SidebarInset({ children: html`
-      <header class="flex h-12 items-center border-b px-2">${SidebarTrigger()}</header>
-      ${page}
+      <header class="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+        <div class="flex items-center gap-2 px-4">
+          ${SidebarTrigger({ class: '-ml-1' })}
+          ${Separator({ orientation: 'vertical', class: 'mr-2 data-[orientation=vertical]:h-4' })}
+          ${Breadcrumb({ children: BreadcrumbList({ children: html`
+            ${BreadcrumbItem({ class: 'hidden md:block', children: BreadcrumbLink({ href: '#', children: 'Build Your Application' }) })}
+            ${BreadcrumbSeparator({ class: 'hidden md:block' })}
+            ${BreadcrumbItem({ children: BreadcrumbPage({ children: 'Data Fetching' }) })}
+          ` }) })}
+        </div>
+      </header>
     ` })}
   `,
 })
 ```
+
+The demo's full code, with the three teams, the four collapsible groups, the project menus and the user menu, is in `docs/.vitepress/demos/organisms.ts`.
 
 `SidebarProvider` and `Sidebar` take their `children` as `Parts`, in `() =>`; every part inside the sidebar is a plain value — see [composition](/en/nebula/composition). For a page with a header bar, the [AppShell](/en/nebula/components/app-shell) takes the `Sidebar` in its `sidebar` slot and replaces `SidebarInset`.
 
@@ -234,6 +307,7 @@ Holds the state and renders the wrapper (`flex min-h-svh w-full`) around the sid
 | `defaultOpen` | `boolean` | `true` | The starting state when there is no cookie yet. Only the first provider on the page sets it. |
 | `open` | `Reactive<boolean>` | — | The state, controlled. |
 | `onOpenChange` | `(open: boolean) => void` | — | Called when the provider changes the column's state: <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> on a wide screen, `useSidebar().setOpen`. The mobile sheet has a state of its own and does not call it. |
+| `mobileBreakpoint` | `number` | `768` | The window width, in px, under which the column becomes a sheet. A nebula addition, for a sidebar in a frame narrower than the window, such as a docs preview. Under it the sheet works as usual. At any other value than `768`, the column no longer hides through the `md:` classes before the page hydrates. |
 | `class` | `Reactive<string>` | — | Merged into the wrapper's classes; where `--sidebar-width` and `--sidebar-width-icon` go. |
 
 ### Sidebar
@@ -450,7 +524,8 @@ A nested `<ul>`, ruled on its left. Hidden while collapsed to icons.
 |---|---|---|
 | `open` | `() => boolean` | Whether the column is open — the controlled `open` when there is one. |
 | `openMobile` | `() => boolean` | Whether the sheet is open on a phone. Closed on every load and never persisted, so a column left open does not cover a phone's page. |
-| `isMobile` | `() => boolean` | Whether the viewport is under 768 px, where the sidebar is a sheet. |
+| `isMobile` | `() => boolean` | Whether the viewport is under `mobileBreakpoint` (768 px by default), where the sidebar is a sheet. |
+| `mobileBreakpoint` | `number` | The provider's `mobileBreakpoint`. |
 | `state` | `() => 'expanded' \| 'collapsed'` | `open`, as the word written to `data-state`. |
 | `setOpen` | `(next: boolean) => void` | Sets the shared state and calls `onOpenChange`. |
 | `setOpenMobile` | `(next: boolean) => void` | Opens or closes the sheet on a phone. |

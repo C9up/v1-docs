@@ -13,9 +13,13 @@ Atome · `atoms/Button.ts` · aucune dépendance
 <Demo name="button" />
 
 ```ts
-import { Button } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { ArrowUpIcon, Button } from '@c9up/nebula'
 
-Button({ children: 'Enregistrer', onClick: () => save() })
+html`<div class="flex flex-wrap items-center gap-2 md:flex-row">
+  ${Button({ variant: 'outline', children: 'Bouton' })}
+  ${Button({ variant: 'outline', size: 'icon', label: 'Envoyer', children: ArrowUpIcon() })}
+</div>`
 ```
 
 ## Exemples

@@ -43,7 +43,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 
 ## Components
 
-### Atoms (23)
+### Atoms (24)
 
 [AccessibleIcon](/en/nebula/components/accessible-icon) ·
 [AspectRatio](/en/nebula/components/aspect-ratio) ·
@@ -51,6 +51,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Badge](/en/nebula/components/badge) ·
 [Button](/en/nebula/components/button) ·
 [Checkbox](/en/nebula/components/checkbox) ·
+[Direction](/en/nebula/components/direction) ·
 [Image](/en/nebula/components/image) ·
 [Input](/en/nebula/components/input) ·
 [Kbd](/en/nebula/components/kbd) ·
@@ -69,7 +70,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Toggle](/en/nebula/components/toggle) ·
 [VisuallyHidden](/en/nebula/components/visually-hidden)
 
-### Molecules (25)
+### Molecules (27)
 
 [Accordion](/en/nebula/components/accordion) ·
 [Alert](/en/nebula/components/alert) ·
@@ -78,6 +79,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Bubble](/en/nebula/components/bubble) ·
 [ButtonGroup](/en/nebula/components/button-group) ·
 [Card](/en/nebula/components/card) ·
+[CodeBlock](/en/nebula/components/code-block) ·
 [Collapsible](/en/nebula/components/collapsible) ·
 [Empty](/en/nebula/components/empty) ·
 [Field](/en/nebula/components/field) ·
@@ -95,6 +97,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Tabs](/en/nebula/components/tabs) ·
 [ToggleGroup](/en/nebula/components/toggle-group) ·
 [Toolbar](/en/nebula/components/toolbar) ·
+[Trace](/en/nebula/components/trace) ·
 [Typography](/en/nebula/components/typography)
 
 ### Organisms (28)
@@ -125,7 +128,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Sheet](/en/nebula/components/sheet) ·
 [Sidebar](/en/nebula/components/sidebar) ·
 [Sonner](/en/nebula/components/sonner) ·
-[Toaster](/en/nebula/components/toaster) ·
+[Toast](/en/nebula/components/toast) ·
 [Tooltip](/en/nebula/components/tooltip)
 
 ### Templates (3)

@@ -15,9 +15,13 @@ Atom · `atoms/Progress.ts` · no dependencies
 <Demo name="progress" />
 
 ```ts
+import { signal } from '@c9up/aurora'
 import { Progress } from '@c9up/nebula'
 
-Progress({ value: 40, label: 'Profile completion' })
+const value = signal(13)
+setTimeout(() => value(66), 500)
+
+Progress({ value, label: 'Progress', class: 'w-[60%]' })
 ```
 
 ## Examples
@@ -74,4 +78,4 @@ Progress({ value: 72, class: 'h-1' })
 
 ## Accessibility
 
-`role="progressbar"` with `aria-valuemin="0"`, `aria-valuemax` set to `max` and `aria-valuenow` to the clamped `value` — left out when `value` is `null`. A progress bar needs a name to be announced as something more than "progress bar": give it a `label`. The component takes no other attribute, so `label` is the only way to name it. It is not focusable and handles no key.
+`role="progressbar"` with `aria-valuemin="0"`, `aria-valuemax` set to `max` and `aria-valuenow` to the clamped `value`, and `aria-valuetext` to it as a percentage (`"66%"`) — both left out when `value` is `null`. The bar and its fill carry Radix's `data-state` (`loading`, `complete`, `indeterminate`), `data-value` and `data-max`, for host CSS to key on. A progress bar needs a name to be announced as something more than "progress bar": give it a `label`. The component takes no other attribute, so `label` is the only way to name it. It is not focusable and handles no key.

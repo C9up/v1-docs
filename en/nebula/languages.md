@@ -22,7 +22,7 @@ Every text a component writes on its own can be replaced, and most are read only
 | `ResizableHandle` | `label` |
 | `Questionnaire` | `progressLabel`, `counterLabel(position, total)` |
 | `SettingsLayout` | `navLabel` |
-| `Toaster` | `closeButtonAriaLabel` |
+| `Toaster` (Toast) | `label` (`"Notifications"`), `closeLabel` (`"Close toast"`) |
 | `Sidebar` (desktop landmark and mobile sheet title) | `label` |
 | `Spinner` | `label` (`"Loading"`) |
 | `Bubble` | `expandLabel`, `collapseLabel` |
@@ -34,7 +34,7 @@ Month and weekday names need none of this: `Calendar` formats them with `Intl` i
 
 ## Right to left
 
-There is no `DirectionProvider`. The direction is already on the page — `<html dir="rtl">`, a `dir` attribute on one panel, a stylesheet setting `direction` — and every one of them is answered by the computed style. A provider would be a second source of truth that silently disagrees with the first, so nebula reads the computed style wherever it needs to know which way is forward. The left and right arrows of `Tabs`, `Toolbar` and `Accordion` follow it, and the native controls — a `RadioGroup`, a `Slider` — are mirrored by the browser itself. Not yet: the submenu and menubar arrows, `Calendar`, `InputOTP` and `Carousel` read <kbd>ArrowLeft</kbd> and <kbd>ArrowRight</kbd> physically.
+The direction is already on the page — `<html dir="rtl">`, a `dir` attribute on one panel, a stylesheet setting `direction` — and every one of them is answered by the computed style, which nebula reads wherever it needs to know which way is forward. [DirectionProvider](/en/nebula/components/direction) sets it from a component tree by writing that same `dir` attribute, rather than holding a second answer in a context. The left and right arrows of `Tabs`, `Toolbar` and `Accordion` follow it, and the native controls — a `RadioGroup`, a `Slider` — are mirrored by the browser itself. Not yet: the submenu and menubar arrows, `Calendar`, `InputOTP` and `Carousel` read <kbd>ArrowLeft</kbd> and <kbd>ArrowRight</kbd> physically.
 
 The placement engine mirrors itself the same way. Placements are written physically — `"right-start"` for a submenu — because that is what reads clearly at the call site, and `resolvePosition` flips them when the anchor computes to `direction: rtl`. `autoPosition` reads that off the anchor on every update, so no component passes a flag and a language switcher flipped mid-session moves open surfaces with it.
 

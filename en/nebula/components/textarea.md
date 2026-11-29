@@ -17,7 +17,7 @@ Atom · `atoms/Textarea.ts` · no dependencies
 ```ts
 import { Textarea } from '@c9up/nebula'
 
-Textarea({ name: 'bio', placeholder: 'A few words about you' })
+Textarea({ placeholder: 'Type your message here.' })
 ```
 
 ## Examples

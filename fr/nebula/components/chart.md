@@ -19,24 +19,76 @@ Organisme · `organisms/Chart.ts` · aucune dépendance
 <Demo name="chart" />
 
 ```ts
-import { Chart } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Chart, type ChartDatum } from '@c9up/nebula'
 
-Chart({
-  label: 'Visiteurs par mois',
-  categoryKey: 'month',
-  data: [
-    { month: 'janv.', desktop: 186, mobile: 80 },
-    { month: 'févr.', desktop: 305, mobile: 200 },
-    { month: 'mars', desktop: 237, mobile: 120 },
-  ],
-  series: [
-    { key: 'desktop', label: 'Ordinateur' },
-    { key: 'mobile', label: 'Mobile' },
-  ],
+// Visitors per day in April 2024: [desktop, mobile].
+const visitors: [number, number][] = [[222, 150], [97, 180], [167, 120], /* … */ [454, 380]]
+
+const data: ChartDatum[] = visitors.map(([desktop, mobile], index) => ({
+  date: new Date(2024, 3, index + 1),
+  desktop,
+  mobile,
+}))
+const series = {
+  desktop: { key: 'desktop', label: 'Ordinateur', color: 'var(--chart-2)' },
+  mobile: { key: 'mobile', label: 'Mobile', color: 'var(--chart-1)' },
+}
+const total = {
+  desktop: visitors.reduce((sum, [desktop]) => sum + desktop, 0),
+  mobile: visitors.reduce((sum, [, mobile]) => sum + mobile, 0),
+}
+const day = new Intl.DateTimeFormat('fr-CH', { month: 'short', day: 'numeric' })
+const activeChart = signal<'desktop' | 'mobile'>('desktop')
+
+const tab = (key: 'desktop' | 'mobile') => html`<button
+  type="button"
+  data-active="${() => (activeChart() === key ? 'true' : 'false')}"
+  class="relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l data-[active=true]:bg-muted/50 sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+  @click="${() => activeChart(key)}"
+>
+  <span class="text-xs text-muted-foreground">${series[key].label}</span>
+  <span class="text-lg leading-none font-bold sm:text-3xl">${total[key].toLocaleString('fr-CH')}</span>
+</button>`
+
+Card({
+  class: 'py-0 pb-4',
+  children: html`
+    ${CardHeader({
+      class: 'flex flex-col items-stretch border-b p-0! sm:flex-row',
+      children: html`
+        <div class="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:py-0!">
+          ${CardTitle({ children: 'Graphique en barres - Interactif' })}
+          ${CardDescription({ children: 'Total des visiteurs sur les 3 derniers mois' })}
+        </div>
+        <div class="flex">${tab('desktop')}${tab('mobile')}</div>
+      `,
+    })}
+    ${CardContent({
+      class: 'px-2 sm:p-6',
+      // Reconstruit quand l’onglet change : un graphique lit ses séries une fois.
+      children: html`${() =>
+        Chart({
+          type: 'bar',
+          label: 'Visiteurs par jour',
+          categoryKey: 'date',
+          data,
+          series: [series[activeChart()]],
+          height: 250,
+          valueAxis: false,
+          legend: false,
+          locale: 'fr-CH',
+          formatCategory: (category) => (category instanceof Date ? day.format(category) : String(category)),
+          class: 'aspect-auto h-[250px] w-full',
+          roleDescription: 'graphique',
+          keyboardHint: 'Les flèches lisent chaque catégorie.',
+        })}`,
+    })}
+  `,
 })
 ```
 
-Chaque donnée est une catégorie : `categoryKey` nomme la propriété qui porte son libellé — une chaîne, un nombre ou une `Date` — et chaque série la propriété qui porte sa valeur. Une valeur absente, `null` ou qui n'est pas un nombre fini est un trou : la courbe s'interrompt, l'aire s'arrête, aucune barre n'est dessinée, et le tableau écrit `—`. La dessiner à `0` inventerait un chiffre. Une valeur entourée de deux trous est dessinée comme un point. La légende sous le graphique liste les séries avec leurs couleurs.
+Chaque donnée est une catégorie : `categoryKey` nomme la propriété qui porte son libellé — une chaîne, un nombre ou une `Date` — et chaque série la propriété qui porte sa valeur. Une valeur absente, `null` ou qui n'est pas un nombre fini est un trou : la courbe s'interrompt, l'aire s'arrête, aucune barre n'est dessinée, et le tableau écrit `—`. La dessiner à `0` inventerait un chiffre. Une valeur entourée de deux trous est dessinée comme un point. La légende sous le graphique liste les séries avec leurs couleurs ; `legend: false` la retire, et `valueAxis: false` retire les graduations des valeurs : le tracé prend toute la largeur et seules les lignes de grille restent.
 
 Les libellés des catégories sont éclaircis selon la place : un sur deux, sur cinq ou sur dix est écrit, ce qui empêche le plus large de toucher son voisin. Le serveur éclaircit pour 600 px nominaux ; le navigateur recommence pour la largeur réelle du tracé, et à chaque fois qu'elle change.
 
@@ -133,6 +185,8 @@ html`${() => Chart({ label: 'Visiteurs par mois', categoryKey: 'month', data: li
 | `type` | `'line' \| 'area' \| 'bar'` | `'line'` | La façon de dessiner les séries. |
 | `height` | `number` | `240` | La hauteur du graphique en pixels, libellés des catégories compris. |
 | `grid` | `boolean` | `true` | Dessine une ligne à chaque graduation des valeurs. |
+| `valueAxis` | `boolean` | `true` | Écrit les graduations des valeurs dans une marge à gauche du tracé. |
+| `legend` | `boolean` | `true` | Liste les séries sous le tracé. |
 | `domain` | `readonly [ChartBound, ChartBound]` | `['auto', 'auto']` | Les bornes de l'axe des valeurs ; chacune un nombre, gardé tel quel, ou `'auto'`. |
 | `zero` | `boolean` | `true` | Étend une borne `'auto'` jusqu'à zéro. Toujours actif pour les barres. |
 | `reversed` | `boolean` | `false` | Dessine la plus petite valeur en haut. |
@@ -175,4 +229,4 @@ Le graphique est un `<figure>`. Ses dessins sont `aria-hidden` ; le tracé qui l
 | <kbd>Début</kbd> <kbd>Fin</kbd> | Première, dernière catégorie. |
 | <kbd>Échap</kbd> | Cesse de désigner. |
 
-La catégorie désignée — au clavier ou au pointeur — reçoit un repère pointillé, un point sur chaque valeur et une bulle ; le même texte (`mars — Ordinateur: 237, Mobile: 120`) part dans une région live polie, et la bulle elle-même est `aria-hidden` pour ne pas être lue deux fois. Quitter le tracé ou lui retirer le focus efface la désignation.
+La catégorie désignée — au clavier ou au pointeur — reçoit un repère et un point sur chaque valeur — dans un graphique en barres, toute sa case remplie en gris sous les barres — et une bulle ; le même texte (`mars — Ordinateur: 237, Mobile: 120`) part dans une région live polie, et la bulle elle-même est `aria-hidden` pour ne pas être lue deux fois. Quitter le tracé ou lui retirer le focus efface la désignation.

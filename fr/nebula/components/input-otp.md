@@ -19,9 +19,12 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '@c9up/nebula'
 
 InputOTP({
   length: 6,
-  name: 'code',
-  onComplete: (code) => verify(code),
-  children: () => InputOTPGroup({ children: Array.from({ length: 6 }, () => InputOTPSlot({})) }),
+  defaultValue: '123456',
+  slotLabel: (position, length) => `Chiffre ${position} sur ${length}`,
+  children: () =>
+    InputOTPGroup({
+      children: [InputOTPSlot(), InputOTPSlot(), InputOTPSlot(), InputOTPSlot(), InputOTPSlot(), InputOTPSlot()],
+    }),
 })
 ```
 
@@ -105,6 +108,8 @@ InputOTP({
 | `inputMode` | `'numeric' \| 'text'` | `'numeric'` | Le clavier à l'écran. `'text'` pour un code avec des lettres. |
 | `slotLabel` | `(position: number, length: number) => string` | `` `Character ${position} of ${length}` `` | Le nom accessible de chaque case, d'après sa position comptée depuis 1. |
 | `name` | `string` | — | Le `name` du champ caché : le code s'envoie comme un seul champ. |
+| `defaultValue` | `string` | — | Le code au premier rendu, un caractère par case depuis la première. Le serveur l'écrit aussi. |
+| `value` | `Reactive<string \| undefined>` | — | Le code, en contrôlé : dès qu'il se lit comme une chaîne, les cases le montrent. La saisie passe toujours par `onValueChange`. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive toutes les cases. |
 | `invalid` | `Reactive<boolean>` | `false` | Pose `aria-invalid` sur chaque case, ce qui dessine les cases et leur groupe dans la couleur destructive. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |

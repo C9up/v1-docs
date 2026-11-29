@@ -19,9 +19,12 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '@c9up/nebula'
 
 InputOTP({
   length: 6,
-  name: 'code',
-  onComplete: (code) => verify(code),
-  children: () => InputOTPGroup({ children: Array.from({ length: 6 }, () => InputOTPSlot({})) }),
+  defaultValue: '123456',
+  slotLabel: (position, length) => `Digit ${position} of ${length}`,
+  children: () =>
+    InputOTPGroup({
+      children: [InputOTPSlot(), InputOTPSlot(), InputOTPSlot(), InputOTPSlot(), InputOTPSlot(), InputOTPSlot()],
+    }),
 })
 ```
 
@@ -105,6 +108,8 @@ InputOTP({
 | `inputMode` | `'numeric' \| 'text'` | `'numeric'` | The on-screen keyboard. `'text'` for a code with letters. |
 | `slotLabel` | `(position: number, length: number) => string` | `` `Character ${position} of ${length}` `` | Each box's accessible name, from its 1-based position. |
 | `name` | `string` | — | The hidden input's `name`: the code posts as one field. |
+| `defaultValue` | `string` | — | The code at first render, one character per box from the first. The server writes it too. |
+| `value` | `Reactive<string \| undefined>` | — | The code, controlled: whenever it reads as a string, the boxes show it. Typing still reports through `onValueChange`. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables every box. |
 | `invalid` | `Reactive<boolean>` | `false` | Sets `aria-invalid` on every box, which draws them and their group in the destructive colour. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |

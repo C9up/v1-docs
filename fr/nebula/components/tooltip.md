@@ -18,12 +18,12 @@ Organisme · `organisms/Tooltip.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Button, SearchIcon, Tooltip, TooltipContent, TooltipTrigger } from '@c9up/nebula'
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@c9up/nebula'
 
 Tooltip({
   children: () => html`
-    ${TooltipTrigger({ children: Button({ size: 'icon', label: 'Rechercher', children: SearchIcon() }) })}
-    ${TooltipContent({ children: 'Rechercher dans les archives' })}
+    ${TooltipTrigger({ children: Button({ variant: 'outline', children: 'Survolez' }) })}
+    ${TooltipContent({ children: html`<p>Ajouter à la bibliothèque</p>` })}
   `,
 })
 ```
@@ -155,7 +155,7 @@ L'étiquette, avec sa flèche. Enregistre ce qu'il faut rendre et ne rend rien s
 
 ## Accessibilité
 
-Le contenu est `role="tooltip"`. Tant qu'il est ouvert, l'enveloppe du déclencheur porte `aria-describedby` pointé vers lui — une description, jamais `aria-labelledby` — et `data-state`. L'infobulle ne prend jamais le focus et n'est pas une couche qu'un clic referme : elle se ferme parce que le pointeur ou le focus est parti, après 150 ms.
+Le contenu est `role="tooltip"`. Tant qu'il est ouvert, l'enveloppe du déclencheur porte `aria-describedby` pointé vers lui — une description, jamais `aria-labelledby` — et `data-state`. L'infobulle ne prend jamais le focus et n'est pas une couche qu'un clic à l'extérieur referme : elle se ferme parce que le pointeur ou le focus est parti, après 150 ms. Appuyer ou cliquer sur le contrôle la ferme tout de suite, comme celle de Radix, et le focus que cet appui donne au contrôle ne la rouvre pas.
 
 | Touche | Action |
 |---|---|

@@ -1,6 +1,6 @@
 # Spinner
 
-An indeterminate activity indicator: something is happening, with no measurable end. It is a `role="status"` with a visually hidden label, so a screen reader announces that something is loading — a bare spinning glyph is invisible to a reader, and leaves silence where a sighted user sees motion.
+An indeterminate activity indicator: something is happening, with no measurable end. It is an `<svg role="status">` named by `aria-label`, so a screen reader announces that something is loading — a bare spinning glyph is invisible to a reader, and leaves silence where a sighted user sees motion.
 
 The rotation stops for users who asked their system to reduce motion (`motion-reduce:animate-none`). The glyph stays, so the indicator does not vanish with it.
 
@@ -15,9 +15,22 @@ Atom · `atoms/Spinner.ts` · no dependencies
 <Demo name="spinner" />
 
 ```ts
-import { Spinner } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Item, ItemContent, ItemMedia, ItemTitle, Spinner } from '@c9up/nebula'
 
-Spinner()
+html`<div class="flex w-full max-w-xs flex-col gap-4 [--radius:1rem]">
+  ${Item({
+    variant: 'muted',
+    children: html`
+      ${ItemMedia({ children: Spinner({}) })}
+      ${ItemContent({ children: ItemTitle({ class: 'line-clamp-1', children: 'Processing payment...' }) })}
+      ${ItemContent({
+        class: 'flex-none justify-end',
+        children: html`<span class="text-sm tabular-nums">$100.00</span>`,
+      })}
+    `,
+  })}
+</div>`
 ```
 
 ## Examples
@@ -36,7 +49,7 @@ Spinner({ label: 'Loading invoices' })
 Spinner({ class: 'size-8 text-muted-foreground' })
 ```
 
-`class` goes on the glyph, not the wrapper: it is a 16 px icon in the text's colour, and a `size-*` or `text-*` utility replaces either. It is read once, at setup.
+`class` goes on the glyph, which is the whole component, as shadcn's: `data-slot="spinner"` is on the `<svg>`, so a parent that sizes it through the slot reaches it. It is a 16 px icon in the text's colour, and a `size-*` or `text-*` utility replaces either. It is read once, at setup.
 
 ### In a button
 
@@ -79,6 +92,6 @@ html`<section aria-busy="${() => (loading() ? 'true' : 'false')}">
 
 ## Accessibility
 
-A `<span role="status">` — a polite live region — holding the glyph, which is `aria-hidden`, and the label in an `sr-only` span. It is not focusable and handles no key.
+An `<svg role="status">` — a polite live region — named by `aria-label` (`"Loading"` unless `label` says otherwise). It is not focusable and handles no key.
 
 The label is built in: `label` replaces `"Loading"` — see [languages](/en/nebula/languages).

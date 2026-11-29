@@ -1,6 +1,6 @@
 # Spinner
 
-Un indicateur d'activité indéterminée : quelque chose se passe, sans fin mesurable. C'est un `role="status"` avec un libellé masqué visuellement, si bien qu'un lecteur d'écran annonce qu'un chargement est en cours — un simple glyphe qui tourne est invisible pour un lecteur, et laisse un silence là où un utilisateur voyant voit du mouvement.
+Un indicateur d'activité indéterminée : quelque chose se passe, sans fin mesurable. C'est un `<svg role="status">` nommé par `aria-label`, si bien qu'un lecteur d'écran annonce qu'un chargement est en cours — un simple glyphe qui tourne est invisible pour un lecteur, et laisse un silence là où un utilisateur voyant voit du mouvement.
 
 La rotation s'arrête pour les utilisateurs qui ont demandé à leur système de réduire les animations (`motion-reduce:animate-none`). Le glyphe reste, pour que l'indicateur ne disparaisse pas avec elle.
 
@@ -15,9 +15,22 @@ Atome · `atoms/Spinner.ts` · aucune dépendance
 <Demo name="spinner" />
 
 ```ts
-import { Spinner } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Item, ItemContent, ItemMedia, ItemTitle, Spinner } from '@c9up/nebula'
 
-Spinner()
+html`<div class="flex w-full max-w-xs flex-col gap-4 [--radius:1rem]">
+  ${Item({
+    variant: 'muted',
+    children: html`
+      ${ItemMedia({ children: Spinner({}) })}
+      ${ItemContent({ children: ItemTitle({ class: 'line-clamp-1', children: 'Paiement en cours...' }) })}
+      ${ItemContent({
+        class: 'flex-none justify-end',
+        children: html`<span class="text-sm tabular-nums">100,00 $</span>`,
+      })}
+    `,
+  })}
+</div>`
 ```
 
 ## Exemples
@@ -36,7 +49,7 @@ Spinner({ label: 'Chargement des factures' })
 Spinner({ class: 'size-8 text-muted-foreground' })
 ```
 
-`class` va sur le glyphe, pas sur l'enveloppe : c'est une icône de 16 px dans la couleur du texte, et une utilitaire `size-*` ou `text-*` remplace l'une ou l'autre. Elle est lue une seule fois, à la construction.
+`class` va sur le glyphe, qui est le composant entier, comme chez shadcn : `data-slot="spinner"` est sur le `<svg>`, si bien qu'un parent qui le dimensionne par son slot l'atteint. C'est une icône de 16 px dans la couleur du texte, et une utilitaire `size-*` ou `text-*` remplace l'une ou l'autre. Elle est lue une seule fois, à la construction.
 
 ### Dans un bouton
 
@@ -79,6 +92,6 @@ html`<section aria-busy="${() => (loading() ? 'true' : 'false')}">
 
 ## Accessibilité
 
-Un `<span role="status">` — une région live polie — qui contient le glyphe, `aria-hidden`, et le libellé dans un `span` `sr-only`. Il n'est pas focalisable et ne gère aucune touche.
+Un `<svg role="status">` — une région live polie — nommé par `aria-label` (`"Loading"` sauf si `label` dit autre chose). Il n'est pas focalisable et ne gère aucune touche.
 
 Le libellé est intégré : `label` remplace `"Loading"` — voir [langues](/fr/nebula/languages).

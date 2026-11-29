@@ -16,18 +16,24 @@ Organism · `organisms/Carousel.ts` · [Button](/en/nebula/components/button)
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@c9up/nebula'
+import {
+  Card, CardContent, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious,
+} from '@c9up/nebula'
 
 Carousel({
-  label: 'Featured products',
-  class: 'mx-12',
+  class: 'w-full max-w-[12rem] sm:max-w-xs',
   children: () => html`
     ${CarouselContent({
-      children: html`
-        ${CarouselItem({ children: 'One' })}
-        ${CarouselItem({ children: 'Two' })}
-        ${CarouselItem({ children: 'Three' })}
-      `,
+      children: Array.from({ length: 5 }, (_unused, index) =>
+        CarouselItem({
+          children: html`<div class="p-1">${Card({
+            children: CardContent({
+              class: 'flex aspect-square items-center justify-center p-6',
+              children: html`<span class="text-4xl font-semibold">${index + 1}</span>`,
+            }),
+          })}</div>`,
+        }),
+      ),
     })}
     ${CarouselPrevious()}
     ${CarouselNext()}
@@ -35,7 +41,7 @@ Carousel({
 })
 ```
 
-`Carousel`'s `children` is typed `Parts`: the `() =>` is what lets the slides and the arrows find it — see [composition](/en/nebula/composition). The arrows sit outside the strip, three rem to each side, hence the `mx-12` that leaves them room.
+`Carousel`'s `children` is typed `Parts`: the `() =>` is what lets the slides and the arrows find it — see [composition](/en/nebula/composition). The arrows sit outside the strip, three rem to each side: leave them room around the carousel.
 
 ## Examples
 
@@ -66,13 +72,13 @@ Build the slides as a value, as here. Positions are only ever handed out, never 
 
 ### Several slides per view
 
-A slide is the full width of the strip. Give it a smaller basis to show more than one; the strip spaces slides with `gap-4`, so take the gaps out of the fraction:
+A slide is the full width of the strip. Give it a smaller basis to show more than one. Each slide pads its own gutter (`pl-4`), so the fraction needs no correction:
 
 ```ts
-CarouselItem({ class: 'basis-[calc((100%_-_2rem)/3)]', children: 'One' })
+CarouselItem({ class: 'md:basis-1/2 lg:basis-1/3', children: 'One' })
 ```
 
-Next and Previous scroll by the visible width, so with three per view each press moves on by a whole view, and scroll-snap settles the strip on a slide's edge.
+Next and Previous scroll by one slide, so with three per view each press brings one new slide in, and scroll-snap settles the strip on a slide's edge.
 
 ### Vertical
 
@@ -139,7 +145,7 @@ The scroll container is focusable (`tabindex="0"`), so the strip can be reached 
 
 | Key | Action |
 |---|---|
-| <kbd>←</kbd> / <kbd>→</kbd> | Scroll back / forward by one visible width (horizontal). |
+| <kbd>←</kbd> / <kbd>→</kbd> | Scroll back / forward by one slide (horizontal). |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | The same, when `orientation` is `vertical`. |
 
 The keys are handled on the whole region, so they work with focus on the strip, on an arrow, or on anything inside a slide — a text field in a slide included, whose caret the arrows then no longer move.

@@ -21,11 +21,31 @@ import { html } from '@c9up/aurora'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@c9up/nebula'
 
 ResizablePanelGroup({
-  class: 'h-96 rounded-lg border',
+  orientation: 'horizontal',
+  class: 'max-w-sm rounded-lg border',
   children: () => html`
-    ${ResizablePanel({ children: 'Navigation' })}
-    ${ResizableHandle({ withHandle: true })}
-    ${ResizablePanel({ children: 'Contenu' })}
+    ${ResizablePanel({
+      defaultSize: '50%',
+      children: html`<div class="flex h-[200px] items-center justify-center p-6"><span class="font-semibold">Un</span></div>`,
+    })}
+    ${ResizableHandle({ withHandle: true, label: 'Redimensionner les volets' })}
+    ${ResizablePanel({
+      defaultSize: '50%',
+      children: ResizablePanelGroup({
+        orientation: 'vertical',
+        children: () => html`
+          ${ResizablePanel({
+            defaultSize: '25%',
+            children: html`<div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Deux</span></div>`,
+          })}
+          ${ResizableHandle({ withHandle: true, label: 'Redimensionner les volets' })}
+          ${ResizablePanel({
+            defaultSize: '75%',
+            children: html`<div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Trois</span></div>`,
+          })}
+        `,
+      }),
+    })}
   `,
 })
 ```
@@ -124,6 +144,7 @@ ResizablePanelGroup({
 |---|---|---|---|
 | `children` | `Parts` | — | Deux `ResizablePanel` séparés par un `ResizableHandle`, construits dans `() =>`. |
 | `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | Côte à côte, ou l'un au-dessus de l'autre. Lue une fois. |
+| `orientation` | `'horizontal' \| 'vertical'` | — | Le nom shadcn de `direction`, qui l'emporte quand les deux sont donnés. |
 | `defaultSize` | `number` | `50` | La part du premier volet au premier rendu, en pourcentage. Lue une fois. |
 | `minSize` | `number` | `10` | La plus petite part que peut recevoir le premier volet. |
 | `maxSize` | `number` | `90` | La plus grande part que peut recevoir le premier volet. |
@@ -136,6 +157,7 @@ Le premier volet d'un groupe prend la part ; le second prend le reste.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
+| `defaultSize` | ``number \| `${number}%` `` | — | La part de ce volet au premier rendu, posée sur le volet comme le fait shadcn : `50` ou `'50%'`. Lue sur le premier volet seulement, quand le groupe n'a pas de `defaultSize` ; le second prend le reste. |
 | `children` | `Slot` | — | Le contenu du volet. Il est coupé (`overflow-hidden`) : placez une [ScrollArea](/fr/nebula/components/scroll-area) dedans pour un contenu qui défile. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 

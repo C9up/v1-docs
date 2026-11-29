@@ -17,9 +17,18 @@ Atom · `atoms/ScrollArea.ts` · no dependencies
 <Demo name="scroll-area" />
 
 ```ts
-import { ScrollArea } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { ScrollArea, Separator } from '@c9up/nebula'
 
-ScrollArea({ class: 'h-72 rounded-md border p-4', children: terms })
+const tags = Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`)
+
+ScrollArea({
+  class: 'h-72 w-48 rounded-md border',
+  children: html`<div class="p-4">
+    <h4 class="mb-4 text-sm leading-none font-medium">Tags</h4>
+    ${tags.map((tag) => html`<div class="text-sm">${tag}</div>${Separator({ class: 'my-2' })}`)}
+  </div>`,
+})
 ```
 
 ## Examples

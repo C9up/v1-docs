@@ -15,9 +15,19 @@ Atome · `atoms/Input.ts` · aucune dépendance
 <Demo name="input" />
 
 ```ts
-import { Input } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Field, FieldDescription, FieldLabel, fieldIds, Input } from '@c9up/nebula'
 
-Input({ name: 'email', type: 'email', autocomplete: 'email' })
+const apiKey = fieldIds()
+
+Field({
+  ids: apiKey,
+  children: () => html`
+    ${FieldLabel({ children: 'Clé d’API' })}
+    ${Input({ id: apiKey.control, type: 'password', placeholder: 'sk-...', describedBy: apiKey.describedBy })}
+    ${FieldDescription({ children: 'Votre clé d’API est chiffrée et stockée en sécurité.' })}
+  `,
+})
 ```
 
 ## Exemples

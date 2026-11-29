@@ -14,16 +14,53 @@ Molecule · `molecules/Breadcrumb.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@c9up/nebula'
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  buttonVariants,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@c9up/nebula'
 
 Breadcrumb({
+  'aria-label': 'breadcrumb',
   children: BreadcrumbList({
     children: html`
-      ${BreadcrumbItem({ children: BreadcrumbLink({ href: '/', children: 'Home' }) })}
+      ${BreadcrumbItem({ children: BreadcrumbLink({ href: '#', children: 'Home' }) })}
       ${BreadcrumbSeparator()}
-      ${BreadcrumbItem({ children: BreadcrumbLink({ href: '/settings', children: 'Settings' }) })}
+      ${BreadcrumbItem({
+        children: DropdownMenu({
+          children: () => html`
+            ${DropdownMenuTrigger({
+              class: buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+              children: html`${BreadcrumbEllipsis()}<span class="sr-only">Toggle menu</span>`,
+            })}
+            ${DropdownMenuContent({
+              align: 'start',
+              children: () =>
+                DropdownMenuGroup({
+                  children: html`
+                    ${DropdownMenuItem({ children: 'Documentation' })}
+                    ${DropdownMenuItem({ children: 'Themes' })}
+                    ${DropdownMenuItem({ children: 'GitHub' })}
+                  `,
+                }),
+            })}
+          `,
+        }),
+      })}
       ${BreadcrumbSeparator()}
-      ${BreadcrumbItem({ children: BreadcrumbPage({ children: 'Profile' }) })}
+      ${BreadcrumbItem({ children: BreadcrumbLink({ href: '#', children: 'Components' }) })}
+      ${BreadcrumbSeparator()}
+      ${BreadcrumbItem({ children: BreadcrumbPage({ children: 'Breadcrumb' }) })}
     `,
   }),
 })

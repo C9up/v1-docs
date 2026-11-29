@@ -16,14 +16,63 @@ Atom · `atoms/Checkbox.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Checkbox, Label } from '@c9up/nebula'
+import {
+  Checkbox,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+  Label,
+} from '@c9up/nebula'
 
-html`
-  <div class="flex items-center gap-2">
-    ${Checkbox({ id: 'terms', name: 'terms', required: true })}
-    ${Label({ for: 'terms', children: 'I accept the terms' })}
-  </div>
-`
+FieldGroup({
+  class: 'max-w-sm',
+  children: html`
+    ${Field({
+      orientation: 'horizontal',
+      children: () => html`
+        ${Checkbox({ id: 'terms-checkbox', name: 'terms-checkbox' })}
+        ${Label({ for: 'terms-checkbox', children: 'Accept terms and conditions' })}
+      `,
+    })}
+    ${Field({
+      orientation: 'horizontal',
+      children: () => html`
+        ${Checkbox({ id: 'terms-checkbox-2', name: 'terms-checkbox-2', defaultChecked: true })}
+        ${FieldContent({
+          children: html`
+            ${FieldLabel({ for: 'terms-checkbox-2', children: 'Accept terms and conditions' })}
+            ${FieldDescription({ children: 'By clicking this checkbox, you agree to the terms.' })}
+          `,
+        })}
+      `,
+    })}
+    ${Field({
+      orientation: 'horizontal',
+      disabled: true,
+      children: () => html`
+        ${Checkbox({ id: 'toggle-checkbox', name: 'toggle-checkbox', disabled: true })}
+        ${FieldLabel({ for: 'toggle-checkbox', children: 'Enable notifications' })}
+      `,
+    })}
+    ${FieldLabel({
+      children: Field({
+        orientation: 'horizontal',
+        children: () => html`
+          ${Checkbox({ id: 'toggle-checkbox-2', name: 'toggle-checkbox-2' })}
+          ${FieldContent({
+            children: html`
+              ${FieldTitle({ children: 'Enable notifications' })}
+              ${FieldDescription({ children: 'You can enable or disable notifications at any time.' })}
+            `,
+          })}
+        `,
+      }),
+    })}
+  `,
+})
 ```
 
 ## Examples
@@ -101,6 +150,7 @@ Checkbox({ id: 'consent', name: 'consent', invalid: true })
 | `name` | `string` | — | The name the box is posted under. |
 | `value` | `string` | — | What a checked box posts. The browser posts `"on"` without one. |
 | `checked` | `Reactive<boolean>` | `false` | Bound to the `checked` property. |
+| `defaultChecked` | `boolean` | `false` | The state it starts in when `checked` is not given. Also written as the `checked` attribute, so the server's markup shows it. |
 | `indeterminate` | `Reactive<boolean>` | `false` | The mixed state, bound to the `indeterminate` property. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `required` | `Reactive<boolean>` | `false` | Sets the native `required`. |

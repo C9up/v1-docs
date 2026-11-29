@@ -17,23 +17,90 @@ Organism · `organisms/Menubar.ts` · no dependencies
 <Demo name="menubar" :min-height="260" />
 
 ```ts
-import { html } from '@c9up/aurora'
-import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import {
+  Menubar, MenubarCheckboxItem, MenubarContent, MenubarGroup, MenubarItem, MenubarMenu, MenubarRadioGroup,
+  MenubarRadioItem, MenubarSeparator, MenubarShortcut, MenubarSub, MenubarSubContent, MenubarSubTrigger,
+  MenubarTrigger,
+} from '@c9up/nebula'
+
+const bookmarksBar = signal(false)
+const fullUrls = signal(true)
+const profile = signal<string | undefined>('benoit')
+const item = (label: string, shortcut?: string) =>
+  MenubarItem({ children: html`${label}${shortcut === undefined ? null : MenubarShortcut({ children: shortcut })}` })
 
 Menubar({
+  class: 'w-72',
   children: () => html`
     ${MenubarMenu({ children: () => html`
       ${MenubarTrigger({ children: 'File' })}
       ${MenubarContent({ children: () => html`
-        ${MenubarItem({ children: 'New tab', onSelect: () => newTab() })}
-        ${MenubarItem({ children: 'Print…', onSelect: () => print() })}
+        ${MenubarGroup({ children: html`
+          ${item('New Tab', '⌘T')}
+          ${item('New Window', '⌘N')}
+          ${MenubarItem({ disabled: true, children: 'New Incognito Window' })}
+        ` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarSub({ children: () => html`
+          ${MenubarSubTrigger({ children: 'Share' })}
+          ${MenubarSubContent({ children: () => MenubarGroup({ children: html`
+            ${item('Email link')}
+            ${item('Messages')}
+            ${item('Notes')}
+          ` }) })}
+        ` }) })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: item('Print...', '⌘P') })}
       ` })}
     ` })}
     ${MenubarMenu({ children: () => html`
       ${MenubarTrigger({ children: 'Edit' })}
       ${MenubarContent({ children: () => html`
-        ${MenubarItem({ children: 'Undo', onSelect: () => undo() })}
-        ${MenubarItem({ children: 'Redo', onSelect: () => redo() })}
+        ${MenubarGroup({ children: html`${item('Undo', '⌘Z')}${item('Redo', '⇧⌘Z')}` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarSub({ children: () => html`
+          ${MenubarSubTrigger({ children: 'Find' })}
+          ${MenubarSubContent({ children: () => html`
+            ${MenubarGroup({ children: item('Search the web') })}
+            ${MenubarSeparator({})}
+            ${MenubarGroup({ children: html`${item('Find...')}${item('Find Next')}${item('Find Previous')}` })}
+          ` })}
+        ` }) })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: html`${item('Cut')}${item('Copy')}${item('Paste')}` })}
+      ` })}
+    ` })}
+    ${MenubarMenu({ children: () => html`
+      ${MenubarTrigger({ children: 'View' })}
+      ${MenubarContent({ class: 'w-44', children: () => html`
+        ${MenubarGroup({ children: html`
+          ${MenubarCheckboxItem({ checked: bookmarksBar, onCheckedChange: bookmarksBar, children: 'Bookmarks Bar' })}
+          ${MenubarCheckboxItem({ checked: fullUrls, onCheckedChange: fullUrls, children: 'Full URLs' })}
+        ` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: html`
+          ${MenubarItem({ inset: true, children: html`Reload${MenubarShortcut({ children: '⌘R' })}` })}
+          ${MenubarItem({ inset: true, disabled: true, children: html`Force Reload${MenubarShortcut({ children: '⇧⌘R' })}` })}
+        ` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarItem({ inset: true, children: 'Toggle Fullscreen' }) })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarItem({ inset: true, children: 'Hide Sidebar' }) })}
+      ` })}
+    ` })}
+    ${MenubarMenu({ children: () => html`
+      ${MenubarTrigger({ children: 'Profiles' })}
+      ${MenubarContent({ children: () => html`
+        ${MenubarRadioGroup({ value: profile, onValueChange: profile, children: () => html`
+          ${MenubarRadioItem({ value: 'andy', children: 'Andy' })}
+          ${MenubarRadioItem({ value: 'benoit', children: 'Benoit' })}
+          ${MenubarRadioItem({ value: 'luis', children: 'Luis' })}
+        ` })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarItem({ inset: true, children: 'Edit...' }) })}
+        ${MenubarSeparator({})}
+        ${MenubarGroup({ children: MenubarItem({ inset: true, children: 'Add Profile...' }) })}
       ` })}
     ` })}
   `,
@@ -276,7 +343,7 @@ Mounts its children at the end of `container`, outside the component's own place
 
 The bar is `role="menubar"` and each trigger a `<button>` with `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` while its menu is open. The panel is `role="menu"`, named by the open trigger through `aria-labelledby`. Rows are `menuitem`, `menuitemcheckbox` or `menuitemradio`, the last two with `aria-checked`; a disabled item, checkbox or radio row has `aria-disabled="true"`. A submenu row has `aria-haspopup="menu"`, and `aria-expanded` with `aria-controls` while its submenu is open.
 
-Opened with the keyboard, focus lands on the menu's first row; opened with the pointer, the panel itself takes focus, so the arrows and Escape reach it rather than the page behind. When the menu closes while focus is in its top-level panel, focus goes back to its trigger. Each trigger is its own tab stop. <kbd>ArrowRight</kbd> on a submenu row is taken by the bar too, which walks to the next menu: open a submenu with <kbd>Enter</kbd>, <kbd>Space</kbd> or the pointer.
+Opened with the keyboard, focus lands on the menu's first row; opened with the pointer, the panel itself takes focus, so the arrows and Escape reach it rather than the page behind. When the menu closes while focus is in its top-level panel, focus goes back to its trigger. The bar is one tab stop, as Radix's: <kbd>Tab</kbd> lands on the trigger focused last (the first one at first), and the arrows move between the triggers. <kbd>ArrowRight</kbd> on a submenu row is taken by the bar too, which walks to the next menu: open a submenu with <kbd>Enter</kbd>, <kbd>Space</kbd> or the pointer.
 
 | Key | Action |
 |---|---|

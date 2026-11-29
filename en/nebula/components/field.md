@@ -15,21 +15,141 @@ Molecule · `molecules/Field.ts` · no dependencies
 <Demo name="field" />
 
 ```ts
-import { html, signal } from '@c9up/aurora'
-import { Field, FieldDescription, FieldError, FieldLabel, Input, fieldIds } from '@c9up/nebula'
+import { html, type TemplateResult } from '@c9up/aurora'
+import {
+  Button,
+  Card,
+  Checkbox,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  fieldIds,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  Input,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@c9up/nebula'
 
-const ids = fieldIds()
-const error = signal<string | undefined>(undefined)
+const name = fieldIds()
+const number = fieldIds()
+const month = fieldIds()
+const year = fieldIds()
+const cvv = fieldIds()
+const same = fieldIds()
+const comments = fieldIds()
+const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+const years = ['2024', '2025', '2026', '2027', '2028', '2029']
+const select = (ids: typeof month, placeholder: string, values: string[]): TemplateResult =>
+  Select({
+    children: () => html`
+      ${SelectTrigger({ id: ids.control, children: SelectValue({ placeholder }) })}
+      ${SelectContent({
+        children: () => SelectGroup({ children: () => values.map((value) => SelectItem({ value, children: value })) }),
+      })}
+    `,
+  })
 
-Field({
-  ids,
-  children: () => html`
-    ${FieldLabel({ children: 'Email' })}
-    ${Input({ id: ids.control, type: 'email', describedBy: ids.describedBy, invalid: () => error() !== undefined })}
-    ${FieldDescription({ children: 'We never share it.' })}
-    ${FieldError({ children: error })}
+html`<div class="w-full max-w-md"><form>${FieldGroup({
+  children: html`
+    ${FieldSet({
+      children: html`
+        ${FieldLegend({ children: 'Payment Method' })}
+        ${FieldDescription({ children: 'All transactions are secure and encrypted' })}
+        ${FieldGroup({
+          children: html`
+            ${Field({
+              ids: name,
+              children: () => html`
+                ${FieldLabel({ children: 'Name on Card' })}
+                ${Input({ id: name.control, placeholder: 'Evil Rabbit', required: true })}
+              `,
+            })}
+            ${Field({
+              ids: number,
+              children: () => html`
+                ${FieldLabel({ children: 'Card Number' })}
+                ${Input({ id: number.control, placeholder: '1234 5678 9012 3456', required: true, describedBy: number.describedBy })}
+                ${FieldDescription({ children: 'Enter your 16-digit card number' })}
+              `,
+            })}
+            <div class="grid grid-cols-3 gap-4">
+              ${Field({
+                ids: month,
+                children: () => html`
+                  ${FieldLabel({ children: 'Month' })}
+                  ${select(month, 'MM', months)}
+                `,
+              })}
+              ${Field({
+                ids: year,
+                children: () => html`
+                  ${FieldLabel({ children: 'Year' })}
+                  ${select(year, 'YYYY', years)}
+                `,
+              })}
+              ${Field({
+                ids: cvv,
+                children: () => html`
+                  ${FieldLabel({ children: 'CVV' })}
+                  ${Input({ id: cvv.control, placeholder: '123', required: true })}
+                `,
+              })}
+            </div>
+          `,
+        })}
+      `,
+    })}
+    ${FieldSeparator()}
+    ${FieldSet({
+      children: html`
+        ${FieldLegend({ children: 'Billing Address' })}
+        ${FieldDescription({
+          children: 'The billing address associated with your payment method',
+        })}
+        ${FieldGroup({
+          children: Field({
+            ids: same,
+            orientation: 'horizontal',
+            children: () => html`
+              ${Checkbox({ id: same.control, defaultChecked: true })}
+              ${FieldLabel({ class: 'font-normal', children: 'Same as shipping address' })}
+            `,
+          }),
+        })}
+      `,
+    })}
+    ${FieldSet({
+      children: FieldGroup({
+        children: Field({
+          ids: comments,
+          children: () => html`
+            ${FieldLabel({ children: 'Comments' })}
+            ${Textarea({
+              id: comments.control,
+              placeholder: 'Add any additional comments',
+              class: 'resize-none',
+            })}
+          `,
+        }),
+      }),
+    })}
+    ${Field({
+      orientation: 'horizontal',
+      children: () => html`
+        ${Button({ type: 'submit', children: 'Submit' })}
+        ${Button({ variant: 'outline', type: 'button', children: 'Cancel' })}
+      `,
+    })}
   `,
-})
+})}</form></div>`
 ```
 
 `children` is typed `Parts`: `FieldLabel`, `FieldDescription` and `FieldError` read the ids from the field, so they are built in the thunk — see [composition](/en/nebula/composition).
@@ -164,7 +284,7 @@ FieldSet({
 })
 ```
 
-The help text under the legend is a plain paragraph: `FieldLabel`, `FieldDescription` and `FieldError` read a field's ids, and outside a `Field` they throw for want of one.
+The help text under the legend can also be a `FieldDescription`, as in the demo. Outside a `Field`, `FieldDescription` and `FieldError` take no `id`, and `FieldLabel` points at the control you name with `for`.
 
 ### A rule between alternatives
 
@@ -207,12 +327,13 @@ A `<label>` whose `for` is `ids.control` and whose `id` is `ids.label`. A `<labe
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `for` | `string` | the field's `ids.control` | The control's id. For a label outside a `Field`, such as a choice card wrapped around a whole field. |
 | `children` | `Slot` | — | The caption. |
 | `class` | `Reactive<string>` | — | Merged into the label's classes. |
 
 ### FieldDescription
 
-A `<p>` whose `id` is `ids.description`. Same props as `FieldLabel`.
+A `<p>` whose `id` is `ids.description` inside a `Field`. Takes `children` and `class`.
 
 ### FieldError
 

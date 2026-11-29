@@ -22,18 +22,20 @@ import {
 } from '@c9up/nebula'
 
 AlertDialog({
-  onConfirm: () => remove(),
+  onConfirm: () => deleteAccount(),
   children: () => html`
-    ${AlertDialogTrigger({ class: buttonVariants({ variant: 'destructive' }), children: 'Delete' })}
+    ${AlertDialogTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Show Dialog' })}
     ${AlertDialogContent({
       children: () => html`
         ${AlertDialogHeader({ children: html`
-          ${AlertDialogTitle({ children: 'Delete this project?' })}
-          ${AlertDialogDescription({ children: 'Its files and history go with it. This cannot be undone.' })}
+          ${AlertDialogTitle({ children: 'Are you absolutely sure?' })}
+          ${AlertDialogDescription({
+            children: 'This action cannot be undone. This will permanently delete your account from our servers.',
+          })}
         ` })}
         ${AlertDialogFooter({ children: html`
           ${AlertDialogCancel({ children: 'Cancel' })}
-          ${AlertDialogAction({ variant: 'destructive', children: 'Delete' })}
+          ${AlertDialogAction({ children: 'Continue' })}
         ` })}
       `,
     })}

@@ -15,16 +15,24 @@ Organisme · `organisms/Sonner.ts` · aucune dépendance
 <Demo name="sonner" :min-height="240" />
 
 ```ts
-import { Sonner, sonnerToast } from '@c9up/nebula'
+import { Button, Sonner, sonnerToast } from '@c9up/nebula'
 
 // Une fois, dans le layout de l'application.
-Sonner({ richColors: true, closeButton: true })
+Sonner({ containerAriaLabel: 'Notifications', toastOptions: { closeButtonAriaLabel: 'Fermer la notification' } })
 
 // N'importe où.
-sonnerToast('Événement créé', { description: 'Dimanche, 9 h' })
+Button({
+  variant: 'outline',
+  onClick: () =>
+    sonnerToast('L’événement a été créé', {
+      description: 'Dimanche 3 décembre 2023 à 9 h 00',
+      action: { label: 'Annuler', onClick: () => undo() },
+    }),
+  children: 'Afficher le toast',
+})
 ```
 
-Le fichier exporte `Toaster` et `toast`, comme sonner. Le barrel du paquet les renomme `Sonner` et `sonnerToast`, parce que le [Toaster](/fr/nebula/components/toaster) déprécié possède encore ces noms ; une copie ajoutée avec `ream nebula:add sonner` garde les noms d'origine :
+Le fichier exporte `Toaster` et `toast`, comme sonner. Le barrel du paquet les renomme `Sonner` et `sonnerToast`, parce que [Toast](/fr/nebula/components/toast), l'autre toast de shadcn, possède ces noms ; une copie ajoutée avec `ream nebula:add sonner` garde les noms d'origine :
 
 ```ts
 import { Toaster, toast } from './components/organisms/Sonner.js'

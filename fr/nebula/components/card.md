@@ -16,15 +16,55 @@ Molécule · `molecules/Card.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@c9up/nebula'
+import {
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+} from '@c9up/nebula'
 
 Card({
+  class: 'w-full max-w-sm',
   children: html`
-    ${CardHeader({ children: html`
-      ${CardTitle({ children: 'Stockage' })}
-      ${CardDescription({ children: '12 Go utilisés sur 50 Go' })}
-    ` })}
-    ${CardContent({ children: 'Vos fichiers sont synchronisés sur 3 appareils.' })}
+    ${CardHeader({
+      children: html`
+        ${CardTitle({ children: 'Connectez-vous à votre compte' })}
+        ${CardDescription({
+          children: 'Saisissez votre e-mail ci-dessous pour vous connecter',
+        })}
+        ${CardAction({ children: Button({ variant: 'link', children: 'Créer un compte' }) })}
+      `,
+    })}
+    ${CardContent({
+      children: html`<form>
+        <div class="flex flex-col gap-6">
+          <div class="grid gap-2">
+            ${Label({ for: 'email', children: 'E-mail' })}
+            ${Input({ id: 'email', type: 'email', placeholder: 'm@example.com', required: true })}
+          </div>
+          <div class="grid gap-2">
+            <div class="flex items-center">
+              ${Label({ for: 'password', children: 'Mot de passe' })}
+              <a href="#" class="ml-auto inline-block text-sm underline-offset-4 hover:underline">Mot de passe oublié ?</a>
+            </div>
+            ${Input({ id: 'password', type: 'password', required: true })}
+          </div>
+        </div>
+      </form>`,
+    })}
+    ${CardFooter({
+      class: 'flex-col gap-2',
+      children: html`
+        ${Button({ type: 'submit', class: 'w-full', children: 'Se connecter' })}
+        ${Button({ variant: 'outline', class: 'w-full', children: 'Se connecter avec Google' })}
+      `,
+    })}
   `,
 })
 ```

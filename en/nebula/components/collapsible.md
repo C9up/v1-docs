@@ -2,7 +2,7 @@
 
 A trigger that shows and hides one panel: "show more", an advanced-settings block, a list that folds away. An [Accordion](/en/nebula/components/accordion) is several of these that know about each other; a collapsible is one, on its own.
 
-The panel animates with a CSS grid whose single row goes from `0fr` to `1fr`, which animates the open and close with no measured height, no resize observer, and no stale height when the content changes while closed. That needs the closed panel to stay in the DOM, so it is made `inert`: otherwise it would keep its tab stops and its place in the accessibility tree, and a keyboard user would tab into content that is not on screen.
+As Radix's, the closed panel is not shown: it carries `hidden`, which the server writes too, so it is neither painted, tabbable nor read. Without animation classes it opens and closes at once. With them, it animates as Radix's: the panel measures itself on each toggle, publishes `--radix-collapsible-content-height` and `--radix-collapsible-content-width` through the CSSOM (a strict Content-Security-Policy allows that, not a `style` attribute), and stays shown until the closing animation ends. A panel open at first render shows at once, without the animation. [Trace](/en/nebula/components/trace) uses it this way.
 
 The root and the trigger are deliberately bare — no class of their own, so no layout, border, padding or focus ring — because what they look like depends entirely on where they sit. Style them with `class`.
 
@@ -17,13 +17,46 @@ Molecule · `molecules/Collapsible.ts` · no dependencies
 <Demo name="collapsible" />
 
 ```ts
-import { html } from '@c9up/aurora'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import {
+  buttonVariants,
+  ChevronsUpDownIcon,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@c9up/nebula'
+
+const open = signal(false)
 
 Collapsible({
+  open,
+  onOpenChange: open,
+  class: 'flex w-[350px] flex-col gap-2',
   children: () => html`
-    ${CollapsibleTrigger({ children: 'Show the delivery address' })}
-    ${CollapsibleContent({ children: '12 Rue du Lac, 1003 Lausanne' })}
+    <div class="flex items-center justify-between gap-4 px-4">
+      <h4 class="text-sm font-semibold">Order #4189</h4>
+      ${CollapsibleTrigger({
+        class: buttonVariants({ variant: 'ghost', size: 'icon', class: 'size-8' }),
+        children: html`${ChevronsUpDownIcon()}<span class="sr-only">Toggle details</span>`,
+      })}
+    </div>
+    <div class="flex items-center justify-between rounded-md border px-4 py-2 text-sm">
+      <span class="text-muted-foreground">Status</span>
+      <span class="font-medium">Shipped</span>
+    </div>
+    ${CollapsibleContent({
+      class: 'flex flex-col gap-2',
+      children: html`
+        <div class="rounded-md border px-4 py-2 text-sm">
+          <p class="font-medium">Shipping address</p>
+          <p class="text-muted-foreground">100 Market St, San Francisco</p>
+        </div>
+        <div class="rounded-md border px-4 py-2 text-sm">
+          <p class="font-medium">Items</p>
+          <p class="text-muted-foreground">2x Studio Headphones</p>
+        </div>
+      `,
+    })}
   `,
 })
 ```
@@ -93,7 +126,7 @@ Collapsible({
 })
 ```
 
-`class` on `CollapsibleContent` lands on the box that holds the content, inside the animated grid, so a layout like `flex flex-col gap-2` applies to the children themselves.
+`class` on `CollapsibleContent` lands on the panel itself, so a layout like `flex flex-col gap-2` applies to the children, and a closed panel shows nothing of it.
 
 ### Disabled
 
@@ -121,6 +154,7 @@ A disabled collapsible keeps whatever state it is in: the trigger is disabled an
 | `onOpenChange` | `(open: boolean) => void` | — | Called on every toggle, controlled or not. |
 | `class` | `Reactive<string>` | — | The root's classes. It has none of its own. |
 | `children` | `Parts` | — | The trigger and the content, built in `() =>`. |
+| `dataSlot` | `string` | `'collapsible'` | The root's `data-slot`. A part built on it, such as `TraceCollapsible`, renames it. |
 
 ### CollapsibleTrigger
 
@@ -128,17 +162,21 @@ A disabled collapsible keeps whatever state it is in: the trigger is disabled an
 |---|---|---|---|
 | `children` | `Slot` | — | The trigger's content. |
 | `class` | `Reactive<string>` | — | The button's classes. It has none of its own. |
+| `dataSlot` | `string` | `'collapsible-trigger'` | The button's `data-slot`. |
 
 ### CollapsibleContent
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The panel's content. |
-| `class` | `Reactive<string>` | — | Merged into the inner box (`overflow-hidden`), not the animated grid. |
+| `class` | `Reactive<string>` | — | The panel's classes. It has none of its own. |
+| `dataSlot` | `string` | `'collapsible-content'` | The panel's `data-slot`. |
+
+To animate the panel, give it the `accordion-down` and `accordion-up` keyframes of nebula's stylesheet, as Trace does: `overflow-hidden [--radix-accordion-content-height:var(--radix-collapsible-content-height)] data-open:animate-accordion-down data-closed:animate-accordion-up`.
 
 ## Accessibility
 
-The trigger is a native `<button>` with `aria-expanded` and `aria-controls` pointing at the panel; the panel is `role="region"`, with `aria-labelledby` pointing back at the trigger. A closed panel is `inert`: out of the tab order and the accessibility tree. The transition is dropped under `prefers-reduced-motion`. `data-state="open"` or `"closed"` is set on the root, the trigger and the panel.
+The trigger is a native `<button>` with `aria-expanded` and `aria-controls` pointing at the panel; the panel takes no role of its own, as Radix's. A closed panel is `hidden`: out of the tab order and the accessibility tree. `data-state="open"` or `"closed"` is set on the root, the trigger and the panel.
 
 The trigger draws no focus ring of its own: left unstyled, it shows the browser's outline. Give it a ring through `class`, as `buttonVariants` does in the example above.
 

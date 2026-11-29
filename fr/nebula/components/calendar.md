@@ -4,7 +4,7 @@ Une grille mensuelle pour choisir un jour ou une période. Elle ne s'appuie que 
 
 Toute date que rend le calendrier est à minuit, heure locale. Une case veut dire « ce jour », pas « cet instant », et mélanger les deux est ce qui décale un sélecteur de date d'un jour à l'ouest d'UTC : `new Date("2026-03-14")` se lit comme minuit UTC, déjà le 13 à New York. Construisez les dates avec `new Date(2026, 2, 14)`, ou passez-les par `startOfDay`.
 
-La grille compte toujours six semaines — 42 cases, même quand cinq suffiraient. Une grille qui change de hauteur d'un mois à l'autre fait sauter le popover qui l'entoure à chaque changement de mois.
+La grille montre les semaines que le mois touche, de quatre à six. `fixedWeeks` en garde six, pour que la hauteur ne change pas d'un mois à l'autre — utile dans un popover qui ne doit pas sauter à chaque changement de mois.
 
 ```sh
 ream nebula:add calendar
@@ -20,12 +20,26 @@ Organisme · `organisms/Calendar.ts` · [Button](/fr/nebula/components/button)
 import { signal } from '@c9up/aurora'
 import { Calendar } from '@c9up/nebula'
 
-const day = signal<Date | undefined>(undefined)
+const date = signal<Date | undefined>(new Date())
 
-Calendar({ value: day, onValueChange: day })
+Calendar({
+  value: date,
+  onValueChange: date,
+  class: 'rounded-lg border',
+  captionLayout: 'dropdown',
+  locale: 'fr-CH',
+  labels: {
+    previousMonth: 'Mois précédent',
+    nextMonth: 'Mois suivant',
+    monthDropdown: 'Choisir le mois',
+    yearDropdown: 'Choisir l’année',
+  },
+})
 ```
 
-En mode simple, le calendrier dessine la `value` qu'on lui donne et signale un clic par `onValueChange` ; il ne garde pas lui-même le jour cliqué. Un signal passé dans les deux sens est le plus petit calendrier qui montre ce qui a été choisi.
+En mode simple, le calendrier dessine la `value` que vous lui donnez et signale un clic par `onValueChange`. Sans `value`, ou tant qu'elle lit `undefined`, le calendrier garde lui-même le jour cliqué. Un second clic sur le jour choisi le laisse choisi : `onValueChange` rend toujours une `Date`.
+
+`captionLayout: 'dropdown'` remplace le titre du mois par une liste des mois et une liste des années. Chacune est un `<select>` natif, posé invisible sur son libellé.
 
 ## Exemples
 
@@ -82,6 +96,14 @@ Le premier mois affiché est celui de `defaultValue`, puis de `defaultRange.from
 Calendar({ value: day, onValueChange: day, defaultMonth: new Date(2026, 11, 1) })
 ```
 
+### Listes des mois et des années
+
+```ts
+Calendar({ value: day, onValueChange: day, captionLayout: 'dropdown-years', min: new Date(2020, 0, 1) })
+```
+
+`'dropdown'` montre les deux listes, `'dropdown-months'` seulement celle des mois, `'dropdown-years'` seulement celle des années ; l'autre partie reste du texte. Les années vont de `min` à `max`. Sans `min`, elles commencent cent ans plus tôt ; sans `max`, elles finissent cette année. Les flèches s'arrêtent aux mêmes mois.
+
 ### Langue et premier jour de la semaine
 
 ```ts
@@ -89,7 +111,12 @@ Calendar({
   value: day,
   onValueChange: day,
   locale: 'fr-CH',
-  labels: { previousMonth: 'Mois précédent', nextMonth: 'Mois suivant' },
+  labels: {
+    previousMonth: 'Mois précédent',
+    nextMonth: 'Mois suivant',
+    monthDropdown: 'Choisir le mois',
+    yearDropdown: 'Choisir l’année',
+  },
 })
 ```
 
@@ -107,7 +134,7 @@ Calendar({ value: day, onValueChange: day, weekStartsOn: 0 })
 |---|---|---|---|
 | `mode` | `'single' \| 'range'` | `'single'` | Un jour, ou une période en deux clics. Lue une fois, à la construction. |
 | `value` | `Reactive<Date \| undefined>` | — | Le jour choisi, en mode `'single'`. |
-| `defaultValue` | `Date` | — | Le jour mis en évidence quand `value` lit `undefined` ; place aussi le premier mois et le curseur clavier. |
+| `defaultValue` | `Date` | — | Le jour choisi au départ quand `value` lit `undefined` ; place aussi le premier mois et le curseur clavier. |
 | `range` | `Reactive<DateRange \| undefined>` | — | La période choisie, en mode `'range'`. |
 | `defaultRange` | `DateRange` | — | La période de départ quand le calendrier la garde lui-même. |
 | `defaultMonth` | `Date` | le mois courant | Le premier mois affiché, et le jour où part le curseur clavier, quand il n'y a ni `defaultValue` ni `defaultRange` — ces deux-là priment. |
@@ -115,13 +142,15 @@ Calendar({ value: day, onValueChange: day, weekStartsOn: 0 })
 | `max` | `Date` | — | Les jours postérieurs sont exclus. |
 | `disabled` | `(date: Date) => boolean` | — | Exclut des jours un par un — week-ends, jours fériés, créneaux pris. |
 | `weekStartsOn` | `number` | le premier jour de la locale, lundi s'il est illisible | `0` dimanche … `6` samedi. |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Le titre du mois, ou des listes pour sauter à un mois, à une année, ou aux deux. |
+| `fixedWeeks` | `boolean` | `false` | Toujours six semaines, pour que la hauteur ne change pas. |
 | `locale` | `string` | celle du navigateur | Noms des mois et des jours, date complète annoncée par chaque case, premier jour de la semaine. |
-| `labels` | `Partial<CalendarLabels>` | `{ previousMonth: 'Previous month', nextMonth: 'Next month' }` | Les noms accessibles des flèches de mois. |
+| `labels` | `Partial<CalendarLabels>` | `{ previousMonth: 'Previous month', nextMonth: 'Next month', monthDropdown: 'Choose the Month', yearDropdown: 'Choose the Year' }` | Les noms accessibles des flèches de mois et des listes. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 | `onValueChange` | `(date: Date) => void` | — | Un jour a été choisi, en mode `'single'`. Minuit local. |
 | `onRangeChange` | `(range: DateRange) => void` | — | Un clic en mode `'range'` — aux deux clics, `to` absent après le premier. |
 
-`DateRange` vaut `{ readonly from: Date; readonly to?: Date }`. `CalendarLabels` vaut `{ previousMonth: string; nextMonth: string }`.
+`DateRange` vaut `{ readonly from: Date; readonly to?: Date }`. `CalendarLabels` vaut `{ previousMonth: string; nextMonth: string; monthDropdown: string; yearDropdown: string }`.
 
 ### Fonctions de date
 
@@ -133,13 +162,13 @@ Le calcul de dates qu'utilise le calendrier, exporté pour le code qui doit tomb
 | `isSameDay(a: Date, b: Date): boolean` | Si deux dates tombent le même jour, quelle que soit leur heure. |
 | `addDays(date: Date, days: number): Date` | Par le constructeur de `Date` : le 32 mars est le 1er avril, et un jour de changement d'heure compte toujours pour un. |
 | `addMonths(date: Date, months: number): Date` | Ramené dans le mois visé : le 31 janvier plus un mois donne le 28 février, pas le 3 mars. |
-| `monthGrid(month: Date, weekStartsOn: number): Date[]` | Les 42 jours de la grille de six semaines qui couvre `month`. |
+| `monthGrid(month: Date, weekStartsOn: number, fixedWeeks = true): Date[]` | Les jours des semaines qui couvrent `month` : 42 avec `fixedWeeks`, sinon seulement les semaines que le mois touche. |
 
 Les règles de période vivent dans le même fichier sous forme de fonctions pures — `nextRange(current, date)`, la période après un clic, et `rangePosition(date, range, end)`, la place d'un jour dans une période (un `RangePosition` : `'single' | 'start' | 'end' | 'middle' | 'none'`). `organisms/Calendar.ts` les exporte ; le paquet, non.
 
 ## Accessibilité
 
-Les jours forment un `role="grid"` nommé par le titre du mois, et ce titre est `aria-live="polite"` : changer de mois annonce le nouveau. Les en-têtes de jours sont `role="columnheader"`. Chaque jour est un `<button role="gridcell">` nommé par sa date complète dans la `locale` (« samedi 14 mars 2026 »), avec `aria-selected` sur les jours choisis et `aria-current="date"` sur aujourd'hui ; un jour exclu est un bouton désactivé. Les flèches de mois portent leurs `labels`.
+Les jours forment un `role="grid"` nommé par le titre du mois, et ce titre est `aria-live="polite"` : changer de mois annonce le nouveau. Les en-têtes de jours sont `role="columnheader"`, écrits en deux lettres et nommés par le jour complet. Chaque jour est une `role="gridcell"` qui contient un `<button>` nommé par sa date complète dans la `locale` (« samedi 14 mars 2026 »), avec `aria-selected` sur les jours choisis et `aria-current="date"` sur aujourd'hui ; un jour exclu est un bouton désactivé. Les flèches de mois et les listes portent leurs `labels`.
 
 Un jour au plus est dans l'ordre de tabulation — le curseur clavier — si bien que <kbd>Tab</kbd> quitte la grille au lieu de parcourir trente et un boutons. Le curseur part de là où s'ouvre le premier mois : `defaultValue`, `defaultRange.from` ou `defaultMonth`, sinon aujourd'hui ; une `value` seule ne le déplace pas. Quand le clavier franchit la limite d'un mois, la grille affiche ce mois, et le focus suit le curseur. Les flèches de mois changent la vue sans déplacer le curseur.
 
@@ -153,4 +182,4 @@ Un jour au plus est dans l'ordre de tabulation — le curseur clavier — si bie
 
 En mode période, le clavier n'a pas d'aperçu : la période apparaît à <kbd>Entrée</kbd>, car une bande qui suivrait le curseur annoncerait une sélection qui n'a pas eu lieu.
 
-Les noms des mois et des jours suivent `locale` ; les noms des deux flèches non, et `labels` les remplace — voir [langues](/fr/nebula/languages).
+Les noms des mois et des jours suivent `locale` ; les noms des flèches et des listes non, et `labels` les remplace — voir [langues](/fr/nebula/languages).

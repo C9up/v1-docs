@@ -15,9 +15,79 @@ Molécule · `molecules/Attachment.ts` · aucune dépendance
 <Demo name="attachment" />
 
 ```ts
-import { Attachment } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentTitle,
+  FileCodeIcon,
+  Spinner,
+  XIcon,
+} from '@c9up/nebula'
 
-Attachment({ name: 'contrat.pdf', size: 248_312, href: '/files/contrat.pdf' })
+const images = [
+  { name: 'workspace.webp', meta: 'WEBP · 820 KB', src: '/images/features/frontend.webp', alt: 'Espace de travail' },
+  { name: 'desk-reference.webp', meta: 'WEBP · 1.1 MB', src: '/images/features/database.webp', alt: 'Bureau' },
+  { name: 'office-reference.webp', meta: 'WEBP · 940 KB', src: '/images/features/realtime.webp', alt: 'Locaux' },
+]
+
+html`<div class="mx-auto flex w-full max-w-sm flex-col gap-3 py-12">
+  ${AttachmentGroup({
+    children: images.map((image) =>
+      Attachment({
+        orientation: 'vertical',
+        children: html`
+          ${AttachmentMedia({ variant: 'image', children: html`<img src="${image.src}" alt="${image.alt}" />` })}
+          ${AttachmentContent({
+            children: html`
+              ${AttachmentTitle({ children: image.name })}
+              ${AttachmentDescription({ children: image.meta })}
+            `,
+          })}
+        `,
+      }),
+    ),
+  })}
+  ${Attachment({
+    state: 'uploading',
+    class: 'w-full',
+    children: html`
+      ${AttachmentMedia({ children: Spinner() })}
+      ${AttachmentContent({
+        children: html`
+          ${AttachmentTitle({ children: 'sales-dashboard.pdf' })}
+          ${AttachmentDescription({ children: 'Envoi · 64 %' })}
+        `,
+      })}
+      ${AttachmentActions({
+        children: AttachmentAction({ label: 'Annuler l’envoi', children: XIcon() }),
+      })}
+    `,
+  })}
+  ${Attachment({
+    class: 'w-full',
+    children: html`
+      ${AttachmentMedia({ children: FileCodeIcon() })}
+      ${AttachmentContent({
+        children: html`
+          ${AttachmentTitle({ children: 'message-renderer.tsx' })}
+          ${AttachmentDescription({ children: 'TypeScript · 12 KB' })}
+        `,
+      })}
+      ${AttachmentActions({
+        children: AttachmentAction({
+          label: 'Retirer message-renderer.tsx',
+          children: XIcon(),
+        }),
+      })}
+    `,
+  })}
+</div>`
 ```
 
 ## Exemples

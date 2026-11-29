@@ -13,9 +13,15 @@ Atom · `atoms/Kbd.ts` · no dependencies
 <Demo name="kbd" />
 
 ```ts
-import { Kbd } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Kbd, KbdGroup } from '@c9up/nebula'
 
-Kbd({ children: 'Esc' })
+html`<div class="flex flex-col items-center gap-4">
+  ${KbdGroup({
+    children: html`${Kbd({ children: '⌘' })}${Kbd({ children: '⇧' })}${Kbd({ children: '⌥' })}${Kbd({ children: '⌃' })}`,
+  })}
+  ${KbdGroup({ children: html`${Kbd({ children: 'Ctrl' })}<span>+</span>${Kbd({ children: 'B' })}` })}
+</div>`
 ```
 
 ## Examples

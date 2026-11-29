@@ -5,9 +5,9 @@ import { nav_en, nav_fr, sidebar_en, sidebar_fr } from './sidebar'
 // Nebula's components by layer, as the registry files them. Each one has a
 // page at /<lang>/nebula/components/<name>; the title is the export's name.
 const nebulaLayers = {
-  atoms: ['AccessibleIcon', 'AspectRatio', 'Avatar', 'Badge', 'Button', 'Checkbox', 'Image', 'Input', 'Kbd', 'Label', 'Marker', 'NativeSelect', 'PasswordStrength', 'Progress', 'ScrollArea', 'Separator', 'Skeleton', 'Slider', 'Spinner', 'Switch', 'Textarea', 'Toggle', 'VisuallyHidden'],
-  molecules: ['Accordion', 'Alert', 'Attachment', 'Breadcrumb', 'Bubble', 'ButtonGroup', 'Card', 'Collapsible', 'Empty', 'Field', 'InputGroup', 'InputOTP', 'Item', 'Message', 'Pagination', 'PasswordInput', 'Picture', 'PieceMap', 'RadioGroup', 'Resizable', 'Table', 'Tabs', 'ToggleGroup', 'Toolbar', 'Typography'],
-  organisms: ['AlertDialog', 'Calendar', 'Carousel', 'Chart', 'Combobox', 'Command', 'CommandDialog', 'ContextMenu', 'DataTable', 'DatePicker', 'DateRangePicker', 'Dialog', 'Drawer', 'DropdownMenu', 'Form', 'HoverCard', 'Menubar', 'MessageScroller', 'NavigationMenu', 'Popover', 'Questionnaire', 'Select', 'Sheet', 'Sidebar', 'Sonner', 'Toaster', 'Tooltip'],
+  atoms: ['AccessibleIcon', 'AspectRatio', 'Avatar', 'Badge', 'Button', 'Checkbox', 'Direction', 'Image', 'Input', 'Kbd', 'Label', 'Marker', 'NativeSelect', 'PasswordStrength', 'Progress', 'ScrollArea', 'Separator', 'Skeleton', 'Slider', 'Spinner', 'Switch', 'Textarea', 'Toggle', 'VisuallyHidden'],
+  molecules: ['Accordion', 'Alert', 'Attachment', 'Breadcrumb', 'Bubble', 'ButtonGroup', 'Card', 'CodeBlock', 'Collapsible', 'Empty', 'Field', 'InputGroup', 'InputOTP', 'Item', 'Message', 'Pagination', 'PasswordInput', 'Picture', 'PieceMap', 'RadioGroup', 'Resizable', 'Table', 'Tabs', 'ToggleGroup', 'Toolbar', 'Trace', 'Typography'],
+  organisms: ['AlertDialog', 'Calendar', 'Carousel', 'Chart', 'Combobox', 'Command', 'CommandDialog', 'ContextMenu', 'DataTable', 'DatePicker', 'DateRangePicker', 'Dialog', 'Drawer', 'DropdownMenu', 'Form', 'HoverCard', 'Menubar', 'MessageScroller', 'NavigationMenu', 'Popover', 'Questionnaire', 'Select', 'Sheet', 'Sidebar', 'Sonner', 'Toast', 'Tooltip'],
   templates: ['AppShell', 'AuthLayout', 'SettingsLayout'],
 } as const
 

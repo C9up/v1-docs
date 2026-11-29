@@ -1,6 +1,6 @@
 # Marker
 
-Une annotation dans un flux de contenu — « Hier », « 3 non lus », « Ada a rejoint la conversation », « Contexte tronqué ». Une ligne qui parle *de* la conversation plutôt qu'elle n'en fait partie, dessinée comme un libellé entre deux filets.
+Une annotation dans un flux de contenu — « Hier », « 3 non lus », « Ada a rejoint la conversation », « Contexte tronqué ». Une ligne qui parle *de* la conversation plutôt qu'elle n'en fait partie : une icône et son texte en début de ligne, ou, avec `variant: 'separator'`, un libellé centré entre deux filets.
 
 Son rôle dépend de ce qu'il dit. Un simple filet entre deux jours est de la structure, un `separator` ; un libellé comme « Contexte tronqué » est une information dont le lecteur a besoin, un `status`, et se perdrait s'il était annoncé comme une simple frontière. Les filets de part et d'autre sont des `<span>` avec un fond, pas un `<hr>` : un filet horizontal ne peut pas encadrer un libellé sans positionnement absolu et sans un fond assorti à ce qu'il y a derrière, ce qui casse dès que la surface change.
 
@@ -15,9 +15,15 @@ Atome · `atoms/Marker.ts` · aucune dépendance
 <Demo name="marker" />
 
 ```ts
-import { Marker } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { GitBranchIcon, Marker, SearchIcon, Spinner } from '@c9up/nebula'
 
-Marker({ label: 'Hier' })
+html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
+  ${Marker({ icon: GitBranchIcon(), label: 'Passé sur une nouvelle branche' })}
+  ${Marker({ icon: Spinner({}), label: html`<span class="shimmer">Réflexion...</span>` })}
+  ${Marker({ variant: 'separator', label: 'Conversation compactée' })}
+  ${Marker({ icon: SearchIcon(), label: '4 fichiers explorés' })}
+</div>`
 ```
 
 ## Exemples
@@ -43,13 +49,13 @@ Marker({ icon: CheckIcon(), label: 'Marqué comme résolu' })
 
 Un SVG passé en `icon` fait 16 px, sauf s'il porte sa propre classe `size-*`.
 
-### Sans filets, aligné au début
+### Avec filets, centré
 
 ```ts
-Marker({ label: 'Modifié', rules: false, align: 'start' })
+Marker({ variant: 'muted', label: 'Modifié', rules: true, align: 'center' })
 ```
 
-`rules: false` retire les deux lignes et laisse le libellé seul ; `align: 'start'` le place au début de la ligne.
+`rules: true` dessine une ligne de chaque côté du libellé, pour un marqueur qui prend aussi une couleur ; `align: 'center'` le centre. `variant: 'separator'` fait les deux avec ses propres lignes.
 
 ### Entre les tours
 
@@ -59,7 +65,7 @@ import { Marker, Message } from '@c9up/nebula'
 
 html`
   ${Message({ author: 'Ada', children: 'À demain.' })}
-  ${Marker({ label: "Aujourd'hui" })}
+  ${Marker({ variant: 'separator', label: "Aujourd'hui" })}
   ${Message({ author: 'Ada', children: 'Bonjour !' })}
 `
 ```
@@ -73,8 +79,8 @@ html`
 | `label` | `Child` | — | L'annotation. À omettre pour un simple filet. |
 | `icon` | `Child` | — | Dessinée avant le libellé. Affichée seulement avec un `label`. |
 | `variant` | `Reactive<'default' \| 'muted' \| 'destructive' \| 'separator' \| 'border'>` | `'default'` | Une couleur : texte atténué, texte plus pâle, ou couleur destructive. Ou une mise en page : `'separator'` dessine les filets en pseudo-éléments, `'border'` souligne le marqueur. Une mise en page apporte ses propres lignes : `rules` n'a alors aucun effet. |
-| `align` | `Reactive<'center' \| 'start'>` | `'center'` | La place du libellé. |
-| `rules` | `boolean` | `true` | Dessine un filet de chaque côté du libellé. |
+| `align` | `Reactive<'center' \| 'start'>` | `'start'` | La place du libellé. |
+| `rules` | `boolean` | `false` avec un `label`, `true` sans | Dessine un filet de chaque côté du libellé. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 
 `label`, `icon` et `rules` sont lus une seule fois, à la construction — un marqueur dont le texte change est reconstruit par la liste où il vit.

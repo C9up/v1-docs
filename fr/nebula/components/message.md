@@ -2,6 +2,8 @@
 
 Un tour dans une conversation : un avatar, l'auteur, une [Bubble](/fr/nebula/components/bubble) avec le contenu, ses pièces jointes, et un horodatage ou un statut en dessous, disposés dans l'ordre de lecture. `align: 'end'` marque le tour de l'utilisateur courant et inverse la rangée avec `flex-row-reverse` : l'avatar passe du côté de fin de ligne et toute la rangée suit le sens d'écriture — le même traitement logique que la bulle.
 
+Les enfants peuvent aussi être les parties, comme shadcn les écrit : `MessageAvatar`, puis `MessageContent` qui tient des `Bubble` et un `MessageFooter`, comme dans la démo. C'est ainsi qu'un message se lit quand aucune de ses props raccourcies (`author`, `avatarSrc`, `avatarFallback`, `timestamp`, `status`, `reactions`, `attachments`, `variant`) n'est donnée et que les enfants ne sont pas du simple texte ; `composed` impose l'une ou l'autre lecture.
+
 L'horodatage est toujours un `<time datetime>`. Le texte visible est mis en forme pour le lecteur et peut être relatif (« il y a 2 min »), ce qu'une machine ne sait pas analyser ; `datetime` porte l'instant ISO à côté, pour qu'un lecteur d'écran, un robot ou un copier-coller gardent la vraie valeur.
 
 ```sh
@@ -15,14 +17,77 @@ Molécule · `molecules/Message.ts` · [Avatar](/fr/nebula/components/avatar), [
 <Demo name="message" />
 
 ```ts
-import { Message } from '@c9up/nebula'
+import { html, type TemplateResult } from '@c9up/aurora'
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+  Marker,
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+} from '@c9up/nebula'
 
-Message({
-  author: 'Ada Lovelace',
-  avatarFallback: 'AL',
-  timestamp: '2026-10-27T09:14:00Z',
-  children: 'Le rapport est prêt à relire.',
-})
+const me = (): TemplateResult =>
+  MessageAvatar({
+    children: Avatar({
+      children: () => html`${AvatarImage({ src: '/images/features/frontend.webp', alt: '@me' })}${AvatarFallback({ children: 'ME' })}`,
+    }),
+  })
+const rabbit = (): TemplateResult =>
+  MessageAvatar({
+    children: Avatar({
+      children: () => html`${AvatarImage({ src: '/images/features/database.webp', alt: '@rabbit' })}${AvatarFallback({ children: 'R' })}`,
+    }),
+  })
+
+html`<div class="flex w-full max-w-sm flex-col gap-6 py-12">
+  ${Message({
+    align: 'end',
+    children: html`${me()}${MessageContent({
+      children: Bubble({ children: 'Je déploie en prod vite fait.' }),
+    })}`,
+  })}
+  ${Message({
+    children: html`${rabbit()}${MessageContent({
+      children: Bubble({ variant: 'muted', children: 'Il est 16 h 55. Un vendredi.' }),
+    })}`,
+  })}
+  ${Message({
+    align: 'end',
+    children: html`${me()}${MessageContent({
+      children: html`
+        ${Bubble({ children: 'C’est une ligne à changer.' })}
+        ${MessageFooter({ children: 'Distribué' })}
+      `,
+    })}`,
+  })}
+  ${Message({
+    children: html`${rabbit()}${MessageContent({
+      children: BubbleGroup({
+        children: html`
+          ${Bubble({ variant: 'muted', children: 'C’est toujours une ligne à changer 😭.' })}
+          ${Bubble({
+            variant: 'muted',
+            composed: true,
+            children: html`
+              ${BubbleContent({ children: 'Bon, je regarde.' })}
+              ${BubbleReactions({ label: 'Réactions : pouce levé', children: html`<span>👍</span>` })}
+            `,
+          })}
+        `,
+      }),
+    })}`,
+  })}
+  ${Marker({
+    label: html`<span class="shimmer"><span class="font-medium">Oliver</span> écrit...</span>`,
+  })}
+</div>`
 ```
 
 ## Exemples
@@ -117,7 +182,8 @@ Message({
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | Le contenu du tour, rendu dans une `Bubble`. |
+| `children` | `Slot` | — | Le contenu du tour, rendu dans une `Bubble` ; ou les parties, quand aucune prop raccourcie n'est donnée et que ce n'est pas du simple texte. |
+| `composed` | `boolean` | — | `true` : les enfants sont les parties, et seuls `align` et `class` sont lus. `false` : le raccourci, toujours. Absent, il suit les enfants comme ci-dessus. |
 | `author` | `Child` | — | Le nom au-dessus de la bulle. Une chaîne sert aussi d'`alt` à l'avatar. |
 | `avatarSrc` | `string` | — | La photo de l'auteur. |
 | `avatarFallback` | `Child` | — | Des initiales, quand il n'y a pas de photo ou qu'elle échoue à charger. L'avatar est dessiné quand celle-ci ou `avatarSrc` est fourni. |
@@ -132,7 +198,7 @@ Message({
 
 ### MessageGroup, MessageAvatar, MessageContent, MessageHeader, MessageFooter
 
-Les parties dont un `Message` est fait, exportées pour une mise en page à vous. `MessageGroup` empile des messages. `MessageAvatar` encadre l'avatar et le remonte au niveau de la bulle quand un pied suit. `MessageContent` est la colonne de l'en-tête, de la bulle et du pied. `MessageHeader` tient l'auteur et `MessageFooter` l'heure ou le statut. Chacune prend `children?: Slot`, `class?: Reactive<string>` et `id?: string`.
+Les parties dont un `Message` est fait, et ce que sont ses enfants dans la lecture par parties. `MessageGroup` empile des messages. `MessageAvatar` encadre l'avatar et le remonte au niveau de la bulle quand un pied suit. `MessageContent` est la colonne de l'en-tête, de la bulle et du pied. `MessageHeader` tient l'auteur et `MessageFooter` l'heure ou le statut. Chacune prend `children?: Slot`, `class?: Reactive<string>` et `id?: string`.
 
 ## Accessibilité
 

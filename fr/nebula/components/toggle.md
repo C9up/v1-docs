@@ -2,7 +2,7 @@
 
 Un bouton qui reste enfoncé : gras, sourdine, un filtre activé. Il est annoncé comme un bouton bascule avec `aria-pressed`, pas comme une case à cocher, parce que son effet s'applique tout de suite — ce n'est pas une valeur recueillie pour un formulaire. Un lecteur d'écran dit « bouton bascule, enfoncé », ce que l'utilisateur a besoin d'entendre.
 
-Un toggle ne détient aucun état à lui. `pressed` dit comment il est dessiné et `onPressedChange` demande l'inverse ; rien ne change tant que l'application n'a pas réécrit la nouvelle valeur. Un signal fait les deux, et c'est la façon habituelle d'en brancher un.
+Laissé à lui-même, un toggle bascule au clic, en partant de `defaultPressed`. Avec `pressed`, il est contrôlé : `pressed` dit comment il est dessiné et `onPressedChange` demande l'inverse ; rien ne change tant que l'application n'a pas réécrit la nouvelle valeur. Un signal fait les deux.
 
 ```sh
 ream nebula:add toggle
@@ -15,15 +15,18 @@ Atome · `atoms/Toggle.ts` · aucune dépendance
 <Demo name="toggle" />
 
 ```ts
-import { signal } from '@c9up/aurora'
-import { Toggle } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { BookmarkIcon, Toggle } from '@c9up/nebula'
 
-const bold = signal(false)
-
-Toggle({ pressed: bold, onPressedChange: bold, label: 'Gras', children: 'G' })
+Toggle({
+  label: 'Basculer le favori',
+  size: 'sm',
+  variant: 'outline',
+  children: html`${BookmarkIcon({ class: 'group-data-[state=on]/toggle:fill-foreground' })} Favori`,
+})
 ```
 
-Sans `pressed`, le toggle n'apparaît jamais enfoncé, quoi qu'on clique : il dessine ce qu'on lui donne.
+Sans `pressed`, le toggle garde son propre état : un clic le bascule, et `onPressedChange` est quand même prévenu.
 
 ## Exemples
 
@@ -84,14 +87,15 @@ Plusieurs toggles qui forment un seul contrôle ont leur place dans un [ToggleGr
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu : du texte, une icône, ou les deux. |
-| `pressed` | `Reactive<boolean>` | `false` | S'il est dessiné et annoncé comme enfoncé. |
+| `pressed` | `Reactive<boolean \| undefined>` | — | Contrôlé : s'il est dessiné et annoncé comme enfoncé. Un clic demande seulement à le changer. |
+| `defaultPressed` | `boolean` | `false` | L'état de départ d'un toggle non contrôlé. |
 | `variant` | `Reactive<'default' \| 'outline'>` | `'default'` | L'allure. |
 | `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | `'default'` | 36, 32 ou 40 px de haut. |
-| `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
+| `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif et `data-disabled`. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Indispensable en pratique quand le contenu est une icône ou une seule lettre. |
 | `value` | `string` | — | Écrit dans `data-value`, pour que le CSS hôte ou les tests retrouvent le toggle. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
-| `onPressedChange` | `(pressed: boolean) => void` | — | Appelé au clic avec l'inverse du `pressed` courant. |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Appelé au clic avec l'inverse de l'état courant, contrôlé ou non. |
 
 ### toggleVariants
 

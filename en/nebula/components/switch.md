@@ -15,9 +15,13 @@ Atom · `atoms/Switch.ts` · no dependencies
 <Demo name="switch" />
 
 ```ts
-import { Switch } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Label, Switch } from '@c9up/nebula'
 
-Switch({ label: 'Airplane mode', onCheckedChange: (on) => setAirplaneMode(on) })
+html`<div class="flex items-center space-x-2">
+  ${Switch({ id: 'airplane-mode' })}
+  ${Label({ for: 'airplane-mode', children: 'Airplane Mode' })}
+</div>`
 ```
 
 ## Examples
@@ -98,6 +102,7 @@ The browser has already moved the thumb when `onCheckedChange` runs. Writing the
 | `id` | `string` | — | The input's `id` — what a `<label for>` points at. |
 | `name` | `string` | — | The name the switch is posted under: `"on"` when on, nothing when off. |
 | `checked` | `Reactive<boolean>` | `false` | Bound to the `checked` property. |
+| `defaultChecked` | `boolean` | `false` | The state it starts in when `checked` is not given. Also written as the `checked` attribute, so the server's markup shows it. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid="true"`, which draws the ring and border in the destructive colour. |
 | `size` | `Reactive<'sm' \| 'default'>` | `'default'` | `'sm'` is a smaller switch, for dense rows. |

@@ -16,14 +16,63 @@ Atome · `atoms/Checkbox.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Checkbox, Label } from '@c9up/nebula'
+import {
+  Checkbox,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+  Label,
+} from '@c9up/nebula'
 
-html`
-  <div class="flex items-center gap-2">
-    ${Checkbox({ id: 'terms', name: 'terms', required: true })}
-    ${Label({ for: 'terms', children: "J'accepte les conditions" })}
-  </div>
-`
+FieldGroup({
+  class: 'max-w-sm',
+  children: html`
+    ${Field({
+      orientation: 'horizontal',
+      children: () => html`
+        ${Checkbox({ id: 'terms-checkbox', name: 'terms-checkbox' })}
+        ${Label({ for: 'terms-checkbox', children: 'Accepter les conditions générales' })}
+      `,
+    })}
+    ${Field({
+      orientation: 'horizontal',
+      children: () => html`
+        ${Checkbox({ id: 'terms-checkbox-2', name: 'terms-checkbox-2', defaultChecked: true })}
+        ${FieldContent({
+          children: html`
+            ${FieldLabel({ for: 'terms-checkbox-2', children: 'Accepter les conditions générales' })}
+            ${FieldDescription({ children: 'En cochant cette case, vous acceptez les conditions.' })}
+          `,
+        })}
+      `,
+    })}
+    ${Field({
+      orientation: 'horizontal',
+      disabled: true,
+      children: () => html`
+        ${Checkbox({ id: 'toggle-checkbox', name: 'toggle-checkbox', disabled: true })}
+        ${FieldLabel({ for: 'toggle-checkbox', children: 'Activer les notifications' })}
+      `,
+    })}
+    ${FieldLabel({
+      children: Field({
+        orientation: 'horizontal',
+        children: () => html`
+          ${Checkbox({ id: 'toggle-checkbox-2', name: 'toggle-checkbox-2' })}
+          ${FieldContent({
+            children: html`
+              ${FieldTitle({ children: 'Activer les notifications' })}
+              ${FieldDescription({ children: 'Vous pouvez activer ou désactiver les notifications à tout moment.' })}
+            `,
+          })}
+        `,
+      }),
+    })}
+  `,
+})
 ```
 
 ## Exemples
@@ -101,6 +150,7 @@ Checkbox({ id: 'consent', name: 'consent', invalid: true })
 | `name` | `string` | — | Le nom sous lequel la case est envoyée. |
 | `value` | `string` | — | Ce qu'envoie une case cochée. Sans elle, le navigateur envoie `"on"`. |
 | `checked` | `Reactive<boolean>` | `false` | Liée à la propriété `checked`. |
+| `defaultChecked` | `boolean` | `false` | L'état de départ quand `checked` n'est pas donné. Écrit aussi en attribut `checked`, pour que le balisage du serveur le montre. |
 | `indeterminate` | `Reactive<boolean>` | `false` | L'état mixte, lié à la propriété `indeterminate`. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `required` | `Reactive<boolean>` | `false` | Pose le `required` natif. |

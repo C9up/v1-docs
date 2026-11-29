@@ -21,11 +21,31 @@ import { html } from '@c9up/aurora'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@c9up/nebula'
 
 ResizablePanelGroup({
-  class: 'h-96 rounded-lg border',
+  orientation: 'horizontal',
+  class: 'max-w-sm rounded-lg border',
   children: () => html`
-    ${ResizablePanel({ children: 'Sidebar' })}
-    ${ResizableHandle({ withHandle: true })}
-    ${ResizablePanel({ children: 'Content' })}
+    ${ResizablePanel({
+      defaultSize: '50%',
+      children: html`<div class="flex h-[200px] items-center justify-center p-6"><span class="font-semibold">One</span></div>`,
+    })}
+    ${ResizableHandle({ withHandle: true, label: 'Resize panes' })}
+    ${ResizablePanel({
+      defaultSize: '50%',
+      children: ResizablePanelGroup({
+        orientation: 'vertical',
+        children: () => html`
+          ${ResizablePanel({
+            defaultSize: '25%',
+            children: html`<div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Two</span></div>`,
+          })}
+          ${ResizableHandle({ withHandle: true, label: 'Resize panes' })}
+          ${ResizablePanel({
+            defaultSize: '75%',
+            children: html`<div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Three</span></div>`,
+          })}
+        `,
+      }),
+    })}
   `,
 })
 ```
@@ -124,6 +144,7 @@ ResizablePanelGroup({
 |---|---|---|---|
 | `children` | `Parts` | — | Two `ResizablePanel`s with a `ResizableHandle` between them, built in `() =>`. |
 | `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or one above the other. Read once. |
+| `orientation` | `'horizontal' \| 'vertical'` | — | shadcn's name for `direction`, which it overrides when both are given. |
 | `defaultSize` | `number` | `50` | The first pane's share at first render, in percent. Read once. |
 | `minSize` | `number` | `10` | The smallest share the first pane can be given. |
 | `maxSize` | `number` | `90` | The largest share the first pane can be given. |
@@ -136,6 +157,7 @@ The first panel in a group takes the share; the second takes the rest.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `defaultSize` | ``number \| `${number}%` `` | — | This pane's share at first render, as shadcn sets it on the panel: `50` or `'50%'`. Read on the first pane only, when the group sets no `defaultSize`; the second takes the rest. |
 | `children` | `Slot` | — | The pane's content. It is clipped (`overflow-hidden`): put a [ScrollArea](/en/nebula/components/scroll-area) inside for content that scrolls. |
 | `class` | `Reactive<string>` | — | Merged last. |
 

@@ -2,7 +2,7 @@
 
 A box that keeps its width-to-height ratio as its width changes: a photo in a grid, a video frame, a map. No JavaScript measures it: the height comes from an empty SVG whose `viewBox` carries the ratio, and an SVG at full width is exactly as tall as its viewBox says. The ratio is any number, so it cannot be a utility class, and it is not a `style` attribute either — a Content-Security-Policy without `'unsafe-inline'` blocks those, and a style set by script only lands once the page hydrates. A `viewBox` is in the server's markup and no policy touches it, so the box has its height from the first paint.
 
-The box is `relative w-full`: its width comes from its container and its height from the ratio. The content sits in a layer laid `absolute inset-0` over it; it fills that layer with `h-full w-full`, or positions itself `absolute inset-0` too.
+The wrapper is `relative w-full`: its width comes from its container and its height from the ratio. The content sits in a box laid `absolute inset-0` over it, and that box is the one `class` styles, as in Radix: a background or a radius covers exactly the ratio's box, and `flex items-center justify-center` centres the content. The content fills it with `size-full`, or positions itself `absolute inset-0` too. To size the whole thing, size its container.
 
 ```sh
 ream nebula:add aspect-ratio
@@ -18,10 +18,17 @@ Atom · `atoms/AspectRatio.ts` · no dependencies
 import { html } from '@c9up/aurora'
 import { AspectRatio } from '@c9up/nebula'
 
-AspectRatio({
-  ratio: 16 / 9,
-  children: html`<img src="/harbour.jpg" alt="The harbour at dawn" class="h-full w-full rounded-lg object-cover">`,
-})
+html`<div class="w-full max-w-sm">
+  ${AspectRatio({
+    ratio: 16 / 9,
+    class: 'rounded-lg bg-muted',
+    children: html`<img
+      src="/photo.webp"
+      alt="Photo"
+      class="size-full rounded-lg object-cover grayscale dark:brightness-20"
+    >`,
+  })}
+</div>`
 ```
 
 ## Examples
@@ -75,7 +82,7 @@ AspectRatio({
 |---|---|---|---|
 | `children` | `Slot` | — | What the box holds. |
 | `ratio` | `Reactive<number>` | `1` | Width divided by height: `16 / 9` for widescreen, `1` for a square. |
-| `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
+| `class` | `Reactive<string>` | — | Merged last into the content box's classes (`data-slot="aspect-ratio"`), so a conflicting utility wins. |
 
 ## Accessibility
 

@@ -18,12 +18,12 @@ Organism · `organisms/Tooltip.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Button, SearchIcon, Tooltip, TooltipContent, TooltipTrigger } from '@c9up/nebula'
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@c9up/nebula'
 
 Tooltip({
   children: () => html`
-    ${TooltipTrigger({ children: Button({ size: 'icon', label: 'Search', children: SearchIcon() }) })}
-    ${TooltipContent({ children: 'Search the archive' })}
+    ${TooltipTrigger({ children: Button({ variant: 'outline', children: 'Hover' }) })}
+    ${TooltipContent({ children: html`<p>Add to library</p>` })}
   `,
 })
 ```
@@ -155,7 +155,7 @@ The label, with its arrow. Registers what to render and returns nothing in place
 
 ## Accessibility
 
-The content is `role="tooltip"`. While it is open, the trigger wrapper carries `aria-describedby` pointing at it — a description, never `aria-labelledby` — and `data-state`. The tooltip never takes focus and is not a layer a click dismisses: it closes because the pointer or the focus left, after 150 ms.
+The content is `role="tooltip"`. While it is open, the trigger wrapper carries `aria-describedby` pointing at it — a description, never `aria-labelledby` — and `data-state`. The tooltip never takes focus and is not a layer a click outside dismisses: it closes because the pointer or the focus left, after 150 ms. Pressing or clicking the control closes it at once, as Radix's does, and the focus that press gives the control does not reopen it.
 
 | Key | Action |
 |---|---|

@@ -13,9 +13,17 @@ Atome · `atoms/Separator.ts` · aucune dépendance
 <Demo name="separator" />
 
 ```ts
+import { html } from '@c9up/aurora'
 import { Separator } from '@c9up/nebula'
 
-Separator()
+html`<div class="flex max-w-sm flex-col gap-4 text-sm">
+  <div class="flex flex-col gap-1.5">
+    <div class="leading-none font-medium">nebula</div>
+    <div class="text-muted-foreground">La base de votre design system</div>
+  </div>
+  ${Separator({})}
+  <div>Des composants soignés que vous pouvez adapter, étendre et prendre comme base.</div>
+</div>`
 ```
 
 ## Exemples
@@ -71,4 +79,4 @@ Separator({ orientation: () => (wide() ? 'vertical' : 'horizontal') })
 
 ## Accessibilité
 
-Décoratif, le séparateur est `role="none"` et rien n'est annoncé. Avec `decorative: false`, il est `role="separator"` avec `aria-orientation`, qu'un lecteur d'écran restitue comme une frontière entre ce qui précède et ce qui suit. Il n'est jamais atteignable au clavier et ne gère aucune touche.
+Décoratif, le séparateur est `role="none"` et rien n'est annoncé. Avec `decorative: false`, il est `role="separator"`, avec `aria-orientation="vertical"` quand il est vertical (l'horizontale est la valeur par défaut du rôle, elle n'est donc pas écrite), qu'un lecteur d'écran restitue comme une frontière entre ce qui précède et ce qui suit. Il n'est jamais atteignable au clavier et ne gère aucune touche.

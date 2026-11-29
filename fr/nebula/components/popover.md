@@ -16,12 +16,31 @@ Organisme · `organisms/Popover.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { buttonVariants, Popover, PopoverContent, PopoverTrigger } from '@c9up/nebula'
+import { buttonVariants, Input, Label, Popover, PopoverContent, PopoverTrigger } from '@c9up/nebula'
+
+const row = (id: string, label: string, value: string) => html`<div class="grid grid-cols-3 items-center gap-4">
+  ${Label({ for: id, children: label })}
+  ${Input({ id, value, class: 'col-span-2 h-8' })}
+</div>`
 
 Popover({
   children: () => html`
-    ${PopoverTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Livraison' })}
-    ${PopoverContent({ children: 'Les commandes passées avant 14 h partent le jour même.' })}
+    ${PopoverTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Ouvrir le popover' })}
+    ${PopoverContent({
+      class: 'w-80',
+      children: html`<div class="grid gap-4">
+        <div class="space-y-2">
+          <h4 class="leading-none font-medium">Dimensions</h4>
+          <p class="text-sm text-muted-foreground">Réglez les dimensions du calque.</p>
+        </div>
+        <div class="grid gap-2">
+          ${row('width', 'Largeur', '100%')}
+          ${row('maxWidth', 'Largeur max.', '300px')}
+          ${row('height', 'Hauteur', '25px')}
+          ${row('maxHeight', 'Hauteur max.', 'none')}
+        </div>
+      </div>`,
+    })}
   `,
 })
 ```

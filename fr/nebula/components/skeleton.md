@@ -15,9 +15,16 @@ Atome · `atoms/Skeleton.ts` · aucune dépendance
 <Demo name="skeleton" />
 
 ```ts
+import { html } from '@c9up/aurora'
 import { Skeleton } from '@c9up/nebula'
 
-Skeleton({ class: 'h-4 w-48' })
+html`<div class="flex items-center gap-4" aria-busy="true" aria-label="Chargement du profil">
+  ${Skeleton({ class: 'h-12 w-12 rounded-full' })}
+  <div class="space-y-2">
+    ${Skeleton({ class: 'h-4 w-[250px]' })}
+    ${Skeleton({ class: 'h-4 w-[200px]' })}
+  </div>
+</div>`
 ```
 
 Un squelette n'a pas de taille propre : `class` lui donne la forme de ce qu'il remplace.

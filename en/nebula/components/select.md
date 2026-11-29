@@ -18,18 +18,30 @@ Organism · `organisms/Select.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@c9up/nebula'
+import {
+  Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
+} from '@c9up/nebula'
+
+const fruits = [
+  { value: 'apple', label: 'Apple' },
+  { value: 'banana', label: 'Banana' },
+  { value: 'blueberry', label: 'Blueberry' },
+  { value: 'grapes', label: 'Grapes' },
+  { value: 'pineapple', label: 'Pineapple' },
+]
 
 Select({
-  name: 'fruit',
   children: () => html`
-    ${SelectTrigger({ label: 'Fruit', children: SelectValue({ placeholder: 'Pick a fruit' }) })}
+    ${SelectTrigger({
+      class: 'w-full max-w-48',
+      label: 'Fruit',
+      children: SelectValue({ placeholder: 'Select a fruit' }),
+    })}
     ${SelectContent({
-      children: () => html`
-        ${SelectItem({ value: 'apple', children: 'Apple' })}
-        ${SelectItem({ value: 'banana', children: 'Banana' })}
-        ${SelectItem({ value: 'cherry', children: 'Cherry' })}
-      `,
+      children: () => SelectGroup({ children: html`
+        ${SelectLabel({ children: 'Fruits' })}
+        ${fruits.map((fruit) => SelectItem({ value: fruit.value, children: fruit.label }))}
+      ` }),
     })}
   `,
 })
@@ -169,13 +181,14 @@ A disabled item is skipped by the arrows and by type-ahead, and ignores clicks.
 
 ### A long list
 
-The panel is as wide as the trigger at least, and no taller than the space left beside it, so a long list scrolls. `SelectScrollUpButton` and `SelectScrollDownButton` add arrows that scroll while the pointer rests on them — an affordance on top of the panel's own scrolling, which is why they need no keyboard equivalent. Inside a `Select`:
+The panel is as wide as the trigger at least. Laid over the trigger, it stays 10 px inside the window; opened with `position: 'popper'`, it is no taller than the space left beside the trigger. Either way a long list scrolls. `SelectScrollUpButton` and `SelectScrollDownButton` add arrows that scroll while the pointer rests on them — an affordance on top of the panel's own scrolling, which is why they need no keyboard equivalent. Inside a `Select`:
 
 ```ts
 import { html } from '@c9up/aurora'
 import { SelectContent, SelectItem, SelectScrollDownButton, SelectScrollUpButton } from '@c9up/nebula'
 
 SelectContent({
+  position: 'popper',
   side: 'bottom',
   align: 'start',
   children: () => html`
@@ -205,7 +218,7 @@ The select keeps a hidden input carrying the chosen value; with a `name`, it is 
 | `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid="true"` on the trigger. |
 | `required` | `boolean` | `false` | Sets `aria-required="true"` on the trigger. |
 | `onValueChange` | `(value: string) => void` | — | An option was chosen. |
-| `class` | `Reactive<string>` | — | Merged into the wrapper's classes. |
+| `class` | `Reactive<string>` | — | Merged into the wrapper's classes. The wrapper is `display: contents`, as Radix renders no box around the trigger: a `w-full` trigger fills the select's parent. |
 | `children` | `Parts` | — | The trigger and the content, in a thunk. |
 
 ### SelectTrigger
@@ -234,9 +247,10 @@ Renders nothing where it is written: the select moves it into a portal when it o
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | The items, groups and separators, in a thunk. |
-| `side` | `Side` | `'bottom'` | Which side of the trigger the panel opens on: `'top'`, `'right'`, `'bottom'` or `'left'`. |
-| `align` | `Align` | `'start'` | How the panel lines up along that side: `'start'`, `'center'` or `'end'`. |
-| `sideOffset` | `number` | `4` | The gap to the trigger, in pixels. |
+| `position` | `'item-aligned' \| 'popper'` | `'item-aligned'` | `'item-aligned'` opens the list over the trigger, with the chosen option (or the first one) lying exactly on it, like a native menu. `'popper'` opens it beside the trigger, like a popover; `side`, `align` and `sideOffset` apply only then. |
+| `side` | `Side` | `'bottom'` | With `'popper'`: which side of the trigger the panel opens on: `'top'`, `'right'`, `'bottom'` or `'left'`. |
+| `align` | `Align` | `'center'` | With `'popper'`: how the panel lines up along that side: `'start'`, `'center'` or `'end'`. |
+| `sideOffset` | `number` | `4` | With `'popper'`: the gap to the trigger, in pixels. |
 | `class` | `Reactive<string>` | — | Merged into the panel's classes, read each time it opens. |
 
 ### SelectItem

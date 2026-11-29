@@ -16,18 +16,42 @@ Molécule · `molecules/Item.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@c9up/nebula'
+import {
+  BadgeCheckIcon,
+  Button,
+  ChevronRightIcon,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from '@c9up/nebula'
 
-Item({
-  variant: 'outline',
-  children: html`
-    ${ItemContent({ children: html`
-      ${ItemTitle({ children: 'Double authentification' })}
-      ${ItemDescription({ children: 'Demander un code depuis votre téléphone à chaque connexion.' })}
-    ` })}
-    ${ItemActions({ children: Button({ variant: 'outline', size: 'sm', children: 'Activer' }) })}
-  `,
-})
+html`<div class="flex w-full max-w-md flex-col gap-6">
+  ${Item({
+    variant: 'outline',
+    children: html`
+      ${ItemContent({
+        children: html`
+          ${ItemTitle({ children: 'Élément simple' })}
+          ${ItemDescription({ children: 'Un élément simple, avec un titre et une description.' })}
+        `,
+      })}
+      ${ItemActions({ children: Button({ variant: 'outline', size: 'sm', children: 'Action' }) })}
+    `,
+  })}
+  ${Item({
+    variant: 'outline',
+    size: 'sm',
+    href: '#',
+    children: html`
+      ${ItemMedia({ children: BadgeCheckIcon({ class: 'size-5' }) })}
+      ${ItemContent({ children: ItemTitle({ children: 'Votre profil a été vérifié.' }) })}
+      ${ItemActions({ children: ChevronRightIcon({ class: 'size-4' }) })}
+    `,
+  })}
+</div>`
 ```
 
 ## Exemples
@@ -96,15 +120,20 @@ ItemGroup({
 
 ### Une rangée qui est un lien
 
-`Item` rend toujours un `<div>`. Pour une rangée qui navigue, posez vous-même `itemVariants` sur un `<a>` — les variantes portent déjà un fond au survol et un anneau de focus prévus pour ce cas :
+Donnez `href` et la rangée est rendue comme un `<a>`, comme l'`asChild` de shadcn autour d'un lien : les variantes portent déjà un fond au survol et un anneau de focus prévus pour ce cas :
 
 ```ts
-import { ChevronRightIcon, itemVariants } from '@c9up/nebula'
+import { ChevronRightIcon, Item, ItemActions, ItemContent, ItemTitle } from '@c9up/nebula'
 
-html`<a href="/settings/billing" class="${itemVariants({ variant: 'outline', size: 'sm' })}">
-  ${ItemContent({ children: ItemTitle({ children: 'Facturation' }) })}
-  ${ItemActions({ children: ChevronRightIcon() })}
-</a>`
+Item({
+  variant: 'outline',
+  size: 'sm',
+  href: '/settings/billing',
+  children: html`
+    ${ItemContent({ children: ItemTitle({ children: 'Facturation' }) })}
+    ${ItemActions({ children: ChevronRightIcon() })}
+  `,
+})
 ```
 
 ## API
@@ -116,6 +145,7 @@ html`<a href="/settings/billing" class="${itemVariants({ variant: 'outline', siz
 | `children` | `Slot` | — | Les parties : média, contenu, actions. |
 | `variant` | `Reactive<ItemVariants['variant']>` | `'default'` | `'default'` (transparente), `'outline'` (bordée) ou `'muted'` (teintée). |
 | `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'`, `'sm'` ou `'xs'`, la plus serrée, qui réduit aussi la description et l'image. Écrite dans `data-size`. |
+| `href` | `string` | — | Rend la rangée comme un `<a>` vers cette adresse. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 
 ### ItemGroup

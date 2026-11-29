@@ -1,6 +1,6 @@
 # Sidebar
 
-La colonne de navigation de l'application, avec deux présentations pour une seule définition — une barre latérale est moins un composant qu'une décision de mise en page qui change avec la fenêtre. Sur un écran large, c'est une colonne à côté du contenu, repliable en une bande d'icônes ou hors de vue. Sous 768 px, c'est une [Sheet](/fr/nebula/components/sheet) qui glisse par-dessus la page : une colonne de 16rem sur un téléphone ne laisse rien au contenu. Les deux présentations lisent le même état d'ouverture : sur un téléphone, le panneau s'affiche dès que l'état est ouvert, et le fermer replie aussi la colonne large.
+La colonne de navigation de l'application, avec deux présentations pour une seule définition — une barre latérale est moins un composant qu'une décision de mise en page qui change avec la fenêtre. Sur un écran large, c'est une colonne à côté du contenu, repliable en une bande d'icônes ou hors de vue. Sous 768 px — ou sous le `mobileBreakpoint` du fournisseur — c'est une [Sheet](/fr/nebula/components/sheet) qui glisse par-dessus la page : une colonne de 16rem sur un téléphone ne laisse rien au contenu. Les deux présentations lisent le même état d'ouverture : sur un téléphone, le panneau s'affiche dès que l'état est ouvert, et le fermer replie aussi la colonne large.
 
 L'état ouvert ou replié vit dans un cookie, `nebula:sidebar`, gardé un an, pas dans `localStorage`. Le serveur rend la coquille, et seul un cookie y est lisible : avec `localStorage`, la barre serait rendue dépliée, puis se refermerait d'un coup à l'hydratation, à chaque chargement. Pour que le serveur le lise, ajoutez-le aux cookies que le `renderPage` d'Aurora a le droit de lire — `cookies: ['nebula:sidebar']`. Cet état est un seul signal pour toute la page, partagé par toutes les parties de la barre, si bien qu'un déclencheur placé dans un en-tête hors du fournisseur fonctionne quand même. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> la bascule, la convention de tous les éditeurs qui en ont une.
 
@@ -15,35 +15,108 @@ Organisme · `organisms/Sidebar.ts` · [button](/fr/nebula/components/button), [
 <Demo name="sidebar" />
 
 ```ts
-import { html } from '@c9up/aurora'
+import { html, signal } from '@c9up/aurora'
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
+  Avatar, AvatarFallback, AvatarImage, BookOpenIcon, BotIcon, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
+  BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, ChevronRightIcon, ChevronsUpDownIcon, Collapsible,
+  CollapsibleContent, CollapsibleTrigger, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuTrigger, FrameIcon, GalleryVerticalEndIcon, Separator, Sidebar, SidebarContent, SidebarFooter,
+  SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton,
+  SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail,
+  SidebarTrigger, SquareTerminalIcon, cn, sidebarMenuButtonVariants,
 } from '@c9up/nebula'
 
+const navMain = [
+  { title: 'Bac à sable', icon: SquareTerminalIcon, isActive: true, items: ['Historique', 'Favoris', 'Réglages'] },
+  { title: 'Modèles', icon: BotIcon, items: ['Genesis', 'Explorer', 'Quantum'] },
+  { title: 'Documentation', icon: BookOpenIcon, items: ['Introduction', 'Premiers pas'] },
+]
+const openLook = 'data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
+
 SidebarProvider({
+  // Le cadre de la démo fait moins de 768 px : la colonne reste jusqu'à 640.
+  mobileBreakpoint: 640,
   children: () => html`
     ${Sidebar({
-      children: () => SidebarContent({
-        children: SidebarMenu({ children: html`
-          ${SidebarMenuItem({ children: SidebarMenuButton({ href: '/', active: true, children: 'Accueil' }) })}
-          ${SidebarMenuItem({ children: SidebarMenuButton({ href: '/inbox', children: 'Boîte de réception' }) })}
-        ` }),
-      }),
+      collapsible: 'icon',
+      children: () => html`
+        ${SidebarHeader({
+          // TeamSwitcher : un menu déroulant sur un grand bouton de menu.
+          children: SidebarMenu({ children: SidebarMenuItem({ children: DropdownMenu({
+            children: () => html`${DropdownMenuTrigger({
+              class: cn(sidebarMenuButtonVariants({ size: 'lg' }), openLook),
+              children: html`<div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">${GalleryVerticalEndIcon({ class: 'size-4' })}</div>
+                <div class="grid flex-1 text-left text-sm leading-tight">
+                  <span class="truncate font-medium">Acme Inc</span>
+                  <span class="truncate text-xs">Enterprise</span>
+                </div>${ChevronsUpDownIcon({ class: 'ml-auto' })}`,
+            })}${DropdownMenuContent({ class: 'min-w-56 rounded-lg', align: 'start', side: 'right', sideOffset: 4, children: () => html`…` })}`,
+          }) }) }),
+        })}
+        ${SidebarContent({ children: html`
+          ${SidebarGroup({ children: html`
+            ${SidebarGroupLabel({ children: 'Plateforme' })}
+            ${SidebarMenu({ children: navMain.map((item) => SidebarMenuItem({
+              children: Collapsible({
+                defaultOpen: item.isActive === true,
+                class: 'group/collapsible',
+                children: () => html`
+                  ${CollapsibleTrigger({
+                    class: sidebarMenuButtonVariants({}),
+                    children: html`${item.icon()}<span>${item.title}</span>${ChevronRightIcon({
+                      class: 'ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90',
+                    })}`,
+                  })}
+                  ${CollapsibleContent({ children: SidebarMenuSub({ children: item.items.map((title) =>
+                    SidebarMenuSubItem({ children: SidebarMenuSubButton({ href: '#', children: html`<span>${title}</span>` }) }),
+                  ) }) })}
+                `,
+              }),
+            })) })}
+          ` })}
+          ${SidebarGroup({ class: 'group-data-[collapsible=icon]:hidden', children: html`
+            ${SidebarGroupLabel({ children: 'Projets' })}
+            ${SidebarMenu({ children: SidebarMenuItem({
+              children: SidebarMenuButton({ href: '#', children: html`${FrameIcon()}<span>Ingénierie du design</span>` }),
+            }) })}
+          ` })}
+        ` })}
+        ${SidebarFooter({
+          // NavUser : l'avatar, le nom et l'e-mail, sur un menu déroulant.
+          children: SidebarMenu({ children: SidebarMenuItem({ children: DropdownMenu({
+            children: () => html`${DropdownMenuTrigger({
+              class: cn(sidebarMenuButtonVariants({ size: 'lg' }), openLook),
+              children: html`${Avatar({
+                class: 'h-8 w-8 rounded-lg',
+                children: () => html`${AvatarImage({ src: user.avatar, alt: user.name })}${AvatarFallback({ class: 'rounded-lg', children: 'CN' })}`,
+              })}<div class="grid flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-medium">shadcn</span>
+                <span class="truncate text-xs">m@example.com</span>
+              </div>${ChevronsUpDownIcon({ class: 'ml-auto size-4' })}`,
+            })}${DropdownMenuContent({ class: 'min-w-56 rounded-lg', side: 'right', align: 'end', sideOffset: 4, children: () => html`…` })}`,
+          }) }) }),
+        })}
+        ${SidebarRail({})}
+      `,
     })}
     ${SidebarInset({ children: html`
-      <header class="flex h-12 items-center border-b px-2">${SidebarTrigger()}</header>
-      ${page}
+      <header class="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+        <div class="flex items-center gap-2 px-4">
+          ${SidebarTrigger({ class: '-ml-1' })}
+          ${Separator({ orientation: 'vertical', class: 'mr-2 data-[orientation=vertical]:h-4' })}
+          ${Breadcrumb({ children: BreadcrumbList({ children: html`
+            ${BreadcrumbItem({ class: 'hidden md:block', children: BreadcrumbLink({ href: '#', children: 'Construire votre application' }) })}
+            ${BreadcrumbSeparator({ class: 'hidden md:block' })}
+            ${BreadcrumbItem({ children: BreadcrumbPage({ children: 'Chargement des données' }) })}
+          ` }) })}
+        </div>
+      </header>
     ` })}
   `,
 })
 ```
+
+Le code complet de la démo, avec les trois équipes, les quatre groupes repliables, les menus des projets et le menu de l'utilisateur, est dans `docs/.vitepress/demos/organisms.ts`.
 
 `SidebarProvider` et `Sidebar` prennent leur `children` en `Parts`, dans `() =>` ; toutes les parties à l'intérieur de la barre sont de simples valeurs — voir [composition](/fr/nebula/composition). Pour une page avec une barre d'en-tête, l'[AppShell](/fr/nebula/components/app-shell) prend la `Sidebar` dans son emplacement `sidebar` et remplace `SidebarInset`.
 
@@ -234,6 +307,7 @@ Tient l'état et rend l'enveloppe (`flex min-h-svh w-full`) autour de la barre e
 | `defaultOpen` | `boolean` | `true` | L'état de départ tant qu'il n'y a pas de cookie. Seul le premier fournisseur de la page le fixe. |
 | `open` | `Reactive<boolean>` | — | L'état, contrôlé. |
 | `onOpenChange` | `(open: boolean) => void` | — | Appelée quand le fournisseur change l'état de la colonne : <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> sur grand écran, `useSidebar().setOpen`. Le panneau mobile a son propre état et ne l'appelle pas. |
+| `mobileBreakpoint` | `number` | `768` | La largeur de fenêtre, en px, sous laquelle la colonne devient un panneau. Un ajout de nebula, pour une barre dans un cadre plus étroit que la fenêtre, comme un aperçu de documentation. En dessous, le panneau fonctionne comme d'habitude. Avec une autre valeur que `768`, la colonne n'est plus masquée par les classes `md:` avant l'hydratation de la page. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'enveloppe ; c'est là que vont `--sidebar-width` et `--sidebar-width-icon`. |
 
 ### Sidebar
@@ -450,7 +524,8 @@ Un `<ul>` imbriqué, souligné d'un filet à gauche. Masqué quand la barre est 
 |---|---|---|
 | `open` | `() => boolean` | Si la colonne est ouverte — le `open` contrôlé quand il y en a un. |
 | `openMobile` | `() => boolean` | Si le panneau est ouvert sur un téléphone. Fermé à chaque chargement et jamais persisté : une colonne laissée ouverte ne recouvre pas la page d'un téléphone. |
-| `isMobile` | `() => boolean` | Si la fenêtre fait moins de 768 px, là où la barre est un panneau. |
+| `isMobile` | `() => boolean` | Si la fenêtre est plus étroite que `mobileBreakpoint` (768 px par défaut), là où la barre est un panneau. |
+| `mobileBreakpoint` | `number` | Le `mobileBreakpoint` du fournisseur. |
 | `state` | `() => 'expanded' \| 'collapsed'` | `open`, sous la forme du mot écrit dans `data-state`. |
 | `setOpen` | `(next: boolean) => void` | Fixe l'état partagé et appelle `onOpenChange`. |
 | `setOpenMobile` | `(next: boolean) => void` | Ouvre ou ferme le panneau sur un téléphone. |

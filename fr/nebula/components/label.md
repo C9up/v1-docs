@@ -15,9 +15,13 @@ Atome · `atoms/Label.ts` · aucune dépendance
 <Demo name="label" />
 
 ```ts
-import { Label } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Checkbox, Label } from '@c9up/nebula'
 
-Label({ for: 'email', children: 'E-mail' })
+html`<div class="flex gap-2">
+  ${Checkbox({ id: 'terms' })}
+  ${Label({ for: 'terms', children: 'Accepter les conditions générales' })}
+</div>`
 ```
 
 ## Exemples

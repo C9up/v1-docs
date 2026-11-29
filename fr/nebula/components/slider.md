@@ -2,9 +2,9 @@
 
 Choisir un nombre dans une plage en faisant glisser un curseur le long d'une piste : un volume, une opacité, un budget.
 
-C'est un `<input type="range">` natif, restylé, avec un seul curseur. Pour un seul curseur, le contrôle natif apporte déjà le clavier, le bon rôle et l'annonce des valeurs, et un comportement tactile qu'un slider reconstruit devrait réussir par ses propres moyens. Il n'y a pas de slider de plage à deux curseurs ; deux sliders, ou deux champs numériques, couvrent un minimum et un maximum.
+Il a les parties de shadcn — une piste discrète, la plage en couleur principale qui la remplit jusqu'à la valeur, un curseur — autour d'un `<input type="range">` natif posé, transparent, sur la piste, avec un seul curseur. Pour un seul curseur, le contrôle natif apporte déjà le clavier, le bon rôle et l'annonce des valeurs, et un comportement tactile qu'un slider reconstruit devrait réussir par ses propres moyens. Il n'y a pas de slider de plage à deux curseurs ; deux sliders, ou deux champs numériques, couvrent un minimum et un maximum.
 
-Le prix à payer, c'est le curseur, qu'on n'atteint qu'à travers deux pseudo-éléments propres à chaque moteur. Les deux sont écrits en entier, en classes littérales — Tailwind trouve les classes en lisant le fichier comme du texte, si bien qu'une variante assemblée à l'exécution ne produirait aucune règle, et un navigateur rejette toute une règle qui nomme un pseudo-élément qu'il ne connaît pas, si bien que les deux ne peuvent pas partager un sélecteur.
+La plage est un `<rect>` SVG déplacé par son attribut `transform`, comme dans [Progress](/fr/nebula/components/progress) : il est dans le balisage du serveur et aucune Content-Security-Policy ne le bloque. Le prix à payer, c'est le curseur, qu'on n'atteint qu'à travers deux pseudo-éléments propres à chaque moteur. Les deux sont écrits en entier, en classes littérales — Tailwind trouve les classes en lisant le fichier comme du texte, si bien qu'une variante assemblée à l'exécution ne produirait aucune règle, et un navigateur rejette toute une règle qui nomme un pseudo-élément qu'il ne connaît pas, si bien que les deux ne peuvent pas partager un sélecteur.
 
 ```sh
 ream nebula:add slider
@@ -17,15 +17,20 @@ Atome · `atoms/Slider.ts` · aucune dépendance
 <Demo name="slider" />
 
 ```ts
-import { signal } from '@c9up/aurora'
 import { Slider } from '@c9up/nebula'
+
+Slider({ defaultValue: 75, max: 100, step: 1, label: 'Volume', class: 'mx-auto w-full max-w-xs' })
+```
+
+Laissé à lui-même, le slider part de `defaultValue` et suit le curseur. Avec `value`, il est contrôlé : un signal et le curseur restent synchrones dans les deux sens, `volume(80)` appelé ailleurs déplace le curseur, et une valeur que l'application ne réécrit pas y ramène le curseur.
+
+```ts
+import { signal } from '@c9up/aurora'
 
 const volume = signal(50)
 
 Slider({ label: 'Volume', value: volume, onValueChange: (value) => volume(value) })
 ```
-
-`value` est lié à la propriété `value` du champ : un signal et le curseur restent synchrones dans les deux sens, et `volume(80)` appelé ailleurs déplace le curseur.
 
 ## Exemples
 
@@ -73,18 +78,20 @@ Un [Label](/fr/nebula/components/label) qui pointe vers l'`id` du slider le nomm
 |---|---|---|---|
 | `id` | `string` | — | L'`id` du champ, pour un `<label for>`. |
 | `name` | `string` | — | Le `name` du champ, pour l'envoi d'un formulaire. |
-| `value` | `Reactive<number>` | `0` | La position du curseur, liée à la propriété `value`. |
+| `value` | `Reactive<number \| undefined>` | — | Contrôlé : la position du curseur. Un mouvement demande seulement à la changer. |
+| `defaultValue` | `number` | `min` | Le point de départ d'un slider non contrôlé. |
 | `min` | `Reactive<number>` | `0` | La plus petite valeur. |
 | `max` | `Reactive<number>` | `100` | La plus grande valeur. |
 | `step` | `Reactive<number>` | `1` | Le pas sur lequel le curseur s'aligne. |
-| `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
+| `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif, et `data-disabled` sur la racine. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`, pour un slider qu'aucun `<label>` ne nomme. |
-| `class` | `Reactive<string>` | — | Fusionnée en dernier dans les classes du champ. |
+| `class` | `Reactive<string>` | — | Fusionnée en dernier dans les classes de la racine : dimensionnez le slider ici. |
 | `onValueChange` | `(value: number, event: Event) => void` | — | Chaque mouvement du curseur, avec la valeur en nombre. |
+| `onValueCommit` | `(value: number, event: Event) => void` | — | Une fois le curseur relâché, ou déplacé au clavier (le `change` du champ). |
 
 ### sliderClasses
 
-`sliderClasses: string` — les classes de la piste et du curseur, pour un `<input type="range">` natif que vous rendez vous-même.
+`sliderClasses: string` — les classes du champ natif transparent et de son curseur, posés sur une piste.
 
 ## Accessibilité
 

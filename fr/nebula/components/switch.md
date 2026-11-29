@@ -15,9 +15,13 @@ Atome · `atoms/Switch.ts` · aucune dépendance
 <Demo name="switch" />
 
 ```ts
-import { Switch } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { Label, Switch } from '@c9up/nebula'
 
-Switch({ label: 'Mode avion', onCheckedChange: (on) => setAirplaneMode(on) })
+html`<div class="flex items-center space-x-2">
+  ${Switch({ id: 'airplane-mode' })}
+  ${Label({ for: 'airplane-mode', children: 'Mode avion' })}
+</div>`
 ```
 
 ## Exemples
@@ -98,6 +102,7 @@ Le navigateur a déjà déplacé le curseur quand `onCheckedChange` s'exécute. 
 | `id` | `string` | — | L'`id` de l'input — ce que vise un `<label for>`. |
 | `name` | `string` | — | Le nom sous lequel l'interrupteur est envoyé : `"on"` quand il est activé, rien sinon. |
 | `checked` | `Reactive<boolean>` | `false` | Liée à la propriété `checked`. |
+| `defaultChecked` | `boolean` | `false` | L'état de départ quand `checked` n'est pas donné. Écrit aussi en attribut `checked`, pour que le balisage du serveur le montre. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `invalid` | `Reactive<boolean>` | — | Pose `aria-invalid="true"`, qui dessine l'anneau et la bordure dans la couleur destructive. |
 | `size` | `Reactive<'sm' \| 'default'>` | `'default'` | `'sm'` donne un interrupteur plus petit, pour les lignes serrées. |

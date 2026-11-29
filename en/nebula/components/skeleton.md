@@ -15,9 +15,16 @@ Atom · `atoms/Skeleton.ts` · no dependencies
 <Demo name="skeleton" />
 
 ```ts
+import { html } from '@c9up/aurora'
 import { Skeleton } from '@c9up/nebula'
 
-Skeleton({ class: 'h-4 w-48' })
+html`<div class="flex items-center gap-4" aria-busy="true" aria-label="Loading the profile">
+  ${Skeleton({ class: 'h-12 w-12 rounded-full' })}
+  <div class="space-y-2">
+    ${Skeleton({ class: 'h-4 w-[250px]' })}
+    ${Skeleton({ class: 'h-4 w-[200px]' })}
+  </div>
+</div>`
 ```
 
 A skeleton has no size of its own: `class` gives it the shape of what it stands for.

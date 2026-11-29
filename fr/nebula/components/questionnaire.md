@@ -15,26 +15,71 @@ Organisme · `organisms/Questionnaire.ts` · [Button](/fr/nebula/components/butt
 <Demo name="questionnaire" />
 
 ```ts
-import { Questionnaire } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { type Answers, type Question, Questionnaire, sonnerToast } from '@c9up/nebula'
+
+const choice = (title: string, detail: string) =>
+  html`<span class="font-medium">${title}</span><span class="text-muted-foreground">${detail}</span>`
+
+const questions: Question[] = [
+  {
+    id: 'direction',
+    type: 'single',
+    required: true,
+    prompt: 'Que doit construire l’agent ensuite ?',
+    description: 'Choisissez une direction ou décrivez une autre tâche.',
+    options: [
+      { value: 'tool-calls', label: choice('Chronologie des appels d’outils', 'Montrer ce que l’agent a lancé et ce qui est revenu.') },
+      { value: 'approvals', label: choice('Points de validation', 'Demander avant les actions sensibles ou destructrices.') },
+      { value: 'handoffs', label: choice('Passages aux sous-agents', 'Rendre le travail délégué et ses résultats plus faciles à suivre.') },
+    ],
+  },
+  {
+    id: 'signals',
+    type: 'multiple',
+    prompt: 'Que doit contenir chaque point d’avancement ?',
+    description: 'Cochez tout ce qui s’applique, ou passez cette question.',
+    options: [
+      { value: 'progress', label: 'Avancement' },
+      { value: 'decisions', label: 'Décisions' },
+      { value: 'risks', label: 'Risques' },
+      { value: 'next-step', label: 'Prochaine étape' },
+    ],
+  },
+  {
+    id: 'timing',
+    type: 'single',
+    required: true,
+    prompt: 'Quand le travail doit-il commencer ?',
+    description: 'Choisissez quand l’agent doit commencer.',
+    options: [
+      { value: 'now', label: 'Commencer maintenant' },
+      { value: 'next-cycle', label: 'Prochain cycle de développement' },
+      { value: 'backlog', label: 'L’ajouter au backlog' },
+    ],
+  },
+]
+
+const text = (answer: Answers[string] | undefined) =>
+  answer === undefined ? 'Aucun' : typeof answer === 'string' ? answer : answer.join(', ') || 'Aucun'
 
 Questionnaire({
-  questions: [
-    { id: 'name', type: 'text', prompt: 'Votre nom ?', required: true },
-    {
-      id: 'colour',
-      type: 'single',
-      prompt: 'Couleur préférée ?',
-      options: [
-        { value: 'red', label: 'Rouge' },
-        { value: 'blue', label: 'Bleu' },
-      ],
-    },
-  ],
-  onComplete: (answers) => save(answers),
+  class: 'mx-auto max-w-md',
+  questions,
+  backLabel: 'Retour',
+  nextLabel: 'Suivant',
+  skipLabel: 'Passer',
+  submitLabel: 'Enregistrer le plan',
+  progressLabel: 'Progression',
+  counterLabel: (position, total) => `Question ${position} sur ${total}`,
+  onComplete: (answers) =>
+    sonnerToast('Plan de l’agent enregistré', {
+      description: `Direction : ${text(answers.direction)} · Points d’avancement : ${text(answers.signals)} · Moment : ${text(answers.timing)}`,
+    }),
 })
 ```
 
-`onComplete` reçoit `{ name: 'Ada', colour: 'blue' }` — chaque réponse rangée sous l'`id` de sa question.
+`onComplete` reçoit `{ direction: 'approvals', signals: ['progress', 'risks'], timing: 'now' }` — chaque réponse rangée sous l'`id` de sa question, une liste pour une question `multiple`. La démo l'affiche dans un toast [Sonner](/fr/nebula/components/sonner), qui demande un `Sonner` monté sur la page.
 
 ## Exemples
 

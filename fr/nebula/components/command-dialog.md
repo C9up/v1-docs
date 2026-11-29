@@ -18,22 +18,36 @@ Organisme · `organisms/CommandDialog.ts` · [command](/fr/nebula/components/com
 
 ```ts
 import { html } from '@c9up/aurora'
-import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from '@c9up/nebula'
+import {
+  CalendarIcon, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+  CommandSeparator, CommandShortcut, Kbd,
+} from '@c9up/nebula'
+
+html`<p class="text-muted-foreground text-sm">Appuyez sur ${Kbd({ children: html`<span class="text-xs">⌘</span>J` })}</p>`
 
 CommandDialog({
-  shortcut: 'k',
+  shortcut: 'j',
   children: () => html`
-    ${CommandInput({})}
+    ${CommandInput({ placeholder: 'Tapez une commande ou cherchez…' })}
     ${CommandList({ children: () => html`
       ${CommandEmpty({ children: 'Aucun résultat.' })}
-      ${CommandItem({ value: 'new', children: 'Nouveau fichier', onSelect: () => createFile() })}
-      ${CommandItem({ value: 'settings', children: 'Réglages', onSelect: () => openSettings() })}
+      ${CommandGroup({ heading: 'Suggestions', children: () => html`
+        ${CommandItem({ value: 'calendar', children: html`${CalendarIcon()}<span>Calendrier</span>` })}
+        ${CommandItem({ value: 'emoji', children: html`<span>Chercher un emoji</span>` })}
+        ${CommandItem({ value: 'calculator', children: html`<span>Calculatrice</span>` })}
+      ` })}
+      ${CommandSeparator({})}
+      ${CommandGroup({ heading: 'Réglages', children: () => html`
+        ${CommandItem({ value: 'profile', children: html`<span>Profil</span>${CommandShortcut({ children: '⌘P' })}` })}
+        ${CommandItem({ value: 'billing', children: html`<span>Facturation</span>${CommandShortcut({ children: '⌘B' })}` })}
+        ${CommandItem({ value: 'settings', children: html`<span>Réglages</span>${CommandShortcut({ children: '⌘S' })}` })}
+      ` })}
     ` })}
   `,
 })
 ```
 
-<kbd>⌘</kbd>+<kbd>K</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> l'ouvre et la ferme — l'un ou l'autre modificateur, sur toutes les plateformes, sans détecter le navigateur. `children` est un thunk, transmis tel quel à la `Command` qu'elle contient — voir [composition](/fr/nebula/composition).
+<kbd>⌘</kbd>+<kbd>J</kbd> ou <kbd>Ctrl</kbd>+<kbd>J</kbd> (`shortcut: 'j'`) l'ouvre et la ferme — l'un ou l'autre modificateur, sur toutes les plateformes, sans détecter le navigateur. `children` est un thunk, transmis tel quel à la `Command` qu'elle contient — voir [composition](/fr/nebula/composition).
 
 ## Exemples
 
@@ -109,14 +123,14 @@ CommandDialog({
 | `onOpenChange` | `(open: boolean) => void` | — | Chaque demande d'ouverture ou de fermeture. |
 | `onSelect` | `(value: string) => void` | — | Appelée avec la `value` de l'élément choisi, avant la fermeture. |
 | `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Transmise à la `Command` — voir [son filtre](/fr/nebula/components/command#votre-propre-filtre). |
-| `title` | `Child` | `'Command palette'` | Le nom accessible de la boîte de dialogue. |
-| `description` | `Child` | — | Lue après le titre. Toujours masquée visuellement. |
+| `title` | `Child` | `'Command Palette'` | Le nom accessible de la boîte de dialogue. |
+| `description` | `Child` | `'Search for a command to run...'` | Lue après le titre. Toujours masquée visuellement. |
 | `showTitle` | `boolean` | `false` | Affiche le titre au-dessus du champ. |
 | `contentClass` | `Reactive<string>` | — | Fusionnée dans les classes du panneau. |
 
 ## Accessibilité
 
-Le panneau est `role="dialog"` avec `aria-modal="true"`, nommé par son titre via `aria-labelledby` et décrit par `description` via `aria-describedby` quand elle existe. Tant qu'il est ouvert, le reste de la page est caché aux technologies d'assistance par `aria-hidden`, le focus est piégé à l'intérieur et la page ne défile pas.
+Le panneau est `role="dialog"` avec `aria-modal="true"`, nommé par son titre via `aria-labelledby` et décrit par `description` via `aria-describedby`. Tant qu'il est ouvert, le reste de la page est caché aux technologies d'assistance par `aria-hidden`, le focus est piégé à l'intérieur et la page ne défile pas.
 
 À l'ouverture, le focus va au champ de recherche plutôt qu'au premier élément focalisable — tout l'intérêt de la palette est qu'on peut taper aussitôt. À la fermeture, le focus revient à ce qui l'avait avant. À l'intérieur, les touches sont [celles de Command](/fr/nebula/components/command#accessibilite).
 
@@ -128,4 +142,4 @@ Le panneau est `role="dialog"` avec `aria-modal="true"`, nommé par son titre vi
 | <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Surligner la correspondance suivante ou précédente. |
 | <kbd>Entrée</kbd> | Exécuter l'élément surligné et fermer la palette. |
 
-Le titre vaut par défaut l'anglais « Command palette » : `title` le remplace, et le `placeholder` de `CommandInput` remplace celui du champ — voir [langues](/fr/nebula/languages).
+Le titre et la description valent par défaut l'anglais « Command Palette » et « Search for a command to run... » : `title` et `description` les remplacent, et le `placeholder` de `CommandInput` remplace celui du champ — voir [langues](/fr/nebula/languages).

@@ -3,8 +3,11 @@
  * The inside of a demo's iframe (`/nebula-demo?name=…&lang=…`): mounts the
  * named demo with aurora, and tells the page around it how tall it is.
  *
- * nebula.css is imported here, lazily, so it reaches this document only: the
- * docs' own pages never load it.
+ * The stylesheet is imported here, lazily, so it reaches this document only:
+ * the docs' own pages never load it. It is not the package's nebula.css but
+ * nebula-demo.css, built by the same entry over nebula's sources AND the
+ * demos (`npm run demo-css`), because a demo's own layout classes (`h-72`,
+ * `w-48`…) are ones nebula never uses and the prebuilt sheet lacks.
  */
 import { onMounted, ref } from 'vue'
 
@@ -26,7 +29,7 @@ onMounted(async () => {
   })
 
   const [, { render }, { demo }] = await Promise.all([
-    import('../../../packages/nebula/nebula.css'),
+    import('./nebula-demo.css'),
     import('@c9up/aurora'),
     import('../demos/index'),
   ])

@@ -1,6 +1,6 @@
 # Avatar
 
-A user's picture, with a fallback when there is none. It has three states, not two: an image that has not loaded *yet* does not show the fallback — swapping initials in and a photo over them a moment later is the flicker this component exists to avoid. The fallback appears only once the image has actually failed, or when there is no `AvatarImage` at all.
+A user's picture, with a fallback when there is none. The `<img>` appears only once the picture has loaded; until then the fallback shows: while the picture loads, when it fails, and when there is no `AvatarImage` at all. The server's markup therefore carries the initials, never an empty circle. For a picture that usually loads fast, `delayMs` holds the fallback back so the initials do not flash first.
 
 That is what the parts share through `Avatar`: the image reports its own load state, the fallback reads it, and neither knows the other exists. Around them, a status dot for the corner and a group that stacks several faces.
 
@@ -16,14 +16,39 @@ Atom · `atoms/Avatar.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Avatar, AvatarFallback, AvatarImage } from '@c9up/nebula'
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from '@c9up/nebula'
 
-Avatar({
-  children: () => html`
-    ${AvatarImage({ src: user.photo, alt: user.name })}
-    ${AvatarFallback({ children: user.initials })}
-  `,
-})
+html`<div class="flex flex-row flex-wrap items-center gap-6 md:gap-12">
+  ${Avatar({
+    children: () => html`
+      ${AvatarImage({ src: '/shadcn.png', alt: '@shadcn', class: 'grayscale' })}
+      ${AvatarFallback({ children: 'CN' })}
+    `,
+  })}
+  ${Avatar({
+    children: () => html`
+      ${AvatarImage({ src: '/evilrabbit.png', alt: '@evilrabbit' })}
+      ${AvatarFallback({ children: 'ER' })}
+      ${AvatarBadge({ class: 'bg-green-600 dark:bg-green-800' })}
+    `,
+  })}
+  ${AvatarGroup({
+    class: 'grayscale',
+    children: html`
+      ${Avatar({ children: () => html`${AvatarImage({ src: '/shadcn.png', alt: '@shadcn' })}${AvatarFallback({ children: 'CN' })}` })}
+      ${Avatar({ children: () => html`${AvatarImage({ src: '/maxleiter.png', alt: '@maxleiter' })}${AvatarFallback({ children: 'LR' })}` })}
+      ${Avatar({ children: () => html`${AvatarImage({ src: '/evilrabbit.png', alt: '@evilrabbit' })}${AvatarFallback({ children: 'ER' })}` })}
+      ${AvatarGroupCount({ children: '+3' })}
+    `,
+  })}
+</div>`
 ```
 
 `children` is typed `Parts`: the `() =>` is what lets the image and the fallback find their `Avatar` — see [composition](/en/nebula/composition). An `AvatarImage` or an `AvatarFallback` used outside an `Avatar` throws.
@@ -130,6 +155,7 @@ The picture is loaded in the background first, and the `<img>` appears only once
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Initials, an icon. |
+| `delayMs` | `number` | — | Waits this many milliseconds before showing the fallback, so a picture that loads fast does not flash the initials first. Without it the fallback shows at once, in the server's markup too. |
 | `class` | `Reactive<string>` | — | Merged into the fallback's classes. |
 
 ### AvatarBadge

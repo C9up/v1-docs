@@ -1,6 +1,6 @@
 # Avatar
 
-La photo d'un utilisateur, avec un repli quand il n'y en a pas. Il a trois états, pas deux : une image qui n'est *pas encore* chargée n'affiche pas le repli — glisser des initiales puis une photo par-dessus un instant plus tard, c'est le scintillement que ce composant existe pour éviter. Le repli n'apparaît qu'une fois l'image réellement en échec, ou quand il n'y a pas d'`AvatarImage` du tout.
+La photo d'un utilisateur, avec un repli quand il n'y en a pas. La balise `<img>` n'apparaît qu'une fois l'image chargée ; d'ici là, le repli s'affiche : pendant le chargement, en cas d'échec, et quand il n'y a pas d'`AvatarImage` du tout. Le balisage du serveur porte donc les initiales, jamais un cercle vide. Pour une image qui se charge d'habitude vite, `delayMs` retient le repli : les initiales ne clignotent pas avant la photo.
 
 C'est ce que les parties partagent par `Avatar` : l'image signale son propre état de chargement, le repli le lit, et aucun des deux ne connaît l'autre. Autour, une pastille d'état pour le coin et un groupe qui empile plusieurs visages.
 
@@ -16,14 +16,39 @@ Atome · `atoms/Avatar.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Avatar, AvatarFallback, AvatarImage } from '@c9up/nebula'
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from '@c9up/nebula'
 
-Avatar({
-  children: () => html`
-    ${AvatarImage({ src: user.photo, alt: user.name })}
-    ${AvatarFallback({ children: user.initials })}
-  `,
-})
+html`<div class="flex flex-row flex-wrap items-center gap-6 md:gap-12">
+  ${Avatar({
+    children: () => html`
+      ${AvatarImage({ src: '/shadcn.png', alt: '@shadcn', class: 'grayscale' })}
+      ${AvatarFallback({ children: 'CN' })}
+    `,
+  })}
+  ${Avatar({
+    children: () => html`
+      ${AvatarImage({ src: '/evilrabbit.png', alt: '@evilrabbit' })}
+      ${AvatarFallback({ children: 'ER' })}
+      ${AvatarBadge({ class: 'bg-green-600 dark:bg-green-800' })}
+    `,
+  })}
+  ${AvatarGroup({
+    class: 'grayscale',
+    children: html`
+      ${Avatar({ children: () => html`${AvatarImage({ src: '/shadcn.png', alt: '@shadcn' })}${AvatarFallback({ children: 'CN' })}` })}
+      ${Avatar({ children: () => html`${AvatarImage({ src: '/maxleiter.png', alt: '@maxleiter' })}${AvatarFallback({ children: 'LR' })}` })}
+      ${Avatar({ children: () => html`${AvatarImage({ src: '/evilrabbit.png', alt: '@evilrabbit' })}${AvatarFallback({ children: 'ER' })}` })}
+      ${AvatarGroupCount({ children: '+3' })}
+    `,
+  })}
+</div>`
 ```
 
 `children` est typé `Parts` : le `() =>` est ce qui permet à l'image et au repli de trouver leur `Avatar` — voir [composition](/fr/nebula/composition). Une `AvatarImage` ou un `AvatarFallback` utilisé hors d'un `Avatar` lève une erreur.
@@ -130,6 +155,7 @@ L'image est d'abord chargée en arrière-plan, et l'`<img>` n'apparaît qu'une f
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Des initiales, une icône. |
+| `delayMs` | `number` | — | Attend ce nombre de millisecondes avant d'afficher le repli : une image rapide ne fait pas clignoter les initiales. Sans lui, le repli s'affiche tout de suite, dans le balisage du serveur aussi. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du repli. |
 
 ### AvatarBadge

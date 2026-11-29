@@ -18,16 +18,28 @@ Organisme · `organisms/Command.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@c9up/nebula'
+import {
+  CalendarIcon, Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+  CommandSeparator, CommandShortcut,
+} from '@c9up/nebula'
 
 Command({
-  class: 'rounded-lg border shadow-md',
+  class: 'max-w-sm rounded-lg border',
   children: () => html`
-    ${CommandInput({ placeholder: 'Rechercher…' })}
+    ${CommandInput({ placeholder: 'Tapez une commande ou cherchez...' })}
     ${CommandList({ children: () => html`
       ${CommandEmpty({ children: 'Aucun résultat.' })}
-      ${CommandItem({ value: 'new', children: 'Nouveau fichier', onSelect: () => createFile() })}
-      ${CommandItem({ value: 'open', children: 'Ouvrir un dossier', onSelect: () => openFolder() })}
+      ${CommandGroup({ heading: 'Suggestions', children: () => html`
+        ${CommandItem({ value: 'calendar', textValue: 'Agenda', children: html`${CalendarIcon()}<span>Agenda</span>` })}
+        ${CommandItem({ value: 'emoji', children: 'Chercher un emoji' })}
+        ${CommandItem({ value: 'calculator', children: 'Calculatrice', disabled: true })}
+      ` })}
+      ${CommandSeparator({})}
+      ${CommandGroup({ heading: 'Réglages', children: () => html`
+        ${CommandItem({ value: 'profile', textValue: 'Profil', children: html`<span>Profil</span>${CommandShortcut({ children: '⌘P' })}` })}
+        ${CommandItem({ value: 'billing', textValue: 'Facturation', children: html`<span>Facturation</span>${CommandShortcut({ children: '⌘B' })}` })}
+        ${CommandItem({ value: 'settings', textValue: 'Réglages', children: html`<span>Réglages</span>${CommandShortcut({ children: '⌘S' })}` })}
+      ` })}
     ` })}
   `,
 })
@@ -127,6 +139,7 @@ Les éléments s'enregistrent au moment où ils sont construits et le restent pe
 |---|---|---|---|
 | `children` | `Parts` | — | Le champ et la liste. |
 | `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Dit si un élément survit à la recherche. |
+| `loop` | `boolean` | `false` | Les flèches passent de la dernière correspondance à la première, et inversement. |
 | `onSelect` | `(value: string) => void` | — | Appelée avec la `value` de tout élément exécuté, après le `onSelect` de l'élément lui-même. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 
@@ -171,7 +184,7 @@ Affiché seulement tant que la recherche ne trouve rien.
 | `children` | `Slot` | — | Le contenu de l'élément. |
 | `textValue` | `string` | `children` si c'est une chaîne, sinon `value` | Ce que compare le filtre. |
 | `keywords` | `readonly string[]` | `[]` | Des termes supplémentaires qui trouvent l'élément. |
-| `disabled` | `boolean` | `false` | Écarte l'élément des correspondances : il est masqué et ne s'exécute jamais. |
+| `disabled` | `boolean` | `false` | L'élément reste affiché, grisé, tant que la recherche lui correspond, mais le surlignage le saute et il ne s'exécute jamais. |
 | `checked` | `Reactive<boolean>` | `false` | Affiche une coche au bout de l'élément, pour un élément qui représente une valeur choisie. Masquée quand l'élément a un `CommandShortcut`. |
 | `onSelect` | `() => void` | — | S'exécute quand l'élément est choisi. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'élément. |
@@ -199,11 +212,12 @@ Affiché seulement tant que la recherche ne trouve rien.
 
 Le champ est `role="combobox"`, avec `aria-controls` qui pointe vers la liste et `aria-activedescendant` vers l'élément surligné. La liste est `role="listbox"`, chaque élément `role="option"`, avec `aria-selected="true"` sur celui qui est surligné. Un groupe est `role="group"`. Les éléments filtrés et les groupes vides sont `hidden` : ils quittent aussi l'arbre d'accessibilité.
 
-Le clavier ne fait jamais sortir le focus du champ. Avant que l'utilisateur ne bouge, la première correspondance est surlignée ; chaque modification de la recherche ramène le surlignage sur la première correspondance, si bien qu'Entrée n'exécute jamais un élément que la recherche a masqué. Le pointeur qui passe sur un élément le surligne.
+Le clavier ne fait jamais sortir le focus du champ. Les éléments désactivés sont sautés. Avant que l'utilisateur ne bouge, la première correspondance est surlignée ; chaque modification de la recherche ramène le surlignage sur la première correspondance, si bien qu'Entrée n'exécute jamais un élément que la recherche a masqué. Le pointeur qui passe sur un élément le surligne.
 
 | Touche | Action |
 |---|---|
-| <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Surligner la correspondance suivante ou précédente, en bouclant aux extrémités, et la faire défiler à l'écran. |
+| <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Surligner la correspondance suivante ou précédente, et la faire défiler à l'écran. Aux extrémités, le surlignage reste en place, sauf avec `loop`. |
+| <kbd>Home</kbd>, <kbd>End</kbd> | Surligner la première ou la dernière correspondance. |
 | <kbd>Entrée</kbd> | Exécuter l'élément surligné. |
 
 Le texte indicatif du champ est en anglais par défaut ; `placeholder` le remplace, et `CommandEmpty` dit ce que vous lui donnez — voir [langues](/fr/nebula/languages).

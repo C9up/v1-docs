@@ -15,15 +15,106 @@ Molecule · `molecules/ButtonGroup.ts` · no dependencies
 <Demo name="button-group" />
 
 ```ts
-import { html } from '@c9up/aurora'
-import { Button, ButtonGroup } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import {
+  ArchiveIcon,
+  ArrowLeftIcon,
+  Button,
+  ButtonGroup,
+  buttonVariants,
+  CalendarPlusIcon,
+  ClockIcon,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+  Label,
+  List,
+  ListFilterIcon,
+  MailCheckIcon,
+  MoreHorizontalIcon,
+  TagIcon,
+  Trash2Icon,
+} from '@c9up/nebula'
+
+const label = signal('personal')
 
 ButtonGroup({
-  label: 'Text alignment',
   children: html`
-    ${Button({ variant: 'outline', children: 'Left' })}
-    ${Button({ variant: 'outline', children: 'Center' })}
-    ${Button({ variant: 'outline', children: 'Right' })}
+    ${ButtonGroup({
+      class: 'hidden sm:flex',
+      children: Button({ variant: 'outline', size: 'icon', label: 'Go Back', children: ArrowLeftIcon() }),
+    })}
+    ${ButtonGroup({
+      children: html`
+        ${Button({ variant: 'outline', children: 'Archive' })}
+        ${Button({ variant: 'outline', children: 'Report' })}
+      `,
+    })}
+    ${ButtonGroup({
+      children: html`
+        ${Button({ variant: 'outline', children: 'Snooze' })}
+        ${DropdownMenu({
+          children: () => html`
+            ${DropdownMenuTrigger({
+              class: buttonVariants({ variant: 'outline', size: 'icon' }),
+              children: html`${MoreHorizontalIcon()}<span class="sr-only">More Options</span>`,
+            })}
+            ${DropdownMenuContent({
+              align: 'end',
+              class: 'w-40',
+              children: () => html`
+                ${DropdownMenuGroup({
+                  children: html`
+                    ${DropdownMenuItem({ children: html`${MailCheckIcon()}Mark as Read` })}
+                    ${DropdownMenuItem({ children: html`${ArchiveIcon()}Archive` })}
+                  `,
+                })}
+                ${DropdownMenuSeparator()}
+                ${DropdownMenuGroup({
+                  children: html`
+                    ${DropdownMenuItem({ children: html`${ClockIcon()}Snooze` })}
+                    ${DropdownMenuItem({ children: html`${CalendarPlusIcon()}Add to Calendar` })}
+                    ${DropdownMenuItem({ children: html`${ListFilterIcon()}Add to List` })}
+                    ${DropdownMenuSub({
+                      children: () => html`
+                        ${DropdownMenuSubTrigger({ children: html`${TagIcon()}Label As...` })}
+                        ${DropdownMenuSubContent({
+                          children: () =>
+                            DropdownMenuRadioGroup({
+                              value: label,
+                              onValueChange: label,
+                              children: () => html`
+                                ${DropdownMenuRadioItem({ value: 'personal', children: 'Personal' })}
+                                ${DropdownMenuRadioItem({ value: 'work', children: 'Work' })}
+                                ${DropdownMenuRadioItem({ value: 'other', children: 'Other' })}
+                              `,
+                            }),
+                        })}
+                      `,
+                    })}
+                  `,
+                })}
+                ${DropdownMenuSeparator()}
+                ${DropdownMenuGroup({
+                  children: DropdownMenuItem({
+                    variant: 'destructive',
+                    children: html`${Trash2Icon()}Trash`,
+                  }),
+                })}
+              `,
+            })}
+          `,
+        })}
+      `,
+    })}
   `,
 })
 ```

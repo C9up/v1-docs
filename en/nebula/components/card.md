@@ -16,15 +16,55 @@ Molecule · `molecules/Card.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@c9up/nebula'
+import {
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+} from '@c9up/nebula'
 
 Card({
+  class: 'w-full max-w-sm',
   children: html`
-    ${CardHeader({ children: html`
-      ${CardTitle({ children: 'Storage' })}
-      ${CardDescription({ children: '12 GB of 50 GB used' })}
-    ` })}
-    ${CardContent({ children: 'Your files are synced on 3 devices.' })}
+    ${CardHeader({
+      children: html`
+        ${CardTitle({ children: 'Login to your account' })}
+        ${CardDescription({
+          children: 'Enter your email below to login to your account',
+        })}
+        ${CardAction({ children: Button({ variant: 'link', children: 'Sign Up' }) })}
+      `,
+    })}
+    ${CardContent({
+      children: html`<form>
+        <div class="flex flex-col gap-6">
+          <div class="grid gap-2">
+            ${Label({ for: 'email', children: 'Email' })}
+            ${Input({ id: 'email', type: 'email', placeholder: 'm@example.com', required: true })}
+          </div>
+          <div class="grid gap-2">
+            <div class="flex items-center">
+              ${Label({ for: 'password', children: 'Password' })}
+              <a href="#" class="ml-auto inline-block text-sm underline-offset-4 hover:underline">Forgot your password?</a>
+            </div>
+            ${Input({ id: 'password', type: 'password', required: true })}
+          </div>
+        </div>
+      </form>`,
+    })}
+    ${CardFooter({
+      class: 'flex-col gap-2',
+      children: html`
+        ${Button({ type: 'submit', class: 'w-full', children: 'Login' })}
+        ${Button({ variant: 'outline', class: 'w-full', children: 'Login with Google' })}
+      `,
+    })}
   `,
 })
 ```

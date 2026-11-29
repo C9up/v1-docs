@@ -18,16 +18,28 @@ Organism · `organisms/Command.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@c9up/nebula'
+import {
+  CalendarIcon, Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+  CommandSeparator, CommandShortcut,
+} from '@c9up/nebula'
 
 Command({
-  class: 'rounded-lg border shadow-md',
+  class: 'max-w-sm rounded-lg border',
   children: () => html`
-    ${CommandInput({ placeholder: 'Search…' })}
+    ${CommandInput({ placeholder: 'Type a command or search...' })}
     ${CommandList({ children: () => html`
       ${CommandEmpty({ children: 'No results found.' })}
-      ${CommandItem({ value: 'new', children: 'New file', onSelect: () => createFile() })}
-      ${CommandItem({ value: 'open', children: 'Open folder', onSelect: () => openFolder() })}
+      ${CommandGroup({ heading: 'Suggestions', children: () => html`
+        ${CommandItem({ value: 'calendar', textValue: 'Calendar', children: html`${CalendarIcon()}<span>Calendar</span>` })}
+        ${CommandItem({ value: 'emoji', children: 'Search Emoji' })}
+        ${CommandItem({ value: 'calculator', children: 'Calculator', disabled: true })}
+      ` })}
+      ${CommandSeparator({})}
+      ${CommandGroup({ heading: 'Settings', children: () => html`
+        ${CommandItem({ value: 'profile', textValue: 'Profile', children: html`<span>Profile</span>${CommandShortcut({ children: '⌘P' })}` })}
+        ${CommandItem({ value: 'billing', textValue: 'Billing', children: html`<span>Billing</span>${CommandShortcut({ children: '⌘B' })}` })}
+        ${CommandItem({ value: 'settings', textValue: 'Settings', children: html`<span>Settings</span>${CommandShortcut({ children: '⌘S' })}` })}
+      ` })}
     ` })}
   `,
 })
@@ -127,6 +139,7 @@ Items register as they are built and stay registered for the life of the palette
 |---|---|---|---|
 | `children` | `Parts` | — | The input and the list. |
 | `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Says whether an item survives the query. |
+| `loop` | `boolean` | `false` | The arrows wrap from the last match to the first and back. |
 | `onSelect` | `(value: string) => void` | — | Called with the `value` of any item run, after the item's own `onSelect`. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
 
@@ -171,7 +184,7 @@ Shown only while the query matches nothing.
 | `children` | `Slot` | — | The item's content. |
 | `textValue` | `string` | `children` when it is a string, else `value` | What the filter matches. |
 | `keywords` | `readonly string[]` | `[]` | Extra terms that match the item. |
-| `disabled` | `boolean` | `false` | Leaves the item out of the matches: it is hidden and never runs. |
+| `disabled` | `boolean` | `false` | The item stays on screen, dimmed, while the query matches it, but the highlight skips it and it never runs. |
 | `checked` | `Reactive<boolean>` | `false` | Shows a check mark at the end of the item, for one that stands for a chosen value. Hidden when the item has a `CommandShortcut`. |
 | `onSelect` | `() => void` | — | Runs when the item is chosen. |
 | `class` | `Reactive<string>` | — | Merged into the item's classes. |
@@ -199,11 +212,12 @@ Shown only while the query matches nothing.
 
 The field is `role="combobox"` with `aria-controls` pointing at the list and `aria-activedescendant` at the highlighted item. The list is `role="listbox"`, each item `role="option"` with `aria-selected="true"` on the highlighted one. A group is `role="group"`. Filtered-out items and empty groups are `hidden`, so they leave the accessibility tree too.
 
-The keyboard never takes focus out of the field. Before the user moves, the first match is highlighted; every change to the query brings the highlight back to the first match, so Enter never runs an item the query has hidden. The pointer moving onto an item highlights it.
+The keyboard never takes focus out of the field. Disabled items are skipped. Before the user moves, the first match is highlighted; every change to the query brings the highlight back to the first match, so Enter never runs an item the query has hidden. The pointer moving onto an item highlights it.
 
 | Key | Action |
 |---|---|
-| <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Highlight the next or previous match, wrapping at the ends, and scroll it into view. |
+| <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Highlight the next or previous match and scroll it into view. At the ends the highlight stays put, unless `loop` is set. |
+| <kbd>Home</kbd>, <kbd>End</kbd> | Highlight the first or the last match. |
 | <kbd>Enter</kbd> | Run the highlighted item. |
 
 The field's placeholder is English by default; `placeholder` replaces it, and `CommandEmpty` says whatever you give it — see [languages](/en/nebula/languages).

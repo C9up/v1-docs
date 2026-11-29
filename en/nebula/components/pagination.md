@@ -26,14 +26,27 @@ import {
 } from '@c9up/nebula'
 
 Pagination({
+  'aria-label': 'pagination',
   children: PaginationContent({
     children: [
-      PaginationItem({ children: PaginationPrevious({ href: '?page=1' }) }),
-      PaginationItem({ children: PaginationLink({ href: '?page=1', children: '1' }) }),
-      PaginationItem({ children: PaginationLink({ href: '?page=2', isActive: true, children: '2' }) }),
-      PaginationItem({ children: PaginationLink({ href: '?page=3', children: '3' }) }),
-      PaginationItem({ children: PaginationEllipsis({}) }),
-      PaginationItem({ children: PaginationNext({ href: '?page=3' }) }),
+      PaginationItem({
+        children: PaginationPrevious({
+          href: '#',
+          'aria-label': 'Go to previous page',
+          children: 'Previous',
+        }),
+      }),
+      PaginationItem({ children: PaginationLink({ href: '#', children: '1' }) }),
+      PaginationItem({ children: PaginationLink({ href: '#', isActive: true, children: '2' }) }),
+      PaginationItem({ children: PaginationLink({ href: '#', children: '3' }) }),
+      PaginationItem({ children: PaginationEllipsis({ label: 'More pages' }) }),
+      PaginationItem({
+        children: PaginationNext({
+          href: '#',
+          'aria-label': 'Go to next page',
+          children: 'Next',
+        }),
+      }),
     ],
   }),
 })

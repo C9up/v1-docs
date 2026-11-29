@@ -18,12 +18,13 @@ Atom · `atoms/NativeSelect.ts` · no dependencies
 import { NativeSelect } from '@c9up/nebula'
 
 NativeSelect({
-  name: 'country',
-  placeholder: 'Choose a country',
+  wrapperClass: 'w-fit',
   options: [
-    { value: 'ch', label: 'Switzerland' },
-    { value: 'fr', label: 'France' },
-    { value: 'de', label: 'Germany' },
+    { value: '', label: 'Select status' },
+    { value: 'todo', label: 'Todo' },
+    { value: 'in-progress', label: 'In Progress' },
+    { value: 'done', label: 'Done' },
+    { value: 'cancelled', label: 'Cancelled' },
   ],
 })
 ```

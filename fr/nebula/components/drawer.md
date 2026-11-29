@@ -15,22 +15,63 @@ Organisme · `organisms/Drawer.ts` · [Dialog](/fr/nebula/components/dialog)
 <Demo name="drawer" :min-height="420" />
 
 ```ts
-import { html } from '@c9up/aurora'
+import { html, signal } from '@c9up/aurora'
 import {
-  buttonVariants, Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader,
-  DrawerTitle, DrawerTrigger,
+  Button, buttonVariants, Chart, Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter,
+  DrawerHeader, DrawerTitle, DrawerTrigger, MinusIcon, PlusIcon,
 } from '@c9up/nebula'
+
+const goals = [400, 300, 200, 300, 200, 278, 189, 239, 300, 200, 278, 189, 349]
+const goal = signal(350)
+const adjust = (by: number) => () => goal(Math.max(200, Math.min(400, goal() + by)))
 
 Drawer({
   children: () => html`
-    ${DrawerTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Partager' })}
+    ${DrawerTrigger({ class: buttonVariants({ variant: 'outline' }), children: 'Ouvrir le tiroir' })}
     ${DrawerContent({
       children: () => html`
-        ${DrawerHeader({ children: html`
-          ${DrawerTitle({ children: 'Partager cette page' })}
-          ${DrawerDescription({ children: 'Toute personne ayant le lien peut la voir.' })}
-        ` })}
-        ${DrawerFooter({ children: DrawerClose({ class: buttonVariants({ variant: 'outline' }), children: 'Annuler' }) })}
+        <div class="mx-auto w-full max-w-sm">
+          ${DrawerHeader({ children: html`
+            ${DrawerTitle({ children: 'Objectif d’activité' })}
+            ${DrawerDescription({ children: 'Réglez votre objectif quotidien.' })}
+          ` })}
+          <div class="p-4 pb-0">
+            <div class="flex items-center justify-center space-x-2">
+              ${Button({
+                variant: 'outline', size: 'icon', class: 'h-8 w-8 shrink-0 rounded-full',
+                label: 'Diminuer', disabled: () => goal() <= 200, onClick: adjust(-10),
+                children: MinusIcon(),
+              })}
+              <div class="flex-1 text-center">
+                <div class="text-7xl font-bold tracking-tighter">${() => goal()}</div>
+                <div class="text-[0.70rem] text-muted-foreground uppercase">Calories/jour</div>
+              </div>
+              ${Button({
+                variant: 'outline', size: 'icon', class: 'h-8 w-8 shrink-0 rounded-full',
+                label: 'Augmenter', disabled: () => goal() >= 400, onClick: adjust(10),
+                children: PlusIcon(),
+              })}
+            </div>
+            <div class="mt-3 h-[120px]">
+              ${Chart({
+                type: 'bar',
+                label: 'Objectifs quotidiens',
+                categoryKey: 'day',
+                data: goals.map((value, day) => ({ day: day + 1, goal: value })),
+                series: [{ key: 'goal', label: 'Objectif', color: 'var(--chart-1)' }],
+                height: 120,
+                grid: false,
+                valueAxis: false,
+                legend: false,
+                class: 'aspect-auto h-[120px] w-full',
+              })}
+            </div>
+          </div>
+          ${DrawerFooter({ children: html`
+            ${Button({ children: 'Valider' })}
+            ${DrawerClose({ class: buttonVariants({ variant: 'outline' }), children: 'Annuler' })}
+          ` })}
+        </div>
       `,
     })}
   `,

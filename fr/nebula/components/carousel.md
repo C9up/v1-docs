@@ -16,26 +16,36 @@ Organisme · `organisms/Carousel.ts` · [Button](/fr/nebula/components/button)
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@c9up/nebula'
+import {
+  Card, CardContent, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious,
+} from '@c9up/nebula'
 
 Carousel({
-  label: 'Produits à la une',
-  class: 'mx-12',
+  class: 'w-full max-w-[12rem] sm:max-w-xs',
+    label: 'Carrousel',
+    roleDescription: 'carrousel',
   children: () => html`
     ${CarouselContent({
-      children: html`
-        ${CarouselItem({ children: 'Un' })}
-        ${CarouselItem({ children: 'Deux' })}
-        ${CarouselItem({ children: 'Trois' })}
-      `,
+      children: Array.from({ length: 5 }, (_unused, index) =>
+        CarouselItem({
+          roleDescription: 'diapositive',
+          label: (position, count) => `${position} sur ${count}`,
+          children: html`<div class="p-1">${Card({
+            children: CardContent({
+              class: 'flex aspect-square items-center justify-center p-6',
+              children: html`<span class="text-4xl font-semibold">${index + 1}</span>`,
+            }),
+          })}</div>`,
+        }),
+      ),
     })}
-    ${CarouselPrevious()}
-    ${CarouselNext()}
+    ${CarouselPrevious({ label: 'Diapositive précédente' })}
+    ${CarouselNext({ label: 'Diapositive suivante' })}
   `,
 })
 ```
 
-Les `children` de `Carousel` sont typés `Parts` : le `() =>` est ce qui permet aux diapositives et aux flèches de le trouver — voir [composition](/fr/nebula/composition). Les flèches se placent hors de la bande, à trois rem de chaque côté, d'où le `mx-12` qui leur laisse la place.
+Les `children` de `Carousel` sont typés `Parts` : le `() =>` est ce qui permet aux diapositives et aux flèches de le trouver — voir [composition](/fr/nebula/composition). Les flèches se placent hors de la bande, à trois rem de chaque côté : laissez-leur de la place autour du carrousel.
 
 ## Exemples
 
@@ -66,13 +76,13 @@ Construisez les diapositives comme une valeur, comme ici. Les positions sont seu
 
 ### Plusieurs diapositives par vue
 
-Une diapositive fait toute la largeur de la bande. Donnez-lui une base plus petite pour en montrer plusieurs ; la bande espace les diapositives avec `gap-4`, retirez donc les espaces de la fraction :
+Une diapositive fait toute la largeur de la bande. Donnez-lui une base plus petite pour en montrer plusieurs. Chaque diapositive porte sa propre marge (`pl-4`), la fraction n'a donc pas besoin de correction :
 
 ```ts
-CarouselItem({ class: 'basis-[calc((100%_-_2rem)/3)]', children: 'Un' })
+CarouselItem({ class: 'md:basis-1/2 lg:basis-1/3', children: 'Un' })
 ```
 
-Suivant et Précédent font défiler de la largeur visible : avec trois par vue, chaque appui avance d'une vue entière, et le scroll-snap pose la bande sur le bord d'une diapositive.
+Suivant et Précédent font défiler d'une diapositive : avec trois par vue, chaque appui fait entrer une nouvelle diapositive, et le scroll-snap pose la bande sur le bord d'une diapositive.
 
 ### Vertical
 
@@ -139,7 +149,7 @@ Le conteneur défilant prend le focus (`tabindex="0"`) : la bande peut être att
 
 | Touche | Action |
 |---|---|
-| <kbd>←</kbd> / <kbd>→</kbd> | Défile en arrière / en avant d'une largeur visible (horizontal). |
+| <kbd>←</kbd> / <kbd>→</kbd> | Défile en arrière / en avant d'une diapositive (horizontal). |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | La même chose, quand `orientation` vaut `vertical`. |
 
 Les touches sont écoutées sur toute la région : elles fonctionnent avec le focus sur la bande, sur une flèche, ou sur n'importe quoi à l'intérieur d'une diapositive — y compris un champ de texte, dont les flèches ne déplacent alors plus le curseur.

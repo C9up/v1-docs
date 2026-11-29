@@ -2,6 +2,8 @@
 
 One turn in a conversation: an avatar, the author, a [Bubble](/en/nebula/components/bubble) with the content, its attachments, and a timestamp or a status underneath, laid out in reading order. `align: 'end'` marks the current user's own turn and mirrors the row with `flex-row-reverse`, so the avatar moves to the inline end and the whole row follows the writing direction — the same logical treatment as the bubble.
 
+The children can also be the parts, as shadcn writes them: `MessageAvatar`, then `MessageContent` holding `Bubble`s and a `MessageFooter`, as in the demo. That is how a message reads when none of its shorthand props (`author`, `avatarSrc`, `avatarFallback`, `timestamp`, `status`, `reactions`, `attachments`, `variant`) is set and the children are not plain text; `composed` forces either reading.
+
 The timestamp is always a `<time datetime>`. The visible text is formatted for the reader and may be relative ("2 min ago"), which a machine cannot parse; `datetime` carries the ISO instant beside it, so a screen reader, a scraper and a copy keep the real value.
 
 ```sh
@@ -15,14 +17,77 @@ Molecule · `molecules/Message.ts` · [Avatar](/en/nebula/components/avatar), [B
 <Demo name="message" />
 
 ```ts
-import { Message } from '@c9up/nebula'
+import { html, type TemplateResult } from '@c9up/aurora'
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+  Marker,
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+} from '@c9up/nebula'
 
-Message({
-  author: 'Ada Lovelace',
-  avatarFallback: 'AL',
-  timestamp: '2026-10-27T09:14:00Z',
-  children: 'The report is ready for review.',
-})
+const me = (): TemplateResult =>
+  MessageAvatar({
+    children: Avatar({
+      children: () => html`${AvatarImage({ src: '/images/features/frontend.webp', alt: '@me' })}${AvatarFallback({ children: 'ME' })}`,
+    }),
+  })
+const rabbit = (): TemplateResult =>
+  MessageAvatar({
+    children: Avatar({
+      children: () => html`${AvatarImage({ src: '/images/features/database.webp', alt: '@rabbit' })}${AvatarFallback({ children: 'R' })}`,
+    }),
+  })
+
+html`<div class="flex w-full max-w-sm flex-col gap-6 py-12">
+  ${Message({
+    align: 'end',
+    children: html`${me()}${MessageContent({
+      children: Bubble({ children: 'Deploying to prod real quick.' }),
+    })}`,
+  })}
+  ${Message({
+    children: html`${rabbit()}${MessageContent({
+      children: Bubble({ variant: 'muted', children: 'It’s 4:55 PM. On a Friday.' }),
+    })}`,
+  })}
+  ${Message({
+    align: 'end',
+    children: html`${me()}${MessageContent({
+      children: html`
+        ${Bubble({ children: 'It’s a one-line change.' })}
+        ${MessageFooter({ children: 'Delivered' })}
+      `,
+    })}`,
+  })}
+  ${Message({
+    children: html`${rabbit()}${MessageContent({
+      children: BubbleGroup({
+        children: html`
+          ${Bubble({ variant: 'muted', children: 'It’s always a one-line change 😭.' })}
+          ${Bubble({
+            variant: 'muted',
+            composed: true,
+            children: html`
+              ${BubbleContent({ children: 'Alright, let me take a look.' })}
+              ${BubbleReactions({ label: 'Reactions: thumbs up', children: html`<span>👍</span>` })}
+            `,
+          })}
+        `,
+      }),
+    })}`,
+  })}
+  ${Marker({
+    label: html`<span class="shimmer"><span class="font-medium">Oliver</span> is typing...</span>`,
+  })}
+</div>`
 ```
 
 ## Examples
@@ -117,7 +182,8 @@ Message({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | The turn's content, rendered inside a `Bubble`. |
+| `children` | `Slot` | — | The turn's content, rendered inside a `Bubble`; or the parts, when no shorthand prop is set and it is not plain text. |
+| `composed` | `boolean` | — | `true`: the children are the parts, and only `align` and `class` are read. `false`: the shorthand, always. Left out, it follows the children as above. |
 | `author` | `Child` | — | The name above the bubble. A string is also the avatar's `alt`. |
 | `avatarSrc` | `string` | — | The author's picture. |
 | `avatarFallback` | `Child` | — | Initials, when there is no picture or it fails to load. The avatar is drawn when this or `avatarSrc` is given. |
@@ -132,7 +198,7 @@ Message({
 
 ### MessageGroup, MessageAvatar, MessageContent, MessageHeader, MessageFooter
 
-The parts a `Message` is built from, exported for a layout of your own. `MessageGroup` stacks messages. `MessageAvatar` frames the avatar and lifts it level with the bubble when a footer follows. `MessageContent` is the column of header, bubble and footer. `MessageHeader` holds the author and `MessageFooter` the time or the status. Each takes `children?: Slot`, `class?: Reactive<string>` and `id?: string`.
+The parts a `Message` is built from, and what its children are in the parts reading. `MessageGroup` stacks messages. `MessageAvatar` frames the avatar and lifts it level with the bubble when a footer follows. `MessageContent` is the column of header, bubble and footer. `MessageHeader` holds the author and `MessageFooter` the time or the status. Each takes `children?: Slot`, `class?: Reactive<string>` and `id?: string`.
 
 ## Accessibility
 

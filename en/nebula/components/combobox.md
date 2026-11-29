@@ -1,16 +1,14 @@
 # Combobox
 
-A select you can type into. A trigger drawn like a [Select](/en/nebula/components/select)'s opens a panel that holds a [Command](/en/nebula/components/command): the filtering, the highlight and the keys are the palette's and are not written twice. What it adds is selection — it remembers what was picked, shows it on the trigger and posts it with the form, where a Command runs an action and forgets.
+An input you type into to filter a list, then pick from it. The field is a text input with a chevron; typing opens a popup under it and keeps only the items that match. The arrows move a highlight through the list, Enter picks the highlighted item, and the field then shows its label. Focus stays in the field the whole time.
 
-It takes its options as data, not as parts. The palette inside is built afresh each time the panel opens, so `options` is read at that moment rather than captured once.
-
-Focus moves into the panel's search field on open — that is the point of the control — and returns to the trigger on close, so the tab order does not jump to the top of the page after choosing.
+It follows Base UI's combobox, which is what shadcn's combobox is built on. Use a [Select](/en/nebula/components/select) when the list is short enough to need no filter, and a [Command](/en/nebula/components/command) for a palette that runs actions rather than keeping a value.
 
 ```sh
 ream nebula:add combobox
 ```
 
-Organism · `organisms/Combobox.ts` · [command](/en/nebula/components/command), [select](/en/nebula/components/select)
+Organism · `organisms/Combobox.ts` · [input-group](/en/nebula/components/input-group), [button](/en/nebula/components/button)
 
 ## Usage
 
@@ -19,26 +17,169 @@ Organism · `organisms/Combobox.ts` · [command](/en/nebula/components/command),
 ```ts
 import { Combobox } from '@c9up/nebula'
 
+const frameworks = ['Next.js', 'SvelteKit', 'Nuxt.js', 'Remix', 'Astro']
+
 Combobox({
-  options: [
-    { value: 'next', label: 'Next.js' },
-    { value: 'svelte', label: 'SvelteKit' },
-    { value: 'astro', label: 'Astro' },
-  ],
-  placeholder: 'Select a framework…',
-  onValueChange: (value) => save(value),
+  options: frameworks.map((framework) => ({ value: framework, label: framework })),
+  label: 'Framework',
+  placeholder: 'Select a framework',
+  emptyMessage: 'No items found.',
 })
 ```
 
+`options` is a shorthand. It builds the parts below for you: an input, a popup, an empty state and one item per option.
+
 ## Examples
+
+### With parts
+
+The same combobox written with its parts. Use them when you need something the shorthand does not draw: icons in the items, a separator, chips.
+
+```ts
+import { html } from '@c9up/aurora'
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@c9up/nebula'
+
+Combobox({
+  children: () => html`
+    ${ComboboxInput({ placeholder: 'Select a framework' })}
+    ${ComboboxContent({
+      children: () => html`
+        ${ComboboxEmpty({ children: 'No items found.' })}
+        ${ComboboxList({
+          children: frameworks.map((framework) => ComboboxItem({ value: framework, children: framework })),
+        })}
+      `,
+    })}
+  `,
+})
+```
+
+`Combobox` and `ComboboxContent` take their children as a function (`() => html…`), so the parts are built where they can reach the combobox.
+
+### Clear button
+
+`showClear` adds a button that clears the choice. It shows only while something is chosen, and it takes the chevron's place:
+
+```ts
+Combobox({
+  defaultValue: 'Next.js',
+  children: () => html`
+    ${ComboboxInput({ placeholder: 'Select a framework', showClear: true })}
+    ${ComboboxContent({ children: () => html`…` })}
+  `,
+})
+```
+
+With the shorthand, pass `showClear: true` to `Combobox`.
+
+### Groups
+
+`ComboboxGroup` holds items under a `ComboboxLabel`. A group whose items all fail the query is hidden with them. `ComboboxSeparator` draws a line between groups:
+
+```ts
+ComboboxList({
+  children: timezones.map((zone, index) =>
+    ComboboxGroup({
+      children: () => html`
+        ${ComboboxLabel({ children: zone.region })}
+        ${zone.items.map((item) => ComboboxItem({ value: item, children: item }))}
+        ${index < timezones.length - 1 ? ComboboxSeparator({}) : null}
+      `,
+    }),
+  ),
+})
+```
+
+With the shorthand, give options a `group`. Consecutive options with the same `group` share one label, in the order given. A group that comes back later gets a second label: merging them would reorder your list.
+
+### Keywords and labels
+
+The filter matches an item's label, ignoring case and accents. `keywords` adds terms the label does not contain. When an item's children are markup, `textValue` is the text the filter matches and the field shows once it is chosen:
+
+```ts
+ComboboxItem({ value: 'chf', textValue: 'Swiss franc', keywords: ['CHF'], children: html`<strong>CHF</strong> Swiss franc` })
+```
+
+### Several values
+
+`multiple: true` keeps a list of values. `ComboboxChips` is the field: it shows one `ComboboxChip` per value and a `ComboboxChipsInput` to type in. The popup opens under the whole box.
+
+```ts
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+} from '@c9up/nebula'
+
+Combobox({
+  multiple: true,
+  autoHighlight: true,
+  defaultValue: ['Next.js'],
+  children: () => html`
+    ${ComboboxChips({
+      class: 'w-full max-w-xs',
+      children: html`
+        ${ComboboxValue({ children: (values) => values.map((value) => ComboboxChip({ value, children: value })) })}
+        ${ComboboxChipsInput({})}
+      `,
+    })}
+    ${ComboboxContent({
+      children: () => html`
+        ${ComboboxEmpty({ children: 'No items found.' })}
+        ${ComboboxList({ children: frameworks.map((framework) => ComboboxItem({ value: framework, children: framework })) })}
+      `,
+    })}
+  `,
+})
+```
+
+A click on an item adds or removes it and leaves the popup open. A pick made from a typed query clears the query and closes the popup. Backspace in an empty field removes the last chip.
+
+### Input inside the popup
+
+A `ComboboxTrigger` can be the control, with the search field inside the popup. The trigger then shows the choice through `ComboboxValue`. Style it like a button with `buttonVariants`:
+
+```ts
+import { buttonVariants, Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger, ComboboxValue } from '@c9up/nebula'
+
+Combobox({
+  children: () => html`
+    ${ComboboxTrigger({
+      class: buttonVariants({ variant: 'outline', class: 'w-64 justify-between font-normal' }),
+      children: ComboboxValue({ placeholder: 'Select country' }),
+    })}
+    ${ComboboxContent({
+      children: () => html`
+        ${ComboboxInput({ showTrigger: false, placeholder: 'Search' })}
+        ${ComboboxEmpty({ children: 'No items found.' })}
+        ${ComboboxList({ children: countries.map((country) => ComboboxItem({ value: country.value, children: country.label })) })}
+      `,
+    })}
+  `,
+})
+```
+
+Opening it moves the focus into the search field. Choosing, Escape or Tab closes it and gives the focus back to the trigger. The search starts empty each time.
 
 ### Following a signal
 
-Pass `value` to hold the choice yourself. The trigger shows whatever `value` reads, and `onValueChange` reports each pick:
+Pass `value` to hold the choice yourself. The field shows whatever `value` reads, and `onValueChange` reports each pick, and `undefined` when the choice is cleared:
 
 ```ts
 import { signal } from '@c9up/aurora'
-import { Combobox } from '@c9up/nebula'
 
 const timezone = signal<string | undefined>('Europe/Zurich')
 
@@ -49,27 +190,11 @@ Combobox({
 })
 ```
 
-Without `value`, the combobox holds its own choice, starting from `defaultValue`.
-
-### Groups and keywords
-
-Consecutive options sharing a `group` are gathered under one heading, in the order given. A group that comes back after an interruption gets a second heading: merging them would reorder your list and change which option the arrows reach next. `keywords` adds terms the label does not contain:
-
-```ts
-Combobox({
-  options: [
-    { value: 'eur', label: 'Euro', group: 'Europe', keywords: ['€'] },
-    { value: 'chf', label: 'Swiss franc', group: 'Europe', keywords: ['CHF'] },
-    { value: 'usd', label: 'US dollar', group: 'Americas', keywords: ['$'] },
-    { value: 'cad', label: 'Canadian dollar', group: 'Americas', keywords: ['CAD'] },
-  ],
-  placeholder: 'Currency',
-})
-```
+Without `value`, the combobox holds its own choice, starting from `defaultValue`. With `multiple`, `value`, `defaultValue` and `onValueChange` use a list of strings.
 
 ### In a form
 
-With a `name`, a hidden input posts the chosen `value`. `invalid` draws the trigger in the destructive colour:
+With a `name`, hidden inputs post the chosen value (one per value with `multiple`). The visible field posts nothing. `invalid` sets `aria-invalid`, which draws the field in the destructive colour, and `disabled` disables it:
 
 ```ts
 Combobox({
@@ -80,9 +205,11 @@ Combobox({
 })
 ```
 
+Enter with nothing highlighted closes the popup and lets the form submit, as in a plain text field.
+
 ### Naming it
 
-The combobox's only text is the value it shows, so give it a name. Its `id` goes on the trigger, which a [Label](/en/nebula/components/label)'s `for` or a [Field](/en/nebula/components/field)'s `FieldLabel` then names:
+Give the combobox a name. Its `id` goes on the input, which a [Label](/en/nebula/components/label)'s `for` or a [Field](/en/nebula/components/field)'s `FieldLabel` then names:
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -100,12 +227,7 @@ Field({
 })
 ```
 
-With no label beside it, `label` sets `aria-label`; `labelledBy` points at an element already on the page, such as a heading:
-
-```ts
-Combobox({ label: 'Country', options: countries })
-Combobox({ labelledBy: 'seo-heading', options: countries })
-```
+With no label beside it, `label` sets `aria-label`; `labelledBy` points at an element already on the page, such as a heading. With the input inside the popup, these name the trigger instead.
 
 ### In another language
 
@@ -114,10 +236,12 @@ Every text the combobox writes has a prop:
 ```ts
 Combobox({
   options: fruits,
-  placeholder: 'Choose a fruit…',
-  searchPlaceholder: 'Search fruits…',
+  placeholder: 'Choose a fruit',
   emptyMessage: 'No fruit by that name.',
 })
+
+ComboboxInput({ triggerLabel: 'Open', clearLabel: 'Clear', showClear: true })
+ComboboxChip({ value, removeLabel: 'Remove', children: value })
 ```
 
 ## API
@@ -126,44 +250,117 @@ Combobox({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` | `readonly ComboboxOption[]` | — | Required. Read each time the panel opens. |
-| `id` | `string` | a minted id | The trigger's `id` — what a `<label for>` or a `FieldLabel` points at. |
-| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, for a combobox no `<label>` names. |
-| `labelledBy` | `Reactive<string \| undefined>` | — | Sets `aria-labelledby`: the id(s) of the element(s) that name it. |
-| `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby`. |
-| `value` | `Reactive<string \| undefined>` | — | Controls the choice. Present means the trigger follows it. |
-| `defaultValue` | `string` | — | The starting choice when `value` is absent. |
-| `onValueChange` | `(value: string) => void` | — | Each pick. |
-| `name` | `string` | — | Posts the chosen `value` with the form through a hidden input. |
-| `placeholder` | `string` | `'Select…'` | The trigger's text while nothing is chosen. |
-| `searchPlaceholder` | `string` | `'Search…'` | The search field's placeholder. |
-| `emptyMessage` | `string` | `'No results found.'` | Shown when the query matches nothing. |
-| `disabled` | `Reactive<boolean>` | `false` | Disables the trigger. |
-| `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid` on the trigger. |
-| `class` | `Reactive<string>` | — | Merged into the wrapper's classes. |
-| `contentClass` | `Reactive<string>` | — | Merged into the panel's classes. |
+| `children` | `() => Child` | — | The parts. Left out, `options` builds them. |
+| `options` | `readonly ComboboxOption[]` | — | Shorthand: the items. |
+| `multiple` | `boolean` | `false` | Keep a list of values. |
+| `value` | `Reactive<string \| undefined>` | — | Controls the choice (`Reactive<readonly string[]>` with `multiple`). |
+| `defaultValue` | `string` | — | The starting choice when `value` is absent (`readonly string[]` with `multiple`). |
+| `onValueChange` | `(value: string \| undefined) => void` | — | Each pick, and `undefined` when cleared (`(value: readonly string[]) => void` with `multiple`). |
+| `name` | `string` | — | Posts the chosen value(s) with the form through hidden inputs. |
+| `autoHighlight` | `boolean` | `false` | Highlight the first match while typing. |
+| `id` | `string` | a minted id | The input's `id` (the trigger's with the input inside the popup). |
+| `label` | `Reactive<string \| undefined>` | — | Sets `aria-label` on the input. |
+| `labelledBy` | `Reactive<string \| undefined>` | — | Sets `aria-labelledby` on the input. |
+| `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby` on the input. |
+| `disabled` | `Reactive<boolean>` | `false` | Disables the field, its buttons and its items. |
+| `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid` on the input. |
+| `placeholder` | `string` | `'Select…'` | Shorthand: the input's placeholder. |
+| `emptyMessage` | `string` | `'No results found.'` | Shorthand: shown when the query matches nothing. |
+| `showClear` | `boolean` | `false` | Shorthand: a button that clears the choice. |
+| `class` | `Reactive<string>` | — | Shorthand: merged into the input group's classes. With parts, into the wrapper, which is `display: contents`. |
+| `contentClass` | `Reactive<string>` | — | Shorthand: merged into the popup's classes. |
+| `searchPlaceholder` | `string` | — | Deprecated. The input is the search field now; used when `placeholder` is absent. |
 
 ### ComboboxOption
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `value` | `string` | — | Required. What is chosen and posted. |
-| `label` | `string` | — | Required. Shown in the list and on the trigger; the filter matches it. |
+| `label` | `string` | — | Required. Shown in the list and in the field; the filter matches it. |
 | `keywords` | `readonly string[]` | — | Extra terms that match the option. |
-| `disabled` | `boolean` | — | Leaves the option out of the matches: it is hidden and cannot be picked. |
-| `group` | `string` | — | The heading it is listed under. |
+| `disabled` | `boolean` | — | Shown dimmed; it cannot be picked and the arrows skip it. |
+| `group` | `string` | — | The label it is listed under. |
+
+### ComboboxInput
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `placeholder` | `Reactive<string \| undefined>` | — | Shown while the field is empty. |
+| `showTrigger` | `boolean` | `true` | The chevron that opens the popup. |
+| `showClear` | `boolean` | `false` | A clear button, shown while something is chosen. |
+| `triggerLabel` | `string` | `'Open'` | The chevron's `aria-label`. |
+| `clearLabel` | `string` | `'Clear'` | The clear button's `aria-label`. |
+| `id`, `label`, `labelledBy`, `describedBy` | | the root's | Name the input, as on `Combobox`. |
+| `invalid` | `Reactive<boolean>` | the root's | Sets `aria-invalid`. |
+| `disabled` | `Reactive<boolean>` | the root's | Disables the input and its buttons. |
+| `children` | `Slot` | — | More addons, after the chevron. |
+| `class` | `Reactive<string>` | — | Merged into the input group's classes. |
+
+### ComboboxContent
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `() => Child` | — | The popup's parts. |
+| `side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Where it opens. |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | How it lines up with the field. |
+| `sideOffset` | `number` | `6` | Gap to the field, in pixels. |
+| `class` | `Reactive<string>` | — | Merged into the popup's classes. |
+
+The popup is as wide as the field (or the chips, or the trigger) and opens under it.
+
+### ComboboxList, ComboboxItem
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `ComboboxList.children` | `Slot` | — | The items and groups. |
+| `ComboboxItem.value` | `string` | — | Required. What is chosen and posted. |
+| `ComboboxItem.children` | `Slot` | — | What the item shows. |
+| `ComboboxItem.textValue` | `string` | the children, if a string | What the filter matches and the field shows. |
+| `ComboboxItem.keywords` | `readonly string[]` | — | Extra terms that match the item. |
+| `ComboboxItem.disabled` | `boolean` | — | Shown dimmed; it cannot be picked and the arrows skip it. |
+
+Every part takes `class`, merged into its classes.
+
+### ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator
+
+`ComboboxEmpty` shows its children when the query matches nothing. `ComboboxGroup` takes its children as a function and holds items under a `ComboboxLabel`. `ComboboxSeparator` draws a line.
+
+### ComboboxTrigger, ComboboxValue
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `ComboboxTrigger.children` | `Slot` | — | Shown before the chevron, usually a `ComboboxValue`. |
+| `ComboboxTrigger.id`, `label`, `labelledBy`, `describedBy` | | the root's | Name the trigger. |
+| `ComboboxTrigger.class` | `Reactive<string>` | — | Its look, for example `buttonVariants({ variant: 'outline' })`. |
+| `ComboboxValue.placeholder` | `string` | — | Shown while nothing is chosen. |
+| `ComboboxValue.children` | `(selected: readonly string[]) => Child` | — | Draws the chosen values, for example as chips. Without it, the labels are shown, separated by commas. |
+
+### ComboboxChips, ComboboxChip, ComboboxChipsInput
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `ComboboxChips.children` | `Slot` | — | The chips and the `ComboboxChipsInput`. |
+| `ComboboxChip.value` | `string` | — | Required. The value the chip stands for. |
+| `ComboboxChip.children` | `Slot` | — | What the chip shows. |
+| `ComboboxChip.showRemove` | `boolean` | `true` | The button that removes it. |
+| `ComboboxChip.removeLabel` | `string` | `'Remove'` | That button's `aria-label`. |
+| `ComboboxChipsInput.placeholder` | `Reactive<string \| undefined>` | — | Shown while the field is empty. |
 
 ## Accessibility
 
-The trigger is a `<button>` with `role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls` while the panel is open, and `aria-invalid` when `invalid`. Its name comes from the `<label>` pointing at its `id`, from `label` or from `labelledBy`. Inside the panel, the search field and the list are [Command's](/en/nebula/components/command#accessibility): a `combobox` field pointing at the highlighted `option` through `aria-activedescendant`.
+The input has `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, and `aria-controls` pointing at the `listbox` while the popup is open. The highlighted `option` is announced through `aria-activedescendant`; focus does not leave the input. Chosen options have `aria-selected="true"` and a check mark. `ComboboxEmpty` is a polite live region, so "No items found." is read out when it appears. With `multiple`, the list has `aria-multiselectable="true"`.
 
-On open, focus moves to the search field and is held inside the panel. Choosing an option closes the panel and puts focus back on the trigger, and so does Escape. A click outside closes it too.
+The chevron and the clear button have `tabindex="-1"`: they are for the pointer, and the keyboard does the same from the field. They are labelled `Open` and `Clear`. With the input inside the popup, the trigger is the control instead: `role="combobox"`, in the tab order, opening a `dialog`.
+
+A click outside the popup, or Tab out of the field, closes it.
 
 | Key | Action |
 |---|---|
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | On the trigger: open or close the panel. |
-| <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | In the field: highlight the next or previous match, wrapping. |
-| <kbd>Enter</kbd> | In the field: choose the highlighted option. |
-| <kbd>Escape</kbd> | Close the panel. |
+| typing | Open the popup and keep the matching items. |
+| <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Closed: open, on the chosen item or the first (last) one. Open: highlight the next or previous match. Past either end the highlight goes back to the field, then wraps. |
+| <kbd>Enter</kbd> | Pick the highlighted item. Nothing highlighted: close and let the form submit. |
+| <kbd>Escape</kbd> | Open: close and put the chosen label back in the field. Closed: clear the choice. |
+| <kbd>Backspace</kbd> | With chips, in an empty field: remove the last chip. |
+| <kbd>ArrowLeft</kbd>, <kbd>ArrowRight</kbd> | With chips: from the start of the field, move onto the chips and between them. <kbd>Backspace</kbd> or <kbd>Delete</kbd> removes the chip in focus. |
 
-Its three texts are English by default; `placeholder`, `searchPlaceholder` and `emptyMessage` replace them — see [languages](/en/nebula/languages).
+Its texts are English by default; the props above replace them — see [languages](/en/nebula/languages).

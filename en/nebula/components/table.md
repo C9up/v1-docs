@@ -15,21 +15,65 @@ Molecule · `molecules/Table.ts` · no dependencies
 <Demo name="table" />
 
 ```ts
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@c9up/nebula'
+import {
+  Card,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@c9up/nebula'
+
+const paid = 'Paid'
+const pending = 'Pending'
+const unpaid = 'Unpaid'
+const card = 'Credit Card'
+const transfer = 'Bank Transfer'
+const invoices = [
+  { invoice: 'INV001', status: paid, amount: '$250.00', method: card },
+  { invoice: 'INV002', status: pending, amount: '$150.00', method: 'PayPal' },
+  { invoice: 'INV003', status: unpaid, amount: '$350.00', method: transfer },
+  { invoice: 'INV004', status: paid, amount: '$450.00', method: card },
+  { invoice: 'INV005', status: paid, amount: '$550.00', method: 'PayPal' },
+  { invoice: 'INV006', status: pending, amount: '$200.00', method: transfer },
+  { invoice: 'INV007', status: unpaid, amount: '$300.00', method: card },
+]
 
 Table({
   children: [
+    TableCaption({ children: 'A list of your recent invoices.' }),
     TableHeader({
       children: TableRow({
-        children: [TableHead({ children: 'Invoice' }), TableHead({ class: 'text-right', children: 'Amount' })],
+        children: [
+          TableHead({ class: 'w-[100px]', children: 'Invoice' }),
+          TableHead({ children: 'Status' }),
+          TableHead({ children: 'Method' }),
+          TableHead({ class: 'text-right', children: 'Amount' }),
+        ],
       }),
     }),
     TableBody({
       children: invoices.map((invoice) =>
         TableRow({
-          children: [TableCell({ children: invoice.id }), TableCell({ class: 'text-right', children: invoice.amount })],
+          children: [
+            TableCell({ class: 'font-medium', children: invoice.invoice }),
+            TableCell({ children: invoice.status }),
+            TableCell({ children: invoice.method }),
+            TableCell({ class: 'text-right', children: invoice.amount }),
+          ],
         }),
       ),
+    }),
+    TableFooter({
+      children: TableRow({
+        children: [
+          TableCell({ colspan: 3, children: 'Total' }),
+          TableCell({ class: 'text-right', children: '$2,500.00' }),
+        ],
+      }),
     }),
   ],
 })

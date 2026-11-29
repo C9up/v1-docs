@@ -18,18 +18,30 @@ Organisme · `organisms/Select.ts` · aucune dépendance
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@c9up/nebula'
+import {
+  Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
+} from '@c9up/nebula'
+
+const fruits = [
+  { value: 'apple', label: 'Pomme' },
+  { value: 'banana', label: 'Banane' },
+  { value: 'blueberry', label: 'Myrtille' },
+  { value: 'grapes', label: 'Raisin' },
+  { value: 'pineapple', label: 'Ananas' },
+]
 
 Select({
-  name: 'fruit',
   children: () => html`
-    ${SelectTrigger({ label: 'Fruit', children: SelectValue({ placeholder: 'Choisir un fruit' }) })}
+    ${SelectTrigger({
+      class: 'w-full max-w-48',
+      label: 'Fruit',
+      children: SelectValue({ placeholder: 'Choisissez un fruit' }),
+    })}
     ${SelectContent({
-      children: () => html`
-        ${SelectItem({ value: 'apple', children: 'Pomme' })}
-        ${SelectItem({ value: 'banana', children: 'Banane' })}
-        ${SelectItem({ value: 'cherry', children: 'Cerise' })}
-      `,
+      children: () => SelectGroup({ children: html`
+        ${SelectLabel({ children: 'Fruits' })}
+        ${fruits.map((fruit) => SelectItem({ value: fruit.value, children: fruit.label }))}
+      ` }),
     })}
   `,
 })
@@ -205,7 +217,7 @@ Le select garde un input caché qui porte la valeur choisie ; avec un `name`, el
 | `invalid` | `Reactive<boolean>` | — | Pose `aria-invalid="true"` sur le déclencheur. |
 | `required` | `boolean` | `false` | Pose `aria-required="true"` sur le déclencheur. |
 | `onValueChange` | `(value: string) => void` | — | Une option a été choisie. |
-| `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'enveloppe. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'enveloppe. L'enveloppe est en `display: contents`, car Radix ne met aucune boîte autour du déclencheur : un déclencheur en `w-full` remplit le parent du select. |
 | `children` | `Parts` | — | Le déclencheur et le contenu, dans un thunk. |
 
 ### SelectTrigger
@@ -234,9 +246,10 @@ Ne rend rien là où il est écrit : le select le déplace dans un portail à l'
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | Les éléments, groupes et séparateurs, dans un thunk. |
-| `side` | `Side` | `'bottom'` | Le côté du déclencheur où s'ouvre le panneau : `'top'`, `'right'`, `'bottom'` ou `'left'`. |
-| `align` | `Align` | `'start'` | Comment le panneau s'aligne le long de ce côté : `'start'`, `'center'` ou `'end'`. |
-| `sideOffset` | `number` | `4` | L'écart au déclencheur, en pixels. |
+| `position` | `'item-aligned' \| 'popper'` | `'item-aligned'` | `'item-aligned'` ouvre la liste par-dessus le déclencheur, l'option choisie (ou la première) posée exactement dessus, comme un menu natif. `'popper'` l'ouvre à côté du déclencheur, comme un popover ; `side`, `align` et `sideOffset` ne s'appliquent qu'alors. |
+| `side` | `Side` | `'bottom'` | Avec `'popper'` : le côté du déclencheur où s'ouvre le panneau : `'top'`, `'right'`, `'bottom'` ou `'left'`. |
+| `align` | `Align` | `'center'` | Avec `'popper'` : comment le panneau s'aligne le long de ce côté : `'start'`, `'center'` ou `'end'`. |
+| `sideOffset` | `number` | `4` | Avec `'popper'` : l'écart au déclencheur, en pixels. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du panneau, lue à chaque ouverture. |
 
 ### SelectItem
