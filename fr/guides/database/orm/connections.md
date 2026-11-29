@@ -235,7 +235,12 @@ qu'ils font avant de vous appuyer dessus.
 
 Ce schéma ne tient que si les deux appels passent par une seule connexion : une
 connexion enregistrée avec un pool d'une connexion (`pool: { min: 1, max: 1 }`),
-qui ne sert à rien d'autre tant que le verrou est tenu.
+qui ne sert à rien d'autre tant que le verrou est tenu. Même alors, le verrou
+écarte les autres processus, pas les autres appels de celui-ci : deux exécutions
+concurrentes du code ci-dessous dans un même processus partagent cette connexion,
+reçoivent toutes deux `true`, et chaque acquisition demande sa propre libération
+avant qu'un autre processus puisse prendre la clé. Lancez-le d'un seul endroit du
+processus à la fois, une tâche planifiée par exemple.
 
 ```ts
 // 'locks' est une connexion enregistrée avec pool: { min: 1, max: 1 }
@@ -259,9 +264,11 @@ expiration, et fonctionnent entre processus et entre machines. Voir
 - Les deux appels sont **non bloquants** : `getAdvisoryLock` renvoie si le verrou a
   été acquis (Postgres `pg_try_advisory_lock`, MySQL `GET_LOCK(key, 0)`), et
   `releaseAdvisoryLock` renvoie s'il a été libéré.
-- La clé peut être une `string` ou un `number`. Une clé de type chaîne est hachée
-  de façon déterministe vers l'entier requis par Postgres, afin que le verrouillage
-  et le déverrouillage concordent au sein d'un processus.
+- La clé peut être une `string` ou un `number`. Sur Postgres, une clé de type
+  chaîne est hachée (FNV-1a, 32 bits) vers l'entier que demande la base. Le hachage
+  est le même dans tous les processus, qui s'accordent donc sur la clé, mais deux
+  noms différents peuvent tomber sur le même entier et partager alors un seul
+  verrou. Sur MySQL, la chaîne est le nom du verrou lui-même.
 - **Les deux lèvent une erreur sur SQLite** — SQLite n'a pas de verrous consultatifs.
   Protégez-vous par dialecte si votre code s'exécute aussi sur
   SQLite.

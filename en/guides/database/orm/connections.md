@@ -223,7 +223,11 @@ build on them.
 
 The pattern is sound only when both calls run on one connection: a connection
 registered with a pool of one (`pool: { min: 1, max: 1 }`), used for nothing
-else while the lock is held.
+else while the lock is held. Even then the lock keeps other processes out, not
+other calls of this one: two concurrent runs of the code below in one process
+share that connection, both get `true`, and each acquisition needs its own
+release before another process can take the key. Run it from one place in the
+process at a time, such as a scheduled job.
 
 ```ts
 // 'locks' is a connection registered with pool: { min: 1, max: 1 }
@@ -246,8 +250,11 @@ its locks have an owner and an expiry, and work across processes and hosts. See
 - Both calls are **non-blocking**: `getAdvisoryLock` returns whether the lock was
   acquired (Postgres `pg_try_advisory_lock`, MySQL `GET_LOCK(key, 0)`), and
   `releaseAdvisoryLock` returns whether it was released.
-- The key may be a `string` or a `number`. A string key is hashed deterministically
-  to the integer Postgres requires, so lock and unlock agree within a process.
+- The key may be a `string` or a `number`. On Postgres a string key is hashed
+  (FNV-1a, 32 bits) to the integer the database requires. The hash is the same
+  in every process, so processes agree on the key, but two different names can
+  land on the same integer and then share one lock. On MySQL the string is the
+  lock name itself.
 - **Both throw on SQLite** — SQLite has no advisory locks. Guard by
   dialect if your code runs on SQLite too.
 
