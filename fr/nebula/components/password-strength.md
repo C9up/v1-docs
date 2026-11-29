@@ -10,6 +10,8 @@ Atome · `atoms/PasswordStrength.ts`
 
 ## Utilisation
 
+<Demo name="password-strength" />
+
 Donnez-lui le mot de passe, sous la forme du signal dans lequel le champ écrit :
 
 ```ts

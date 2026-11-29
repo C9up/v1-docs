@@ -1,5 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
+import Demo from './Demo.vue'
+import NebulaDemoHost from './NebulaDemoHost.vue'
 import './custom.css'
 
 // The docs were reorganised by topic on 2026-11-22. An old page URL is redirected
@@ -29,7 +31,11 @@ async function followMovedAnchor(): Promise<void> {
 
 const theme: Theme = {
   extends: DefaultTheme,
-  enhanceApp({ router }) {
+  enhanceApp({ app, router }) {
+    // `<Demo name="button" />` in a nebula page; the iframe's page mounts the
+    // host. Registered on the server too, which renders the pages.
+    app.component('Demo', Demo)
+    app.component('NebulaDemoHost', NebulaDemoHost)
     if (typeof window === 'undefined') return
     router.onAfterPageLoad = () => {
       void followMovedAnchor()

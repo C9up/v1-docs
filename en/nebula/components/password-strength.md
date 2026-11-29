@@ -10,6 +10,8 @@ Atom · `atoms/PasswordStrength.ts`
 
 ## Usage
 
+<Demo name="password-strength" />
+
 Give it the password, as the signal the field writes into:
 
 ```ts

@@ -10,6 +10,8 @@ Molécule · `molecules/PasswordInput.ts` · [button](/fr/nebula/components/butt
 
 ## Utilisation
 
+<Demo name="password-input" />
+
 ```ts
 import { PasswordInput } from '@c9up/nebula'
 

@@ -14,6 +14,8 @@ Organisme · `organisms/Select.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="select" :min-height="260" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@c9up/nebula'

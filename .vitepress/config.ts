@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type HeadConfig } from 'vitepress'
 import { nav_en, nav_fr, sidebar_en, sidebar_fr } from './sidebar'
 
@@ -50,8 +51,23 @@ export default defineConfig({
   cleanUrls: true,
   // The repository's own README is not a page of the site.
   srcExclude: ['README.md'],
-  // /sitemap.xml, every page of both languages; robots.txt points at it.
-  sitemap: { hostname: 'https://reamjs.com' },
+  // /sitemap.xml, every page of both languages; robots.txt points at it. The
+  // page inside the demos' iframes is not one.
+  sitemap: {
+    hostname: 'https://reamjs.com',
+    transformItems: (items) => items.filter((item) => !item.url.startsWith('nebula-demo')),
+  },
+  // The demos run nebula and aurora from the workspace's sources: one aurora
+  // for both, since its signals and its context are module state.
+  vite: {
+    resolve: {
+      alias: [
+        { find: /^@c9up\/nebula$/, replacement: fileURLToPath(new URL('../../packages/nebula/src/index.ts', import.meta.url)) },
+        { find: /^@c9up\/aurora$/, replacement: fileURLToPath(new URL('../../packages/aurora/src/index.ts', import.meta.url)) },
+      ],
+    },
+    server: { fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
+  },
   head: [
     ['link', { rel: 'icon', href: '/favicon.ico', sizes: '48x48' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],

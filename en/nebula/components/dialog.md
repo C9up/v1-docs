@@ -12,6 +12,8 @@ Organism · `organisms/Dialog.ts` · [Button](/en/nebula/components/button)
 
 ## Usage
 
+<Demo name="dialog" :min-height="380" />
+
 ```ts
 import { html } from '@c9up/aurora'
 import {

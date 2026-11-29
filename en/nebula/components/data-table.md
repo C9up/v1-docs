@@ -14,6 +14,8 @@ Organism · `organisms/DataTable.ts` · [Checkbox](/en/nebula/components/checkbo
 
 ## Usage
 
+<Demo name="data-table" />
+
 ```ts
 import { DataTable } from '@c9up/nebula'
 

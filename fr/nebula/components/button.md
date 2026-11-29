@@ -10,6 +10,8 @@ Atome · `atoms/Button.ts` · aucune dépendance
 
 ## Utilisation
 
+<Demo name="button" />
+
 ```ts
 import { Button } from '@c9up/nebula'
 
