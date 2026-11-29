@@ -222,7 +222,8 @@ await db.table('users')
 
 await db.table('users').insert({ email, name }).onConflict('email').ignore() // … ou ne rien faire
 
-// Insérer plusieurs lignes en une instruction — les clés manquantes sont mises à NULL.
+// Insérer plusieurs lignes en une instruction — une clé absente d'une ligne prend la
+// valeur par défaut de la colonne (DEFAULT sur Postgres et MySQL, NULL sur SQLite).
 await db.table('audit_logs').multiInsert([
   { user_id: 1, action: 'login' },
   { user_id: 2, action: 'logout' },

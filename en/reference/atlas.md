@@ -298,6 +298,8 @@ The `DatabaseQueryBuilder` that `db.from()` returns has the same filtering, join
 
 `insert()` takes one row or an array of rows; an array works like `multiInsert()`. A row with no column inserts one row of defaults: `INSERT INTO "t" DEFAULT VALUES` on Postgres and SQLite, ``INSERT INTO `t` () VALUES ()`` on MySQL. An empty array has no row, so `insert([])` and `multiInsert([])` fail with `E_ATLAS_EMPTY_INSERT`. Several rows that set no column fail the same way: only one row can take every default. On SQLite, an upsert (`onConflict()`) of a row with no column fails with `E_UNSUPPORTED`, because SQLite takes no `ON CONFLICT` after `DEFAULT VALUES`.
 
+A column that some rows of a multi-row insert leave out, or that a row sets to `undefined`, takes its default: Postgres and MySQL receive `DEFAULT` for that cell, so a `NOT NULL` column with a default still accepts the row. SQLite takes no `DEFAULT` inside `VALUES`, so the cell is written as NULL there, as Knex does with `useNullAsDefault`.
+
 `onConflict()` with no column means any unique constraint. With `ignore()`, it compiles `ON CONFLICT DO NOTHING` on Postgres and SQLite, and `INSERT IGNORE` on MySQL. With `merge()`, it compiles `ON CONFLICT DO UPDATE` on SQLite and `ON DUPLICATE KEY UPDATE` on MySQL. Postgres needs the conflict columns to update a row, so `onConflict().merge()` fails there with `E_UNSUPPORTED`: name the columns, as in `onConflict('email').merge()`.
 
 ### `Migration`
@@ -520,6 +522,7 @@ Each code is a class of the `errors` namespace (`import { errors } from '@c9up/a
 - `error.name` is now the class name (`Exception` for most codes), not `AtlasError`.
 - `insert({})` now inserts a row of defaults. It used to resolve `[]` without running anything. A model saved with nothing set now inserts its row too: it used to be marked persisted with no row in the table.
 - `insert([])` and `multiInsert([])` now fail with `E_ATLAS_EMPTY_INSERT`. They used to resolve `[]`.
+- On Postgres and MySQL, a column a multi-row insert leaves out in some rows, or an `undefined` value, is now written as `DEFAULT`. It used to be written as NULL, which overrode the column's default and failed on a `NOT NULL` column.
 - `E_ATLAS_INVALID_DATE_COLUMN_VALUE` is now `E_INVALID_DATE_COLUMN_VALUE`, `E_ATLAS_UNKNOWN_RELATION` is now `E_UNDEFINED_RELATIONSHIP`, `E_MIGRATION_LOCKED` is now `E_UNABLE_ACQUIRE_LOCK` and `E_ATLAS_MIGRATION_NOT_FOUND` is now `E_MISSING_SCHEMA_FILES`.
 - A connection name that is not registered is now `E_UNMANAGED_DB_CONNECTION` ("Cannot connect to unregistered connection `<name>`"); `E_ATLAS_MISSING_CONNECTION` stays for a missing default connection and a repository built without one.
 - `E_ROW_NOT_FOUND` carries the model class on `model` (it was the class name on `entityClass`), and its message is always "Row not found": the lookup criteria stay on `criteria` and never reach the message, which an exception handler sends to the client.

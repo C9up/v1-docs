@@ -298,6 +298,8 @@ Le `DatabaseQueryBuilder` que rend `db.from()` a les mêmes méthodes de filtre,
 
 `insert()` prend une ligne ou un tableau de lignes ; un tableau fonctionne comme `multiInsert()`. Une ligne sans colonne insère une ligne de valeurs par défaut : `INSERT INTO "t" DEFAULT VALUES` sur Postgres et SQLite, ``INSERT INTO `t` () VALUES ()`` sur MySQL. Un tableau vide n'a aucune ligne : `insert([])` et `multiInsert([])` échouent avec `E_ATLAS_EMPTY_INSERT`. Plusieurs lignes sans colonne échouent de la même façon : une seule ligne peut prendre toutes les valeurs par défaut. Sur SQLite, un upsert (`onConflict()`) d'une ligne sans colonne échoue avec `E_UNSUPPORTED`, car SQLite n'accepte pas `ON CONFLICT` après `DEFAULT VALUES`.
 
+Une colonne que certaines lignes d'un insert multi-lignes omettent, ou qu'une ligne met à `undefined`, prend sa valeur par défaut : Postgres et MySQL reçoivent `DEFAULT` pour cette cellule, si bien qu'une colonne `NOT NULL` dotée d'une valeur par défaut accepte encore la ligne. SQLite n'accepte pas `DEFAULT` dans `VALUES` : la cellule y est écrite à NULL, comme le fait Knex avec `useNullAsDefault`.
+
 `onConflict()` sans colonne vise n'importe quelle contrainte unique. Avec `ignore()`, il compile `ON CONFLICT DO NOTHING` sur Postgres et SQLite, et `INSERT IGNORE` sur MySQL. Avec `merge()`, il compile `ON CONFLICT DO UPDATE` sur SQLite et `ON DUPLICATE KEY UPDATE` sur MySQL. Postgres a besoin des colonnes du conflit pour mettre à jour une ligne : `onConflict().merge()` y échoue donc avec `E_UNSUPPORTED`. Nommez les colonnes, par exemple `onConflict('email').merge()`.
 
 ### `Migration`
@@ -520,6 +522,7 @@ Chaque code est une classe de l'espace de noms `errors` (`import { errors } from
 - `error.name` est désormais le nom de la classe (`Exception` pour la plupart des codes), plus `AtlasError`.
 - `insert({})` insère désormais une ligne de valeurs par défaut. Avant, il rendait `[]` sans rien exécuter. Un modèle enregistré sans aucune valeur insère aussi sa ligne : avant, il était marqué persisté sans aucune ligne dans la table.
 - `insert([])` et `multiInsert([])` échouent désormais avec `E_ATLAS_EMPTY_INSERT`. Avant, ils rendaient `[]`.
+- Sur Postgres et MySQL, une colonne qu'un insert multi-lignes omet dans certaines lignes, ou une valeur `undefined`, est désormais écrite `DEFAULT`. Avant, elle était écrite à NULL, ce qui écrasait la valeur par défaut de la colonne et échouait sur une colonne `NOT NULL`.
 - `E_ATLAS_INVALID_DATE_COLUMN_VALUE` devient `E_INVALID_DATE_COLUMN_VALUE`, `E_ATLAS_UNKNOWN_RELATION` devient `E_UNDEFINED_RELATIONSHIP`, `E_MIGRATION_LOCKED` devient `E_UNABLE_ACQUIRE_LOCK` et `E_ATLAS_MIGRATION_NOT_FOUND` devient `E_MISSING_SCHEMA_FILES`.
 - Un nom de connexion non enregistré lève désormais `E_UNMANAGED_DB_CONNECTION` (« Cannot connect to unregistered connection `<nom>` ») ; `E_ATLAS_MISSING_CONNECTION` reste pour une connexion par défaut absente et un repository construit sans connexion.
 - `E_ROW_NOT_FOUND` porte la classe du modèle dans `model` (c'était le nom de la classe dans `entityClass`), et son message est toujours « Row not found » : le critère de recherche reste dans `criteria` et n'atteint jamais le message, qu'un gestionnaire d'exceptions envoie au client.

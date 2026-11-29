@@ -213,7 +213,8 @@ await db.table('users')
 
 await db.table('users').insert({ email, name }).onConflict('email').ignore() // … or do nothing
 
-// Insert many in one statement — missing keys are filled with NULL.
+// Insert many in one statement — a key a row leaves out takes the column's
+// default (DEFAULT on Postgres and MySQL, NULL on SQLite).
 await db.table('audit_logs').multiInsert([
   { user_id: 1, action: 'login' },
   { user_id: 2, action: 'logout' },
