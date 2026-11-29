@@ -4,7 +4,7 @@ Une pile de sections, chacune un en-tête qui montre ou cache le panneau placé 
 
 Choisir une section, c'est fermer les autres : l'accordéon doit donc connaître toutes ses sections à la fois. Le groupe détient l'ensemble des valeurs ouvertes et chaque élément demande s'il en fait partie — c'est ce que porte le contexte, et la raison pour laquelle les éléments sont construits dans le `() =>` de l'accordéon. Chaque élément fournit à son tour un contexte à lui, si bien que son déclencheur et son panneau partagent leurs ids sans qu'on répète la valeur sur chacun.
 
-Un panneau fermé porte `hidden`, que le serveur écrit aussi : il n'est ni peint, ni tabulable, ni lu. Il s'ouvre et se ferme avec les animations `accordion-down` et `accordion-up` de shadcn : avant chaque mouvement, le panneau mesure sa hauteur et pose `--radix-accordion-content-height` par le CSSOM, qu'une CSP stricte autorise, et il reste affiché jusqu'à la fin de l'animation de fermeture.
+Un panneau fermé porte `hidden`, que le serveur écrit aussi : il n'est ni peint, ni tabulable, ni lu. Il s'ouvre et se ferme avec les animations `accordion-down` et `accordion-up` de shadcn : avant chaque mouvement, le panneau mesure sa hauteur et pose `--radix-accordion-content-height` par le CSSOM, qu'une CSP stricte autorise, et il reste affiché jusqu'à la fin de l'animation de fermeture. Une section ouverte au premier rendu s'affiche tout de suite, sans animation.
 
 ```sh
 ream nebula:add accordion
@@ -24,29 +24,17 @@ const questions = [
   {
     value: 'shipping',
     question: 'Quelles sont vos options de livraison ?',
-    answer: say(
-      lang,
-      'We offer standard (5-7 days), express (2-3 days), and overnight shipping. Free shipping on international orders.',
-      'Nous proposons la livraison standard (5 à 7 jours), express (2 à 3 jours) et en 24 h. Livraison offerte à l’international.',
-    ),
+    answer: 'Nous proposons la livraison standard (5 à 7 jours), express (2 à 3 jours) et en 24 h. Livraison offerte à l’international.',
   },
   {
     value: 'returns',
     question: 'Quelle est votre politique de retour ?',
-    answer: say(
-      lang,
-      'Returns accepted within 30 days. Items must be unused and in original packaging. Refunds processed within 5-7 business days.',
-      'Retours acceptés sous 30 jours. Les articles doivent être neufs et dans leur emballage d’origine. Remboursement sous 5 à 7 jours ouvrables.',
-    ),
+    answer: 'Retours acceptés sous 30 jours. Les articles doivent être neufs et dans leur emballage d’origine. Remboursement sous 5 à 7 jours ouvrables.',
   },
   {
     value: 'support',
     question: 'Comment joindre le service client ?',
-    answer: say(
-      lang,
-      'Reach us via email, live chat, or phone. We respond within 24 hours during business days.',
-      'Écrivez-nous par e-mail, par chat ou par téléphone. Nous répondons sous 24 h les jours ouvrables.',
-    ),
+    answer: 'Écrivez-nous par e-mail, par chat ou par téléphone. Nous répondons sous 24 h les jours ouvrables.',
   },
 ]
 
@@ -204,7 +192,7 @@ L'en-tête reste visible, atténué ; il ne se clique pas et les flèches passen
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | Le texte de l'en-tête. Un chevron est ajouté après lui et pivote quand la section s'ouvre. |
+| `children` | `Slot` | — | Le texte de l'en-tête. Un chevron vers le bas le suit, remplacé par un chevron vers le haut tant que la section est ouverte. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du bouton. |
 
 ### AccordionContent

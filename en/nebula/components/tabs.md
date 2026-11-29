@@ -34,41 +34,25 @@ const panels = [
   {
     value: 'overview',
     title: 'Overview',
-    description: say(
-      lang,
-      'View your key metrics and recent project activity. Track progress across all your active projects.',
-      'Vos indicateurs clés et l’activité récente. Suivez l’avancement de tous vos projets en cours.',
-    ),
+    description: 'View your key metrics and recent project activity. Track progress across all your active projects.',
     body: 'You have 12 active projects and 3 pending tasks.',
   },
   {
     value: 'analytics',
     title: 'Analytics',
-    description: say(
-      lang,
-      'Track performance and user engagement metrics. Monitor trends and identify growth opportunities.',
-      'Suivez les performances et l’engagement. Repérez les tendances et les occasions de croissance.',
-    ),
+    description: 'Track performance and user engagement metrics. Monitor trends and identify growth opportunities.',
     body: 'Page views are up 25% compared to last month.',
   },
   {
     value: 'reports',
     title: 'Reports',
-    description: say(
-      lang,
-      'Generate and download your detailed reports. Export data in multiple formats for analysis.',
-      'Générez et téléchargez vos rapports détaillés. Exportez les données en plusieurs formats.',
-    ),
+    description: 'Generate and download your detailed reports. Export data in multiple formats for analysis.',
     body: 'You have 5 reports ready and available to export.',
   },
   {
     value: 'settings',
     title: 'Settings',
-    description: say(
-      lang,
-      'Manage your account preferences and options. Customize your experience to fit your needs.',
-      'Gérez les préférences de votre compte. Adaptez l’outil à vos besoins.',
-    ),
+    description: 'Manage your account preferences and options. Customize your experience to fit your needs.',
     body: 'Configure notifications, security, and themes.',
   },
 ]
@@ -124,8 +108,8 @@ With no `defaultValue`, the first **enabled** trigger built is selected: a disab
 Pass `value` and the app owns the selection. A signal can be both the value and the change handler, and then anything in the page can switch tabs:
 
 ```ts
-import { signal } from '@c9up/aurora'
-import { Button } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@c9up/nebula'
 
 const tab = signal('overview')
 
@@ -262,4 +246,4 @@ The list is one tab stop:
 | <kbd>Home</kbd> / <kbd>End</kbd> | First / last tab. Selects it unless `activateOnFocus: false`. |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Selects the focused tab. |
 
-The arrows wrap from the last tab to the first and back, and skip disabled tabs. The direction is read from the page's computed style — see [right to left](/en/nebula/languages#right-to-left).
+The arrows wrap from the last tab to the first and back, and skip disabled tabs. The direction is read from the page's computed style, so a `dir` attribute or a [DirectionProvider](/en/nebula/components/direction) around the part is enough — see [right to left](/en/nebula/languages#right-to-left).

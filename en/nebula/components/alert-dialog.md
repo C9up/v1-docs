@@ -49,7 +49,7 @@ AlertDialog({
 
 ### Small, with an icon
 
-`size: 'sm'` narrows the panel, centres the header and puts the two buttons side by side. `AlertDialogMedia` is the block above the title for a warning glyph or a product mark; an SVG in it is sized to 32 px unless it carries its own `size-*` class.
+`size: 'sm'` narrows the panel, centres the header and puts the two buttons side by side. `AlertDialogMedia` is the block above the title for a warning glyph or a product mark; an SVG in it is sized to 24 px unless it carries its own `size-*` class.
 
 ```ts
 import { AlertDialogMedia, CircleIcon } from '@c9up/nebula'
@@ -171,7 +171,7 @@ All take `AlertDialogSectionProps`:
 | `children` | `Slot` | — | The content. Pass `AlertDialogHeader` a value when it holds the title. |
 | `class` | `Reactive<string>` | — | Merged into the part's classes. |
 
-`AlertDialogTitle` is an `<h2>` that names the panel, `AlertDialogDescription` a `<p>` that describes it. `AlertDialogMedia` is a 64 px block that sits beside the title and description in a default-size panel from the `sm` breakpoint, above them otherwise.
+`AlertDialogTitle` is an `<h2>` that names the panel, `AlertDialogDescription` a `<p>` that describes it. `AlertDialogMedia` is a 40 px block that sits beside the title and description in a default-size panel from the `sm` breakpoint, above them otherwise.
 
 ### AlertDialogAction, AlertDialogCancel
 

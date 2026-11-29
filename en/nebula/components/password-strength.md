@@ -6,7 +6,7 @@ Five bars under a password field. They fill and change colour as the password ge
 ream nebula:add password-strength
 ```
 
-Atom · `atoms/PasswordStrength.ts`
+Atom · `atoms/PasswordStrength.ts` · no dependencies
 
 ## Usage
 

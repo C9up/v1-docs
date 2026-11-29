@@ -60,10 +60,10 @@ The bar stays empty and draws no motion of its own; for an activity with no meas
 ### Height and colour
 
 ```ts
-Progress({ value: 72, class: 'h-1' })
+Progress({ value: 72, class: 'h-2' })
 ```
 
-`class` is merged into the track's classes, so a conflicting height wins. The fill is `fill-primary` and the track `bg-primary` at 20 %.
+The track is `h-1` by default. `class` is merged into the track's classes, so a conflicting height wins. The fill is `fill-primary` and the track `bg-muted`.
 
 ## API
 

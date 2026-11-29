@@ -34,41 +34,25 @@ const panels = [
   {
     value: 'overview',
     title: 'Aperçu',
-    description: say(
-      lang,
-      'View your key metrics and recent project activity. Track progress across all your active projects.',
-      'Vos indicateurs clés et l’activité récente. Suivez l’avancement de tous vos projets en cours.',
-    ),
+    description: 'Vos indicateurs clés et l’activité récente. Suivez l’avancement de tous vos projets en cours.',
     body: 'Vous avez 12 projets actifs et 3 tâches en attente.',
   },
   {
     value: 'analytics',
     title: 'Statistiques',
-    description: say(
-      lang,
-      'Track performance and user engagement metrics. Monitor trends and identify growth opportunities.',
-      'Suivez les performances et l’engagement. Repérez les tendances et les occasions de croissance.',
-    ),
+    description: 'Suivez les performances et l’engagement. Repérez les tendances et les occasions de croissance.',
     body: 'Les pages vues sont en hausse de 25 % sur le mois dernier.',
   },
   {
     value: 'reports',
     title: 'Rapports',
-    description: say(
-      lang,
-      'Generate and download your detailed reports. Export data in multiple formats for analysis.',
-      'Générez et téléchargez vos rapports détaillés. Exportez les données en plusieurs formats.',
-    ),
+    description: 'Générez et téléchargez vos rapports détaillés. Exportez les données en plusieurs formats.',
     body: 'Vous avez 5 rapports prêts à exporter.',
   },
   {
     value: 'settings',
     title: 'Réglages',
-    description: say(
-      lang,
-      'Manage your account preferences and options. Customize your experience to fit your needs.',
-      'Gérez les préférences de votre compte. Adaptez l’outil à vos besoins.',
-    ),
+    description: 'Gérez les préférences de votre compte. Adaptez l’outil à vos besoins.',
     body: 'Configurez les notifications, la sécurité et les thèmes.',
   },
 ]
@@ -124,8 +108,8 @@ Sans `defaultValue`, c'est le premier déclencheur **actif** construit qui est s
 Passez `value` et c'est l'application qui détient la sélection. Un signal peut être à la fois la valeur et le gestionnaire de changement, et alors n'importe quoi dans la page peut changer d'onglet :
 
 ```ts
-import { signal } from '@c9up/aurora'
-import { Button } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@c9up/nebula'
 
 const tab = signal('overview')
 
@@ -262,4 +246,4 @@ La liste est un seul arrêt de tabulation :
 | <kbd>Home</kbd> / <kbd>End</kbd> | Premier / dernier onglet. Le sélectionne, sauf avec `activateOnFocus: false`. |
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> | Sélectionne l'onglet qui a le focus. |
 
-Les flèches reviennent du dernier onglet au premier et inversement, et sautent les onglets désactivés. Le sens est lu dans le style calculé de la page — voir [de droite à gauche](/fr/nebula/languages#de-droite-a-gauche).
+Les flèches reviennent du dernier onglet au premier et inversement, et sautent les onglets désactivés. Le sens est lu dans le style calculé de la page : un attribut `dir` ou un [DirectionProvider](/fr/nebula/components/direction) autour de la partie suffit — voir [de droite à gauche](/fr/nebula/languages#de-droite-a-gauche).

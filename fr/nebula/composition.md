@@ -49,6 +49,29 @@ DialogHeader({ children: () => html`${DialogTitle({ children: 'Modifier le profi
 
 La page de chaque composant dit lesquelles de ses props sont des `Parts`.
 
+## Quels composants prennent des parties
+
+Ces composants partagent un état avec leurs parties, et leur racine prend ses enfants en `Parts` : `Accordion`, `AlertDialog`, `Avatar`, `Carousel`, `Collapsible`, `Combobox`, `Command`, `ContextMenu`, `Dialog`, `Drawer`, `DropdownMenu`, `Field`, `HoverCard`, `InputOTP`, `Menubar`, `MessageScrollerProvider`, `NavigationMenu`, `Popover`, `RadioGroup`, `ResizablePanelGroup`, `Select`, `Sheet`, `Sidebar`, `SidebarProvider`, `Tabs`, `Toaster`, `ToggleGroup`, `Tooltip` et `TraceCollapsible`. Certaines de leurs parties fournissent à leur tour un contexte et prennent aussi des `Parts` : `SelectContent`, `ComboboxContent`, `ComboboxGroup`, `DialogContent`…
+
+Les composants qui ne font que disposer leurs parties — `Card`, `Alert`, `Item`, `Empty`, `Table`, `Breadcrumb`, `Pagination`, `Bubble`, `Message`, `Attachment`, `CodeBlock`, `Trace`, les sections du `Sidebar` — prennent leurs parties comme simple valeur, un `Slot`.
+
+Quelques composants prennent des données au lieu de parties :
+
+| Composant | Données |
+|---|---|
+| `NativeSelect` | `options` |
+| `Chart` | `data`, `series` |
+| `DataTable` | `columns`, `rows` |
+| `Agenda` | `columns`, `events` |
+| `Questionnaire` | `questions` |
+| `PieceMap` | `groups` |
+| `Marker` | `icon`, `label` |
+| `Combobox` | `options`, un raccourci qui construit les parties quand `children` est omis |
+| `Calendar`, `DatePicker`, `DateRangePicker` | pas de parties : la date est `value` (`range` dans le mode intervalle de `Calendar`) |
+| `Attachment` | `name`, `size`, `type`, `href` : à partir d'un fichier, il construit ses propres parties |
+
+Les toasts se lèvent par un appel, pas par du balisage : `toast.add(…)` pour [Toast](/fr/nebula/components/toast), `sonnerToast(…)` pour [Sonner](/fr/nebula/components/sonner).
+
 ## Props réactives
 
 Toute prop susceptible de changer est `Reactive<T>` — passez une constante quand elle ne bouge pas, un accesseur quand elle bouge :
@@ -76,8 +99,12 @@ L'`asChild` de shadcn clone un élément pour y fusionner des props, et un templ
 html`<a href="/docs" class="${buttonVariants({ variant: 'outline' })}">Docs</a>`
 ```
 
-Chaque composant qui a une variante visuelle exporte sa fonction `…Variants` pour ça : `buttonVariants`, `badgeVariants`, `toggleVariants`, `alertVariants`…
+Chaque composant qui a une variante visuelle exporte sa fonction `…Variants` pour ça : `buttonVariants`, `badgeVariants`, `toggleVariants`, `alertVariants`, `itemVariants`… `NavigationMenu` exporte `navigationMenuTriggerStyle()`, comme shadcn.
+
+Là où shadcn met `asChild` autour d'un lien, la partie de nebula prend un `href` et rend elle-même le `<a>` : `Item`, `BreadcrumbLink`, `PaginationLink`, `NavigationMenuLink`, `HoverCardTrigger`, `SidebarMenuButton`, `SidebarMenuSubButton` et `AttachmentTrigger`. `TooltipTrigger` enveloppe le contrôle dans un `<span>`, qui reçoit les événements de pointeur et de focus du contrôle qu'il contient.
 
 ## Points d'accroche pour le style
 
-Les parties qu'un composant rend portent un `data-slot` qui les nomme — `data-slot="button"`, `data-slot="dialog-content"` — comme le fait shadcn v4. Le CSS de l'application et les tests peuvent viser une partie sans dépendre des classes utilitaires, qui sont justement la part que vous êtes censé modifier. Chaque composant prend aussi une `class`, fusionnée en dernier par `cn`, si bien qu'une utilitaire en conflit que vous passez l'emporte sur celle du composant.
+Les parties qu'un composant rend portent un `data-slot` qui les nomme — `data-slot="button"`, `data-slot="dialog-content"` — comme les parties de shadcn. Le CSS de l'application et les tests peuvent viser une partie sans dépendre des classes utilitaires, qui sont justement la part que vous êtes censé modifier. Chaque composant prend aussi une `class`, fusionnée en dernier par `cn`, si bien qu'une utilitaire en conflit que vous passez l'emporte sur celle du composant.
+
+Les parties portent aussi les attributs sur lesquels s'appuient les classes de radix-nova : `data-state`, `data-size`, `data-variant`, `data-highlighted`, `data-selected`…

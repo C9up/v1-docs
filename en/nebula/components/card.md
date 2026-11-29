@@ -95,16 +95,16 @@ Card({
 
 The action spans both rows of the header, so a long description wraps under the title without running beneath the button.
 
-### Ruled header and footer
+### Ruled header, footer band
 
-A header given `border-b` pads itself below its rule, and a footer given `border-t` pads itself above it — the card's own spacing does not have to be undone:
+A header given `border-b` pads itself below its rule. The footer is always a muted band with a rule above it and padding all round; the card drops its own bottom padding when it has one:
 
 ```ts
 Card({
   children: html`
     ${CardHeader({ class: 'border-b', children: CardTitle({ children: 'Team members' }) })}
     ${CardContent({ children: memberList })}
-    ${CardFooter({ class: 'border-t', children: Button({ variant: 'outline', children: 'Invite' }) })}
+    ${CardFooter({ children: Button({ variant: 'outline', children: 'Invite' }) })}
   `,
 })
 ```
@@ -119,11 +119,11 @@ CardDescription({ children: () => `${used()} GB of ${quota()} GB used` })
 
 ## API
 
-Every part takes the same props, exported as `CardProps`.
+Every part takes `children`, `class` and `id` (`StyledProps`). `Card` adds `size`; its props are exported as `CardProps`.
 
 ### Card
 
-The surface: a thin ring, rounded corners, and a 16 px gap between its parts (12 px at `size: 'sm'`).
+The surface: a thin ring, rounded corners, and a 16 px gap between its parts (12 px at `size: 'sm'`). An `<img>` placed first sits flush with the top edge, with the card's rounded corners.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -146,7 +146,7 @@ A grid of title and description, with a second column when it holds a `CardActio
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | The title, in semibold. |
+| `children` | `Slot` | — | The title, in the heading font, medium weight; smaller at `size: 'sm'`. |
 | `class` | `Reactive<string>` | — | Merged last. |
 | `id` | `string` | — | The element's `id`. |
 
@@ -178,8 +178,8 @@ A grid of title and description, with a second column when it holds a `CardActio
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | A row of actions, centred vertically. |
-| `class` | `Reactive<string>` | — | Merged last. `border-t` adds the padding over the rule. |
+| `children` | `Slot` | — | A row of actions, centred vertically, on a muted band with a rule above it. |
+| `class` | `Reactive<string>` | — | Merged last. |
 | `id` | `string` | — | The element's `id`. |
 
 ## Accessibility

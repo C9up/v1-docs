@@ -110,7 +110,7 @@ NavigationMenuItem({ children: () => NavigationMenuLink({ href: '/docs', class: 
 
 ### Viewport et indicateur
 
-Le panneau est placé dans un portail et positionné contre son déclencheur, 6 px dessous. `NavigationMenuViewport` est donc inerte — un élément vide, là seulement pour qu'une mise en page copiée d'ailleurs garde sa forme. `NavigationMenuIndicator` se rend là où vous le mettez, avec `data-state="visible"` tant qu'un panneau est ouvert et `"hidden"` sinon.
+Le panneau est placé dans un portail, 6 px sous la barre, contre son bord de début. `NavigationMenuViewport` est donc inerte — un élément vide, là seulement pour qu'une mise en page copiée d'ailleurs garde sa forme. `NavigationMenuIndicator` se rend là où vous le mettez, avec `data-state="visible"` tant qu'un panneau est ouvert et `"hidden"` sinon.
 
 ## API
 
@@ -196,3 +196,5 @@ Ouvrir un panneau ne déplace pas le focus. Le panneau est placé dans un portai
 |---|---|
 | <kbd>Entrée</kbd>, <kbd>Espace</kbd>, <kbd>ArrowDown</kbd> | Sur un déclencheur : ouvrir son panneau tout de suite, sans le délai du survol. |
 | <kbd>Échap</kbd> | Fermer le panneau. |
+| <kbd>ArrowRight</kbd>, <kbd>ArrowLeft</kbd> | Dans la barre : donner le focus au déclencheur ou au lien suivant ou précédent, en s'arrêtant aux extrémités et en sautant celui qui est caché à cette largeur. Dans une page de droite à gauche, les deux touches s'échangent. |
+| <kbd>Début</kbd>, <kbd>Fin</kbd> | Dans la barre : donner le focus au premier ou au dernier déclencheur ou lien. |

@@ -296,7 +296,7 @@ Holds the toasts, the timers and the limit. Renders no element of its own.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `toastManager` | `ToastManager` | — | The manager it listens to. |
+| `toastManager` | `ToastManager` | — | The manager it listens to. Without one, only `useToastManager` adds toasts. |
 | `timeout` | `number` | `5000` | Milliseconds a toast stays when it does not set its own. Read once. |
 | `limit` | `number` | `3` | How many toasts are shown at once. Read once. |
 | `children` | `Parts` | — | The viewport and anything that calls `useToastManager`, in a `() =>`. |

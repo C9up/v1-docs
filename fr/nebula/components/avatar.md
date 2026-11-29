@@ -155,7 +155,7 @@ L'image est d'abord chargée en arrière-plan, et l'`<img>` n'apparaît qu'une f
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Des initiales, une icône. |
-| `delayMs` | `number` | — | Attend ce nombre de millisecondes avant d'afficher le repli : une image rapide ne fait pas clignoter les initiales. Sans lui, le repli s'affiche tout de suite, dans le balisage du serveur aussi. |
+| `delayMs` | `number` | — | Attend ce nombre de millisecondes avant d'afficher le repli : une image rapide ne fait pas clignoter les initiales. Sans lui, le repli s'affiche tout de suite, dans le balisage du serveur aussi. Avec lui, le balisage du serveur n'a pas de repli : le délai commence une fois l'avatar monté. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du repli. |
 
 ### AvatarBadge

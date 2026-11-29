@@ -296,7 +296,7 @@ Garde les notifications, les minuteries et la limite. Ne rend aucun élément.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `toastManager` | `ToastManager` | — | Le manager qu'il écoute. |
+| `toastManager` | `ToastManager` | — | Le manager qu'il écoute. Sans manager, seul `useToastManager` ajoute des notifications. |
 | `timeout` | `number` | `5000` | Millisecondes pendant lesquelles une notification reste quand elle ne fixe pas la sienne. Lu une fois. |
 | `limit` | `number` | `3` | Combien de notifications sont affichées à la fois. Lu une fois. |
 | `children` | `Parts` | — | Le viewport et ce qui appelle `useToastManager`, dans un `() =>`. |

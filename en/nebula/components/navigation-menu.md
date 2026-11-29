@@ -110,7 +110,7 @@ NavigationMenuItem({ children: () => NavigationMenuLink({ href: '/docs', class: 
 
 ### Viewport and indicator
 
-The panel is portalled and placed against its trigger, 6 px below it. `NavigationMenuViewport` is therefore inert — an empty element, there only so a layout copied from elsewhere keeps its shape. `NavigationMenuIndicator` renders where you put it, with `data-state="visible"` while a panel is open and `"hidden"` otherwise.
+The panel is portalled and placed 6 px below the bar, at its start edge. `NavigationMenuViewport` is therefore inert — an empty element, there only so a layout copied from elsewhere keeps its shape. `NavigationMenuIndicator` renders where you put it, with `data-state="visible"` while a panel is open and `"hidden"` otherwise.
 
 ## API
 
@@ -196,3 +196,5 @@ Opening a panel does not move focus. The panel is portalled to the end of the do
 |---|---|
 | <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>ArrowDown</kbd> | On a trigger: open its panel at once, without the hover delay. |
 | <kbd>Escape</kbd> | Close the panel. |
+| <kbd>ArrowRight</kbd>, <kbd>ArrowLeft</kbd> | In the bar: focus the next or previous trigger or link, stopping at the ends and skipping one hidden at this width. In a right-to-left page the two keys swap. |
+| <kbd>Home</kbd>, <kbd>End</kbd> | In the bar: focus the first or last trigger or link. |

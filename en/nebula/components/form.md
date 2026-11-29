@@ -162,6 +162,8 @@ TextField({ bind: bind(order, 'quantity'), label: 'Quantity' })
 
 The server renders the `<form>`, so a user can press Enter before the page is hydrated. The browser then submits it on its own, and a form with no method is a GET: every named field, a password included, would end up in the URL, the history and the server logs. That is why the method defaults to `post`. If the application checks a CSRF token, put the token field among the children so this early POST is accepted.
 
+The `<form>` is laid out as a [FieldGroup](/en/nebula/components/field): a column of fields, `gap-5` apart, and a size container. So a `Field` with `orientation: 'responsive'` placed directly in the form turns into a row once the form is `md` wide.
+
 The form is `novalidate`: the browser's own bubbles cannot be styled, appear one at a time, and would fire before the controller's validation, giving the same error two presentations. A validator that throws is reported on the console as `[nebula] Form submit failed:` rather than lost in an unhandled promise.
 
 ### TextField

@@ -24,11 +24,7 @@ html`<div class="grid w-full max-w-md items-start gap-4">
       ${CircleCheckIcon()}
       ${AlertTitle({ children: 'Payment successful' })}
       ${AlertDescription({
-        children: say(
-          lang,
-          'Your payment of $29.99 has been processed. A receipt has been sent to your email address.',
-          'Votre paiement de 29,99 $ a été traité. Un reçu a été envoyé à votre adresse e-mail.',
-        ),
+        children: 'Your payment of $29.99 has been processed. A receipt has been sent to your email address.',
       })}
     `,
   })}
@@ -37,11 +33,7 @@ html`<div class="grid w-full max-w-md items-start gap-4">
       ${InfoIcon()}
       ${AlertTitle({ children: 'New feature available' })}
       ${AlertDescription({
-        children: say(
-          lang,
-          'We’ve added dark mode support. You can enable it in your account settings.',
-          'Le mode sombre est arrivé. Vous pouvez l’activer dans les réglages de votre compte.',
-        ),
+        children: 'We’ve added dark mode support. You can enable it in your account settings.',
       })}
     `,
   })}
@@ -79,7 +71,24 @@ Alert({
 })
 ```
 
-The description is a grid of its own: several paragraphs stack with a small gap and relaxed line height.
+Paragraphs in the description are spaced by a 1 rem margin. Links in the title or the description are underlined.
+
+### With an action
+
+`AlertAction` pins a control to the top-right corner, and the alert keeps room for it on the right.
+
+```ts
+import { html } from '@c9up/aurora'
+import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from '@c9up/nebula'
+
+Alert({
+  children: html`
+    ${AlertTitle({ children: 'Update available' })}
+    ${AlertDescription({ children: 'Version 2.4 is ready to install.' })}
+    ${AlertAction({ children: Button({ size: 'xs', variant: 'outline', children: 'Install' }) })}
+  `,
+})
+```
 
 ### Shown on a condition
 
@@ -114,7 +123,7 @@ html`${() =>
 
 ### AlertTitle, AlertDescription
 
-The title (medium weight, one line) and the description (muted, wrapping). Each is a `<div>` with its `data-slot`.
+The title (medium weight) and the description (muted, wrapping). Each is a `<div>` with its `data-slot`.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

@@ -36,8 +36,8 @@ Toolbar({
 ### Any control
 
 ```ts
-import { signal } from '@c9up/aurora'
-import { Button, Toggle } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { Button, Toggle, Toolbar, ToolbarButton, ToolbarSeparator } from '@c9up/nebula'
 
 const bold = signal(false)
 
@@ -96,7 +96,7 @@ A [Button](/en/nebula/components/button) with a toolbar's defaults; it takes eve
 |---|---|---|---|
 | `children` | `Slot` | — | The content: text, an icon, or both. |
 | `variant` | `Reactive<'default' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link'>` | `'ghost'` | The look. |
-| `size` | `Reactive<'default' \| 'sm' \| 'lg' \| 'icon'>` | `'sm'` | `icon` is a square sized for one glyph. |
+| `size` | `Reactive<'default' \| 'xs' \| 'sm' \| 'lg' \| 'icon' \| 'icon-xs' \| 'icon-sm' \| 'icon-lg'>` | `'sm'` | The `icon*` sizes are squares sized for one glyph. |
 | `type` | `Reactive<'button' \| 'submit' \| 'reset'>` | `'button'` | The native `type`. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. Required in practice for an icon alone. |
@@ -125,4 +125,4 @@ The bar is one tab stop, and the arrows move inside it:
 | <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Next / previous control, when vertical. |
 | <kbd>Home</kbd> / <kbd>End</kbd> | First / last control. |
 
-The arrows wrap at the ends unless `loop: false`. A key pressed with <kbd>Alt</kbd>, <kbd>Ctrl</kbd> or <kbd>Meta</kbd> is left to the browser. The direction is read from the page's computed style — see [right to left](/en/nebula/languages#right-to-left).
+The arrows wrap at the ends unless `loop: false`. A key pressed with <kbd>Alt</kbd>, <kbd>Ctrl</kbd> or <kbd>Meta</kbd> is left to the browser. The direction is read from the page's computed style, so a `dir` attribute or a [DirectionProvider](/en/nebula/components/direction) around the part is enough — see [right to left](/en/nebula/languages#right-to-left).

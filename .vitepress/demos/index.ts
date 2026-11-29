@@ -7,6 +7,10 @@
  * per layer, merged here.
  */
 
+import { AI_AGENT } from './ai-agent'
+import { AI_CONVERSATION } from './ai-conversation'
+import { AI_OUTPUT } from './ai-output'
+import { AI_TOOLS } from './ai-tools'
 import { ATOMS } from './atoms'
 import { MOLECULES } from './molecules'
 import { ORGANISMS } from './organisms'
@@ -22,6 +26,10 @@ const DEMOS: Record<string, Demo> = {
   ...ORGANISMS,
   ...OVERLAYS,
   ...TEMPLATES,
+  ...AI_CONVERSATION,
+  ...AI_AGENT,
+  ...AI_TOOLS,
+  ...AI_OUTPUT,
 }
 
 /** The demo of that name, if there is one. */

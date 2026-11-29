@@ -1,8 +1,8 @@
 # Nebula — le jeu de composants
 
-`@c9up/nebula` porte l'ensemble shadcn/ui sur [Aurora](/fr/guides/frontend/aurora/), rangé en design atomique : même balisage, mêmes classes, même comportement, écrits pour un runtime sans étape de build.
+`@c9up/nebula` porte l'ensemble shadcn/ui sur [Aurora](/fr/guides/frontend/aurora/), rangé en design atomique : même balisage, mêmes classes, même comportement, écrits pour un runtime sans étape de build. Les classes sont celles du style **radix-nova** de shadcn, celui que montre son site.
 
-Une nébuleuse est la matière d'où naissent les étoiles — celle-ci est la matière d'où naissent les interfaces. Soixante-dix-huit composants sur quatre couches, plus la couche de comportement sans habillage que Radix fournirait ailleurs.
+Cent quatre composants sur quatre couches, plus la couche de comportement sans habillage que Radix fournit à shadcn. Tous les composants du registre de shadcn sont là. Dix-huit autres ne sont pas dans son registre, et vingt et un sont ses [AI Elements](#ai-elements-21), que shadcn livre en recettes et nebula en composants : [la page sur le périmètre](/fr/nebula/scope#au-dela-du-registre-de-shadcn) les liste.
 
 ## Deux façons de s'en servir
 
@@ -23,7 +23,7 @@ import { Button } from '#pages/atoms/Button.js'
 - [Posséder la source](/fr/nebula/owning-the-source) — `nebula:add`, `nebula:list`, `nebula:diff`.
 - [Composition et réactivité](/fr/nebula/composition) — parties composées, thunks `Parts`, props `Reactive<T>`, pas d'`asChild`.
 - [Langues et sens de lecture](/fr/nebula/languages) — chaque libellé intégré en prop, placement de droite à gauche.
-- [Ce qui est plus étroit que shadcn](/fr/nebula/scope) — les réimplémentations, dites franchement.
+- [Ce qui est plus étroit que shadcn](/fr/nebula/scope) — les réimplémentations, dites franchement, et les composants que le registre de shadcn n'a pas.
 
 ## Design atomique
 
@@ -70,11 +70,12 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [Toggle](/fr/nebula/components/toggle) ·
 [VisuallyHidden](/fr/nebula/components/visually-hidden)
 
-### Molécules (27)
+### Molécules (28)
 
 [Accordion](/fr/nebula/components/accordion) ·
 [Alert](/fr/nebula/components/alert) ·
 [Attachment](/fr/nebula/components/attachment) ·
+[Bento](/fr/nebula/components/bento) ·
 [Breadcrumb](/fr/nebula/components/breadcrumb) ·
 [Bubble](/fr/nebula/components/bubble) ·
 [ButtonGroup](/fr/nebula/components/button-group) ·
@@ -136,3 +137,29 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [AppShell](/fr/nebula/components/app-shell) ·
 [AuthLayout](/fr/nebula/components/auth-layout) ·
 [SettingsLayout](/fr/nebula/components/settings-layout)
+
+### AI Elements (21)
+
+Les motifs de conversation, de travail d'agent et d'appels d'outils : les AI Elements de shadcn, devenus des organismes et templates nebula.
+
+[ChainOfThought](/fr/nebula/components/chain-of-thought) ·
+[Chat](/fr/nebula/components/chat) ·
+[Checkpoint](/fr/nebula/components/checkpoint) ·
+[Confirmation](/fr/nebula/components/confirmation) ·
+[Context](/fr/nebula/components/context) ·
+[Conversation](/fr/nebula/components/conversation) ·
+[FileTree](/fr/nebula/components/file-tree) ·
+[InlineCitation](/fr/nebula/components/inline-citation) ·
+[ModelSelector](/fr/nebula/components/model-selector) ·
+[Plan](/fr/nebula/components/plan) ·
+[PromptInput](/fr/nebula/components/prompt-input) ·
+[Queue](/fr/nebula/components/queue) ·
+[Reasoning](/fr/nebula/components/reasoning) ·
+[Sources](/fr/nebula/components/sources) ·
+[StackTrace](/fr/nebula/components/stack-trace) ·
+[Subagent](/fr/nebula/components/subagent) ·
+[Suggestion](/fr/nebula/components/suggestion) ·
+[Task](/fr/nebula/components/task) ·
+[Terminal](/fr/nebula/components/terminal) ·
+[TestResults](/fr/nebula/components/test-results) ·
+[Tool](/fr/nebula/components/tool)

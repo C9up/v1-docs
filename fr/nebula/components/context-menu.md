@@ -86,7 +86,7 @@ ContextMenu({
 
 ### La zone
 
-`ContextMenuTrigger` est un `<div>` sans classe à lui : c'est la zone, quelle qu'elle soit, qui doit répondre au clic droit, stylée comme il vous faut. Il porte `data-state="open"` tant que son menu est affiché, ce qui permet à une ligne de rester surlignée pendant que le menu ouvert dessus est visible :
+`ContextMenuTrigger` est un `<div>` dont la seule classe est `select-none` : c'est la zone, quelle qu'elle soit, qui doit répondre au clic droit, stylée comme il vous faut. Il porte `data-state="open"` tant que son menu est affiché, ce qui permet à une ligne de rester surlignée pendant que le menu ouvert dessus est visible :
 
 ```ts
 ContextMenuTrigger({ class: 'rounded-sm px-2 py-1 data-[state=open]:bg-accent', children: fileName })
@@ -170,7 +170,7 @@ La zone qui répond au clic droit et à l'appui long, et l'endroit où vit l'anc
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu de la zone. |
-| `class` | `Reactive<string>` | — | Les classes de la zone. Elle n'en a aucune à elle. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes de la zone. Sa seule classe est `select-none`. |
 
 ### ContextMenuContent
 
@@ -261,7 +261,7 @@ Ne rend rien là où il est écrit : le menu place le panneau dans un portail à
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu de l'entrée. Un chevron s'ajoute après. |
-| `disabled` | `boolean` | `false` | Tient les flèches et le pointeur à l'écart de l'entrée : son sous-menu ne s'ouvre jamais. Contrairement aux autres entrées, elle n'est ni estompée ni marquée `aria-disabled`. |
+| `disabled` | `boolean` | `false` | Tient les flèches, le pointeur et les clics à l'écart de l'entrée : son sous-menu ne s'ouvre jamais. Pose `aria-disabled="true"`. Contrairement aux autres entrées, elle n'est pas estompée. |
 | `inset` | `boolean` | `false` | Décale l'entrée. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'entrée. |
 
@@ -285,7 +285,7 @@ Monte ses enfants à la fin de `container`, hors de la place du composant dans l
 
 Le panneau est `role="menu"` avec `aria-orientation="vertical"`. Les entrées sont `menuitem`, `menuitemcheckbox` ou `menuitemradio`, les deux dernières avec `aria-checked` ; une entrée simple, à cocher ou radio désactivée a `aria-disabled="true"`. Une entrée de sous-menu a `aria-haspopup="menu"`, et `aria-expanded` avec `aria-controls` tant que son sous-menu est ouvert. La zone déclencheuse n'a pas de rôle : elle est le contenu que vous y mettez.
 
-Le menu écoute l'événement `contextmenu`, que les navigateurs émettent aussi pour la touche <kbd>Menu</kbd> et pour <kbd>Maj</kbd>+<kbd>F10</kbd> quand le focus est dans la zone — mettez-y donc quelque chose de focalisable si les utilisateurs du clavier ont besoin du menu. À l'ouverture, le panneau prend le focus, pour que les flèches et Échap atteignent le menu plutôt que la page derrière. Le pointeur qui passe sur une entrée lui donne le focus.
+Le menu écoute l'événement `contextmenu`, que les navigateurs émettent aussi pour la touche <kbd>Menu</kbd> et pour <kbd>Maj</kbd>+<kbd>F10</kbd> quand le focus est dans la zone — mettez-y donc quelque chose de focalisable si les utilisateurs du clavier ont besoin du menu. À l'ouverture, le panneau prend le focus, pour que les flèches et Échap atteignent le menu plutôt que la page derrière. Une souris qui passe sur une entrée lui donne le focus ; quand elle la quitte, le focus revient au panneau, et aucune entrée ne reste allumée. Un clic ou un appui sur une entrée de sous-menu ouvre son sous-menu.
 
 | Touche | Action |
 |---|---|
@@ -294,6 +294,6 @@ Le menu écoute l'événement `contextmenu`, que les navigateurs émettent aussi
 | <kbd>Entrée</kbd>, <kbd>Espace</kbd> | Choisir l'entrée qui a le focus, ou ouvrir son sous-menu. |
 | <kbd>ArrowRight</kbd> | Sur une entrée de sous-menu : ouvrir le sous-menu et donner le focus à sa première entrée. |
 | <kbd>ArrowLeft</kbd> | Dans un sous-menu : le fermer et revenir à son entrée. |
-| <kbd>Échap</kbd> | Fermer le menu, depuis un sous-menu aussi. |
+| <kbd>Échap</kbd> | Fermer tout le menu, depuis un sous-menu aussi, comme celui de Radix. C'est <kbd>ArrowLeft</kbd> qui ferme un seul niveau. |
 | <kbd>Tab</kbd> | Fermer le menu. |
 | Lettres | Donner le focus à l'entrée suivante dont le texte commence par ce qui a été tapé ; les touches tapées en moins d'une seconde forment une seule recherche. |

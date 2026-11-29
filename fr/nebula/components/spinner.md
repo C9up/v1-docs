@@ -49,7 +49,7 @@ Spinner({ label: 'Chargement des factures' })
 Spinner({ class: 'size-8 text-muted-foreground' })
 ```
 
-`class` va sur le glyphe, qui est le composant entier, comme chez shadcn : `data-slot="spinner"` est sur le `<svg>`, si bien qu'un parent qui le dimensionne par son slot l'atteint. C'est une icône de 16 px dans la couleur du texte, et une utilitaire `size-*` ou `text-*` remplace l'une ou l'autre. Elle est lue une seule fois, à la construction.
+`class` va sur le glyphe, qui est le composant entier, comme chez shadcn : `data-slot="spinner"` est sur le `<svg>`, si bien qu'un parent qui le dimensionne par son slot l'atteint. C'est une icône de 16 px dans la couleur du texte, et une utilitaire `size-*` ou `text-*` remplace l'une ou l'autre. Elle accepte aussi un accesseur.
 
 ### Dans un bouton
 
@@ -75,6 +75,7 @@ Le spinner donne à un lecteur d'écran le mot « Enregistrement », et le bouto
 
 ```ts
 import { html } from '@c9up/aurora'
+import { Spinner } from '@c9up/nebula'
 
 html`<section aria-busy="${() => (loading() ? 'true' : 'false')}">
   ${() => (loading() ? Spinner({ label: 'Chargement du rapport' }) : report())}
@@ -88,7 +89,7 @@ html`<section aria-busy="${() => (loading() ? 'true' : 'false')}">
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `label` | `Reactive<string>` | `'Loading'` | Annoncé aux technologies d'assistance, jamais affiché. |
-| `class` | `Reactive<string>` | — | Fusionnée dans les classes du glyphe. Lue à la construction. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes du glyphe. |
 
 ## Accessibilité
 

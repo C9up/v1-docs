@@ -49,6 +49,29 @@ DialogHeader({ children: () => html`${DialogTitle({ children: 'Edit profile' })}
 
 Each component page says which of its props are `Parts`.
 
+## Which components take parts
+
+These components share state with their parts, and their root takes its children as `Parts`: `Accordion`, `AlertDialog`, `Avatar`, `Carousel`, `Collapsible`, `Combobox`, `Command`, `ContextMenu`, `Dialog`, `Drawer`, `DropdownMenu`, `Field`, `HoverCard`, `InputOTP`, `Menubar`, `MessageScrollerProvider`, `NavigationMenu`, `Popover`, `RadioGroup`, `ResizablePanelGroup`, `Select`, `Sheet`, `Sidebar`, `SidebarProvider`, `Tabs`, `Toaster`, `ToggleGroup`, `Tooltip` and `TraceCollapsible`. Some of their parts provide in turn and take `Parts` too: `SelectContent`, `ComboboxContent`, `ComboboxGroup`, `DialogContent`…
+
+The components that only lay out their parts — `Card`, `Alert`, `Item`, `Empty`, `Table`, `Breadcrumb`, `Pagination`, `Bubble`, `Message`, `Attachment`, `CodeBlock`, `Trace`, the `Sidebar` sections — take their parts as a plain value, a `Slot`.
+
+A few components take data instead of parts:
+
+| Component | Data |
+|---|---|
+| `NativeSelect` | `options` |
+| `Chart` | `data`, `series` |
+| `DataTable` | `columns`, `rows` |
+| `Agenda` | `columns`, `events` |
+| `Questionnaire` | `questions` |
+| `PieceMap` | `groups` |
+| `Marker` | `icon`, `label` |
+| `Combobox` | `options`, a shorthand that builds the parts when `children` is left out |
+| `Calendar`, `DatePicker`, `DateRangePicker` | no parts: the date is `value` (`range` in `Calendar`'s range mode) |
+| `Attachment` | `name`, `size`, `type`, `href`: given a file, it builds its own parts |
+
+Toasts are raised by a call, not by markup: `toast.add(…)` for [Toast](/en/nebula/components/toast), `sonnerToast(…)` for [Sonner](/en/nebula/components/sonner).
+
 ## Reactive props
 
 Any prop that can change is `Reactive<T>` — pass a constant when it never moves, an accessor when it does:
@@ -76,8 +99,12 @@ shadcn's `asChild` clones an element to merge props into it, and an Aurora templ
 html`<a href="/docs" class="${buttonVariants({ variant: 'outline' })}">Docs</a>`
 ```
 
-Every component with a visual variant exports its `…Variants` function for this: `buttonVariants`, `badgeVariants`, `toggleVariants`, `alertVariants`…
+Every component with a visual variant exports its `…Variants` function for this: `buttonVariants`, `badgeVariants`, `toggleVariants`, `alertVariants`, `itemVariants`… `NavigationMenu` exports `navigationMenuTriggerStyle()`, as shadcn does.
+
+Where shadcn puts `asChild` around a link, the nebula part takes an `href` and renders the `<a>` itself: `Item`, `BreadcrumbLink`, `PaginationLink`, `NavigationMenuLink`, `HoverCardTrigger`, `SidebarMenuButton`, `SidebarMenuSubButton` and `AttachmentTrigger`. `TooltipTrigger` wraps the control in a `<span>`, which receives the pointer and the focus events from the control inside it.
 
 ## Styling hooks
 
-The parts a component renders carry a `data-slot` naming them — `data-slot="button"`, `data-slot="dialog-content"` — as shadcn v4 does. Host CSS and tests can target a part without depending on the utility classes, which are the part you are expected to edit. Every component also takes a `class`, merged last through `cn`, so a conflicting utility you pass wins over the component's own.
+The parts a component renders carry a `data-slot` naming them — `data-slot="button"`, `data-slot="dialog-content"` — as shadcn's do. Host CSS and tests can target a part without depending on the utility classes, which are the part you are expected to edit. Every component also takes a `class`, merged last through `cn`, so a conflicting utility you pass wins over the component's own.
+
+The parts also carry the attributes radix-nova's classes key on: `data-state`, `data-size`, `data-variant`, `data-highlighted`, `data-selected`…

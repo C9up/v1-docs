@@ -2,7 +2,7 @@
 
 A [Calendar](/en/nebula/components/calendar) in range mode, behind a button. It is the same shell as [DatePicker](/en/nebula/components/date-picker), and deliberately so: the two differ in what they collect, not in how they behave. Both close on completion, both return focus to the trigger, both format through `Intl`, both post ISO dates.
 
-The one difference is when to close. A single date is done in one click; a range is not done until the second, so the popover stays open between them — closing on the first click and reopening for the second makes the control feel broken. The trigger reads `Mar 14, 2026 — …` while the second end is missing.
+The one difference is when to close. A single date is done in one click; a range is not done until the second, so the popover stays open between them — closing on the first click and reopening for the second makes the control feel broken. The trigger shows a calendar icon before the dates, and reads `Mar 14, 2026 — …` while the second end is missing.
 
 Two hidden inputs rather than one comma-joined field: a server reading `from` and `to` separately never has to split a string, and an empty `to` is unambiguous.
 

@@ -26,7 +26,7 @@ ToggleGroup({
   children: () => html`
     ${ToggleGroupItem({ value: 'bold', ariaLabel: 'Toggle bold', children: BoldIcon() })}
     ${ToggleGroupItem({ value: 'italic', ariaLabel: 'Toggle italic', children: ItalicIcon() })}
-    ${ToggleGroupItem({ value: 'strikethrough', ariaLabel: 'Toggle strikethrough', children: UnderlineIcon() })}
+    ${ToggleGroupItem({ value: 'underline', ariaLabel: 'Toggle underline', children: UnderlineIcon() })}
   `,
 })
 ```
@@ -69,7 +69,8 @@ ToggleGroup({
 ### Outline, with an icon
 
 ```ts
-import { CheckIcon } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { CheckIcon, ToggleGroup, ToggleGroupItem } from '@c9up/nebula'
 
 ToggleGroup({
   type: 'single',
@@ -87,6 +88,9 @@ ToggleGroup({
 ### Disabled
 
 ```ts
+import { html, signal } from '@c9up/aurora'
+import { ToggleGroup, ToggleGroupItem } from '@c9up/nebula'
+
 const saving = signal(false)
 
 ToggleGroup({
@@ -114,8 +118,8 @@ In `'single'` mode, clicking the item that is on turns it off and leaves the gro
 |---|---|---|---|
 | `type` | `'single' \| 'multiple'` | `'single'` | One value or several — and the matching roles. Read once, at setup. |
 | `defaultValue` | `string \| readonly string[]` | — | On at first render. Nothing is on without it. |
-| `variant` | `Reactive<'default' \| 'outline'>` | — | The items' look, over their own. Read once, at setup, for the items. |
-| `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | — | The items' size, over their own. Read once, at setup, for the items. |
+| `variant` | `Reactive<'default' \| 'outline'>` | — | The items' look, over their own. The items follow it when it changes. |
+| `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | — | The items' size, over their own. The items follow it when it changes. |
 | `spacing` | `0 … 8 \| 'default' \| '0'` | `2` | The gap between the items, in spacing units. `0` joins them into one bar. `'default'` is `2`, `'0'` is `0`. Read once, at setup. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A row, or a column of full-width items. Written to `data-orientation`. Read once, at setup. |
 | `value` | `Reactive<string \| readonly string[] \| undefined>` | — | The items that are on, controlled. Wins over the group's own state while it reads as defined. |

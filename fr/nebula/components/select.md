@@ -225,7 +225,7 @@ Le select garde un input caché qui porte la valeur choisie ; avec un `name`, el
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Ce qu'affiche le select fermé — en général un `SelectValue`. |
-| `size` | `'default' \| 'sm'` | `'default'` | 36 ou 32 px de haut. |
+| `size` | `'default' \| 'sm'` | `'default'` | 32 ou 28 px de haut. |
 | `id` | `string` | un id fabriqué | L'`id` du déclencheur — ce que vise un `FieldLabel` ou un `<label for>`. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`, pour un select qu'aucun `<label>` ne nomme. |
 | `labelledBy` | `Reactive<string \| undefined>` | — | Pose `aria-labelledby` : l'id du ou des éléments qui le nomment, un titre par exemple. |
@@ -272,7 +272,7 @@ Un filet entre des groupes, et les deux flèches de défilement. Chacun ne prend
 
 ### selectTriggerClasses, selectContentClasses
 
-`selectTriggerClasses: string` et `selectContentClasses: string` — les listes de classes du déclencheur et du panneau, pour un contrôle qui doit ressembler à un select. [Combobox](/fr/nebula/components/combobox) utilise la première.
+`selectTriggerClasses: string` et `selectContentClasses: string` — les listes de classes du déclencheur et du panneau, pour un contrôle qui doit ressembler à un select.
 
 ## Accessibilité
 

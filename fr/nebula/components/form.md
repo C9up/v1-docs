@@ -162,6 +162,8 @@ TextField({ bind: bind(order, 'quantity'), label: 'Quantité' })
 
 Le serveur rend le `<form>`, si bien qu'un utilisateur peut appuyer sur Entrée avant l'hydratation de la page. Le navigateur envoie alors le formulaire lui-même, et un formulaire sans méthode part en GET : tous les champs nommés, mot de passe compris, finiraient dans l'URL, l'historique et les journaux du serveur. C'est pourquoi la méthode vaut `post` par défaut. Si l'application vérifie un jeton CSRF, placez le champ du jeton parmi les enfants pour que cet envoi anticipé soit accepté.
 
+Le `<form>` est mis en page comme un [FieldGroup](/fr/nebula/components/field) : une colonne de champs espacés de `gap-5`, et un conteneur de taille. Un `Field` en `orientation: 'responsive'` placé directement dans le formulaire passe donc en ligne dès que le formulaire atteint la largeur `md`.
+
 Le formulaire est `novalidate` : les bulles du navigateur ne se stylent pas, apparaissent une à une, et se déclencheraient avant la validation du contrôleur, ce qui donnerait deux présentations à la même erreur. Un validateur qui lève une exception est signalé dans la console par `[nebula] Form submit failed:` plutôt que perdu dans une promesse non gérée.
 
 ### TextField

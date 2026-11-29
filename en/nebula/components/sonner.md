@@ -77,7 +77,7 @@ toast('Delete this draft?', {
 })
 ```
 
-The action runs its `onClick`, then closes the toast — unless the handler called `event.preventDefault()`, which keeps it. The cancel button runs its `onClick` and closes the toast without calling `onDismiss`. Both take `{ label, onClick }`; for content of your own, use `toast.custom`.
+The action runs its `onClick`, then closes the toast — unless the handler called `event.preventDefault()`, which keeps it. The cancel button runs its `onClick` and closes the toast. Neither button calls `onDismiss`. Both take `{ label, onClick }`; for content of your own, use `toast.custom`.
 
 ### One toast per problem
 
@@ -192,9 +192,9 @@ What every `toast` call takes after its message (`ExternalToast`).
 | `description` | `Slot` | A second, muted line. |
 | `duration` | `number` | Milliseconds on screen. `Infinity` keeps it until dismissed. |
 | `action` / `cancel` | `{ label, onClick }` | The two buttons. |
-| `onDismiss` | `(toast) => void` | Called when the close cross or `toast.dismiss` removes it — not on `cancel`. |
+| `onDismiss` | `(toast) => void` | Called when the close cross or `toast.dismiss` removes it — not on `action` or `cancel`. |
 | `onAutoClose` | `(toast) => void` | Called when its time runs out. |
-| `dismissible` | `boolean` | `false` keeps the close cross and the cancel button from removing it; its timer still runs, so pair it with `duration: Infinity` to pin it. |
+| `dismissible` | `boolean` | `false` makes the close cross and the cancel button do nothing; its timer still runs, so pair it with `duration: Infinity` to pin it. |
 | `closeButton`, `richColors`, `invert` | `boolean` | Per-toast overrides of the Toaster's. |
 | `icon` | `Child` | Replaces the type's icon; `null` shows none. |
 | `position` | `Position` | A corner of its own. |

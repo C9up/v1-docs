@@ -81,7 +81,7 @@ AspectRatio({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | What the box holds. |
-| `ratio` | `Reactive<number>` | `1` | Width divided by height: `16 / 9` for widescreen, `1` for a square. |
+| `ratio` | `Reactive<number>` | `1` | Width divided by height: `16 / 9` for widescreen, `1` for a square. A value that is not a positive finite number counts as `1`. |
 | `class` | `Reactive<string>` | — | Merged last into the content box's classes (`data-slot="aspect-ratio"`), so a conflicting utility wins. |
 
 ## Accessibility

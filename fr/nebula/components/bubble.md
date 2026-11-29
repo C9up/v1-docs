@@ -2,7 +2,7 @@
 
 Un contenu conversationnel dans une bulle — le corps d'un [Message](/fr/nebula/components/message), ou une bulle seule là où un message entier serait de trop.
 
-L'alignement est **logique** : `align: 'end'` pousse la bulle avec `ms-auto`, si bien que le même message sortant se place à droite en français et à gauche en arabe sans que l'appelant ait à savoir lequel. Un contenu long peut être tronqué derrière un bouton « Show more » ; la troncature est un `line-clamp`, qui coupe à la fin d'une ligne et ajoute lui-même les points de suspension, là où une hauteur maximale trancherait une ligne en son milieu. Les réactions sont une liste de boutons bascule avec `aria-pressed`, pas des `span` décoratifs : une réaction que l'utilisateur peut ajouter est un contrôle.
+L'alignement est **logique** : `align: 'end'` pose `data-align="end"`, qui place la bulle avec `self-end` dans une colonne flex (un `BubbleGroup`, un `Message`). Le même message sortant se place à droite en français et à gauche en arabe sans que l'appelant ait à savoir lequel. Un contenu long peut être tronqué derrière un bouton « Show more » ; la troncature est un `line-clamp`, qui coupe à la fin d'une ligne et ajoute lui-même les points de suspension, là où une hauteur maximale trancherait une ligne en son milieu. Les réactions sont une liste de boutons bascule avec `aria-pressed`, pas des `span` décoratifs : une réaction que l'utilisateur peut ajouter est un contrôle.
 
 ```sh
 ream nebula:add bubble
@@ -28,11 +28,7 @@ html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
         composed: true,
         children: html`
           ${BubbleContent({
-            children: say(
-              lang,
-              'I can group messages, switch sides, and keep the whole thread easy to scan.',
-              'Je regroupe les messages, je change de côté et le fil reste facile à parcourir.',
-            ),
+            children: 'I can group messages, switch sides, and keep the whole thread easy to scan.',
           })}
           ${BubbleReactions({ label: 'Réaction : pouce levé', children: html`<span>👍</span>` })}
         `,
@@ -45,11 +41,7 @@ html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
     composed: true,
     children: html`
       ${BubbleContent({
-        children: say(
-          lang,
-          'Yes. You are reading a demo that is demoing itself. Very meta. Very on-brand.',
-          'Oui. Vous lisez une démo qui se démontre elle-même. Très méta. Très dans le ton.',
-        ),
+        children: 'Yes. You are reading a demo that is demoing itself. Very meta. Very on-brand.',
       })}
       ${BubbleReactions({
         label: 'Réactions : pouce levé, feu, yeux et 2 autres',
@@ -71,7 +63,7 @@ Bubble({ variant: 'outline', children: 'Un message cité' })
 Bubble({ variant: 'ghost', children: 'Texte brut, sans bulle' })
 ```
 
-`ghost` retire le fond et le remplissage horizontal : le texte s'aligne sur ce qui est au-dessus, comme se lit la longue réponse d'un assistant dans une discussion.
+`ghost` retire le fond, le remplissage et la limite de largeur de 80 % : le texte s'aligne sur ce qui est au-dessus, comme se lit la longue réponse d'un assistant dans une discussion.
 
 ### Contenu long
 
@@ -93,8 +85,6 @@ Bubble({
   children: longReply,
 })
 ```
-
-La classe de troncature est construite à l'exécution — `line-clamp-[${collapsedLines}]` — et l'analyseur de Tailwind ne la voit donc jamais dans le source. Écrivez une fois la classe que vous utilisez dans un fichier que votre build analyse (`line-clamp-[6]` pour la valeur par défaut), sinon le contenu n'est pas tronqué du tout.
 
 ### Réactions
 

@@ -133,6 +133,8 @@ Input({ type: 'file', name: 'avatar' })
 | `value` | `Reactive<string>` | `''` | Bound to the `value` property. Left out, the browser owns the text. |
 | `placeholder` | `Reactive<string>` | — | Hint shown while the field is empty. Not a label. |
 | `autocomplete` | `string` | — | The native `autocomplete` token. |
+| `spellcheck` | `boolean` | — | `false` turns the browser's spell checker off. Some spell checkers send the text to a remote service. Left out, no attribute is set. |
+| `autocapitalize` | `'off' \| 'none' \| 'on' \| 'sentences' \| 'words' \| 'characters'` | — | The native `autocapitalize`. `off` stops a phone keyboard from capitalising the first letter. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `readonly` | `Reactive<boolean>` | `false` | Sets the native `readonly`. |
 | `required` | `Reactive<boolean>` | `false` | Sets the native `required`. |
@@ -140,6 +142,7 @@ Input({ type: 'file', name: 'avatar' })
 | `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby`: the id of the help text or the error. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, for a field no `<label>` names. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
+| `dataSlot` | `string` | `'input'` | The `data-slot`. A group that styles its control through the slot renames it, as `InputGroupInput` does with `input-group-control`. |
 | `onInput` | `(value: string, event: Event) => void` | — | Every keystroke, with the current text. |
 | `onChange` | `(value: string, event: Event) => void` | — | The native `change`: on commit, usually when the field loses focus. |
 | `onBlur` | `(event: FocusEvent) => void` | — | The field lost focus. |

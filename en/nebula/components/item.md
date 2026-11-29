@@ -2,7 +2,7 @@
 
 One row in a list of things: a leading media slot, a title and a description, trailing actions. Settings rows, search results, members of a team and files in an upload list are all this shape, and building each by hand is how one product ends up with four different vertical rhythms.
 
-`ItemContent` is `min-w-0`, so it shrinks to the room left: a long title wraps and a description clamps to two lines, instead of pushing the actions off the row — the most common bug in a flex row built by hand. Every part but `Item` is a plain styled `<div>`, so they nest as values, with no `() =>`.
+`ItemContent` is `min-w-0`, so it shrinks to the room left: a long title is cut to one line and a description to two, instead of pushing the actions off the row — the most common bug in a flex row built by hand. Every part but `Item` is a plain styled `<div>`, so they nest as values, with no `() =>`.
 
 ```sh
 ream nebula:add item
@@ -62,12 +62,13 @@ html`<div class="flex w-full max-w-md flex-col gap-6">
 Item({ children: 'No border, no background' })              // default
 Item({ variant: 'outline', children: 'A border of its own' })
 Item({ variant: 'muted', children: 'A tinted background' })
-Item({ size: 'sm', children: 'Tighter padding and gap' })
+Item({ size: 'sm', children: 'A smaller image, rows closer together' })
+Item({ size: 'xs', children: 'Tighter padding, smaller description' })
 ```
 
 ### Media
 
-`ItemMedia` holds an icon — sized to 16 px unless it carries its own `size-*` class — an avatar or a thumbnail, and never shrinks:
+`ItemMedia` holds an icon, an avatar or a thumbnail, and never shrinks. With `variant: 'icon'`, an icon is sized to 16 px unless it carries its own `size-*` class. Nebula's icons have no size of their own, so an icon in the default variant needs a `size-*` class:
 
 ```ts
 import { Avatar, AvatarFallback, AvatarImage, ItemMedia, SearchIcon } from '@c9up/nebula'
@@ -76,7 +77,7 @@ Item({
   variant: 'outline',
   size: 'sm',
   children: html`
-    ${ItemMedia({ children: SearchIcon() })}
+    ${ItemMedia({ variant: 'icon', children: SearchIcon() })}
     ${ItemContent({ children: ItemTitle({ children: 'Saved search: open invoices' }) })}
   `,
 })
@@ -131,7 +132,7 @@ Item({
   href: '/settings/billing',
   children: html`
     ${ItemContent({ children: ItemTitle({ children: 'Billing' }) })}
-    ${ItemActions({ children: ChevronRightIcon() })}
+    ${ItemActions({ children: ChevronRightIcon({ class: 'size-4' }) })}
   `,
 })
 ```
@@ -144,7 +145,7 @@ Item({
 |---|---|---|---|
 | `children` | `Slot` | — | The parts: media, content, actions. |
 | `variant` | `Reactive<ItemVariants['variant']>` | `'default'` | `'default'` (transparent), `'outline'` (bordered) or `'muted'` (tinted). |
-| `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'`, `'sm'` or `'xs'`, the tightest, which also shrinks the description and the image. Written to `data-size`. |
+| `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'`, `'sm'` or `'xs'`. `'sm'` keeps the padding and shrinks the image to 32 px; `'xs'` is the tightest and also shrinks the description and the image to 24 px. In an `ItemGroup`, smaller rows sit closer together. Written to `data-size`. |
 | `href` | `string` | — | Renders the row as an `<a>` to this address. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 
@@ -177,7 +178,7 @@ Item({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | The row's name, in medium weight; an icon or a badge can sit beside it. |
+| `children` | `Slot` | — | The row's name, in medium weight, cut to one line; an icon or a badge can sit beside it. |
 | `class` | `Reactive<string>` | — | Merged last. |
 | `id` | `string` | — | The element's `id`. |
 
@@ -215,7 +216,7 @@ Full-width rows above and under the media and content, with their ends pushed ap
 
 ### itemVariants
 
-`itemVariants({ variant?, size?, class? }): string` — the class list an `Item` would carry, for a row that has to be another element, such as a link. `ItemVariants` is the type of its options.
+`itemVariants({ variant?, size?, class? }): string` — the class list an `Item` would carry, for a row that has to be another element, such as a `<button>`. `ItemVariants` is the type of its options.
 
 ## Accessibility
 

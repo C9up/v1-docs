@@ -49,7 +49,7 @@ AlertDialog({
 
 ### Petite, avec une icône
 
-`size: 'sm'` rétrécit le panneau, centre l'en-tête et met les deux boutons côte à côte. `AlertDialogMedia` est le bloc au-dessus du titre pour un pictogramme d'alerte ou une marque ; un SVG placé dedans fait 32 px, sauf s'il porte sa propre classe `size-*`.
+`size: 'sm'` rétrécit le panneau, centre l'en-tête et met les deux boutons côte à côte. `AlertDialogMedia` est le bloc au-dessus du titre pour un pictogramme d'alerte ou une marque ; un SVG placé dedans fait 24 px, sauf s'il porte sa propre classe `size-*`.
 
 ```ts
 import { AlertDialogMedia, CircleIcon } from '@c9up/nebula'
@@ -171,7 +171,7 @@ Tous prennent `AlertDialogSectionProps` :
 | `children` | `Slot` | — | Le contenu. Passez une valeur à `AlertDialogHeader` quand il contient le titre. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la partie. |
 
-`AlertDialogTitle` est un `<h2>` qui nomme le panneau, `AlertDialogDescription` un `<p>` qui le décrit. `AlertDialogMedia` est un bloc de 64 px qui se place à côté du titre et de la description dans un panneau de taille normale à partir du point de rupture `sm`, au-dessus sinon.
+`AlertDialogTitle` est un `<h2>` qui nomme le panneau, `AlertDialogDescription` un `<p>` qui le décrit. `AlertDialogMedia` est un bloc de 40 px qui se place à côté du titre et de la description dans un panneau de taille normale à partir du point de rupture `sm`, au-dessus sinon.
 
 ### AlertDialogAction, AlertDialogCancel
 

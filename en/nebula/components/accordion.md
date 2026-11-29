@@ -4,7 +4,7 @@ A stack of sections, each a header that shows or hides the panel under it. One s
 
 Choosing one section means closing the others, so the accordion has to know every section at once. The group owns the set of open values and each item asks whether it is in it — that is what the context carries, and why the items are built inside the accordion's `() =>`. Each item then provides a context of its own, so its trigger and its panel share their ids without the value being repeated on each.
 
-A closed panel carries `hidden`, which the server writes too: it is neither painted, tabbable nor read. It opens and closes with shadcn's `accordion-down` and `accordion-up` animations: before each move the panel measures its height and sets `--radix-accordion-content-height` through the CSSOM, which a strict CSP allows, and it stays shown until the closing animation ends.
+A closed panel carries `hidden`, which the server writes too: it is neither painted, tabbable nor read. It opens and closes with shadcn's `accordion-down` and `accordion-up` animations: before each move the panel measures its height and sets `--radix-accordion-content-height` through the CSSOM, which a strict CSP allows, and it stays shown until the closing animation ends. A section open at first render shows at once, with no animation.
 
 ```sh
 ream nebula:add accordion
@@ -24,29 +24,17 @@ const questions = [
   {
     value: 'shipping',
     question: 'What are your shipping options?',
-    answer: say(
-      lang,
-      'We offer standard (5-7 days), express (2-3 days), and overnight shipping. Free shipping on international orders.',
-      'Nous proposons la livraison standard (5 à 7 jours), express (2 à 3 jours) et en 24 h. Livraison offerte à l’international.',
-    ),
+    answer: 'We offer standard (5-7 days), express (2-3 days), and overnight shipping. Free shipping on international orders.',
   },
   {
     value: 'returns',
     question: 'What is your return policy?',
-    answer: say(
-      lang,
-      'Returns accepted within 30 days. Items must be unused and in original packaging. Refunds processed within 5-7 business days.',
-      'Retours acceptés sous 30 jours. Les articles doivent être neufs et dans leur emballage d’origine. Remboursement sous 5 à 7 jours ouvrables.',
-    ),
+    answer: 'Returns accepted within 30 days. Items must be unused and in original packaging. Refunds processed within 5-7 business days.',
   },
   {
     value: 'support',
     question: 'How can I contact customer support?',
-    answer: say(
-      lang,
-      'Reach us via email, live chat, or phone. We respond within 24 hours during business days.',
-      'Écrivez-nous par e-mail, par chat ou par téléphone. Nous répondons sous 24 h les jours ouvrables.',
-    ),
+    answer: 'Reach us via email, live chat, or phone. We respond within 24 hours during business days.',
   },
 ]
 
@@ -204,7 +192,7 @@ The header stays visible and dimmed; it cannot be clicked and the arrow keys pas
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | The header's text. A chevron is added after it and turns when the section opens. |
+| `children` | `Slot` | — | The header's text. A chevron down follows it, replaced by a chevron up while the section is open. |
 | `class` | `Reactive<string>` | — | Merged into the button's classes. |
 
 ### AccordionContent

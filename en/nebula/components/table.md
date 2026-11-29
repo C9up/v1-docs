@@ -16,7 +16,6 @@ Molecule · `molecules/Table.ts` · no dependencies
 
 ```ts
 import {
-  Card,
   Table,
   TableBody,
   TableCaption,
@@ -86,7 +85,16 @@ The parts share no state, so they take their content as plain values — an arra
 ### Caption and footer
 
 ```ts
-import { TableCaption, TableFooter } from '@c9up/nebula'
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@c9up/nebula'
 
 Table({
   children: [
@@ -134,6 +142,7 @@ TableBody({
 
 ```ts
 import { signal } from '@c9up/aurora'
+import { TableBody, TableCell, TableRow } from '@c9up/nebula'
 
 const picked = signal<string | undefined>(undefined)
 
@@ -155,7 +164,8 @@ A row is not focusable, so a click on it is a shortcut for the pointer — put t
 `sort` is written to `aria-sort`, which is how the sorted column is announced. Put the toggle on a button inside the header, which the keyboard can reach:
 
 ```ts
-import { Button } from '@c9up/nebula'
+import { signal } from '@c9up/aurora'
+import { Button, TableHead } from '@c9up/nebula'
 
 const order = signal<'ascending' | 'descending'>('ascending')
 

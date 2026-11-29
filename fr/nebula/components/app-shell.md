@@ -49,6 +49,8 @@ SidebarProvider({
 
 `AppShell` rend déjà la page dans un `<main>` : utilisez-le à la place de `SidebarInset`, pas autour.
 
+La barre du haut fait 64 px. Quand la Sidebar est réduite à ses icônes (`collapsible: 'icon'`), elle passe à 48 px, comme dans les blocs sidebar de shadcn.
+
 ### Sans en-tête
 
 Sans `header`, aucune barre n'est rendue — la colonne de contenu commence en haut :
@@ -84,7 +86,7 @@ AppShell({
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `sidebar` | `Slot` | — | La colonne de navigation — le plus souvent une `Sidebar`. |
-| `header` | `Slot` | — | La barre du haut, 56 px, au-dessus de la colonne de contenu. Absente, pas de barre. |
+| `header` | `Slot` | — | La barre du haut, 64 px (48 px quand une Sidebar est réduite à ses icônes), au-dessus de la colonne de contenu. Absente, pas de barre. |
 | `children` | `Slot` | — | La page. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la coquille. |
 | `contentClass` | `Reactive<string>` | — | Fusionnée dans les classes de la colonne de contenu — sa marge intérieure, avant tout. |

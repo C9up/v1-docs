@@ -2,7 +2,7 @@
 
 Une courte étiquette qui apparaît quand le pointeur se pose sur un contrôle ou que le clavier y arrive. Quatre parties : un `TooltipProvider` qui fixe les délais d'un groupe, un `Tooltip` qui porte l'état d'une infobulle, un `TooltipTrigger` autour du contrôle et un `TooltipContent` avec le texte.
 
-Ce qui sépare une infobulle utile d'une infobulle agaçante, c'est le temps, pas l'apparence. Un **délai de fermeture** de 150 ms laisse le pointeur aller du déclencheur à l'infobulle — pour en lire une longue — sans la fermer en route. **Pas de délai entre voisines** : une fois qu'une infobulle s'est fermée, la suivante du même groupe s'ouvre aussitôt pendant `skipDelayDuration`, parce qu'un utilisateur qui longe une barre d'outils a décidé de la parcourir. Et **le focus l'ouvre tout de suite** : un utilisateur du clavier qui arrive sur un contrôle s'y est déjà engagé. Le délai d'ouverture au survol est de 0 ms, sauf si un fournisseur ou l'infobulle fixe `delayDuration`.
+Ce qui sépare une infobulle utile d'une infobulle agaçante, c'est le temps, pas l'apparence. Un **délai de fermeture** de 150 ms laisse le pointeur aller du déclencheur à l'infobulle — pour en lire une longue — sans la fermer en route. **Pas de délai entre voisines** : tant qu'une infobulle est ouverte, et pendant `skipDelayDuration` après sa fermeture, la suivante du même groupe s'ouvre aussitôt et la première se ferme, parce qu'un utilisateur qui longe une barre d'outils a décidé de la parcourir. Et **le focus l'ouvre tout de suite** : un utilisateur du clavier qui arrive sur un contrôle s'y est déjà engagé. Le délai d'ouverture au survol est de 0 ms, sauf si un fournisseur ou l'infobulle fixe `delayDuration`.
 
 Une infobulle *décrit* son contrôle ; elle ne le nomme jamais. Le déclencheur pointe `aria-describedby` vers elle, et un bouton nommé seulement par son infobulle est sans nom pour tout ce qui ne survole pas — donnez à un bouton-icône son propre `label`.
 
@@ -115,7 +115,7 @@ Les délais partagés par toutes les infobulles qu'il contient. Ne rend aucun é
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `delayDuration` | `number` | `0` | Délai de survol avant l'ouverture, en ms. |
-| `skipDelayDuration` | `number` | `300` | Combien de temps après la fermeture d'une infobulle la suivante du groupe s'ouvre aussitôt, en ms. |
+| `skipDelayDuration` | `number` | `300` | Combien de temps après la fermeture d'une infobulle la suivante du groupe s'ouvre encore aussitôt, en ms. `0` désactive ce saut. |
 | `disableHoverableContent` | `boolean` | `false` | Ferme dès que le pointeur quitte le déclencheur, même vers l'infobulle. |
 | `children` | `Parts` | — | Les infobulles, dans un `() =>`. |
 
@@ -155,7 +155,7 @@ L'étiquette, avec sa flèche. Enregistre ce qu'il faut rendre et ne rend rien s
 
 ## Accessibilité
 
-Le contenu est `role="tooltip"`. Tant qu'il est ouvert, l'enveloppe du déclencheur porte `aria-describedby` pointé vers lui — une description, jamais `aria-labelledby` — et `data-state`. L'infobulle ne prend jamais le focus et n'est pas une couche qu'un clic à l'extérieur referme : elle se ferme parce que le pointeur ou le focus est parti, après 150 ms. Appuyer ou cliquer sur le contrôle la ferme tout de suite, comme celle de Radix, et le focus que cet appui donne au contrôle ne la rouvre pas.
+Le contenu est `role="tooltip"`. Tant qu'il est ouvert, le contrôle focalisable dans le déclencheur porte `aria-describedby` pointé vers lui — une description, jamais `aria-labelledby` — à côté de ses propres ids, et l'enveloppe porte `data-state`. Sans rien de focalisable à l'intérieur, c'est l'enveloppe qui porte `aria-describedby`. L'infobulle ne prend jamais le focus et n'est pas une couche qu'un clic à l'extérieur referme : elle se ferme parce que le pointeur ou le focus est parti, après 150 ms. Appuyer ou cliquer sur le contrôle la ferme tout de suite, comme celle de Radix, et le focus que cet appui donne au contrôle ne la rouvre pas.
 
 | Touche | Action |
 |---|---|

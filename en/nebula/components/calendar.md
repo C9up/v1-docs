@@ -163,7 +163,7 @@ The span rules live in the same file as pure functions — `nextRange(current, d
 
 The days form a `role="grid"` labelled by the month heading, and that heading is `aria-live="polite"`, so paging announces the new month. Weekday headers are `role="columnheader"`, written in two letters and named by the full weekday. Each day is a `role="gridcell"` holding a `<button>` named by its full date in `locale` ("Saturday, 14 March 2026"), with `aria-selected` on the chosen days and `aria-current="date"` on today; a ruled-out day is a disabled button. The month arrows and the dropdowns carry their `labels`.
 
-At most one day is in the tab order — the keyboard cursor — so <kbd>Tab</kbd> leaves the grid instead of walking through thirty-one buttons. The cursor starts where the first month does: on `defaultValue`, `defaultRange.from` or `defaultMonth`, else today; a `value` alone does not move it. Arrowing across a month boundary pages the grid, and focus follows the cursor. The month arrows page the view without moving the cursor.
+One day is in the tab order, so <kbd>Tab</kbd> leaves the grid instead of walking through thirty-one buttons. It is the keyboard cursor while the cursor's month is on screen, and the first day of the month shown otherwise. The cursor starts where the first month does: on `defaultValue`, `defaultRange.from` or `defaultMonth`, else today; a `value` alone does not move it. Arrowing across a month boundary pages the grid, and focus follows the cursor. The month arrows and the dropdowns page the view without moving the cursor.
 
 | Key | Action |
 |---|---|

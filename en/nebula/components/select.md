@@ -226,7 +226,7 @@ The select keeps a hidden input carrying the chosen value; with a `name`, it is 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | What the closed select shows — usually a `SelectValue`. |
-| `size` | `'default' \| 'sm'` | `'default'` | 36 or 32 px high. |
+| `size` | `'default' \| 'sm'` | `'default'` | 32 or 28 px high. |
 | `id` | `string` | a minted id | The trigger's `id` — what a `FieldLabel` or `<label for>` points at. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, for a select no `<label>` names. |
 | `labelledBy` | `Reactive<string \| undefined>` | — | Sets `aria-labelledby`: the id(s) of the element(s) that name it, such as a heading. |
@@ -273,7 +273,7 @@ A rule between groups, and the two scroll arrows. Each takes only `class: Reacti
 
 ### selectTriggerClasses, selectContentClasses
 
-`selectTriggerClasses: string` and `selectContentClasses: string` — the trigger's and the panel's class lists, for a control that should look like a select. [Combobox](/en/nebula/components/combobox) uses the first.
+`selectTriggerClasses: string` and `selectContentClasses: string` — the trigger's and the panel's class lists, for a control that should look like a select.
 
 ## Accessibility
 

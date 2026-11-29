@@ -36,11 +36,7 @@ Empty({
         ${EmptyMedia({ variant: 'icon', children: FolderCodeIcon() })}
         ${EmptyTitle({ children: 'No Projects Yet' })}
         ${EmptyDescription({
-          children: say(
-            lang,
-            'You haven’t created any projects yet. Get started by creating your first project.',
-            'Vous n’avez encore créé aucun projet. Commencez par créer votre premier projet.',
-          ),
+          children: 'You haven’t created any projects yet. Get started by creating your first project.',
         })}
       `,
     })}
@@ -78,7 +74,7 @@ Empty({
   children: html`
     ${EmptyHeader({
       children: html`
-        ${EmptyMedia({ children: SearchIcon() })}
+        ${EmptyMedia({ variant: 'icon', children: SearchIcon() })}
         ${EmptyTitle({ children: 'No results' })}
         ${EmptyDescription({ children: 'Nothing matches “invoices 2019”. Try another word, or clear the filters.' })}
       `,
@@ -90,7 +86,7 @@ Empty({
 })
 ```
 
-`EmptyMedia` is a muted 40 px tile with the icon at 20 px, unless the icon carries its own `size-*` class. The root draws a dashed border only once it is given one: `class: 'border'` turns it on, and the empty state stays borderless inside a card that already has its own.
+`EmptyMedia` with `variant: 'icon'` is a muted 32 px tile with the icon at 16 px, unless the icon carries its own `size-*` class. The default variant draws no tile, for a picture or a larger icon. The root draws a dashed border only once it is given one: `class: 'border'` turns it on, and the empty state stays borderless inside a card that already has its own.
 
 A link in `EmptyDescription` is underlined:
 

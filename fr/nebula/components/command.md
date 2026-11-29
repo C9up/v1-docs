@@ -1,8 +1,8 @@
 # Command
 
-La palette : on tape pour filtrer, les flèches pour se déplacer, Entrée pour exécuter. C'est une liste que l'on place n'importe où — dans une page, un popover, une barre latérale. [CommandDialog](/fr/nebula/components/command-dialog) la met dans une fenêtre modale ouverte par un raccourci, et [Combobox](/fr/nebula/components/combobox) s'appuie dessus pour choisir une valeur.
+La palette : on tape pour filtrer, les flèches pour se déplacer, Entrée pour exécuter. C'est une liste que l'on place n'importe où — dans une page, un popover, une barre latérale. [CommandDialog](/fr/nebula/components/command-dialog) la met dans une fenêtre modale ouverte par un raccourci. Pour choisir une valeur dans un formulaire, utilisez [Combobox](/fr/nebula/components/combobox).
 
-Le filtrage se fait sans nouveau rendu. Chaque élément s'enregistre au moment où il est construit, puis se masque quand la recherche cesse de lui correspondre : reconstruire la liste à chaque frappe perdrait le DOM où vivent le surlignage et la position de défilement. Un groupe se masque de la même façon dès qu'aucun de ses propres éléments n'est affiché, si bien qu'un intitulé vide ne surplombe jamais le néant.
+Le filtrage se fait sans nouveau rendu. Chaque élément s'enregistre au moment où il est construit, puis se masque quand la recherche cesse de lui correspondre : reconstruire la liste à chaque frappe perdrait le DOM où vivent le surlignage et la position de défilement. Un groupe se masque de la même façon dès qu'aucun de ses propres éléments n'est affiché, si bien qu'un intitulé n'est jamais affiché sans éléments.
 
 Les flèches ne font jamais sortir le focus du champ de recherche. La liste est une `listbox` dont les options sont désignées plutôt que focalisées : un lecteur d'écran lit chaque résultat au passage des flèches, et la saisie continue de fonctionner.
 
@@ -84,7 +84,7 @@ Un élément correspond quand son texte contient la recherche, sans tenir compte
 CommandItem({ value: 'open', children: 'Ouvrir un dossier', keywords: ['répertoire'] })
 ```
 
-Taper `répertoire` trouve *Ouvrir un dossier*. Le prévisible l'emporte sur l'astucieux : un terme que vous listez est trouvé, et aucun score approximatif que personne ne peut anticiper n'est utilisé.
+Taper `répertoire` trouve *Ouvrir un dossier*. La comparaison cherche une sous-chaîne, sans score approximatif, et les éléments gardent leur ordre.
 
 ### Votre propre filtre
 
@@ -129,7 +129,26 @@ Command({
 
 ### Une liste qui change
 
-Les éléments s'enregistrent au moment où ils sont construits et le restent pendant toute la vie de la palette. Construisez la palette quand sa liste est connue — [CommandDialog](/fr/nebula/components/command-dialog) et [Combobox](/fr/nebula/components/combobox) reconstruisent la leur à chaque ouverture — plutôt que d'alimenter une palette figée avec une liste qui change.
+Un élément s'enregistre quand il est construit et quitte la palette quand il est démonté. Les éléments peuvent donc venir d'un signal, par exemple des résultats de recherche :
+
+```ts
+import { html, signal } from '@c9up/aurora'
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@c9up/nebula'
+
+const results = signal<readonly { value: string; label: string }[]>([])
+
+Command({
+  children: () => html`
+    ${CommandInput({})}
+    ${CommandList({ children: () => html`
+      ${CommandEmpty({ children: 'Aucun résultat.' })}
+      ${() => results().map((result) => CommandItem({ value: result.value, children: result.label }))}
+    ` })}
+  `,
+})
+```
+
+Quand l'élément surligné est démonté, le surlignage revient à la première correspondance. `CommandEmpty` réapparaît dès que tous les éléments sont démontés. Un élément rendu de nouveau sous la même `value` exécute son nouveau `onSelect`.
 
 ## API
 

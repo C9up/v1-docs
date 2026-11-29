@@ -11,6 +11,7 @@ import {
   AlertTitle,
   ArchiveIcon,
   ArrowLeftIcon,
+  ArrowRightIcon,
   ArrowUpRightIcon,
   Attachment,
   AttachmentAction,
@@ -24,6 +25,15 @@ import {
   AvatarFallback,
   AvatarImage,
   BadgeCheckIcon,
+  BellIcon,
+  BentoGrid,
+  BentoItem,
+  BentoItemDescription,
+  BentoItemFooter,
+  BentoItemHeader,
+  BentoItemIcon,
+  BentoItemMedia,
+  BentoItemTitle,
   Blockquote,
   BoldIcon,
   Breadcrumb,
@@ -40,6 +50,7 @@ import {
   Button,
   ButtonGroup,
   buttonVariants,
+  CalendarIcon,
   CalendarPlusIcon,
   Card,
   CardAction,
@@ -91,6 +102,7 @@ import {
   FieldSet,
   FileCodeIcon,
   FolderCodeIcon,
+  FolderIcon,
   GlobeIcon,
   H1,
   H2,
@@ -367,7 +379,7 @@ function breadcrumb(lang: Lang): TemplateResult {
             children: () => html`
               ${DropdownMenuTrigger({
                 class: buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-                children: html`${BreadcrumbEllipsis()}<span class="sr-only">${say(lang, 'Toggle menu', 'Ouvrir le menu')}</span>`,
+                children: BreadcrumbEllipsis({ label: say(lang, 'Toggle menu', 'Ouvrir le menu') }),
               })}
               ${DropdownMenuContent({
                 align: 'start',
@@ -1449,10 +1461,143 @@ function trace(lang: Lang): TemplateResult {
   </div>`
 }
 
+function bento(lang: Lang): TemplateResult {
+  // A function: one template result renders in one place only.
+  const learnMore = (): TemplateResult => html`<span class="${buttonVariants({ variant: 'link', size: 'sm', class: 'px-0' })}">
+    ${say(lang, 'Learn more', 'En savoir plus')}${ArrowRightIcon({ class: 'rtl:rotate-180' })}
+  </span>`
+  // The visuals rise a little on hover; BentoItemMedia fades their bottom.
+  const lift = 'px-4 pt-4 transition-transform duration-300 ease-out group-hover/bento-item:-translate-y-1 motion-reduce:transition-none'
+
+  const files = html`<div class="${`grid grid-cols-3 gap-2 ${lift}`}">
+    ${['q3.pdf', 'logo.svg', 'notes.md'].map(
+      (name) => html`<div class="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-2">
+        ${FileCodeIcon({ class: 'size-4 shrink-0 text-muted-foreground' })}
+        <span class="text-xs font-medium">${name}</span>
+      </div>`,
+    )}
+  </div>`
+
+  const notifications = html`<div class="${`flex flex-col gap-2 ${lift}`}">
+    ${[
+      [say(lang, 'Anna shared a file', 'Anna a partagé un fichier'), '2 min'],
+      [say(lang, 'Leo mentioned you', 'Léo vous a mentionné'), '15 min'],
+      [say(lang, 'Mia left a comment', 'Mia a commenté'), '1 h'],
+      [say(lang, 'New sign-in', 'Nouvelle connexion'), '3 h'],
+    ].map(
+      ([text, time]) => html`<div class="flex items-center gap-3 rounded-lg border bg-background px-3 py-2">
+        ${BellIcon({ class: 'size-4 shrink-0 text-muted-foreground' })}
+        <span class="flex-1 text-sm">${text}</span>
+        <span class="shrink-0 text-xs text-muted-foreground">${time}</span>
+      </div>`,
+    )}
+  </div>`
+
+  const languages = html`<div class="${`flex flex-wrap gap-2 ${lift}`}">
+    ${['English', 'Français', 'Deutsch', 'Español', '日本語'].map(
+      (name) => html`<span class="rounded-full border bg-muted/40 px-2.5 py-1 text-xs">${name}</span>`,
+    )}
+  </div>`
+
+  const calendar = html`<div class="${`grid grid-cols-7 gap-1 text-center text-xs ${lift}`}">
+    ${say(lang, 'SMTWTFS', 'LMMJVSD')
+      .split('')
+      .map((day) => html`<span class="text-muted-foreground">${day}</span>`)}
+    ${Array.from({ length: 14 }, (_, index) => index + 1).map(
+      (day) => html`<span class="${day === 11 ? 'rounded-md bg-primary py-0.5 text-primary-foreground' : 'py-0.5'}">${day}</span>`,
+    )}
+  </div>`
+
+  const search = html`<div class="${`flex flex-col gap-1 ${lift}`}">
+    <div class="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm">
+      ${SearchIcon({ class: 'size-4 text-muted-foreground' })}
+      <span>${say(lang, 'invoices 2026', 'factures 2026')}</span>
+    </div>
+    ${[say(lang, 'Q1 invoices.pdf', 'Factures T1.pdf'), say(lang, 'Q2 invoices.pdf', 'Factures T2.pdf')].map(
+      (name) => html`<span class="px-3 py-1 text-sm text-muted-foreground">${name}</span>`,
+    )}
+  </div>`
+
+  // Two columns from 36rem, three from 56rem, as Magic UI's [1, 2], [2, 1].
+  const tiles = [
+    {
+      colSpan: 1,
+      rowSpan: 1,
+      wide: { colSpan: 1 },
+      icon: FolderIcon(),
+      title: say(lang, 'Save your files', 'Enregistrez vos fichiers'),
+      description: say(lang, 'Saved as you type.', 'Enregistrés pendant que vous tapez.'),
+      media: files,
+    },
+    {
+      colSpan: 1,
+      rowSpan: 2,
+      wide: { colSpan: 2, rowSpan: 1 },
+      icon: BellIcon(),
+      title: say(lang, 'Notifications', 'Notifications'),
+      description: say(lang, 'Know when a file is shared.', 'Sachez quand un fichier est partagé.'),
+      media: notifications,
+    },
+    {
+      colSpan: 1,
+      rowSpan: 1,
+      wide: { colSpan: 2 },
+      icon: GlobeIcon(),
+      title: say(lang, 'Multilingual', 'Multilingue'),
+      description: say(lang, 'Over 100 languages.', 'Plus de 100 langues.'),
+      media: languages,
+    },
+    {
+      colSpan: 1,
+      rowSpan: 1,
+      wide: { colSpan: 1 },
+      icon: CalendarIcon(),
+      title: say(lang, 'Calendar', 'Calendrier'),
+      description: say(lang, 'Filter your files by date.', 'Filtrez vos fichiers par date.'),
+      media: calendar,
+    },
+    {
+      colSpan: 1,
+      rowSpan: 1,
+      wide: { colSpan: 3 },
+      icon: SearchIcon(),
+      title: say(lang, 'Full text search', 'Recherche plein texte'),
+      description: say(lang, 'Search all your files at once.', 'Cherchez dans tous vos fichiers.'),
+      media: search,
+    },
+  ] as const
+
+  return BentoGrid({
+    columns: 2,
+    wide: { columns: 3 },
+    rowHeight: 'md',
+    children: tiles.map((tile) =>
+      BentoItem({
+        colSpan: tile.colSpan,
+        rowSpan: tile.rowSpan,
+        wide: tile.wide,
+        href: '#',
+        children: () => html`
+          ${BentoItemMedia({ children: tile.media })}
+          ${BentoItemHeader({
+            children: html`
+              ${BentoItemIcon({ children: tile.icon })}
+              ${BentoItemTitle({ children: tile.title })}
+              ${BentoItemDescription({ children: tile.description })}
+            `,
+          })}
+          ${BentoItemFooter({ children: learnMore() })}
+        `,
+      }),
+    ),
+  })
+}
+
 export const MOLECULES: Record<string, Demo> = {
   accordion,
   alert,
   attachment: attachments,
+  bento,
   breadcrumb,
   bubble: bubbles,
   'button-group': buttonGroup,

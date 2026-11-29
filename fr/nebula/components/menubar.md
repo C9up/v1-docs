@@ -1,6 +1,6 @@
 # Menubar
 
-La barre de menus d'une application : Fichier, Édition, Affichage, chacun un menu. Il y a un seul panneau pour toute la barre, pas un par menu — un seul menu est ouvert à la fois, et passer de l'un à l'autre change l'ancre et le contenu du panneau plutôt que d'en fermer un pour en ouvrir un autre. C'est ce qui donne aux flèches la sensation de parcourir une barre plutôt que de congédier et convoquer.
+La barre de menus d'une application : Fichier, Édition, Affichage, chacun un menu. Il y a un seul panneau pour toute la barre, pas un par menu — un seul menu est ouvert à la fois, et passer de l'un à l'autre change l'ancre et le contenu du panneau plutôt que d'en fermer un pour en ouvrir un autre.
 
 Une fois un menu ouvert, le pointeur qui passe sur un autre déclencheur bascule vers lui ; tant qu'aucun n'est ouvert, le pointeur qui traverse la barre n'ouvre rien. Chaque `MenubarMenu` prend sa place dans la barre au moment où il est construit, et cet ordre est celui que parcourent les flèches.
 
@@ -232,7 +232,7 @@ Un menu de la barre. Il fournit sa place au déclencheur et au contenu qu'il con
 
 ### MenubarContent
 
-Ne rend rien là où il est écrit : le panneau de la barre l'affiche sous le déclencheur, aligné sur son bord de début, à 4 px.
+Ne rend rien là où il est écrit : le panneau de la barre l'affiche 8 px sous le déclencheur, en commençant 4 px avant le bord de début du déclencheur.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
@@ -319,7 +319,7 @@ Ne rend rien là où il est écrit : le panneau de la barre l'affiche sous le d�
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu de l'entrée. Un chevron s'ajoute après. |
-| `disabled` | `boolean` | `false` | Tient les flèches et le pointeur à l'écart de l'entrée : son sous-menu ne s'ouvre jamais. Contrairement aux autres entrées, elle n'est ni estompée ni marquée `aria-disabled`. |
+| `disabled` | `boolean` | `false` | Tient les flèches, le pointeur et les clics à l'écart de l'entrée : son sous-menu ne s'ouvre jamais. Pose `aria-disabled="true"`. Contrairement aux autres entrées, elle n'est pas estompée. |
 | `inset` | `boolean` | `false` | Décale l'entrée. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'entrée. |
 
@@ -343,16 +343,16 @@ Monte ses enfants à la fin de `container`, hors de la place du composant dans l
 
 La barre est `role="menubar"` et chaque déclencheur un `<button>` avec `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded`, et `aria-controls` tant que son menu est ouvert. Le panneau est `role="menu"`, nommé par le déclencheur ouvert via `aria-labelledby`. Les entrées sont `menuitem`, `menuitemcheckbox` ou `menuitemradio`, les deux dernières avec `aria-checked` ; une entrée simple, à cocher ou radio désactivée a `aria-disabled="true"`. Une entrée de sous-menu a `aria-haspopup="menu"`, et `aria-expanded` avec `aria-controls` tant que son sous-menu est ouvert.
 
-Ouvert au clavier, le focus arrive sur la première entrée du menu ; ouvert au pointeur, c'est le panneau lui-même qui prend le focus, pour que les flèches et Échap l'atteignent plutôt que la page derrière. Quand le menu se ferme alors que le focus est dans son panneau principal, le focus revient à son déclencheur. La barre est un seul arrêt de tabulation, comme celle de Radix : <kbd>Tab</kbd> arrive sur le dernier déclencheur qui a eu le focus (le premier au départ), et les flèches passent d'un déclencheur à l'autre. <kbd>ArrowRight</kbd> sur une entrée de sous-menu est aussi pris par la barre, qui passe au menu suivant : ouvrez un sous-menu avec <kbd>Entrée</kbd>, <kbd>Espace</kbd> ou le pointeur.
+Ouvert au clavier, le focus arrive sur la première entrée du menu ; ouvert au pointeur, c'est le panneau lui-même qui prend le focus, pour que les flèches et Échap l'atteignent plutôt que la page derrière. Quand le menu se ferme alors que le focus est dans son panneau principal, le focus revient à son déclencheur. La barre est un seul arrêt de tabulation, comme celle de Radix : <kbd>Tab</kbd> arrive sur le dernier déclencheur qui a eu le focus (le premier au départ), et les flèches passent d'un déclencheur à l'autre. <kbd>ArrowRight</kbd> sur une entrée de sous-menu ouvre ce sous-menu ; sur une autre entrée, il passe au menu suivant. Une souris qui passe sur une entrée lui donne le focus ; quand elle la quitte, le focus revient au panneau, et aucune entrée ne reste allumée.
 
 | Touche | Action |
 |---|---|
 | <kbd>Entrée</kbd>, <kbd>Espace</kbd>, <kbd>ArrowDown</kbd> | Sur un déclencheur : ouvrir son menu et donner le focus à la première entrée. |
-| <kbd>ArrowRight</kbd>, <kbd>ArrowLeft</kbd> | Sur un déclencheur : donner le focus au déclencheur suivant ou précédent, en bouclant. Dans un menu ouvert : ouvrir le menu suivant ou précédent et donner le focus à sa première entrée. Un déclencheur désactivé n'est pas sauté. |
+| <kbd>ArrowRight</kbd>, <kbd>ArrowLeft</kbd> | Sur un déclencheur : donner le focus au déclencheur suivant ou précédent, en bouclant. Dans un menu ouvert : ouvrir le menu suivant ou précédent et donner le focus à sa première entrée, sauf quand la touche sert à un sous-menu (ArrowRight sur une entrée de sous-menu ouvre ce sous-menu). Un déclencheur désactivé n'est pas sauté. |
 | <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Dans un menu : entrée suivante ou précédente, en bouclant. Les entrées désactivées sont sautées. |
 | <kbd>Début</kbd>, <kbd>Fin</kbd> | Première ou dernière entrée. |
 | <kbd>Entrée</kbd>, <kbd>Espace</kbd> | Choisir l'entrée qui a le focus, ou ouvrir son sous-menu. |
 | <kbd>ArrowLeft</kbd> | Dans un sous-menu : le fermer et revenir à son entrée. |
-| <kbd>Échap</kbd> | Fermer le menu, depuis un sous-menu aussi. |
+| <kbd>Échap</kbd> | Fermer tout le menu, depuis un sous-menu aussi, comme celui de Radix. C'est <kbd>ArrowLeft</kbd> qui ferme un seul niveau. |
 | <kbd>Tab</kbd> | Fermer le menu. |
 | Lettres | Donner le focus à l'entrée suivante dont le texte commence par ce qui a été tapé ; les touches tapées en moins d'une seconde forment une seule recherche. |

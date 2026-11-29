@@ -1,8 +1,8 @@
 # Sidebar
 
-La colonne de navigation de l'application, avec deux présentations pour une seule définition — une barre latérale est moins un composant qu'une décision de mise en page qui change avec la fenêtre. Sur un écran large, c'est une colonne à côté du contenu, repliable en une bande d'icônes ou hors de vue. Sous 768 px — ou sous le `mobileBreakpoint` du fournisseur — c'est une [Sheet](/fr/nebula/components/sheet) qui glisse par-dessus la page : une colonne de 16rem sur un téléphone ne laisse rien au contenu. Les deux présentations lisent le même état d'ouverture : sur un téléphone, le panneau s'affiche dès que l'état est ouvert, et le fermer replie aussi la colonne large.
+La colonne de navigation de l'application, avec deux présentations pour une seule définition — une barre latérale est moins un composant qu'une décision de mise en page qui change avec la fenêtre. Sur un écran large, c'est une colonne à côté du contenu, repliable en une bande d'icônes ou hors de vue. Sous 768 px — ou sous le `mobileBreakpoint` du fournisseur — c'est une [Sheet](/fr/nebula/components/sheet) qui glisse par-dessus la page : une colonne de 16rem sur un téléphone ne laisse rien au contenu. Les deux présentations ont chacune leur état. L'état de la colonne est conservé. Celui du panneau démarre fermé à chaque chargement et n'est jamais enregistré : une colonne laissée ouverte ne recouvre donc pas la page d'un téléphone.
 
-L'état ouvert ou replié vit dans un cookie, `nebula:sidebar`, gardé un an, pas dans `localStorage`. Le serveur rend la coquille, et seul un cookie y est lisible : avec `localStorage`, la barre serait rendue dépliée, puis se refermerait d'un coup à l'hydratation, à chaque chargement. Pour que le serveur le lise, ajoutez-le aux cookies que le `renderPage` d'Aurora a le droit de lire — `cookies: ['nebula:sidebar']`. Cet état est un seul signal pour toute la page, partagé par toutes les parties de la barre, si bien qu'un déclencheur placé dans un en-tête hors du fournisseur fonctionne quand même. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> la bascule, la convention de tous les éditeurs qui en ont une.
+L'état ouvert ou replié vit dans un cookie, `nebula:sidebar`, gardé un an, pas dans `localStorage`. shadcn nomme son cookie `sidebar_state` et le garde 7 jours. Le nom de nebula a un préfixe pour ne pas entrer en conflit avec un cookie que l'application pose elle-même, et il dure un an parce qu'un choix de mise en page est une préférence durable. Les deux datent de la première version de nebula, et renommer le cookie effacerait chaque état enregistré. Le serveur rend la coquille, et seul un cookie y est lisible : avec `localStorage`, la barre serait rendue dépliée, puis se refermerait d'un coup à l'hydratation, à chaque chargement. Pour que le serveur le lise, ajoutez-le aux cookies que le `renderPage` d'Aurora a le droit de lire — `cookies: ['nebula:sidebar']`. Cet état est un seul signal pour toute la page, partagé par toutes les parties de la barre, si bien qu'un déclencheur placé dans un en-tête hors du fournisseur fonctionne quand même. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> la bascule, la convention de tous les éditeurs qui en ont une.
 
 ```sh
 ream nebula:add sidebar
@@ -147,7 +147,7 @@ Placez le texte de l'entrée dans un `<span>` : le dernier span est tronqué qua
 
 ### Replier en icônes, ou hors de vue
 
-`collapsible` dit ce que fait le repli : `'icon'` (par défaut) réduit la colonne à une bande de 3rem, `'offcanvas'` la sort de l'écran, `'none'` la garde ouverte. Une fois la barre repliée, le `<nav>` porte `data-state="collapsed"` et `data-collapsible` avec le mode, et en mode `'icon'` les parties s'y adaptent : les libellés de groupe s'effacent, les actions, badges et sous-menus disparaissent, et les boutons de menu deviennent des carrés de 32 px.
+`collapsible` dit ce que fait le repli : `'icon'` (par défaut) réduit la colonne à une bande de 3rem, `'offcanvas'` la sort de l'écran, `'none'` la garde ouverte, en simple colonne sur un téléphone aussi. La valeur par défaut de shadcn est `'offcanvas'` ; nebula garde `'icon'`, sa valeur par défaut depuis la première version, parce que des applications construites dessus en dépendent. Une fois la barre repliée, le `<nav>` porte `data-state="collapsed"` et `data-collapsible` avec le mode, et en mode `'icon'` les parties s'y adaptent : les libellés de groupe s'effacent, les actions, badges et sous-menus disparaissent, et les boutons de menu deviennent des carrés de 32 px.
 
 Les largeurs sont des variables CSS, `--sidebar-width` (16rem) et `--sidebar-width-icon` (3rem), lues par la cascade — posez-les sur le fournisseur :
 
@@ -229,7 +229,7 @@ SidebarMenu({
 })
 ```
 
-Chaque rangée d'attente tire sa propre largeur, de 50 à 89 %, une fois, à sa construction — une colonne de barres égales en chargement se lit comme un graphique.
+Chaque rangée d'attente tire une largeur maximale de 50, 60, 70, 80 ou 90 %, une fois, à sa construction. Une colonne de barres égales en chargement se lirait comme un graphique. Le tirage choisit une classe, pas un attribut `style` : une Content-Security-Policy stricte ne le bloque pas.
 
 ### Contrôlé
 
@@ -243,12 +243,12 @@ SidebarProvider({
   onOpenChange: open,
   children: () => html`
     ${Sidebar({ children: () => SidebarContent({ children: navigation }) })}
-    ${SidebarInset({ children: html`${SidebarTrigger({ onToggle: () => open(!open()) })}${page}` })}
+    ${SidebarInset({ children: html`${SidebarTrigger()}${page}` })}
   `,
 })
 ```
 
-`SidebarTrigger` et `SidebarRail` basculent directement l'état partagé du cookie au lieu de passer par le fournisseur : une barre contrôlée donne `onToggle` à son déclencheur, et n'a pas de rail. Le raccourci clavier, lui, passe par le fournisseur : il bascule l'état partagé et transmet le résultat à `onOpenChange`. Les infobulles des entrées repliées suivent l'état partagé, pas `open`.
+Dans le fournisseur, `SidebarTrigger`, `SidebarRail` et <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> passent par le fournisseur. Sur grand écran, chacun inverse l'état que montre la colonne (le `open` contrôlé si vous en passez un), l'écrit dans le cookie et le transmet à `onOpenChange`. Sur un téléphone, ils ouvrent et ferment le panneau, qui n'appelle pas `onOpenChange`. Les infobulles des entrées repliées suivent `open`.
 
 ### Lire l'état
 
@@ -285,6 +285,8 @@ const open = sidebarState()
 open(false)
 ```
 
+Un déclencheur hors du fournisseur bascule cet état partagé. Il n'a pas de fournisseur à joindre : sur un téléphone, il n'ouvre donc pas le panneau.
+
 ### Une entrée qui est un autre élément
 
 `sidebarMenuButtonVariants` est la liste de classes d'un bouton de menu, pour un élément que `SidebarMenuButton` ne rend pas :
@@ -306,7 +308,7 @@ Tient l'état et rend l'enveloppe (`flex min-h-svh w-full`) autour de la barre e
 | `children` | `Parts` | — | La `Sidebar` et la page, construites dans `() =>`. |
 | `defaultOpen` | `boolean` | `true` | L'état de départ tant qu'il n'y a pas de cookie. Seul le premier fournisseur de la page le fixe. |
 | `open` | `Reactive<boolean>` | — | L'état, contrôlé. |
-| `onOpenChange` | `(open: boolean) => void` | — | Appelée quand le fournisseur change l'état de la colonne : <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> sur grand écran, `useSidebar().setOpen`. Le panneau mobile a son propre état et ne l'appelle pas. |
+| `onOpenChange` | `(open: boolean) => void` | — | Appelée quand le fournisseur change l'état de la colonne : `SidebarTrigger`, `SidebarRail` ou <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> sur grand écran, et `useSidebar().setOpen`. Le panneau mobile a son propre état et ne l'appelle pas. |
 | `mobileBreakpoint` | `number` | `768` | La largeur de fenêtre, en px, sous laquelle la colonne devient un panneau. Un ajout de nebula, pour une barre dans un cadre plus étroit que la fenêtre, comme un aperçu de documentation. En dessous, le panneau fonctionne comme d'habitude. Avec une autre valeur que `768`, la colonne n'est plus masquée par les classes `md:` avant l'hydratation de la page. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'enveloppe ; c'est là que vont `--sidebar-width` et `--sidebar-width-icon`. |
 
@@ -316,23 +318,25 @@ Tient l'état et rend l'enveloppe (`flex min-h-svh w-full`) autour de la barre e
 |---|---|---|---|
 | `children` | `Parts` | — | Les parties de la barre, construites dans `() =>`. |
 | `side` | `'left' \| 'right'` | `'left'` | Le bord où la colonne est fixée sur un écran large, et celui d'où glisse le panneau sur mobile. La place qu'elle prend dans la mise en page reste où le balisage la met : pour une barre à droite, placez-la après la page. |
-| `collapsible` | `'icon' \| 'offcanvas' \| 'none'` | `'icon'` | Ce que fait le repli : réduire en icônes, disparaître, ou rien. |
+| `collapsible` | `'icon' \| 'offcanvas' \| 'none'` | `'icon'` | Ce que fait le repli : réduire en icônes, disparaître, ou rien. Sur un téléphone, `'icon'` et `'offcanvas'` donnent un panneau ; `'none'` reste une simple colonne. La valeur par défaut de shadcn est `'offcanvas'`. |
 | `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | `'sidebar'` collée au bord, `'floating'` en carte avec une marge, `'inset'` avec la page en carte à côté. |
 | `label` | `string` | `'Sidebar'` | Le nom du point de repère de navigation. Sur mobile, le titre du panneau, qui vaut par défaut `'Navigation'`. |
 | `closeLabel` | `string` | `'Close'` | La croix de fermeture du panneau qu'elle devient sur mobile. |
-| `class` | `Reactive<string>` | — | Fusionnée dans les classes de la colonne. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes de la colonne sur grand écran. Le panneau mobile ne la reçoit pas. |
 
 ### SidebarTrigger
 
-Un bouton-icône qui bascule la barre. Il fonctionne n'importe où dans la page, dans le fournisseur ou non.
+Un bouton-icône qui bascule la barre. Dans un fournisseur, il appelle le `toggleSidebar` du fournisseur : le panneau sur un téléphone, la colonne sinon. Hors d'un fournisseur, il bascule l'état partagé du cookie.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `onToggle` | `() => void` | — | Remplace la bascule — pour une barre contrôlée. |
+| `onToggle` | `() => void` | — | Remplace la bascule, pour un déclencheur qui doit faire autre chose. |
 | `label` | `string` | `'Toggle sidebar'` | Le nom accessible du bouton. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 
 ### SidebarRail
+
+La zone de clic le long du bord de la colonne. Elle bascule la barre comme `SidebarTrigger`. Elle est masquée sous 640 px (`sm`).
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|

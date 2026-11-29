@@ -1,6 +1,6 @@
 # Button
 
-Un `<button>` à l'allure de la bibliothèque : six variantes, quatre tailles, un emplacement d'icône qui se dimensionne tout seul. C'est le composant de référence — tous les autres suivent la forme fixée ici.
+Un `<button>` à l'allure de la bibliothèque : six variantes, huit tailles (quatre hauteurs et quatre carrés d'icône), des icônes qui se dimensionnent toutes seules. C'est le composant de référence — tous les autres suivent la forme fixée ici.
 
 ```sh
 ream nebula:add button
@@ -37,13 +37,13 @@ Button({ variant: 'link', children: 'Lire le guide' })
 
 ### Tailles et icônes
 
-Un SVG placé dans le bouton fait 16 px, sauf s'il porte sa propre classe `size-*`, et le remplissage se resserre autour.
+Un SVG placé dans le bouton fait 16 px (12 px en `xs` et `icon-xs`, 14 px en `sm`), sauf s'il porte sa propre classe `size-*`. Une icône créée avec `placement: 'inline-start'` ou `'inline-end'` porte `data-icon`, et le remplissage se resserre de ce côté.
 
 ```ts
 import { html } from '@c9up/aurora'
 import { ArrowRightIcon, SearchIcon } from '@c9up/nebula'
 
-Button({ size: 'sm', children: html`Suivant ${ArrowRightIcon()}` })
+Button({ size: 'sm', children: html`Suivant ${ArrowRightIcon({ placement: 'inline-end' })}` })
 Button({ size: 'lg', children: 'Continuer' })
 Button({ size: 'icon', label: 'Rechercher', children: SearchIcon() })
 ```
@@ -112,4 +112,4 @@ Button({ type: 'submit', children: 'Créer le compte' })
 
 ## Accessibilité
 
-Un `<button>` natif : atteignable au clavier, activé par <kbd>Entrée</kbd> et <kbd>Espace</kbd>, annoncé comme bouton, retiré de l'ordre de tabulation quand il est `disabled`. L'anneau de focus est dessiné sur `:focus-visible` : il apparaît au clavier, pas au clic de souris. `aria-invalid` sur le bouton le dessine dans la couleur destructive, ce qui est la façon dont un [Field](/fr/nebula/components/field) signale un contrôle en erreur.
+Un `<button>` natif : atteignable au clavier, activé par <kbd>Entrée</kbd> et <kbd>Espace</kbd>, annoncé comme bouton, retiré de l'ordre de tabulation quand il est `disabled`. L'anneau de focus est dessiné sur `:focus-visible` : il apparaît au clavier, pas au clic de souris. `aria-invalid` sur le bouton le dessine dans la couleur destructive, ce qui est la façon dont un [Field](/fr/nebula/components/field) signale un contrôle en erreur. Le bouton porte `data-variant` et `data-size` : une feuille de style peut viser une allure sans lire ses classes.

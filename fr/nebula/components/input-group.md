@@ -2,7 +2,7 @@
 
 Un champ avec quelque chose d'accroché : une devise devant, un `.com` derrière, une icône de recherche, un bouton pour vider. Il se lit comme une seule boîte, et il est dessiné comme tel.
 
-La bordure, l'anneau de focus et l'état invalide vivent sur le **groupe**, pas sur le contrôle. Un champ avec sa propre bordure dans un groupe bordé dessine deux rectangles, et un anneau autour du seul champ laisse les ajouts dehors. Le contrôle intérieur renonce donc à tout cela — c'est tout le rôle de `inputGroupControlClasses` — et `focus-within` déplace l'anneau sur le groupe : donner le focus au champ allume tout le contrôle, ajouts compris.
+La bordure, l'anneau de focus et l'état invalide vivent sur le **groupe**, pas sur le contrôle. Un champ avec sa propre bordure dans un groupe bordé dessine deux rectangles, et un anneau autour du seul champ laisse les ajouts dehors. Le contrôle intérieur renonce donc à tout cela — c'est tout le rôle de `inputGroupControlClasses`. Le groupe dessine l'anneau quand son contrôle est en `:focus-visible` : donner le focus au champ allume tout le contrôle, ajouts compris.
 
 ```sh
 ream nebula:add input-group
@@ -46,11 +46,11 @@ InputGroup({
 })
 ```
 
-`align` place l'ajout : `inline-start` avant le contrôle et `inline-end` après, quel que soit leur ordre dans `children` ; `block-start` et `block-end` l'empilent au-dessus ou en dessous et laissent le groupe grandir. Il est écrit dans le `data-align` de l'ajout, que les classes du groupe lisent. Un clic sur la surface de l'ajout donne le focus au champ ; un clic sur un bouton à l'intérieur est laissé au bouton.
+`align` place l'ajout : `inline-start` avant le contrôle et `inline-end` après, quel que soit leur ordre dans `children` ; `block-start` et `block-end` l'empilent au-dessus ou en dessous et laissent le groupe grandir. Il est écrit dans le `data-align` de l'ajout, que les classes du groupe lisent. Un clic sur la surface de l'ajout donne le focus au contrôle du groupe, son `InputGroupInput` ou son `InputGroupTextarea` ; un clic sur un bouton à l'intérieur est laissé au bouton. L'ajout de shadcn ne donne le focus qu'à un `<input>`.
 
 ### Un bouton à l'intérieur
 
-`InputGroupButton` est un [Button](/fr/nebula/components/button) qui vaut `ghost` et `sm` par défaut : un bouton plein de la hauteur du champ ferait du groupe deux contrôles côte à côte, ce que le groupe existe justement pour éviter.
+`InputGroupButton` est un [Button](/fr/nebula/components/button) qui vaut `ghost` et `xs` par défaut : un bouton plein de la hauteur du champ ferait du groupe deux contrôles côte à côte, ce que le groupe existe justement pour éviter.
 
 ```ts
 import { signal } from '@c9up/aurora'
@@ -73,14 +73,12 @@ InputGroup({
 
 ### Invalide et désactivé
 
-Le `invalid` et le `disabled` du groupe dessinent l'état ; ceux du contrôle le disent. Passez-les aux deux :
+Le groupe lit l'état de son contrôle. Un contrôle `invalid` passe la bordure et l'anneau du groupe dans la couleur destructive, et un contrôle désactivé atténue tout le groupe. Passez l'état au contrôle :
 
 ```ts
 const invalid = () => errors().has('price')
 
 InputGroup({
-  invalid,
-  disabled: sending,
   children: html`
     ${InputGroupAddon({ children: InputGroupText({ children: 'CHF' }) })}
     ${InputGroupInput({ name: 'price', type: 'number', label: 'Prix', invalid, disabled: sending })}
@@ -88,11 +86,11 @@ InputGroup({
 })
 ```
 
-Le `invalid` du groupe passe la bordure et l'anneau dans la couleur destructive ; celui du champ pose `aria-invalid` sur le champ où se trouve le lecteur d'écran. Le `disabled` du groupe l'atténue et bloque le pointeur ; celui du champ est ce qui le sort de l'ordre de tabulation et du formulaire.
+Le `invalid` du champ pose `aria-invalid` sur le champ, que le lecteur d'écran annonce. Le `disabled` du champ le sort de l'ordre de tabulation et du formulaire. Le `invalid` et le `disabled` du groupe ne changent que son aspect : `invalid` pose `aria-invalid` sur le groupe, et `disabled` pose `data-disabled`, qui atténue le groupe et ses ajouts et bloque le pointeur.
 
 ### Une zone de texte
 
-Le groupe fait une ligne de haut. Donnez-lui `h-auto` pour une zone de texte, et empilez l'ajout dessous :
+Le groupe s'agrandit pour une zone de texte, et un ajout `block-end` s'empile dessous :
 
 ```ts
 import { InputGroupTextarea } from '@c9up/nebula'
@@ -100,10 +98,9 @@ import { InputGroupTextarea } from '@c9up/nebula'
 html`
   <label for="message" class="sr-only">Message</label>
   ${InputGroup({
-    class: 'h-auto flex-col items-stretch',
     children: html`
       ${InputGroupTextarea({ id: 'message', name: 'message', placeholder: 'Écrire un message…' })}
-      ${InputGroupAddon({ align: 'block-end', class: 'justify-end pb-2', children: InputGroupButton({
+      ${InputGroupAddon({ align: 'block-end', class: 'justify-end', children: InputGroupButton({
         variant: 'default',
         children: 'Envoyer',
         onClick: () => send(),
@@ -138,6 +135,8 @@ Un [Input](/fr/nebula/components/input) avec `inputGroupControlClasses` fusionn�
 | `value` | `Reactive<string>` | `''` | Lié à la propriété `value` : un signal et le champ restent synchrones. |
 | `placeholder` | `Reactive<string>` | — | Le placeholder natif. Pas un nom. |
 | `autocomplete` | `string` | — | L'`autocomplete` natif. |
+| `spellcheck` | `boolean` | — | `false` coupe le correcteur orthographique du navigateur. |
+| `autocapitalize` | `'off' \| 'none' \| 'on' \| 'sentences' \| 'words' \| 'characters'` | — | L'`autocapitalize` natif. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `readonly` | `Reactive<boolean>` | `false` | Pose le `readonly` natif. |
 | `required` | `Reactive<boolean>` | `false` | Pose le `required` natif. |
@@ -149,6 +148,8 @@ Un [Input](/fr/nebula/components/input) avec `inputGroupControlClasses` fusionn�
 | `onChange` | `(value: string, event: Event) => void` | — | À la validation, avec le texte du champ. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Le focus a quitté le champ. |
 | `onKeyDown` | `(event: KeyboardEvent) => void` | — | Gestionnaire de touche. |
+
+Son `data-slot` vaut toujours `input-group-control` : les classes de focus et d'invalidité du groupe cherchent ce slot.
 
 ### InputGroupTextarea
 
@@ -201,12 +202,12 @@ Un [Textarea](/fr/nebula/components/textarea) avec `inputGroupControlClasses`, `
 
 ### inputGroupControlClasses
 
-`inputGroupControlClasses: string` — ce à quoi un contrôle renonce pour prendre place dans un groupe : sa bordure, son fond, son ombre, son remplissage et son anneau de focus. Posez-la sur un contrôle à vous — un `<select>` natif, par exemple — pour le placer dans un `InputGroup`.
+`inputGroupControlClasses: string` — ce à quoi un contrôle renonce pour prendre place dans un groupe : sa bordure, son arrondi, son fond, son ombre et son anneau de focus. Posez-la sur un contrôle à vous — un `<select>` natif, par exemple — pour le placer dans un `InputGroup`.
 
 ## Accessibilité
 
-Le groupe est un simple `<div>` ; le contrôle intérieur garde sa propre sémantique et a besoin de son propre nom — `label`, ou un `<label>` qui pointe vers son `id`. Le texte d'un ajout ne fait pas partie de ce nom : « CHF » devant un champ de prix se voit, il n'est pas annoncé avec le champ — mettez-le dans le libellé quand il compte (« Prix en CHF »). L'anneau de focus est dessiné sur le groupe par `focus-within` : il entoure aussi les ajouts.
+Le groupe est un `<div role="group">`, comme chaque ajout. Le contrôle intérieur garde sa propre sémantique et a besoin de son propre nom — `label`, ou un `<label>` qui pointe vers son `id`. Le texte d'un ajout ne fait pas partie de ce nom : « CHF » devant un champ de prix se voit, il n'est pas annoncé avec le champ — mettez-le dans le libellé quand il compte (« Prix en CHF »). L'anneau de focus est dessiné sur le groupe tant que son contrôle est en `:focus-visible` : il entoure aussi les ajouts.
 
-`InputGroupButton` ne prend pas de `label` : donnez-lui un texte visible, comme le font les exemples, plutôt qu'une icône seule.
+Un `InputGroupButton` qui n'a qu'une icône a besoin d'un `label`, qui devient son `aria-label`.
 
 Le groupe n'ajoute aucune gestion du clavier ; chaque contrôle qu'il contient garde son comportement clavier natif et son propre arrêt de tabulation.

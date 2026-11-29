@@ -124,6 +124,7 @@ CodeBlock({
 `'added'` et `'removed'` teintent une ligne et la marquent d'un `+` ou d'un `−` dans la marge ; `'highlighted'` la teinte seulement :
 
 ```ts
+import { html } from '@c9up/aurora'
 import { CodeBlock, CodeBlockContent, CodeBlockLine } from '@c9up/nebula'
 
 CodeBlock({
@@ -151,6 +152,7 @@ CodeBlockContent({ lineNumbers: true, startLine: 42, lines })
 Placé directement dans le `CodeBlock` plutôt que dans un en-tête, `CodeBlockActions` flotte au-dessus du coin haut du code et apparaît au survol ou au focus — toujours sur un écran tactile :
 
 ```ts
+import { html } from '@c9up/aurora'
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton } from '@c9up/nebula'
 
 const command = 'ream nebula:add code-block'
@@ -168,6 +170,7 @@ CodeBlock({
 `variant: 'destructive'` dessine le cadre, l'en-tête et le code dans la couleur destructive ; `size: 'sm'` resserre les marges et le texte :
 
 ```ts
+import { html } from '@c9up/aurora'
 import { CodeBlock, CodeBlockContent, CodeBlockFooter, CodeBlockHeader, CodeBlockTitle } from '@c9up/nebula'
 
 CodeBlock({
@@ -219,7 +222,7 @@ Un `<div>` pour les boutons. Dans un en-tête, il se place en fin de rangée ; d
 |---|---|---|---|
 | `children` | `Slot` | — | Le code comme une chaîne, ou des `CodeBlockLine` écrites à la main. |
 | `lines` | `Reactive<readonly Child[]>` | — | Le code en lignes déjà colorées, une par ligne. L'emporte sur `children`. |
-| `lineVariant` | `(index: number) => CodeBlockLineVariant` | — | L'allure de chaque ligne construite depuis `lines` ou depuis une chaîne. |
+| `lineVariant` | `(index: number) => CodeBlockLineVariant` | — | L'allure de chaque ligne construite depuis `lines`, ou depuis une chaîne quand `lineNumbers` est actif, selon son index. |
 | `lineNumbers` | `boolean` | `false` | Affiche un numéro devant chaque ligne, et coupe une chaîne en lignes. |
 | `startLine` | `number` | `1` | Le numéro de la première ligne que le contenu construit. |
 | `wrap` | `Reactive<boolean>` | `false` | Renvoie les longues lignes à la ligne au lieu de défiler de côté. Écrite dans `data-wrap`. |

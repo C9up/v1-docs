@@ -2,7 +2,7 @@
 
 A scroll container with a thin scrollbar in the theme's border colour. The scrolling stays native: the browser draws the bar from `scrollbar-width` and `scrollbar-color`, with the WebKit pseudo-elements where those are missing, so momentum on touch, overscroll and the platform's own accessibility behaviour are all kept — for a handful of classes and no JavaScript.
 
-This is a deliberate difference from shadcn, whose scroll area hides the native bar and draws its own out of elements kept in sync on every scroll. If you need a scrollbar drawn to a pixel-exact design, reach for a dedicated library; this component will not grow one.
+This is a deliberate difference from shadcn, whose scroll area hides the native bar and draws its own out of elements kept in sync on every scroll. The bar also shows as the platform decides, not only while the pointer is over the area as shadcn's does by default. If you need a scrollbar drawn to a pixel-exact design, reach for a dedicated library; this component will not grow one.
 
 A container only scrolls once something bounds it: give it a height — or a width, for a horizontal one.
 
@@ -105,8 +105,8 @@ html`<pre class="${cn(scrollAreaClasses, 'max-h-96 rounded-md bg-muted p-4 text-
 
 ### scrollAreaClasses
 
-`scrollAreaClasses: string` — the scrollbar's classes, with `relative overflow-auto`, for an element that should scroll like a `ScrollArea` without being one.
+`scrollAreaClasses: string` — the scrollbar's classes, with `relative overflow-auto` and the focus ring, for an element that should scroll like a `ScrollArea` without being one.
 
 ## Accessibility
 
-Scrolling is the browser's own: the wheel, touch, and the scroll keys — arrows, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Space</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> — once focus is inside the area. The component handles no key itself, adds no role and no `tabindex`: an area holding links or fields is reached through them, and one holding only text is reached by the keyboard only in browsers that make scroll containers focusable on their own.
+Scrolling is the browser's own: the wheel, touch, and the scroll keys — arrows, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Space</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> — once focus is inside the area. The component handles no key itself, adds no role and no `tabindex`: an area holding links or fields is reached through them, and one holding only text is reached by the keyboard only in browsers that make scroll containers focusable on their own. When the area itself has focus, it draws a ring on `:focus-visible`, as shadcn's viewport does.

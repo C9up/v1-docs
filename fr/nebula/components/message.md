@@ -97,7 +97,6 @@ html`<div class="flex w-full max-w-sm flex-col gap-6 py-12">
 ```ts
 Message({
   align: 'end',
-  variant: 'accent',
   timestamp: new Date(),
   children: 'Merci, je le lis.',
 })
@@ -116,7 +115,7 @@ Message({
 })
 ```
 
-Les initiales s'affichent tant qu'il n'y a pas de photo et si la photo échoue à charger — pas pendant qu'elle charge encore, si bien qu'une image lente ne clignote pas des initiales à la photo. Quand `author` est une chaîne, c'est aussi l'`alt` de la photo.
+Les initiales s'affichent pendant que la photo charge, quand elle échoue à charger et quand il n'y en a pas. Quand `author` est une chaîne, c'est aussi l'`alt` de la photo.
 
 ### Envoi en cours, échec
 
@@ -134,7 +133,6 @@ const turns = () =>
   outbox().map((turn) =>
     Message({
       align: 'end',
-      variant: 'accent',
       status: turn.failed === true ? 'Non envoyé' : turn.sentAt === undefined ? 'Envoi…' : undefined,
       timestamp: turn.sentAt,
       children: turn.text,
@@ -186,7 +184,7 @@ Message({
 | `composed` | `boolean` | — | `true` : les enfants sont les parties, et seuls `align` et `class` sont lus. `false` : le raccourci, toujours. Absent, il suit les enfants comme ci-dessus. |
 | `author` | `Child` | — | Le nom au-dessus de la bulle. Une chaîne sert aussi d'`alt` à l'avatar. |
 | `avatarSrc` | `string` | — | La photo de l'auteur. |
-| `avatarFallback` | `Child` | — | Des initiales, quand il n'y a pas de photo ou qu'elle échoue à charger. L'avatar est dessiné quand celle-ci ou `avatarSrc` est fourni. |
+| `avatarFallback` | `Child` | — | Des initiales, affichées pendant que la photo charge, quand elle échoue et quand il n'y en a pas. L'avatar est dessiné quand celle-ci ou `avatarSrc` est fourni. |
 | `timestamp` | `Date \| string` | — | Une `Date` ou une chaîne ISO, rendue en `<time datetime>`. |
 | `formatTime` | `(date: Date) => string` | heure locale courte | Comment se lit l'horodatage. |
 | `align` | `Reactive<'start' \| 'end'>` | `'start'` | `'end'` pour le tour de l'utilisateur courant. La rangée n'est inversée que pour la constante `'end'`. |

@@ -103,7 +103,7 @@ Popover({
 
 ### Placement
 
-`side` choisit le bord du déclencheur, `align` l'alignement le long de ce bord, `sideOffset` l'écart en pixels :
+`side` choisit le bord du déclencheur, `align` l'alignement le long de ce bord, `sideOffset` l'écart en pixels, et `alignOffset` fait glisser le panneau le long de ce bord, en pixels :
 
 ```ts
 PopoverContent({ side: 'right', align: 'start', sideOffset: 8, children: 'Panneau' })
@@ -168,6 +168,7 @@ Le panneau, large de 288 px par défaut. Enregistre ce qu'il faut rendre et ne r
 | `side` | `Side` | `'bottom'` | `'top' \| 'right' \| 'bottom' \| 'left'`. Bascule quand la place manque. |
 | `align` | `Align` | `'center'` | `'start' \| 'center' \| 'end'` le long de ce côté. |
 | `sideOffset` | `number` | `4` | L'écart entre l'ancre et le panneau, en px. |
+| `alignOffset` | `number` | `0` | Fait glisser le panneau le long du bord aligné, en px. Une valeur négative le fait dépasser le bord. Sans effet avec `align: 'center'`. |
 | `modal` | `boolean` | `false` | Piège le focus à l'intérieur. Pour les panneaux qui contiennent des champs. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du panneau. Lue à chaque ouverture. |
 

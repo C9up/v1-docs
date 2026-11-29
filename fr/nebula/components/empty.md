@@ -36,11 +36,7 @@ Empty({
         ${EmptyMedia({ variant: 'icon', children: FolderCodeIcon() })}
         ${EmptyTitle({ children: 'Aucun projet' })}
         ${EmptyDescription({
-          children: say(
-            lang,
-            'You haven’t created any projects yet. Get started by creating your first project.',
-            'Vous n’avez encore créé aucun projet. Commencez par créer votre premier projet.',
-          ),
+          children: 'You haven’t created any projects yet. Get started by creating your first project.',
         })}
       `,
     })}
@@ -78,7 +74,7 @@ Empty({
   children: html`
     ${EmptyHeader({
       children: html`
-        ${EmptyMedia({ children: SearchIcon() })}
+        ${EmptyMedia({ variant: 'icon', children: SearchIcon() })}
         ${EmptyTitle({ children: 'Aucun résultat' })}
         ${EmptyDescription({ children: 'Rien ne correspond à « factures 2019 ». Essayez un autre mot, ou effacez les filtres.' })}
       `,
@@ -90,7 +86,7 @@ Empty({
 })
 ```
 
-`EmptyMedia` est une tuile atténuée de 40 px avec l'icône à 20 px, sauf si l'icône porte sa propre classe `size-*`. La racine ne dessine une bordure pointillée qu'une fois qu'on lui en donne une : `class: 'border'` l'active, et l'état vide reste sans bordure dans une carte qui a déjà la sienne.
+`EmptyMedia` avec `variant: 'icon'` est une tuile atténuée de 32 px avec l'icône à 16 px, sauf si l'icône porte sa propre classe `size-*`. La variante par défaut ne dessine pas de tuile, pour une image ou une icône plus grande. La racine ne dessine une bordure pointillée qu'une fois qu'on lui en donne une : `class: 'border'` l'active, et l'état vide reste sans bordure dans une carte qui a déjà la sienne.
 
 Un lien dans `EmptyDescription` est souligné :
 

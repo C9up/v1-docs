@@ -1,23 +1,46 @@
 # Ce qui est plus étroit que shadcn
 
-Chaque composant du registre de shadcn a une contrepartie ici, et la quarantaine de composants simples sont fidèles jusqu'aux chaînes de classes, aux variantes et aux attributs ARIA. Ceux que shadcn construit en enveloppant une bibliothèque tierce sont des réimplémentations, donc plus étroites. Dit franchement, parce que « portage complet » serait faux :
+nebula suit le style **radix-nova** de shadcn. Chaque composant du registre de ce style a une contrepartie ici, de même que le Toast de la variante Base UI de shadcn. La plupart sont fidèles jusqu'aux chaînes de classes, aux variantes, aux parties et aux attributs ARIA.
+
+Les composants que shadcn construit en enveloppant une bibliothèque tierce sont des réimplémentations, et certains sont plus étroits. Ce tableau les liste :
 
 | Composant | shadcn | nebula |
 |---|---|---|
-| [Chart](/fr/nebula/components/chart) | Recharts, en entier | courbe, aire et barres sur un axe catégoriel |
-| [DataTable](/fr/nebula/components/data-table) | TanStack Table (groupes de colonnes, virtualisation, épinglage, filtres à facettes, côté serveur) | tri, filtre, pagination, sélection — en mémoire |
-| [Sidebar](/fr/nebula/components/sidebar) | ~15 parties | les parties qui ne sont pas des atomes re-habillés |
-| [Carousel](/fr/nebula/components/carousel) | embla (boucle, défilement auto, N vues) | scroll-snap, une vue, ni boucle ni défilement auto |
+| [Chart](/fr/nebula/components/chart) | Recharts, en entier, avec `ChartContainer`, `ChartTooltip`, `ChartLegend` et leurs contenus | un seul `Chart` qui prend `data` et `series` : courbe, aire et barres sur un axe catégoriel |
+| [DataTable](/fr/nebula/components/data-table) | TanStack Table (groupes de colonnes, virtualisation, épinglage, filtres à facettes, côté serveur) | tri, filtre, pagination, sélection et colonnes masquables, en mémoire |
+| [Carousel](/fr/nebula/components/carousel) | embla, par `opts` (`loop`…) et `plugins` (le défilement auto est le plugin `embla-carousel-autoplay`), plus les `setApi` et `useCarousel` propres à shadcn | scroll-snap ; plusieurs diapositives visibles avec les classes `basis-*`, les flèches avancent d'une diapositive ; ni boucle, ni défilement auto, ni `useCarousel` |
+| [Command](/fr/nebula/components/command) | cmdk, qui note les éléments par une correspondance approximative et remonte les meilleurs | une recherche de sous-chaîne dans le texte et les mots-clés ; les éléments gardent leur ordre ; `filter` remplace la recherche |
+| [Combobox](/fr/nebula/components/combobox) | le Combobox de Base UI | une valeur ou plusieurs (puces), des groupes, un bouton pour effacer, le champ dans la ligne ou dans la fenêtre ; ni `ComboboxCollection`, ni `useComboboxAnchor`, ni saisie rapide sur un déclencheur fermé |
+| [Calendar](/fr/nebula/components/calendar) | react-day-picker, tous les modes de sélection, plusieurs mois côte à côte, `CalendarDayButton` | un mois, une date ou un intervalle, des listes déroulantes de mois et d'année ; un nouveau clic sur le jour choisi le garde |
+| [Drawer](/fr/nebula/components/drawer) | vaul, en entier (points d'arrêt, tiroirs imbriqués) | les quatre bords, le glissement, les durées et les seuils de vaul ; ni points d'arrêt, ni tiroirs imbriqués |
 | [Sonner](/fr/nebula/components/sonner) | sonner, en entier | l'API `toast` et les props du Toaster de sonner, six positions, la pile qui se déploie au survol, les couleurs riches, `Alt+T` ; pas de balayage pour fermer, pas de `getHistory`, et `toast.promise` renvoie `{ id, unwrap }` |
 | [Toast](/fr/nebula/components/toast) | le Toast de Base UI, en entier (toasts ancrés compris) | le manager et ses quatre méthodes, la pile qui se déploie au survol, `limit`, les minuteries suspendues au survol, au focus et quand la fenêtre perd le focus, le balayage pour fermer, <kbd>F6</kbd>, la priorité ; pas de toasts ancrés (`positionerProps`), et `data` est `unknown` |
-| [Resizable](/fr/nebula/components/resizable) | imbrication libre, dispositions persistées, repli à zéro | deux volets, une poignée |
-| [Combobox](/fr/nebula/components/combobox) | simple, multi-sélection et création | sélection simple |
-| [ScrollArea](/fr/nebula/components/scroll-area) | barres redessinées par Radix | barres natives, stylées |
-| [Calendar](/fr/nebula/components/calendar) | react-day-picker, tous les modes | date simple et intervalle ; ni multi-mois ni multi-sélection |
-| [Questionnaire](/fr/nebula/components/questionnaire) | logique de branchement, schémas de validation | étapes linéaires ; simple, multiple, libre, sautable |
+| [Resizable](/fr/nebula/components/resizable) | react-resizable-panels : autant de volets que voulu, imbrication, dispositions persistées, repli à zéro | deux volets, une poignée |
+| [ScrollArea](/fr/nebula/components/scroll-area) | barres redessinées par Radix, `ScrollBar` | barres natives, stylées ; pas de partie `ScrollBar` |
+| [Questionnaire](/fr/nebula/components/questionnaire) | quinze parties sur le questionnaire de `@shadcn/react` | un composant qui prend un tableau `questions` : étapes linéaires ; choix unique, choix multiple et texte libre ; questions obligatoires et questions qu'on peut passer |
 
-Une entrée de shadcn n'a volontairement pas de contrepartie directe. `Form` a été fondu dans `Field` en amont ; nebula livre les deux, `Form` branchant le contrôleur de formulaires d'Aurora.
+Deux autres composants prennent des props là où shadcn a des parties :
 
-**Le Sidebar mérite sa note**, parce que le porter partie par partie aurait combattu la taxonomie atomique au lieu de la suivre. `SidebarInput`, `SidebarSeparator` et `SidebarMenuSkeleton` sont les atomes `Input`, `Separator` et `Skeleton` avec un préfixe — les redéclarer casserait la règle de composition sur laquelle toute la bibliothèque est rangée. `SidebarProvider` est du contexte React, et le sidebar de nebula possède son propre signal partagé. `SidebarInset` est la colonne de contenu à côté du rail, c'est-à-dire `AppShell`, un template. Ce qui manquait vraiment et a été ajouté : `SidebarMenuSub`, `SidebarMenuSubItem`, `SidebarMenuAction`, un emplacement de badge, et les infobulles quand le rail est replié.
+- [NativeSelect](/fr/nebula/components/native-select) prend un tableau `options`, avec un `group` par option, là où shadcn a `NativeSelectOption` et `NativeSelectOptGroup`.
+- [Marker](/fr/nebula/components/marker) prend `icon` et `label` là où shadcn a `MarkerIcon` et `MarkerContent`.
 
-Certains composants vont dans l'autre sens et n'ont aucune contrepartie chez shadcn : [PieceMap](/fr/nebula/components/piece-map), [Image](/fr/nebula/components/image) et [Picture](/fr/nebula/components/picture).
+Une entrée de shadcn n'a volontairement pas de composant. Le registre radix-nova garde une entrée `form` sans fichier : shadcn l'a fondue dans `Field`. nebula livre les deux. `Form` branche le contrôleur de formulaires d'Aurora.
+
+## Le Sidebar
+
+[Sidebar](/fr/nebula/components/sidebar) a toutes les parties de shadcn, `SidebarProvider` et `useSidebar` compris. Quelques points diffèrent :
+
+- l'état ouvert est gardé dans un cookie nommé `nebula:sidebar`, pendant un an ;
+- `collapsible` vaut `"icon"` par défaut ;
+- la colonne est un `<nav>`, le repère de navigation, là où shadcn a un `<div>` ;
+- la feuille mobile garde son bouton de fermeture.
+
+## Au-delà du registre de shadcn
+
+Ces dix-huit composants ne sont pas des composants du registre de shadcn :
+
+- Des primitives Radix que shadcn n'enveloppe pas : [AccessibleIcon](/fr/nebula/components/accessible-icon), [VisuallyHidden](/fr/nebula/components/visually-hidden) et [Toolbar](/fr/nebula/components/toolbar).
+- Des composants que shadcn construit dans ses exemples ou exporte depuis un autre fichier : [CommandDialog](/fr/nebula/components/command-dialog) (exporté par le `command` de shadcn), [DataTable](/fr/nebula/components/data-table), [DatePicker](/fr/nebula/components/date-picker), [DateRangePicker](/fr/nebula/components/date-range-picker) et [Typography](/fr/nebula/components/typography).
+- Ceux de nebula : [Agenda](/fr/nebula/components/agenda), [Image](/fr/nebula/components/image), [Picture](/fr/nebula/components/picture), [PieceMap](/fr/nebula/components/piece-map), [PasswordInput](/fr/nebula/components/password-input), [PasswordStrength](/fr/nebula/components/password-strength) et [Bento](/fr/nebula/components/bento), une grille de tuiles fondée sur la BentoGrid de Magic UI.
+- Les [AI Elements](/fr/nebula/#ai-elements-21) de shadcn sont des recettes dans sa doc : chaque page assemble des composants existants, que le lecteur recopie. nebula en fait des composants, vingt et un (vingt organismes et le template Chat), avec les noms de parties et les props des AI Elements de Vercel, d'où ils viennent.
+- Les templates de page : [AppShell](/fr/nebula/components/app-shell), [AuthLayout](/fr/nebula/components/auth-layout) et [SettingsLayout](/fr/nebula/components/settings-layout).

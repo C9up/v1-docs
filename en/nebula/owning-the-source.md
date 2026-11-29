@@ -8,11 +8,12 @@ ream nebula:list --layer organisms
 ream nebula:add dialog data-table   # these two components, and the ones they depend on
 ream nebula:diff                    # which copies the package has changed since
 ream nebula:add button --force      # replace your copy, even an edited one
+ream nebula:add dialog --dry-run    # print what would be copied, write nothing
 ```
 
 These commands come with the package itself: `configure()` registers them in `reamrc.commands`. They are not part of the `ream` binary, so a new nebula command does not wait for a new version of `ream`.
 
-**JavaScript by default.** An Aurora app sends `resources/pages` to the browser with no build step, so a TypeScript file placed there would not run. `ream nebula:add` copies the compiled code: ESM with `.js` imports, comments included. If your components folder already holds TypeScript, the command copies TypeScript. `--ts` and `--js` force one or the other.
+**JavaScript by default.** An Aurora app sends `resources/pages` to the browser with no build step, so a TypeScript file placed there would not run. `ream nebula:add` copies the compiled code: ESM with `.js` imports, comments included. If your components folder already holds TypeScript, the command copies TypeScript. When the folder is empty, the `language` option of `config/nebula.ts` decides. `--ts` and `--js` force one or the other.
 
 Copied files keep the same layout as in the package: `atoms/Button` imports `../lib/cva.js`, as it does inside nebula. So no import is ever rewritten.
 
@@ -35,4 +36,4 @@ At the end, the report gives a `ream nebula:add --force …` command, ready to p
 - **Nothing of your work is overwritten:** a component is only suggested when none of the files it would copy is `edited`, `conflict` or `unknown`. This includes the files of the components it depends on.
 - **Other outdated files:** an `outdated` file that only belongs to components you edited is listed separately. Compare it by hand.
 
-Run `ream nebula:diff` every time you update `@c9up/nebula`. An example of what happens otherwise: `primitives/presence.ts` received a fix that removes an overlay from the page even when its closing animation never ends. With an old copy of that file, a closed dialog can stay in the page as an invisible full-screen backdrop that blocks clicks. Sixteen overlay components use that file, and nothing in the symptom points at it.
+Run `ream nebula:diff` every time you update `@c9up/nebula`. An example of what happens otherwise: `primitives/presence.ts` received a fix that removes an overlay from the page even when its closing animation never ends. With an old copy of that file, a closed dialog can stay in the page as an invisible full-screen backdrop that blocks clicks. Eighteen components use that file, most of them overlays, and nothing in the symptom points at it.

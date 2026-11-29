@@ -155,7 +155,7 @@ The picture is loaded in the background first, and the `<img>` appears only once
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Initials, an icon. |
-| `delayMs` | `number` | — | Waits this many milliseconds before showing the fallback, so a picture that loads fast does not flash the initials first. Without it the fallback shows at once, in the server's markup too. |
+| `delayMs` | `number` | — | Waits this many milliseconds before showing the fallback, so a picture that loads fast does not flash the initials first. Without it the fallback shows at once, in the server's markup too. With it, the server's markup has no fallback: the delay starts once the avatar is mounted. |
 | `class` | `Reactive<string>` | — | Merged into the fallback's classes. |
 
 ### AvatarBadge

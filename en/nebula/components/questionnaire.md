@@ -1,6 +1,6 @@
 # Questionnaire
 
-A survey, one question per step. It is composed rather than reimplemented: [RadioGroup](/en/nebula/components/radio-group), [Checkbox](/en/nebula/components/checkbox), [Input](/en/nebula/components/input), [Textarea](/en/nebula/components/textarea), [Progress](/en/nebula/components/progress) and [Button](/en/nebula/components/button) already exist, so this component is the state machine over them — which question is showing, what has been answered, and whether the reader may move on.
+A survey, one question per step. It reuses [Input](/en/nebula/components/input), [Textarea](/en/nebula/components/textarea), [Progress](/en/nebula/components/progress) and the [Button](/en/nebula/components/button) classes, so this component is mostly the state machine over them — which question is showing, what has been answered, and whether the reader may move on. Choices are drawn as cards over native radios and checkboxes, as shadcn's radix-nova style draws them.
 
 Three decisions shape it, each with an obvious wrong answer. **The step counter is announced**, so a screen reader user is not left with a series of unexplained page changes. **Answers survive going back**: moving to the previous question and forward again keeps what was given, rather than punishing the reader for checking. **A required question blocks Next, and says why** — instead of a silently disabled button — and only after an attempt, so the survey does not open by scolding.
 
@@ -8,7 +8,7 @@ Three decisions shape it, each with an obvious wrong answer. **The step counter 
 ream nebula:add questionnaire
 ```
 
-Organism · `organisms/Questionnaire.ts` · [Button](/en/nebula/components/button), [Checkbox](/en/nebula/components/checkbox), [Input](/en/nebula/components/input), [Progress](/en/nebula/components/progress), [RadioGroup](/en/nebula/components/radio-group), [Textarea](/en/nebula/components/textarea)
+Organism · `organisms/Questionnaire.ts` · [Button](/en/nebula/components/button), [Input](/en/nebula/components/input), [Progress](/en/nebula/components/progress), [Textarea](/en/nebula/components/textarea)
 
 ## Usage
 
@@ -109,11 +109,11 @@ const questions: Question[] = [
 ]
 ```
 
-`single` renders a radio group, `multiple` a list of checkboxes, `text` an input — a textarea with `multiline`. Type the list as `Question[]` when it is declared apart from the call, so each object is checked against its own kind.
+`single` renders a list of radio cards, `multiple` a list of checkbox cards, `text` an input — a four-row textarea with `multiline`. The whole card is the click target. Type the list as `Question[]` when it is declared apart from the call, so each object is checked against its own kind.
 
 ### Required, and skipping
 
-A question with `required: true` keeps the reader on it until it is answered: Next shows the reason under the question instead of moving on. Every other question has a Skip button beside Next, which moves on without recording anything. `skippable: false` removes Skip everywhere:
+A question with `required: true` keeps the reader on it until it is answered: Next shows the reason under the question instead of moving on. Every other question has a Skip button beside Next, which moves on without recording anything. Back is disabled on the first question. `skippable: false` removes Skip everywhere:
 
 ```ts
 Questionnaire({ questions, skippable: false, onComplete: (answers) => save(answers) })
@@ -187,6 +187,7 @@ Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(an
 | `submitLabel` | `string` | `'Submit'` | What Next says on the last question. |
 | `progressLabel` | `string` | `'Questionnaire progress'` | The progress bar's accessible name. |
 | `counterLabel` | `(position: number, total: number) => string` | `` `Question ${position} of ${total}` `` | The counter under the bar. |
+| `requiredLabel` | `string` | `'This question needs an answer before you can continue.'` | The message under a required question after a blocked Next. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
 
 ### Question
@@ -218,10 +219,10 @@ Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(an
 
 ## Accessibility
 
-The root is a `<section>` described by the step counter, and the counter is `aria-live="polite"` (both only while `showProgress` is on): moving to the next question announces "Question 3 of 8". The bar is a [Progress](/en/nebula/components/progress) named by `progressLabel`. Each prompt is an `<h2>`; the asterisk on a required one is `aria-hidden`.
+The root is a `<section>` described by the step counter, and the counter is `aria-live="polite"` (both only while `showProgress` is on): moving to the next question announces "Question 3 of 8". The bar is a [Progress](/en/nebula/components/progress) named by `progressLabel`. Each question is a `<fieldset>`: its `<legend>` holds the prompt as an `<h2>`, so the choices are named as a group and heading navigation still lands on the prompt. The asterisk on a required one is `aria-hidden`.
 
-The reason a required question blocks is a `role="alert"` paragraph, empty until a blocked attempt, so it is announced the moment it appears. A text answer is also marked `aria-invalid` and pointed at that paragraph through `aria-describedby`.
+The reason a required question blocks is a `role="alert"` paragraph, empty until a blocked attempt, so it is announced the moment it appears. The answer's controls — the text field, or each radio or checkbox — are then marked `aria-invalid` and pointed at that paragraph through `aria-describedby`.
 
-The component handles no key of its own: the keyboard is that of its controls — arrow keys in the [radio group](/en/nebula/components/radio-group#accessibility), <kbd>Space</kbd> on a checkbox, <kbd>Tab</kbd> between them and the buttons.
+The component handles no key of its own: the keyboard is that of its native controls — the arrow keys move between the radios of a question, <kbd>Space</kbd> toggles a checkbox, <kbd>Tab</kbd> moves between them and the buttons.
 
-The button texts, the bar's name and the counter are props — see [languages](/en/nebula/languages). The blocking message itself, "This question needs an answer before you can continue.", is fixed in English: change it in [the source you own](/en/nebula/owning-the-source).
+The button texts, the bar's name, the counter and the blocking message (`requiredLabel`) are props — see [languages](/en/nebula/languages).

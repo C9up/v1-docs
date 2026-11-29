@@ -41,7 +41,7 @@ Breadcrumb({
           children: () => html`
             ${DropdownMenuTrigger({
               class: buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-              children: html`${BreadcrumbEllipsis()}<span class="sr-only">Toggle menu</span>`,
+              children: BreadcrumbEllipsis({ label: 'Toggle menu' }),
             })}
             ${DropdownMenuContent({
               align: 'start',
@@ -172,20 +172,20 @@ Breadcrumb({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Slot` | a chevron | Replaces the chevron. |
+| `children` | `Slot` | a chevron | Replaces the chevron. The default chevron turns round in right-to-left text. |
 | `class` | `Reactive<string>` | — | Merged into the separator's classes. |
 
 ### BreadcrumbEllipsis
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `'More'` | The hidden text it carries. |
+| `label` | `string` | `'More'` | The text a screen reader reads; it is not shown. |
 | `class` | `Reactive<string>` | — | Merged into the ellipsis' classes. |
 
 ## Accessibility
 
 `Breadcrumb` is a `<nav>` named by `aria-label`: that name is how a screen reader tells this navigation from the other landmarks on the page. The last crumb, `BreadcrumbPage`, carries `aria-current="page"` — the change of colour does not tell anyone where they are, the attribute does. It is a `<span role="link" aria-disabled="true">` rather than an `<a>` with no `href`, which keeps it in the same role as its siblings so the list is announced consistently.
 
-The separators are `aria-hidden` and `role="presentation"`: read aloud, a chevron between every crumb is noise, and the list already conveys the order. `BreadcrumbEllipsis` is hidden the same way, and so is the `label` inside it — a screen reader skips it. If the ellipsis opens the collapsed crumbs, put it inside a button or menu trigger that has its own name.
+The separators are `aria-hidden` and `role="presentation"`: read aloud, a chevron between every crumb is noise, and the list already conveys the order. In `BreadcrumbEllipsis` only the icon is hidden: its `label` is visually hidden text that a screen reader reads. Inside a button or a menu trigger, that `label` names the control, so give it the action — `label: 'Toggle menu'`. shadcn hides the whole ellipsis, its text included, so its "More" is never read.
 
 Both built-in texts, `aria-label` and the ellipsis' `label`, are props: see [languages](/en/nebula/languages).

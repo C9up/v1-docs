@@ -86,6 +86,7 @@ Un champ en lecture seule peut encore recevoir le focus et être copié ; un cha
 | `invalid` | `Reactive<boolean>` | — | Pose `aria-invalid="true"`, sur lequel se règlent la bordure et l'anneau de focus. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Pose `aria-describedby` : l'id du texte d'aide ou de l'erreur. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
+| `dataSlot` | `string` | `'textarea'` | Le `data-slot`. Un groupe qui stylise son contrôle par le slot le renomme, comme `InputGroupTextarea` avec `input-group-control`. |
 | `onInput` | `(value: string, event: Event) => void` | — | À chaque frappe, avec le texte courant. |
 | `onChange` | `(value: string, event: Event) => void` | — | Le `change` natif : à la validation, en général quand le champ perd le focus. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Le champ a perdu le focus. |

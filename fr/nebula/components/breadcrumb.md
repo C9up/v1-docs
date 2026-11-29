@@ -41,7 +41,7 @@ Breadcrumb({
           children: () => html`
             ${DropdownMenuTrigger({
               class: buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-              children: html`${BreadcrumbEllipsis()}<span class="sr-only">Ouvrir le menu</span>`,
+              children: BreadcrumbEllipsis({ label: 'Ouvrir le menu' }),
             })}
             ${DropdownMenuContent({
               align: 'start',
@@ -172,20 +172,20 @@ Breadcrumb({
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `Slot` | un chevron | Remplace le chevron. |
+| `children` | `Slot` | un chevron | Remplace le chevron. Le chevron par défaut se retourne dans un texte de droite à gauche. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du séparateur. |
 
 ### BreadcrumbEllipsis
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `label` | `string` | `'More'` | Le texte caché qu'il porte. |
+| `label` | `string` | `'More'` | Le texte que lit un lecteur d'écran ; il n'est pas affiché. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'ellipse. |
 
 ## Accessibilité
 
 `Breadcrumb` est un `<nav>` nommé par `aria-label` : ce nom est ce qui permet à un lecteur d'écran de distinguer cette navigation des autres repères de la page. La dernière miette, `BreadcrumbPage`, porte `aria-current="page"` — le changement de couleur ne dit à personne où il se trouve, l'attribut si. C'est un `<span role="link" aria-disabled="true">` plutôt qu'un `<a>` sans `href`, ce qui la garde dans le même rôle que ses voisines pour que la liste soit annoncée de façon cohérente.
 
-Les séparateurs sont `aria-hidden` et `role="presentation"` : lu à voix haute, un chevron entre chaque miette n'est que du bruit, et la liste dit déjà l'ordre. `BreadcrumbEllipsis` est caché de la même façon, et le `label` qu'il contient avec lui — un lecteur d'écran le saute. Si l'ellipse ouvre les miettes repliées, placez-la dans un bouton ou un déclencheur de menu qui a son propre nom.
+Les séparateurs sont `aria-hidden` et `role="presentation"` : lu à voix haute, un chevron entre chaque miette n'est que du bruit, et la liste dit déjà l'ordre. Dans `BreadcrumbEllipsis`, seule l'icône est cachée : son `label` est un texte masqué à l'écran qu'un lecteur d'écran lit. Dans un bouton ou un déclencheur de menu, ce `label` nomme le contrôle, donnez-lui donc l'action — `label: 'Ouvrir le menu'`. shadcn cache toute l'ellipse, texte compris, si bien que son « More » n'est jamais lu.
 
 Les deux textes intégrés, `aria-label` et le `label` de l'ellipse, sont des props : voir [langues](/fr/nebula/languages).

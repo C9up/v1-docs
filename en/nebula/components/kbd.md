@@ -39,7 +39,7 @@ html`Press ${Kbd({ children: '⌘' })} ${Kbd({ children: 'K' })} to search.`
 
 ### In a tooltip
 
-The trigger wraps a real control, so a keyboard user reaches the hint too:
+The trigger wraps a real control, so a keyboard user reaches the hint too. Inside a `TooltipContent`, the key takes the tooltip's colours:
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -55,11 +55,12 @@ Tooltip({
 
 ### With an icon
 
+An icon inside a key is sized to 12 px, unless it carries its own `size-*` class:
+
 ```ts
-import { html } from '@c9up/aurora'
 import { ArrowRightIcon, Kbd } from '@c9up/nebula'
 
-Kbd({ children: html`${ArrowRightIcon({ class: 'size-3' })}` })
+Kbd({ children: ArrowRightIcon() })
 ```
 
 ## API
@@ -82,4 +83,4 @@ Wraps the keys of one shortcut, such as `Ctrl` `K`, and spaces them evenly.
 
 ## Accessibility
 
-A native `<kbd>`, read as the text it holds. A symbol such as `⌘` is read by its name, if at all, and differently from one screen reader to the next; where the shortcut matters, the sentence around it can name the key in words. The key does not catch the pointer and cannot be selected, so a click or a drag on it goes to what lies beneath.
+A native `<kbd>`, read as the text it holds. `KbdGroup` is a `<kbd>` too: keys nested in a `<kbd>` mark one combination. A symbol such as `⌘` is read by its name, if at all, and differently from one screen reader to the next; where the shortcut matters, the sentence around it can name the key in words. The key does not catch the pointer and cannot be selected, so a click or a drag on it goes to what lies beneath.

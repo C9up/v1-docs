@@ -6,7 +6,7 @@ Cinq barres sous un champ de mot de passe. Elles se remplissent et changent de c
 ream nebula:add password-strength
 ```
 
-Atome · `atoms/PasswordStrength.ts`
+Atome · `atoms/PasswordStrength.ts` · aucune dépendance
 
 ## Utilisation
 

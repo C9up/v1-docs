@@ -4,6 +4,8 @@ Un réglage marche/arrêt qui prend effet dès qu'on le bascule. C'est une case 
 
 Le curseur est un élément frère déplacé par `peer-checked:`, pas un pseudo-élément : sa course reste exprimée en classes utilitaires, et la taille se change sans quitter la chaîne de classes.
 
+C'est l'input natif qui porte l'état : les classes s'appuient sur `checked:` et `disabled:`. L'input porte aussi `data-state` (`checked` ou `unchecked`), tenu à jour à chaque bascule, et l'enveloppe porte `data-size`, pour qu'un parent s'en serve dans ses styles — une rangée [Field](/fr/nebula/components/field) s'appuie sur `has-data-checked:`. Un clic bascule l'interrupteur même quand `checked` est donné et n'est pas mis à jour : il fonctionne ainsi avant tout script et s'envoie avec son formulaire.
+
 ```sh
 ream nebula:add switch
 ```
@@ -69,6 +71,7 @@ Le `FieldLabel` vise l'`id` de l'interrupteur : cliquer la légende le bascule.
 
 ```ts
 import { signal } from '@c9up/aurora'
+import { Switch } from '@c9up/nebula'
 
 const saving = signal(false)
 const publicProfile = signal(true)

@@ -97,7 +97,10 @@ Focus lands on the first focusable element in the panel — here the name field.
 
 ```ts
 import { html, signal } from '@c9up/aurora'
-import { Input, Label, DialogClose } from '@c9up/nebula'
+import {
+  Button, buttonVariants, Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Input, Label,
+} from '@c9up/nebula'
 
 const open = signal(false)
 
@@ -156,7 +159,7 @@ expired(true)
 `useDialog()` packages the same signal with `show` and `hide`:
 
 ```ts
-import { useDialog } from '@c9up/nebula'
+import { Button, Dialog, DialogContent, DialogTitle, useDialog } from '@c9up/nebula'
 
 const editor = useDialog()
 
@@ -252,7 +255,7 @@ The panel. Registers what to render and returns nothing in place.
 
 ### DialogHeader
 
-`DialogSectionProps`: a column for the title and the description, centred on narrow screens.
+`DialogSectionProps`: a column for the title and the description.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -261,7 +264,7 @@ The panel. Registers what to render and returns nothing in place.
 
 ### DialogFooter
 
-The actions, stacked on narrow screens and right-aligned from `sm`.
+The actions, stacked on narrow screens and right-aligned from `sm`. The footer is a grey band with a top border, flush with the panel's bottom edge.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

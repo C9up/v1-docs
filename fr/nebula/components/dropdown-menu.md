@@ -165,7 +165,7 @@ DropdownMenu({
 
 ### Sous-menus
 
-`DropdownMenuSub` associe une entrée à un panneau. Le panneau s'ouvre à côté de l'entrée dès que le pointeur l'atteint, ou sur <kbd>ArrowRight</kbd>, <kbd>Entrée</kbd> ou <kbd>Espace</kbd>, et chevauche un peu son parent pour que le pointeur puisse y entrer en diagonale.
+`DropdownMenuSub` associe une entrée à un panneau. Le panneau s'ouvre à côté de l'entrée dès qu'une souris l'atteint, sur un clic ou un appui, ou sur <kbd>ArrowRight</kbd>, <kbd>Entrée</kbd> ou <kbd>Espace</kbd>, et chevauche un peu son parent pour que le pointeur puisse y entrer en diagonale.
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -335,7 +335,7 @@ Ne rend rien là où il est écrit : le menu place le panneau dans un portail à
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu de l'entrée. Un chevron s'ajoute après. |
-| `disabled` | `boolean` | `false` | Tient les flèches et le pointeur à l'écart de l'entrée : son sous-menu ne s'ouvre jamais. Contrairement aux autres entrées, elle n'est ni estompée ni marquée `aria-disabled`. |
+| `disabled` | `boolean` | `false` | Tient les flèches, le pointeur et les clics à l'écart de l'entrée : son sous-menu ne s'ouvre jamais. Pose `aria-disabled="true"`. Contrairement aux autres entrées, elle n'est pas estompée. |
 | `inset` | `boolean` | `false` | Décale l'entrée. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'entrée. |
 
@@ -359,7 +359,7 @@ Monte ses enfants à la fin de `container`, hors de la place du composant dans l
 
 Le déclencheur porte `aria-haspopup="menu"`, `aria-expanded`, et `aria-controls` tant que le menu est ouvert. Le panneau est `role="menu"`, nommé par le déclencheur via `aria-labelledby`. Les entrées sont `menuitem`, `menuitemcheckbox` ou `menuitemradio`, les deux dernières avec `aria-checked` ; une entrée simple, à cocher ou radio désactivée a `aria-disabled="true"`. Une entrée de sous-menu a `aria-haspopup="menu"`, et `aria-expanded` avec `aria-controls` tant que son sous-menu est ouvert.
 
-Ouvert au clavier, le focus arrive sur la première entrée ; ouvert au pointeur, c'est le panneau lui-même qui prend le focus, pour que les flèches et Échap atteignent le menu plutôt que la page derrière. Quand le menu se ferme alors que le focus est dans son panneau principal, le focus revient au déclencheur. Le pointeur qui passe sur une entrée lui donne le focus.
+Ouvert au clavier, le focus arrive sur la première entrée ; ouvert au pointeur, c'est le panneau lui-même qui prend le focus, pour que les flèches et Échap atteignent le menu plutôt que la page derrière. Quand le menu se ferme alors que le focus est dans son panneau principal, le focus revient au déclencheur. Une souris qui passe sur une entrée lui donne le focus ; quand elle la quitte, le focus revient au panneau, et aucune entrée ne reste allumée.
 
 | Touche | Action |
 |---|---|
@@ -369,6 +369,6 @@ Ouvert au clavier, le focus arrive sur la première entrée ; ouvert au pointeur
 | <kbd>Entrée</kbd>, <kbd>Espace</kbd> | Choisir l'entrée qui a le focus, ou ouvrir son sous-menu. |
 | <kbd>ArrowRight</kbd> | Sur une entrée de sous-menu : ouvrir le sous-menu et donner le focus à sa première entrée. |
 | <kbd>ArrowLeft</kbd> | Dans un sous-menu : le fermer et revenir à son entrée. |
-| <kbd>Échap</kbd> | Fermer le menu, depuis un sous-menu aussi. |
+| <kbd>Échap</kbd> | Fermer tout le menu, depuis un sous-menu aussi, comme celui de Radix. C'est <kbd>ArrowLeft</kbd> qui ferme un seul niveau. |
 | <kbd>Tab</kbd> | Fermer le menu. |
 | Lettres | Donner le focus à l'entrée suivante dont le texte commence par ce qui a été tapé ; les touches tapées en moins d'une seconde forment une seule recherche. |

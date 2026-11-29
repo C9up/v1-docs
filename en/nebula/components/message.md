@@ -97,7 +97,6 @@ html`<div class="flex w-full max-w-sm flex-col gap-6 py-12">
 ```ts
 Message({
   align: 'end',
-  variant: 'accent',
   timestamp: new Date(),
   children: 'Thanks, reading it now.',
 })
@@ -116,7 +115,7 @@ Message({
 })
 ```
 
-The initials show while there is no picture and if the picture fails to load — not while it is still loading, so a slow image does not flicker from initials to photo. When `author` is a string, it is also the picture's `alt`.
+The initials show while the picture loads, when it fails to load, and when there is none. When `author` is a string, it is also the picture's `alt`.
 
 ### Sending, failed
 
@@ -134,7 +133,6 @@ const turns = () =>
   outbox().map((turn) =>
     Message({
       align: 'end',
-      variant: 'accent',
       status: turn.failed === true ? 'Not sent' : turn.sentAt === undefined ? 'Sending…' : undefined,
       timestamp: turn.sentAt,
       children: turn.text,
@@ -186,7 +184,7 @@ Message({
 | `composed` | `boolean` | — | `true`: the children are the parts, and only `align` and `class` are read. `false`: the shorthand, always. Left out, it follows the children as above. |
 | `author` | `Child` | — | The name above the bubble. A string is also the avatar's `alt`. |
 | `avatarSrc` | `string` | — | The author's picture. |
-| `avatarFallback` | `Child` | — | Initials, when there is no picture or it fails to load. The avatar is drawn when this or `avatarSrc` is given. |
+| `avatarFallback` | `Child` | — | Initials, shown while the picture loads, when it fails and when there is none. The avatar is drawn when this or `avatarSrc` is given. |
 | `timestamp` | `Date \| string` | — | A `Date` or an ISO string, rendered as `<time datetime>`. |
 | `formatTime` | `(date: Date) => string` | short local time | How the timestamp reads. |
 | `align` | `Reactive<'start' \| 'end'>` | `'start'` | `'end'` for the current user's own turn. The row is mirrored only for the constant `'end'`. |

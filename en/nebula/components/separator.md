@@ -30,7 +30,7 @@ html`<div class="flex max-w-sm flex-col gap-4 text-sm">
 
 ### Vertical
 
-A vertical separator is `h-full`: it takes the height of its row, so the row needs one.
+A vertical separator stretches to the height of its row (`self-stretch`), so the row needs one.
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -45,7 +45,7 @@ html`<div class="flex h-5 items-center gap-4 text-sm">
 </div>`
 ```
 
-The rule's height and width are set under `data-[orientation=…]:`, which outranks a plain utility: `class: 'h-4'` loses to the `h-full`. Size it under the same variant — `class: 'data-[orientation=vertical]:h-4'`.
+`class: 'h-4'` gives a vertical rule a fixed height instead. Its thickness — `w-px` upright, `h-px` lying down — is set under an orientation variant, which comes after a plain utility: change it under a variant too, as `class: 'data-[orientation=vertical]:w-0.5'`.
 
 ### A real boundary
 
@@ -73,9 +73,9 @@ Separator({ orientation: () => (wide() ? 'vertical' : 'horizontal') })
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `orientation` | `Reactive<'horizontal' \| 'vertical'>` | `'horizontal'` | Horizontal is 1 px tall and full width; vertical is 1 px wide and full height. Also written to `data-orientation`. |
+| `orientation` | `Reactive<'horizontal' \| 'vertical'>` | `'horizontal'` | Horizontal is 1 px tall and full width; vertical is 1 px wide and stretches to its row's height. Also written to `data-orientation`. |
 | `decorative` | `Reactive<boolean>` | `true` | `false` exposes it to assistive technology as a real boundary. |
-| `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. A height or a width goes under `data-[orientation=…]:` to beat the rule's own. |
+| `class` | `Reactive<string>` | — | Merged last. The 1 px thickness is set under an orientation variant: change it under `data-[orientation=…]:`. |
 
 ## Accessibility
 

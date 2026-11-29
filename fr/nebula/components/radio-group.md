@@ -2,7 +2,7 @@
 
 Un choix parmi un ensemble. Chaque élément est un vrai `<input type="radio">`, et les éléments partagent un `name` — c'est ce qui fait que le navigateur les traite comme un seul groupe : les flèches passent de l'un à l'autre, un seul peut être coché, et le choix est envoyé avec un simple formulaire HTML. Un `div` avec `role="radio"` n'obtient rien de tout cela sans le réécrire.
 
-C'est une différence voulue avec shadcn, qui rend un `<button role="radio">` parce que Radix a besoin d'un élément qu'il contrôle entièrement. nebula garde l'input natif et le style par `appearance-none` ; les noms `data-slot` et l'indicateur en point sont ceux de shadcn.
+C'est une différence voulue avec shadcn, qui rend un `<button role="radio">` parce que Radix a besoin d'un élément qu'il contrôle entièrement. nebula garde l'input natif et le style par `appearance-none` ; les noms `data-slot` et l'indicateur en point sont ceux de shadcn. L'input porte le `data-state` (`checked` ou `unchecked`) que Radix met sur son bouton : les styles « coché » de shadcn s'appliquent tels quels.
 
 ```sh
 ream nebula:add radio-group

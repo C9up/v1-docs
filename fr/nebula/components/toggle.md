@@ -33,6 +33,9 @@ Sans `pressed`, le toggle garde son propre état : un clic le bascule, et `onPre
 ### Variantes et tailles
 
 ```ts
+import { signal } from '@c9up/aurora'
+import { Toggle } from '@c9up/nebula'
+
 const italic = signal(false)
 
 Toggle({ variant: 'outline', pressed: italic, onPressedChange: italic, label: 'Italique', children: 'I' })
@@ -40,15 +43,15 @@ Toggle({ size: 'sm', pressed: italic, onPressedChange: italic, label: 'Italique'
 Toggle({ size: 'lg', pressed: italic, onPressedChange: italic, label: 'Italique', children: 'I' })
 ```
 
-`default` est transparent tant qu'il n'est pas enfoncé ; `outline` ajoute une bordure. Enfoncés, les deux prennent la couleur d'accent.
+`default` est transparent tant qu'il n'est pas enfoncé ; `outline` ajoute une bordure. Enfoncés, les deux prennent le fond atténué (`bg-muted`).
 
 ### Avec une icône et du texte
 
 Un SVG placé dedans fait 16 px, sauf s'il porte sa propre classe `size-*`. Avec un texte visible, pas besoin de `label` :
 
 ```ts
-import { html } from '@c9up/aurora'
-import { CheckIcon } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { CheckIcon, Toggle } from '@c9up/nebula'
 
 const done = signal(false)
 
@@ -65,6 +68,9 @@ Toggle({
 `onPressedChange` est l'endroit où va l'effet. Réécrivez la valeur, puis agissez — et laissez le libellé et le contenu suivre le même signal :
 
 ```ts
+import { signal } from '@c9up/aurora'
+import { Toggle } from '@c9up/nebula'
+
 const muted = signal(false)
 
 Toggle({
@@ -90,7 +96,7 @@ Plusieurs toggles qui forment un seul contrôle ont leur place dans un [ToggleGr
 | `pressed` | `Reactive<boolean \| undefined>` | — | Contrôlé : s'il est dessiné et annoncé comme enfoncé. Un clic demande seulement à le changer. |
 | `defaultPressed` | `boolean` | `false` | L'état de départ d'un toggle non contrôlé. |
 | `variant` | `Reactive<'default' \| 'outline'>` | `'default'` | L'allure. |
-| `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | `'default'` | 36, 32 ou 40 px de haut. |
+| `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | `'default'` | 32, 28 ou 36 px de haut. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif et `data-disabled`. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Indispensable en pratique quand le contenu est une icône ou une seule lettre. |
 | `value` | `string` | — | Écrit dans `data-value`, pour que le CSS hôte ou les tests retrouvent le toggle. |
@@ -99,11 +105,11 @@ Plusieurs toggles qui forment un seul contrôle ont leur place dans un [ToggleGr
 
 ### toggleVariants
 
-`toggleVariants({ variant?, size?, class? }): string` — les classes d'un toggle. [ToggleGroup](/fr/nebula/components/toggle-group) en construit ses éléments, si bien qu'un toggle groupé et un toggle seul ne peuvent pas diverger. Les couleurs d'état enfoncé se règlent sur `aria-pressed` : un élément qui reçoit ces classes a besoin de cet attribut aussi.
+`toggleVariants({ variant?, size?, class? }): string` — les classes d'un toggle. [ToggleGroup](/fr/nebula/components/toggle-group) en construit ses éléments, si bien qu'un toggle groupé et un toggle seul ne peuvent pas diverger. Les couleurs d'état enfoncé se règlent sur `aria-pressed` ou `data-state="on"` : un élément qui reçoit ces classes a besoin de l'un des deux aussi.
 
 ## Accessibilité
 
-Un `<button type="button">` natif avec `aria-pressed="true"` ou `"false"` : atteignable au clavier, annoncé comme bouton bascule avec son état, retiré de l'ordre de tabulation quand il est `disabled`. L'anneau de focus est dessiné sur `:focus-visible`.
+Un `<button type="button">` natif avec `aria-pressed="true"` ou `"false"` : atteignable au clavier, annoncé comme bouton bascule avec son état, retiré de l'ordre de tabulation quand il est `disabled`. Il porte aussi le `data-state` de Radix (`on` ou `off`). L'anneau de focus est dessiné sur `:focus-visible`.
 
 | Touche | Action |
 |---|---|

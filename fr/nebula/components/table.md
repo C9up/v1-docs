@@ -85,7 +85,16 @@ Les parties ne partagent aucun état : elles prennent leur contenu en valeurs si
 ### Légende et pied
 
 ```ts
-import { TableCaption, TableFooter } from '@c9up/nebula'
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@c9up/nebula'
 
 Table({
   children: [
@@ -133,6 +142,7 @@ TableBody({
 
 ```ts
 import { signal } from '@c9up/aurora'
+import { TableBody, TableCell, TableRow } from '@c9up/nebula'
 
 const picked = signal<string | undefined>(undefined)
 
@@ -154,7 +164,8 @@ Une ligne ne prend pas le focus : un clic dessus est un raccourci pour le pointe
 `sort` est écrit dans `aria-sort`, c'est ce qui annonce la colonne triée. Placez la bascule sur un bouton dans l'en-tête, que le clavier peut atteindre :
 
 ```ts
-import { Button } from '@c9up/nebula'
+import { signal } from '@c9up/aurora'
+import { Button, TableHead } from '@c9up/nebula'
 
 const order = signal<'ascending' | 'descending'>('ascending')
 

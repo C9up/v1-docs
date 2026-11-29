@@ -1,6 +1,6 @@
 # Badge
 
-A small status or count marker: four variants, one size, an icon slot sized to the text. The variants are exported as well as the component, for the same reason as [Button](/en/nebula/components/button)'s — a badge is often a link to the thing it counts, and an anchor needs the classes without the element.
+A small status or count marker: six variants, one size, icons sized to the text. The variants are exported as well as the component, for the same reason as [Button](/en/nebula/components/button)'s — a badge is often a link to the thing it counts, and an anchor needs the classes without the element.
 
 ```sh
 ream nebula:add badge
@@ -33,17 +33,19 @@ Badge({ children: 'Active' })                             // default
 Badge({ variant: 'secondary', children: 'Draft' })
 Badge({ variant: 'destructive', children: 'Overdue' })
 Badge({ variant: 'outline', children: 'v2.4' })
+Badge({ variant: 'ghost', children: 'Archived' })
+Badge({ variant: 'link', children: 'Changelog' })
 ```
 
 ### With an icon
 
-An SVG inside the badge is sized to 12 px and does not catch the pointer.
+An SVG inside the badge is sized to 12 px and does not catch the pointer. An icon given `placement: 'inline-start'` or `'inline-end'` tightens the padding on its side.
 
 ```ts
 import { html } from '@c9up/aurora'
-import { CheckIcon } from '@c9up/nebula'
+import { Badge, CheckIcon } from '@c9up/nebula'
 
-Badge({ variant: 'secondary', children: html`${CheckIcon()} Verified` })
+Badge({ variant: 'secondary', children: html`${CheckIcon({ placement: 'inline-start' })} Verified` })
 ```
 
 ### A count that follows a signal
@@ -77,6 +79,8 @@ html`<a href="/inbox" class="${badgeVariants({ variant: 'secondary' })}">3 unrea
 | `children` | `Slot` | — | Text, an icon, or both. |
 | `variant` | `Reactive<'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'>` | `'default'` | The look. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
+
+The badge carries `data-variant`.
 
 ### badgeVariants
 

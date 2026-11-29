@@ -97,7 +97,10 @@ Le focus se pose sur le premier élément focalisable du panneau — ici le cham
 
 ```ts
 import { html, signal } from '@c9up/aurora'
-import { Input, Label, DialogClose } from '@c9up/nebula'
+import {
+  Button, buttonVariants, Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Input, Label,
+} from '@c9up/nebula'
 
 const open = signal(false)
 
@@ -156,7 +159,7 @@ expired(true)
 `useDialog()` emballe le même signal avec `show` et `hide` :
 
 ```ts
-import { useDialog } from '@c9up/nebula'
+import { Button, Dialog, DialogContent, DialogTitle, useDialog } from '@c9up/nebula'
 
 const editor = useDialog()
 
@@ -252,7 +255,7 @@ Le panneau. Enregistre ce qu'il faut rendre et ne rend rien sur place.
 
 ### DialogHeader
 
-`DialogSectionProps` : une colonne pour le titre et la description, centrée sur les écrans étroits.
+`DialogSectionProps` : une colonne pour le titre et la description.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
@@ -261,7 +264,7 @@ Le panneau. Enregistre ce qu'il faut rendre et ne rend rien sur place.
 
 ### DialogFooter
 
-Les actions, empilées sur les écrans étroits et alignées à droite à partir de `sm`.
+Les actions, empilées sur les écrans étroits et alignées à droite à partir de `sm`. Le pied est une bande grise avec une bordure en haut, collée au bas du panneau.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|

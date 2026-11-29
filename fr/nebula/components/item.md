@@ -2,7 +2,7 @@
 
 Une rangée dans une liste de choses : un emplacement de média en tête, un titre et une description, des actions en fin. Les lignes de réglages, les résultats de recherche, les membres d'une équipe et les fichiers d'une liste d'envoi ont tous cette forme, et construire chacune à la main est la façon dont un même produit finit avec quatre rythmes verticaux différents.
 
-`ItemContent` est `min-w-0` : il se réduit à la place qui reste, un long titre passe à la ligne et une description est limitée à deux lignes, au lieu de pousser les actions hors de la rangée — le bug le plus courant d'une rangée flex faite à la main. Toutes les parties sauf `Item` sont de simples `<div>` stylés : elles s'imbriquent comme des valeurs, sans `() =>`.
+`ItemContent` est `min-w-0` : il se réduit à la place qui reste, un long titre est coupé à une ligne et une description à deux, au lieu de pousser les actions hors de la rangée — le bug le plus courant d'une rangée flex faite à la main. Toutes les parties sauf `Item` sont de simples `<div>` stylés : elles s'imbriquent comme des valeurs, sans `() =>`.
 
 ```sh
 ream nebula:add item
@@ -62,12 +62,13 @@ html`<div class="flex w-full max-w-md flex-col gap-6">
 Item({ children: 'Ni bordure ni fond' })                    // default
 Item({ variant: 'outline', children: 'Une bordure à elle' })
 Item({ variant: 'muted', children: 'Un fond teinté' })
-Item({ size: 'sm', children: 'Marges et écarts resserrés' })
+Item({ size: 'sm', children: 'Une image plus petite, des rangées plus proches' })
+Item({ size: 'xs', children: 'Marges resserrées, description plus petite' })
 ```
 
 ### Média
 
-`ItemMedia` contient une icône — 16 px, sauf si elle porte sa propre classe `size-*` —, un avatar ou une vignette, et ne rétrécit jamais :
+`ItemMedia` contient une icône, un avatar ou une vignette, et ne rétrécit jamais. Avec `variant: 'icon'`, une icône fait 16 px, sauf si elle porte sa propre classe `size-*`. Les icônes de nebula n'ont pas de taille à elles : une icône dans la variante par défaut a besoin d'une classe `size-*` :
 
 ```ts
 import { Avatar, AvatarFallback, AvatarImage, ItemMedia, SearchIcon } from '@c9up/nebula'
@@ -76,7 +77,7 @@ Item({
   variant: 'outline',
   size: 'sm',
   children: html`
-    ${ItemMedia({ children: SearchIcon() })}
+    ${ItemMedia({ variant: 'icon', children: SearchIcon() })}
     ${ItemContent({ children: ItemTitle({ children: 'Recherche enregistrée : factures ouvertes' }) })}
   `,
 })
@@ -131,7 +132,7 @@ Item({
   href: '/settings/billing',
   children: html`
     ${ItemContent({ children: ItemTitle({ children: 'Facturation' }) })}
-    ${ItemActions({ children: ChevronRightIcon() })}
+    ${ItemActions({ children: ChevronRightIcon({ class: 'size-4' }) })}
   `,
 })
 ```
@@ -144,7 +145,7 @@ Item({
 |---|---|---|---|
 | `children` | `Slot` | — | Les parties : média, contenu, actions. |
 | `variant` | `Reactive<ItemVariants['variant']>` | `'default'` | `'default'` (transparente), `'outline'` (bordée) ou `'muted'` (teintée). |
-| `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'`, `'sm'` ou `'xs'`, la plus serrée, qui réduit aussi la description et l'image. Écrite dans `data-size`. |
+| `size` | `Reactive<ItemVariants['size']>` | `'default'` | `'default'`, `'sm'` ou `'xs'`. `'sm'` garde les marges et réduit l'image à 32 px ; `'xs'` est la plus serrée et réduit aussi la description, et l'image à 24 px. Dans un `ItemGroup`, les rangées plus petites sont plus proches. Écrite dans `data-size`. |
 | `href` | `string` | — | Rend la rangée comme un `<a>` vers cette adresse. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 
@@ -177,7 +178,7 @@ Item({
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | Le nom de la rangée, en graisse moyenne ; une icône ou un badge peut se placer à côté. |
+| `children` | `Slot` | — | Le nom de la rangée, en graisse moyenne, coupé à une ligne ; une icône ou un badge peut se placer à côté. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 | `id` | `string` | — | L'`id` de l'élément. |
 
@@ -215,7 +216,7 @@ Des rangées pleine largeur au-dessus et en dessous du média et du contenu, ave
 
 ### itemVariants
 
-`itemVariants({ variant?, size?, class? }): string` — la liste de classes que porterait un `Item`, pour une rangée qui doit être un autre élément, comme un lien. `ItemVariants` est le type de ses options.
+`itemVariants({ variant?, size?, class? }): string` — la liste de classes que porterait un `Item`, pour une rangée qui doit être un autre élément, comme un `<button>`. `ItemVariants` est le type de ses options.
 
 ## Accessibilité
 

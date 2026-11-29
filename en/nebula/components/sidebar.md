@@ -1,8 +1,8 @@
 # Sidebar
 
-The application's navigation column, with two presentations from one definition — a sidebar is less a component than a layout decision that changes with the viewport. On a wide screen it is a column beside the content, collapsible to a strip of icons or out of sight. Below 768 px — or the provider's `mobileBreakpoint` — it is a [Sheet](/en/nebula/components/sheet) that slides over the page: a 16rem column on a phone leaves nothing for the content. Both presentations read the same open state, so on a phone the sheet is shown whenever the state is open, and closing it collapses the wide column too.
+The application's navigation column, with two presentations from one definition — a sidebar is less a component than a layout decision that changes with the viewport. On a wide screen it is a column beside the content, collapsible to a strip of icons or out of sight. Below 768 px — or the provider's `mobileBreakpoint` — it is a [Sheet](/en/nebula/components/sheet) that slides over the page: a 16rem column on a phone leaves nothing for the content. The two presentations have separate states. The column's state is persisted. The sheet's state starts closed on every load and is never saved, so a column left open does not cover a phone's page.
 
-Whether it is open lives in a cookie, `nebula:sidebar`, kept for a year, not in `localStorage`. The server renders the shell, and only a cookie is readable there: with `localStorage` the sidebar would render expanded, then snap shut once the page hydrates, on every load. For the server to read it, list it in the cookies Aurora's `renderPage` may read — `cookies: ['nebula:sidebar']`. That state is one signal for the whole page, shared by every sidebar part, so a trigger in a header outside the provider still works. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> toggles it, the convention of every editor that has a sidebar.
+Whether it is open lives in a cookie, `nebula:sidebar`, kept for a year, not in `localStorage`. shadcn names its cookie `sidebar_state` and keeps it 7 days. nebula's name has a prefix so it cannot collide with a cookie the app sets itself, and a year because a layout choice is a lasting preference. Both have been nebula's from its first version, and renaming the cookie would reset every saved state. The server renders the shell, and only a cookie is readable there: with `localStorage` the sidebar would render expanded, then snap shut once the page hydrates, on every load. For the server to read it, list it in the cookies Aurora's `renderPage` may read — `cookies: ['nebula:sidebar']`. That state is one signal for the whole page, shared by every sidebar part, so a trigger in a header outside the provider still works. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> toggles it, the convention of every editor that has a sidebar.
 
 ```sh
 ream nebula:add sidebar
@@ -147,7 +147,7 @@ Put the entry's text in a `<span>`: the last span truncates when the column is n
 
 ### Collapsing to icons, or out of sight
 
-`collapsible` says what collapsing does: `'icon'` (the default) shrinks the column to a 3rem strip, `'offcanvas'` takes it off the screen, `'none'` keeps it open. While collapsed, the `<nav>` carries `data-state="collapsed"` and `data-collapsible` with the mode, and in `'icon'` mode the parts adapt to it: group labels fade out, actions, badges and sub-menus hide, and menu buttons become 32 px squares.
+`collapsible` says what collapsing does: `'icon'` (the default) shrinks the column to a 3rem strip, `'offcanvas'` takes it off the screen, `'none'` keeps it open, as a plain column on a phone too. shadcn's default is `'offcanvas'`; nebula keeps `'icon'`, its default from the first version, because apps built on it rely on it. While collapsed, the `<nav>` carries `data-state="collapsed"` and `data-collapsible` with the mode, and in `'icon'` mode the parts adapt to it: group labels fade out, actions, badges and sub-menus hide, and menu buttons become 32 px squares.
 
 The widths are CSS variables, `--sidebar-width` (16rem) and `--sidebar-width-icon` (3rem), read through the cascade — set them on the provider:
 
@@ -229,7 +229,7 @@ SidebarMenu({
 })
 ```
 
-Each placeholder row draws its own width, from 50 to 89 %, once, when it is built — a loading column of equal bars reads as a chart.
+Each placeholder row draws a maximum width of 50, 60, 70, 80 or 90 % once, when it is built. A loading column of equal bars would read as a chart. The draw picks a class, not a `style` attribute, so a strict Content-Security-Policy does not block it.
 
 ### Controlled
 
@@ -243,12 +243,12 @@ SidebarProvider({
   onOpenChange: open,
   children: () => html`
     ${Sidebar({ children: () => SidebarContent({ children: navigation }) })}
-    ${SidebarInset({ children: html`${SidebarTrigger({ onToggle: () => open(!open()) })}${page}` })}
+    ${SidebarInset({ children: html`${SidebarTrigger()}${page}` })}
   `,
 })
 ```
 
-`SidebarTrigger` and `SidebarRail` flip the shared cookie state directly rather than going through the provider, so a controlled sidebar gives its trigger `onToggle`, and has no rail. The keyboard shortcut does go through the provider: it flips the shared state and reports the result to `onOpenChange`. Tooltips on collapsed entries follow the shared state, not `open`.
+Inside the provider, `SidebarTrigger`, `SidebarRail` and <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> go through the provider. On a wide screen, each one flips the state the column shows (the controlled `open` when you pass one), writes it to the cookie and passes it to `onOpenChange`. On a phone, they open and close the sheet, which does not call `onOpenChange`. The tooltips of collapsed entries follow `open`.
 
 ### Reading the state
 
@@ -285,6 +285,8 @@ const open = sidebarState()
 open(false)
 ```
 
+A trigger outside the provider flips this shared state. It has no provider to reach, so on a phone it does not open the sheet.
+
 ### An entry that is another element
 
 `sidebarMenuButtonVariants` is the class list of a menu button, for an element `SidebarMenuButton` does not render:
@@ -306,7 +308,7 @@ Holds the state and renders the wrapper (`flex min-h-svh w-full`) around the sid
 | `children` | `Parts` | — | The `Sidebar` and the page, built in `() =>`. |
 | `defaultOpen` | `boolean` | `true` | The starting state when there is no cookie yet. Only the first provider on the page sets it. |
 | `open` | `Reactive<boolean>` | — | The state, controlled. |
-| `onOpenChange` | `(open: boolean) => void` | — | Called when the provider changes the column's state: <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> on a wide screen, `useSidebar().setOpen`. The mobile sheet has a state of its own and does not call it. |
+| `onOpenChange` | `(open: boolean) => void` | — | Called when the provider changes the column's state: `SidebarTrigger`, `SidebarRail` or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> on a wide screen, and `useSidebar().setOpen`. The mobile sheet has a state of its own and does not call it. |
 | `mobileBreakpoint` | `number` | `768` | The window width, in px, under which the column becomes a sheet. A nebula addition, for a sidebar in a frame narrower than the window, such as a docs preview. Under it the sheet works as usual. At any other value than `768`, the column no longer hides through the `md:` classes before the page hydrates. |
 | `class` | `Reactive<string>` | — | Merged into the wrapper's classes; where `--sidebar-width` and `--sidebar-width-icon` go. |
 
@@ -316,23 +318,25 @@ Holds the state and renders the wrapper (`flex min-h-svh w-full`) around the sid
 |---|---|---|---|
 | `children` | `Parts` | — | The sidebar's parts, built in `() =>`. |
 | `side` | `'left' \| 'right'` | `'left'` | The edge the column is fixed to on a wide screen, and the one the sheet slides from on mobile. The space it takes in the layout stays where the markup puts it: for a right-hand sidebar, place it after the page. |
-| `collapsible` | `'icon' \| 'offcanvas' \| 'none'` | `'icon'` | What collapsing does: shrink to icons, disappear, or nothing. |
+| `collapsible` | `'icon' \| 'offcanvas' \| 'none'` | `'icon'` | What collapsing does: shrink to icons, disappear, or nothing. On a phone, `'icon'` and `'offcanvas'` give a sheet; `'none'` stays a plain column. shadcn's default is `'offcanvas'`. |
 | `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | `'sidebar'` against the edge, `'floating'` as a card with a margin, `'inset'` with the page as a card beside it. |
 | `label` | `string` | `'Sidebar'` | The navigation landmark's name. On mobile, the sheet's title, which defaults to `'Navigation'`. |
 | `closeLabel` | `string` | `'Close'` | The close cross of the sheet it becomes on mobile. |
-| `class` | `Reactive<string>` | — | Merged into the column's classes. |
+| `class` | `Reactive<string>` | — | Merged into the column's classes on a wide screen. The mobile sheet does not take it. |
 
 ### SidebarTrigger
 
-An icon button that toggles the sidebar. It works anywhere on the page, inside the provider or not.
+An icon button that toggles the sidebar. Inside a provider, it calls the provider's `toggleSidebar`: the sheet on a phone, the column otherwise. Outside one, it flips the shared cookie state.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `onToggle` | `() => void` | — | Replaces the toggle — for a controlled sidebar. |
+| `onToggle` | `() => void` | — | Replaces the toggle, for a trigger that must do something else. |
 | `label` | `string` | `'Toggle sidebar'` | The button's accessible name. |
 | `class` | `Reactive<string>` | — | Merged last. |
 
 ### SidebarRail
+
+The hit area along the column's edge. It toggles the sidebar as `SidebarTrigger` does. It is hidden under 640 px (`sm`).
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

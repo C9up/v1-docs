@@ -39,7 +39,7 @@ html`Appuyez sur ${Kbd({ children: '⌘' })} ${Kbd({ children: 'K' })} pour cher
 
 ### Dans une infobulle
 
-Le déclencheur enveloppe un vrai contrôle, pour qu'un utilisateur du clavier atteigne aussi l'indication :
+Le déclencheur enveloppe un vrai contrôle, pour qu'un utilisateur du clavier atteigne aussi l'indication. Dans un `TooltipContent`, la touche prend les couleurs de l'infobulle :
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -55,11 +55,12 @@ Tooltip({
 
 ### Avec une icône
 
+Une icône dans une touche fait 12 px, sauf si elle porte sa propre classe `size-*` :
+
 ```ts
-import { html } from '@c9up/aurora'
 import { ArrowRightIcon, Kbd } from '@c9up/nebula'
 
-Kbd({ children: html`${ArrowRightIcon({ class: 'size-3' })}` })
+Kbd({ children: ArrowRightIcon() })
 ```
 
 ## API
@@ -82,4 +83,4 @@ Regroupe les touches d'un même raccourci, comme `Ctrl` `K`, avec un espacement 
 
 ## Accessibilité
 
-Un `<kbd>` natif, lu comme le texte qu'il contient. Un symbole comme `⌘` est lu par son nom, s'il l'est, et différemment d'un lecteur d'écran à l'autre ; quand le raccourci compte, la phrase qui l'entoure peut nommer la touche en toutes lettres. La touche ne capte pas le pointeur et ne peut pas être sélectionnée : un clic ou un glisser sur elle va à ce qui se trouve dessous.
+Un `<kbd>` natif, lu comme le texte qu'il contient. `KbdGroup` est aussi un `<kbd>` : des touches imbriquées dans un `<kbd>` forment une seule combinaison. Un symbole comme `⌘` est lu par son nom, s'il l'est, et différemment d'un lecteur d'écran à l'autre ; quand le raccourci compte, la phrase qui l'entoure peut nommer la touche en toutes lettres. La touche ne capte pas le pointeur et ne peut pas être sélectionnée : un clic ou un glisser sur elle va à ce qui se trouve dessous.

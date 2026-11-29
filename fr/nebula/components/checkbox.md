@@ -92,7 +92,9 @@ Checkbox({
 })
 ```
 
-Sans `checked`, la case part décochée et le navigateur garde son état ; `onCheckedChange` signale quand même chaque changement.
+Sans `checked`, la case part décochée (ou comme le dit `defaultChecked`) et le navigateur garde son état ; `onCheckedChange` signale quand même chaque changement.
+
+Un clic bascule la case même quand `checked` est donné et que rien ne le met à jour : l'input natif se bascule lui-même, avant même que le script tourne. Renvoyez le nouvel état par `onCheckedChange`, comme ci-dessus, pour garder les deux d'accord.
 
 ### Une case parente au-dessus d'une sélection
 
@@ -149,7 +151,7 @@ Checkbox({ id: 'consent', name: 'consent', invalid: true })
 | `id` | `string` | — | L'`id` de l'input — ce que vise un `<label for>`. |
 | `name` | `string` | — | Le nom sous lequel la case est envoyée. |
 | `value` | `string` | — | Ce qu'envoie une case cochée. Sans elle, le navigateur envoie `"on"`. |
-| `checked` | `Reactive<boolean>` | `false` | Liée à la propriété `checked`. |
+| `checked` | `Reactive<boolean>` | `defaultChecked` | Liée à la propriété `checked`. |
 | `defaultChecked` | `boolean` | `false` | L'état de départ quand `checked` n'est pas donné. Écrit aussi en attribut `checked`, pour que le balisage du serveur le montre. |
 | `indeterminate` | `Reactive<boolean>` | `false` | L'état mixte, lié à la propriété `indeterminate`. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
@@ -165,4 +167,4 @@ Checkbox({ id: 'consent', name: 'consent', invalid: true })
 
 ## Accessibilité
 
-Une case à cocher native : atteignable au clavier, basculée par <kbd>Espace</kbd>, annoncée cochée, non cochée ou — avec `indeterminate` — mixte. Les icônes sont décoratives et masquées aux technologies d'assistance. `invalid` pose `aria-invalid="true"` et `label` pose `aria-label`. L'anneau de focus est dessiné sur `:focus-visible`.
+Une case à cocher native : atteignable au clavier, basculée par <kbd>Espace</kbd>, annoncée cochée, non cochée ou — avec `indeterminate` — mixte. Les icônes sont décoratives et masquées aux technologies d'assistance. `invalid` pose `aria-invalid="true"` et `label` pose `aria-label`. L'anneau de focus est dessiné sur `:focus-visible`. L'input porte `data-state` (`checked`, `unchecked` ou `indeterminate`), mis à jour à chaque changement : un conteneur comme un [Field](/fr/nebula/components/field) peut se styler dessus.

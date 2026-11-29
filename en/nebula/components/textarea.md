@@ -86,6 +86,7 @@ A read-only field can still be focused and copied from; a disabled one is out of
 | `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid="true"`, which the border and the focus ring key off. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby`: the id of the help text or the error. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
+| `dataSlot` | `string` | `'textarea'` | The `data-slot`. A group that styles its control through the slot renames it, as `InputGroupTextarea` does with `input-group-control`. |
 | `onInput` | `(value: string, event: Event) => void` | — | Every keystroke, with the current text. |
 | `onChange` | `(value: string, event: Event) => void` | — | The native `change`: on commit, usually when the field loses focus. |
 | `onBlur` | `(event: FocusEvent) => void` | — | The field lost focus. |

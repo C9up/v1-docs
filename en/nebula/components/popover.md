@@ -103,7 +103,7 @@ Popover({
 
 ### Placement
 
-`side` picks the edge of the trigger, `align` the alignment along it, `sideOffset` the gap in pixels:
+`side` picks the edge of the trigger, `align` the alignment along it, `sideOffset` the gap in pixels, and `alignOffset` slides the panel along that edge, in pixels:
 
 ```ts
 PopoverContent({ side: 'right', align: 'start', sideOffset: 8, children: 'Panel' })
@@ -168,6 +168,7 @@ The panel, 288 px wide by default. Registers what to render and returns nothing 
 | `side` | `Side` | `'bottom'` | `'top' \| 'right' \| 'bottom' \| 'left'`. Flips when there is no room. |
 | `align` | `Align` | `'center'` | `'start' \| 'center' \| 'end'` along that side. |
 | `sideOffset` | `number` | `4` | The gap between the anchor and the panel, in px. |
+| `alignOffset` | `number` | `0` | Slides the panel along the aligned edge, in px. A negative value moves it back past the edge. No effect with `align: 'center'`. |
 | `modal` | `boolean` | `false` | Trap focus inside. For panels holding form controls. |
 | `class` | `Reactive<string>` | — | Merged into the panel's classes. Read each time the panel opens. |
 

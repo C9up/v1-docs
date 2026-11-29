@@ -1,6 +1,6 @@
 # Menubar
 
-The application menu bar: File, Edit, View, each a menu. There is one panel for the whole bar, not one per menu — only one menu is ever open, and moving between them changes the panel's anchor and contents rather than closing one and opening another. That is what makes the arrows feel like walking a bar instead of dismissing and summoning.
+The application menu bar: File, Edit, View, each a menu. There is one panel for the whole bar, not one per menu — only one menu is ever open, and moving between them changes the panel's anchor and contents rather than closing one and opening another.
 
 Once a menu is open, the pointer moving onto another trigger switches to it; while none is open, the pointer passing over the bar opens nothing. Each `MenubarMenu` takes its place in the bar as it is built, and that order is the order the arrows walk.
 
@@ -232,7 +232,7 @@ One menu in the bar. It provides its place to the trigger and the content inside
 
 ### MenubarContent
 
-Renders nothing where it is written: the bar's panel shows it below the trigger, aligned on its start edge, 4 px away.
+Renders nothing where it is written: the bar's panel shows it 8 px below the trigger, starting 4 px before the trigger's start edge.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -319,7 +319,7 @@ Renders nothing where it is written: the bar's panel shows it below the trigger,
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The row's content. A chevron is added after it. |
-| `disabled` | `boolean` | `false` | Keeps the arrows and the pointer off the row, so its submenu never opens. Unlike the other rows, it is not dimmed and not marked `aria-disabled`. |
+| `disabled` | `boolean` | `false` | Keeps the arrows, the pointer and clicks off the row, so its submenu never opens. Sets `aria-disabled="true"`. Unlike the other rows, it is not dimmed. |
 | `inset` | `boolean` | `false` | Indents the row. |
 | `class` | `Reactive<string>` | — | Merged into the row's classes. |
 
@@ -343,16 +343,16 @@ Mounts its children at the end of `container`, outside the component's own place
 
 The bar is `role="menubar"` and each trigger a `<button>` with `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` while its menu is open. The panel is `role="menu"`, named by the open trigger through `aria-labelledby`. Rows are `menuitem`, `menuitemcheckbox` or `menuitemradio`, the last two with `aria-checked`; a disabled item, checkbox or radio row has `aria-disabled="true"`. A submenu row has `aria-haspopup="menu"`, and `aria-expanded` with `aria-controls` while its submenu is open.
 
-Opened with the keyboard, focus lands on the menu's first row; opened with the pointer, the panel itself takes focus, so the arrows and Escape reach it rather than the page behind. When the menu closes while focus is in its top-level panel, focus goes back to its trigger. The bar is one tab stop, as Radix's: <kbd>Tab</kbd> lands on the trigger focused last (the first one at first), and the arrows move between the triggers. <kbd>ArrowRight</kbd> on a submenu row is taken by the bar too, which walks to the next menu: open a submenu with <kbd>Enter</kbd>, <kbd>Space</kbd> or the pointer.
+Opened with the keyboard, focus lands on the menu's first row; opened with the pointer, the panel itself takes focus, so the arrows and Escape reach it rather than the page behind. When the menu closes while focus is in its top-level panel, focus goes back to its trigger. The bar is one tab stop, as Radix's: <kbd>Tab</kbd> lands on the trigger focused last (the first one at first), and the arrows move between the triggers. <kbd>ArrowRight</kbd> on a submenu row opens that submenu; on any other row it walks to the next menu. A mouse moving onto a row focuses it; leaving the row gives focus back to the panel, so no row stays lit.
 
 | Key | Action |
 |---|---|
 | <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>ArrowDown</kbd> | On a trigger: open its menu and focus the first row. |
-| <kbd>ArrowRight</kbd>, <kbd>ArrowLeft</kbd> | On a trigger: focus the next or previous trigger, wrapping. In an open menu: open the next or previous menu and focus its first row. A disabled trigger is not skipped. |
+| <kbd>ArrowRight</kbd>, <kbd>ArrowLeft</kbd> | On a trigger: focus the next or previous trigger, wrapping. In an open menu: open the next or previous menu and focus its first row, except where the key belongs to a submenu (ArrowRight on a submenu row opens that submenu). A disabled trigger is not skipped. |
 | <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | In a menu: next or previous row, wrapping. Disabled rows are skipped. |
 | <kbd>Home</kbd>, <kbd>End</kbd> | First or last row. |
 | <kbd>Enter</kbd>, <kbd>Space</kbd> | Choose the focused row, or open its submenu. |
 | <kbd>ArrowLeft</kbd> | In a submenu: close it and return to its row. |
-| <kbd>Escape</kbd> | Close the menu, from a submenu too. |
+| <kbd>Escape</kbd> | Close the whole menu, from a submenu too, as Radix's does. <kbd>ArrowLeft</kbd> is the key that closes one level. |
 | <kbd>Tab</kbd> | Close the menu. |
 | Letters | Focus the next row whose text starts with what was typed; keys typed within a second build one search. |

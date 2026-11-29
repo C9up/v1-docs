@@ -16,7 +16,7 @@ Molecule · `molecules/Typography.ts` · no dependencies
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Blockquote, Empty, H1, H2, H3, Lead, List, P } from '@c9up/nebula'
+import { Blockquote, H1, H2, H3, Lead, List, P } from '@c9up/nebula'
 
 const cell = 'border px-4 py-2 text-left [&[align=center]]:text-center [&[align=right]]:text-right'
 const head = 'border px-4 py-2 text-left font-bold [&[align=center]]:text-center [&[align=right]]:text-right'
@@ -29,30 +29,18 @@ const rows = [
 html`<div>
   ${H1({ children: 'Taxing Laughter: The Joke Tax Chronicles' })}
   ${Lead({
-    children: say(
-      lang,
-      'Once upon a time, in a far-off land, there was a very lazy king who spent all day lounging on his throne. One day, his advisors came to him with a problem: the kingdom was running out of money.',
-      'Il était une fois, dans un pays lointain, un roi très paresseux qui passait ses journées vautré sur son trône. Un jour, ses conseillers vinrent lui annoncer un problème : le royaume manquait d’argent.',
-    ),
+    children: 'Once upon a time, in a far-off land, there was a very lazy king who spent all day lounging on his throne. One day, his advisors came to him with a problem: the kingdom was running out of money.',
   })}
   ${H2({ children: 'The King’s Plan' })}
   ${P({
     children: html`The king thought long and hard, and finally came up with <a href="#" class="font-medium text-primary underline underline-offset-4">a brilliant plan</a>: he would tax the jokes in the kingdom.`,
   })}
   ${Blockquote({
-    children: say(
-      lang,
-      '“After all,” he said, “everyone enjoys a good joke, so it’s only fair that they should pay for the privilege.”',
-      '« Après tout, dit-il, tout le monde aime une bonne blague : il est juste d’en payer le privilège. »',
-    ),
+    children: '“After all,” he said, “everyone enjoys a good joke, so it’s only fair that they should pay for the privilege.”',
   })}
   ${H3({ children: 'The Joke Tax' })}
   ${P({
-    children: say(
-      lang,
-      'The king’s subjects were not amused. They grumbled and complained, but the king was firm:',
-      'Les sujets du roi ne rirent pas. Ils grognèrent et se plaignirent, mais le roi resta ferme :',
-    ),
+    children: 'The king’s subjects were not amused. They grumbled and complained, but the king was firm:',
   })}
   ${List({
     children: html`
@@ -62,34 +50,18 @@ html`<div>
     `,
   })}
   ${P({
-    children: say(
-      lang,
-      'As a result, people stopped telling jokes, and the kingdom fell into a gloom. But there was one person who refused to let the king’s foolishness get him down: a court jester named Jokester.',
-      'Les gens cessèrent donc de raconter des blagues, et le royaume sombra dans la morosité. Mais quelqu’un refusa de se laisser abattre par la sottise du roi : un bouffon nommé Farceur.',
-    ),
+    children: 'As a result, people stopped telling jokes, and the kingdom fell into a gloom. But there was one person who refused to let the king’s foolishness get him down: a court jester named Jokester.',
   })}
   ${H3({ children: 'Jokester’s Revolt' })}
   ${P({
-    children: say(
-      lang,
-      'Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king’s pillow, in his soup, even in the royal toilet. The king was furious, but he couldn’t seem to stop Jokester.',
-      'Farceur se mit à entrer au château en pleine nuit et à semer des blagues partout : sous l’oreiller du roi, dans sa soupe, jusque dans les toilettes royales. Le roi était furieux, mais rien n’arrêtait Farceur.',
-    ),
+    children: 'Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king’s pillow, in his soup, even in the royal toilet. The king was furious, but he couldn’t seem to stop Jokester.',
   })}
   ${P({
-    children: say(
-      lang,
-      'And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn’t help but laugh. And once they started laughing, they couldn’t stop.',
-      'Puis, un jour, le peuple découvrit que les blagues de Farceur étaient si drôles qu’il ne pouvait s’empêcher de rire. Et une fois lancé, il ne put plus s’arrêter.',
-    ),
+    children: 'And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn’t help but laugh. And once they started laughing, they couldn’t stop.',
   })}
   ${H3({ children: 'The People’s Rebellion' })}
   ${P({
-    children: say(
-      lang,
-      'The people of the kingdom, feeling uplifted by the laughter, started to tell jokes and puns again, and soon the entire kingdom was in on the joke.',
-      'Porté par les rires, le peuple se remit aux blagues et aux jeux de mots, et bientôt tout le royaume fut dans le coup.',
-    ),
+    children: 'The people of the kingdom, feeling uplifted by the laughter, started to tell jokes and puns again, and soon the entire kingdom was in on the joke.',
   })}
   <div class="my-6 w-full overflow-y-auto">
     <table class="w-full">
@@ -110,18 +82,10 @@ html`<div>
     </table>
   </div>
   ${P({
-    children: say(
-      lang,
-      'The king, seeing how much happier his subjects were, realized the error of his ways and repealed the joke tax. Jokester was declared a hero, and the kingdom lived happily ever after.',
-      'Voyant ses sujets bien plus heureux, le roi comprit son erreur et abolit l’impôt sur les blagues. Farceur fut déclaré héros, et le royaume vécut heureux pour toujours.',
-    ),
+    children: 'The king, seeing how much happier his subjects were, realized the error of his ways and repealed the joke tax. Jokester was declared a hero, and the kingdom lived happily ever after.',
   })}
   ${P({
-    children: say(
-      lang,
-      'The moral of the story is: never underestimate the power of a good laugh and always be careful of bad ideas.',
-      'Morale de l’histoire : ne sous-estimez jamais le pouvoir d’un bon rire, et méfiez-vous toujours des mauvaises idées.',
-    ),
+    children: 'The moral of the story is: never underestimate the power of a good laugh and always be careful of bad ideas.',
   })}
 </div>`
 ```
@@ -139,7 +103,7 @@ H3({ children: 'Imports' })
 H4({ children: 'Resolved at build time' })
 ```
 
-Every heading carries `scroll-m-20`, so a heading reached through its `id` — `#breaking-changes` — does not land under a sticky header. `H2` draws a rule beneath itself and takes a top margin it drops when it is the first child; `H3` takes a smaller one. `Lead` is spaced like a `P`.
+Every heading is set in `font-heading`: the font in `--heading-font` when your app sets it, the body's font otherwise. Every heading carries `scroll-m-20`, so a heading reached through its `id` — `#breaking-changes` — does not land under a sticky header. `H2` draws a rule beneath itself and takes a top margin it drops when it is the first child; `H3` takes a smaller one. `Lead` is spaced like a `P`.
 
 ### Body copy
 

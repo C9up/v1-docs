@@ -117,7 +117,7 @@ ButtonGroup({
 })
 ```
 
-`ButtonGroup` ne fournit aucun contexte : ses enfants sont une simple valeur. La variante `outline` est le choix habituel : la bordure de chaque membre est tirée d'un pixel par-dessus celle de son voisin, si bien que deux bordures se rejoignent en une.
+`ButtonGroup` ne fournit aucun contexte : ses enfants sont une simple valeur. La variante `outline` est le choix habituel : chaque membre après le premier perd sa bordure de gauche (sa bordure du haut dans une colonne), si bien que deux bordures se rejoignent en une. Un groupe fait de groupes, comme ici, les espace de 0,5 rem au lieu de les souder.
 
 ## Exemples
 
@@ -204,6 +204,6 @@ Le séparateur est une ligne verticale, dessinée pour un groupe horizontal.
 
 ## Accessibilité
 
-Le groupe est `role="group"` avec `label` pour `aria-label`. Donnez-lui-en un dès que les boutons ne s'expliquent pas ensemble : « Gauche, Centre, Droite » ne dit pas grand-chose avant de devenir « Alignement du texte ». `ButtonGroupSeparator` est un simple `<div>` sans rôle — une ligne dessinée, non annoncée.
+Le groupe est `role="group"` avec `label` pour `aria-label`. Donnez-lui-en un dès que les boutons ne s'expliquent pas ensemble : « Gauche, Centre, Droite » ne dit pas grand-chose avant de devenir « Alignement du texte ». `ButtonGroupSeparator` est un `<div role="none">` — une ligne dessinée, non annoncée.
 
 Le membre qui a le focus passe au-dessus de ses voisins, pour que son anneau de focus ne soit pas caché sous le bord du bouton suivant. Le groupe n'ajoute aucune gestion du clavier : chaque bouton est son propre arrêt de tabulation, activé par <kbd>Entrée</kbd> et <kbd>Espace</kbd> comme tout bouton. Pour une rangée qui doit être un seul arrêt de tabulation avec les flèches à l'intérieur, prenez une [Toolbar](/fr/nebula/components/toolbar).

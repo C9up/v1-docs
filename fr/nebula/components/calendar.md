@@ -170,7 +170,7 @@ Les règles de période vivent dans le même fichier sous forme de fonctions pur
 
 Les jours forment un `role="grid"` nommé par le titre du mois, et ce titre est `aria-live="polite"` : changer de mois annonce le nouveau. Les en-têtes de jours sont `role="columnheader"`, écrits en deux lettres et nommés par le jour complet. Chaque jour est une `role="gridcell"` qui contient un `<button>` nommé par sa date complète dans la `locale` (« samedi 14 mars 2026 »), avec `aria-selected` sur les jours choisis et `aria-current="date"` sur aujourd'hui ; un jour exclu est un bouton désactivé. Les flèches de mois et les listes portent leurs `labels`.
 
-Un jour au plus est dans l'ordre de tabulation — le curseur clavier — si bien que <kbd>Tab</kbd> quitte la grille au lieu de parcourir trente et un boutons. Le curseur part de là où s'ouvre le premier mois : `defaultValue`, `defaultRange.from` ou `defaultMonth`, sinon aujourd'hui ; une `value` seule ne le déplace pas. Quand le clavier franchit la limite d'un mois, la grille affiche ce mois, et le focus suit le curseur. Les flèches de mois changent la vue sans déplacer le curseur.
+Un seul jour est dans l'ordre de tabulation : <kbd>Tab</kbd> quitte donc la grille au lieu de parcourir trente et un boutons. C'est le curseur clavier tant que son mois est affiché, sinon le premier jour du mois affiché. Le curseur part de là où s'ouvre le premier mois : `defaultValue`, `defaultRange.from` ou `defaultMonth`, sinon aujourd'hui ; une `value` seule ne le déplace pas. Quand le clavier franchit la limite d'un mois, la grille affiche ce mois, et le focus suit le curseur. Les flèches de mois et les listes changent la vue sans déplacer le curseur.
 
 | Touche | Action |
 |---|---|

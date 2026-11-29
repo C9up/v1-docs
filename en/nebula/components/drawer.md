@@ -2,7 +2,7 @@
 
 A panel from an edge that you can swipe away, from the bottom unless you choose another edge. It is modal like a [Sheet](/en/nebula/components/sheet): a backdrop, focus trapped and returned, page scroll locked, the page behind hidden from assistive technology. On top of that, it has the gesture that makes it feel native on a phone: drag the panel back toward its edge to close it.
 
-It moves like shadcn's drawer. It opens and closes in half a second on the curve iOS sheets use, and the backdrop moves with it. While you drag toward the edge, the panel follows the finger and the backdrop fades. Dragged the other way, it resists. Released past a quarter of its size, or with a quick flick, it closes from where it is; otherwise it springs back. A drag never starts in a field, on a part marked `data-drawer-no-drag`, over selected text, in a list scrolled away from its top, or while the panel is still opening: those presses belong to the content. The grab handle is decoration: <kbd>Escape</kbd>, the backdrop and a `DrawerClose` do everything the drag does, because a gesture must never be the only way out of a modal surface.
+It moves like shadcn's drawer. It opens and closes in half a second on the curve iOS sheets use, and the backdrop moves with it. While you drag toward the edge, the panel follows the finger and the backdrop fades. Pulled away from its edge, it resists: the distance is damped. Released past a quarter of its size, or with a flick faster than 0.4 px/ms, it closes from where it is; otherwise it springs back. A drag never starts in a field or on a part marked `data-drawer-no-drag`. On a top or bottom drawer, it also never starts over selected text, in a list scrolled away from its top, in the first half-second after opening, or with a press that first moves away from the edge: those presses belong to the content, and the last one scrolls it. The grab handle is decoration: <kbd>Escape</kbd>, the backdrop and a `DrawerClose` do everything the drag does, because a gesture must never be the only way out of a modal surface.
 
 ```sh
 ream nebula:add drawer
@@ -166,7 +166,7 @@ The panel, pinned to the drawer's edge. Registers what to render and returns not
 | `children` | `Slot` | — | The content. Pass `DrawerHeader` a value when it holds the title. |
 | `class` | `Reactive<string>` | — | Merged into the part's classes. |
 
-`DrawerTitle` is an `<h2>` that names the panel, `DrawerDescription` a `<p>` that describes it. `DrawerHeader` and `DrawerFooter` are padded columns, the footer pushed to the bottom.
+`DrawerTitle` is an `<h2>` that names the panel, `DrawerDescription` a `<p>` that describes it. `DrawerHeader` and `DrawerFooter` are padded columns, the footer pushed to the bottom. In a top or bottom drawer, the header is centred below the `md` breakpoint.
 
 ### DrawerClose
 

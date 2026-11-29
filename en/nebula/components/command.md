@@ -1,8 +1,8 @@
 # Command
 
-The palette: type to filter, arrows to move, Enter to run. It is a list you place anywhere — in a page, a popover, a sidebar. [CommandDialog](/en/nebula/components/command-dialog) puts it in a modal opened by a shortcut, and [Combobox](/en/nebula/components/combobox) builds on it to pick a value.
+The palette: type to filter, arrows to move, Enter to run. It is a list you place anywhere — in a page, a popover, a sidebar. [CommandDialog](/en/nebula/components/command-dialog) puts it in a modal opened by a shortcut. To pick a value in a form, use [Combobox](/en/nebula/components/combobox).
 
-Filtering happens without re-rendering. Each item registers itself as it is built, then hides itself when the query stops matching it: rebuilding the list on every keystroke would lose the DOM the highlight and the scroll position live in. A group hides itself the same way once none of its own items are showing, so an empty heading never sits over nothing.
+Filtering happens without re-rendering. Each item registers itself as it is built, then hides itself when the query stops matching it: rebuilding the list on every keystroke would lose the DOM the highlight and the scroll position live in. A group hides itself the same way once none of its own items are showing, so a heading is never shown without items.
 
 The arrows never take focus out of the search field. The list is a `listbox` whose options are pointed at rather than focused, which lets a screen reader read each result as the arrows pass over it while typing keeps working.
 
@@ -84,7 +84,7 @@ An item matches when its text contains the query, ignoring case. The text is `ch
 CommandItem({ value: 'open', children: 'Open folder', keywords: ['directory'] })
 ```
 
-Typing `directory` finds *Open folder*. Predictable beats clever: a term you list is found, a fuzzy score nobody can anticipate is not used.
+Typing `directory` finds *Open folder*. The match is a plain substring, not a fuzzy score, and the items keep their order.
 
 ### Your own filter
 
@@ -129,7 +129,26 @@ Command({
 
 ### A list that changes
 
-Items register as they are built and stay registered for the life of the palette. Build the palette when its list is known — [CommandDialog](/en/nebula/components/command-dialog) and [Combobox](/en/nebula/components/combobox) build theirs afresh each time they open — rather than feeding a fixed palette a list that changes.
+An item registers when it is built and leaves the palette when it unmounts. So the items can come from a signal, for example search results:
+
+```ts
+import { html, signal } from '@c9up/aurora'
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@c9up/nebula'
+
+const results = signal<readonly { value: string; label: string }[]>([])
+
+Command({
+  children: () => html`
+    ${CommandInput({})}
+    ${CommandList({ children: () => html`
+      ${CommandEmpty({ children: 'No results found.' })}
+      ${() => results().map((result) => CommandItem({ value: result.value, children: result.label }))}
+    ` })}
+  `,
+})
+```
+
+When the highlighted item unmounts, the highlight goes back to the first match. `CommandEmpty` shows again once every item has unmounted. An item rendered again under the same `value` runs its new `onSelect`.
 
 ## API
 

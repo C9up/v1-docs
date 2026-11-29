@@ -2,7 +2,7 @@
 
 Un conteneur défilant avec une barre de défilement fine, à la couleur des bordures du thème. Le défilement reste natif : le navigateur dessine la barre à partir de `scrollbar-width` et `scrollbar-color`, avec les pseudo-éléments WebKit là où ils manquent, si bien que l'inertie au toucher, le rebond et le comportement d'accessibilité propre à la plateforme sont conservés — pour une poignée de classes et aucun JavaScript.
 
-C'est une différence voulue avec shadcn, dont la zone de défilement masque la barre native et en dessine une à partir d'éléments resynchronisés à chaque défilement. S'il vous faut une barre dessinée au pixel près, prenez une bibliothèque dédiée ; ce composant n'en fera pas pousser une.
+C'est une différence voulue avec shadcn, dont la zone de défilement masque la barre native et en dessine une à partir d'éléments resynchronisés à chaque défilement. La barre s'affiche aussi comme la plateforme le décide, et pas seulement quand le pointeur survole la zone, comme le fait shadcn par défaut. S'il vous faut une barre dessinée au pixel près, prenez une bibliothèque dédiée ; ce composant n'en fera pas pousser une.
 
 Un conteneur ne défile qu'une fois borné : donnez-lui une hauteur — ou une largeur, pour un défilement horizontal.
 
@@ -105,8 +105,8 @@ html`<pre class="${cn(scrollAreaClasses, 'max-h-96 rounded-md bg-muted p-4 text-
 
 ### scrollAreaClasses
 
-`scrollAreaClasses: string` — les classes de la barre, avec `relative overflow-auto`, pour un élément qui doit défiler comme une `ScrollArea` sans en être une.
+`scrollAreaClasses: string` — les classes de la barre, avec `relative overflow-auto` et l'anneau de focus, pour un élément qui doit défiler comme une `ScrollArea` sans en être une.
 
 ## Accessibilité
 
-Le défilement est celui du navigateur : la molette, le toucher, et les touches de défilement — flèches, <kbd>Page préc.</kbd>, <kbd>Page suiv.</kbd>, <kbd>Espace</kbd>, <kbd>Début</kbd>, <kbd>Fin</kbd> — dès que le focus est dans la zone. Le composant ne gère lui-même aucune touche et n'ajoute ni rôle ni `tabindex` : une zone qui contient des liens ou des champs s'atteint par eux, et une zone qui ne contient que du texte ne s'atteint au clavier que dans les navigateurs qui rendent d'eux-mêmes les conteneurs défilants focalisables.
+Le défilement est celui du navigateur : la molette, le toucher, et les touches de défilement — flèches, <kbd>Page préc.</kbd>, <kbd>Page suiv.</kbd>, <kbd>Espace</kbd>, <kbd>Début</kbd>, <kbd>Fin</kbd> — dès que le focus est dans la zone. Le composant ne gère lui-même aucune touche et n'ajoute ni rôle ni `tabindex` : une zone qui contient des liens ou des champs s'atteint par eux, et une zone qui ne contient que du texte ne s'atteint au clavier que dans les navigateurs qui rendent d'eux-mêmes les conteneurs défilants focalisables. Quand la zone elle-même a le focus, elle dessine un anneau sur `:focus-visible`, comme le viewport de shadcn.

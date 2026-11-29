@@ -2,7 +2,7 @@
 
 An input with something attached to it: a currency before it, a `.com` after it, a search icon, a clear button. It reads as one box, and it is drawn as one.
 
-The border, the focus ring and the invalid state live on the **group**, not on the control. An input with its own border inside a bordered group draws two rectangles, and a ring around the input alone leaves the addons outside it. So the control inside gives all of that up — that is the whole of `inputGroupControlClasses` — and `focus-within` moves the ring onto the group: focusing the input lights up the whole control, addons included.
+The border, the focus ring and the invalid state live on the **group**, not on the control. An input with its own border inside a bordered group draws two rectangles, and a ring around the input alone leaves the addons outside it. So the control inside gives all of that up — that is the whole of `inputGroupControlClasses`. The group draws the ring when its control has `:focus-visible`, so focusing the input lights up the whole control, addons included.
 
 ```sh
 ream nebula:add input-group
@@ -46,11 +46,11 @@ InputGroup({
 })
 ```
 
-`align` places the addon: `inline-start` before the control and `inline-end` after it, whatever their order in `children`; `block-start` and `block-end` stack it above or below and let the group grow. It is written to the addon's `data-align`, which the group's classes read. A click on the addon's own surface focuses the input; a click on a button inside it is left to the button.
+`align` places the addon: `inline-start` before the control and `inline-end` after it, whatever their order in `children`; `block-start` and `block-end` stack it above or below and let the group grow. It is written to the addon's `data-align`, which the group's classes read. A click on the addon's own surface focuses the group's control, its `InputGroupInput` or its `InputGroupTextarea`; a click on a button inside it is left to the button. shadcn's addon focuses an `<input>` only.
 
 ### A button inside
 
-`InputGroupButton` is a [Button](/en/nebula/components/button) that defaults to `ghost` and `sm`: a filled button the height of the field would turn the group into two controls side by side, which is what the group exists to avoid.
+`InputGroupButton` is a [Button](/en/nebula/components/button) that defaults to `ghost` and `xs`: a filled button the height of the field would turn the group into two controls side by side, which is what the group exists to avoid.
 
 ```ts
 import { signal } from '@c9up/aurora'
@@ -73,14 +73,12 @@ InputGroup({
 
 ### Invalid and disabled
 
-The group's `invalid` and `disabled` draw the state; the control's own say it. Pass them to both:
+The group reads the state of its control. A control with `invalid` turns the group's border and ring destructive, and a disabled control dims the whole group. Pass the state to the control:
 
 ```ts
 const invalid = () => errors().has('price')
 
 InputGroup({
-  invalid,
-  disabled: sending,
   children: html`
     ${InputGroupAddon({ children: InputGroupText({ children: 'CHF' }) })}
     ${InputGroupInput({ name: 'price', type: 'number', label: 'Price', invalid, disabled: sending })}
@@ -88,11 +86,11 @@ InputGroup({
 })
 ```
 
-The group's `invalid` turns the border and the ring destructive; the input's sets `aria-invalid` on the field a screen reader is in. The group's `disabled` dims the group and stops the pointer; the input's is what takes it out of the tab order and out of the form.
+The input's `invalid` sets `aria-invalid` on the field, which a screen reader announces. The input's `disabled` takes it out of the tab order and out of the form. The group's own `invalid` and `disabled` only change how the group looks: `invalid` sets `aria-invalid` on the group, and `disabled` sets `data-disabled`, which dims the group and its addons and stops the pointer.
 
 ### A textarea
 
-The group is one line tall. Give it `h-auto` for a textarea, and stack the addon under it:
+The group grows to fit a textarea, and a `block-end` addon stacks under it:
 
 ```ts
 import { InputGroupTextarea } from '@c9up/nebula'
@@ -100,10 +98,9 @@ import { InputGroupTextarea } from '@c9up/nebula'
 html`
   <label for="message" class="sr-only">Message</label>
   ${InputGroup({
-    class: 'h-auto flex-col items-stretch',
     children: html`
       ${InputGroupTextarea({ id: 'message', name: 'message', placeholder: 'Write a message…' })}
-      ${InputGroupAddon({ align: 'block-end', class: 'justify-end pb-2', children: InputGroupButton({
+      ${InputGroupAddon({ align: 'block-end', class: 'justify-end', children: InputGroupButton({
         variant: 'default',
         children: 'Send',
         onClick: () => send(),
@@ -138,6 +135,8 @@ An [Input](/en/nebula/components/input) with `inputGroupControlClasses` merged b
 | `value` | `Reactive<string>` | `''` | Bound to the `value` property, so a signal and the field stay in step. |
 | `placeholder` | `Reactive<string>` | — | The native placeholder. Not a name. |
 | `autocomplete` | `string` | — | The native `autocomplete`. |
+| `spellcheck` | `boolean` | — | `false` turns the browser's spell checker off. |
+| `autocapitalize` | `'off' \| 'none' \| 'on' \| 'sentences' \| 'words' \| 'characters'` | — | The native `autocapitalize`. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `readonly` | `Reactive<boolean>` | `false` | Sets the native `readonly`. |
 | `required` | `Reactive<boolean>` | `false` | Sets the native `required`. |
@@ -149,6 +148,8 @@ An [Input](/en/nebula/components/input) with `inputGroupControlClasses` merged b
 | `onChange` | `(value: string, event: Event) => void` | — | On commit, with the field's text. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Focus left the field. |
 | `onKeyDown` | `(event: KeyboardEvent) => void` | — | Key handler. |
+
+Its `data-slot` is always `input-group-control`: the group's focus and invalid classes look for that slot.
 
 ### InputGroupTextarea
 
@@ -201,12 +202,12 @@ A [Textarea](/en/nebula/components/textarea) with `inputGroupControlClasses`, `r
 
 ### inputGroupControlClasses
 
-`inputGroupControlClasses: string` — what a control gives up to sit in a group: its border, background, shadow, padding and focus ring. Put it on a control of your own — a native `<select>`, say — to place it in an `InputGroup`.
+`inputGroupControlClasses: string` — what a control gives up to sit in a group: its border, rounding, background, shadow and focus ring. Put it on a control of your own — a native `<select>`, say — to place it in an `InputGroup`.
 
 ## Accessibility
 
-The group is a plain `<div>`; the control inside keeps its own semantics and needs its own name — `label`, or a `<label>` pointing at its `id`. An addon's text is not part of that name: "CHF" before a price field is seen, not announced with the field, so put it in the label when it matters ("Price in CHF"). The focus ring is drawn on the group through `focus-within`, so it surrounds the addons as well.
+The group is a `<div role="group">`, and so is each addon. The control inside keeps its own semantics and needs its own name — `label`, or a `<label>` pointing at its `id`. An addon's text is not part of that name: "CHF" before a price field is seen, not announced with the field, so put it in the label when it matters ("Price in CHF"). The focus ring is drawn on the group while its control has `:focus-visible`, so it surrounds the addons as well.
 
-`InputGroupButton` takes no `label`: give it visible text, as the examples do, rather than an icon alone.
+An `InputGroupButton` with only an icon needs a `label`, which becomes its `aria-label`.
 
 The group adds no key handling; every control in it keeps its native keyboard behaviour and its own tab stop.

@@ -161,7 +161,7 @@ Chart({
 
 ```ts
 import { html, signal } from '@c9up/aurora'
-import { type ChartDatum } from '@c9up/nebula'
+import { Chart, type ChartDatum } from '@c9up/nebula'
 
 const live = signal<ChartDatum[]>([])
 

@@ -1,6 +1,6 @@
 # Combobox
 
-Un champ où vous tapez pour filtrer une liste, puis y choisir. Le champ est une saisie de texte avec un chevron ; taper ouvre une fenêtre dessous et ne garde que les éléments qui correspondent. Les flèches déplacent un surlignage dans la liste, Entrée choisit l'élément surligné, et le champ affiche alors son libellé. Le focus reste dans le champ tout du long.
+Un champ où vous tapez pour filtrer une liste, puis y choisir. Le champ est une saisie de texte avec un chevron ; taper ouvre une fenêtre dessous et ne garde que les éléments qui correspondent. Un clic sur le champ ou sur le chevron l'ouvre aussi. Les flèches déplacent un surlignage dans la liste, Entrée choisit l'élément surligné, et le champ affiche alors son libellé. Le focus reste dans le champ tout du long.
 
 Il suit le combobox de Base UI, sur lequel est construit celui de shadcn. Prenez un [Select](/fr/nebula/components/select) quand la liste est assez courte pour se passer de filtre, et une [Command](/fr/nebula/components/command) pour une palette qui exécute des actions au lieu de garder une valeur.
 
@@ -77,7 +77,7 @@ Combobox({
 })
 ```
 
-Avec le raccourci, passez `showClear: true` à `Combobox`.
+Avec le raccourci, passez `showClear: true` à `Combobox`. Vider le champ à la main efface aussi un choix unique.
 
 ### Groupes
 
@@ -112,6 +112,7 @@ ComboboxItem({ value: 'chf', textValue: 'Franc suisse', keywords: ['CHF'], child
 `multiple: true` garde une liste de valeurs. `ComboboxChips` est le champ : il affiche un `ComboboxChip` par valeur et un `ComboboxChipsInput` où taper. La fenêtre s'ouvre sous toute la boîte.
 
 ```ts
+import { html } from '@c9up/aurora'
 import {
   Combobox,
   ComboboxChip,
@@ -153,7 +154,11 @@ Un clic sur un élément l'ajoute ou le retire et laisse la fenêtre ouverte. Un
 Un `ComboboxTrigger` peut être le contrôle, avec le champ de recherche dans la fenêtre. Le déclencheur affiche alors le choix par `ComboboxValue`. Donnez-lui l'allure d'un bouton avec `buttonVariants` :
 
 ```ts
-import { buttonVariants, Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger, ComboboxValue } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import {
+  buttonVariants, Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList,
+  ComboboxTrigger, ComboboxValue,
+} from '@c9up/nebula'
 
 Combobox({
   children: () => html`
@@ -172,7 +177,7 @@ Combobox({
 })
 ```
 
-L'ouvrir place le focus dans le champ de recherche. Un choix, Échap ou Tab la ferme et rend le focus au déclencheur. La recherche repart vide à chaque ouverture.
+L'ouvrir place le focus dans le champ de recherche. Un choix ou Échap la ferme et rend le focus au déclencheur. Tab hors de la fenêtre la ferme aussi, et le focus va là où Tab l'envoie. La recherche repart vide à chaque ouverture.
 
 ### Suivre un signal
 
@@ -250,14 +255,14 @@ ComboboxChip({ value, removeLabel: 'Retirer', children: value })
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `() => Child` | — | Les parties. Absentes, `options` les construit. |
+| `children` | `Parts` | — | Les parties, dans un thunk. Absentes, `options` les construit. |
 | `options` | `readonly ComboboxOption[]` | — | Raccourci : les éléments. |
 | `multiple` | `boolean` | `false` | Garder une liste de valeurs. |
 | `value` | `Reactive<string \| undefined>` | — | Contrôle le choix (`Reactive<readonly string[]>` avec `multiple`). |
 | `defaultValue` | `string` | — | Le choix de départ quand `value` est absente (`readonly string[]` avec `multiple`). |
 | `onValueChange` | `(value: string \| undefined) => void` | — | Chaque choix, et `undefined` à l'effacement (`(value: readonly string[]) => void` avec `multiple`). |
 | `name` | `string` | — | Envoie la ou les valeurs choisies avec le formulaire, par des champs cachés. |
-| `autoHighlight` | `boolean` | `false` | Surligner la première correspondance pendant la saisie. |
+| `autoHighlight` | `boolean` | `false` | Surligner la première correspondance pendant la saisie. Les flèches passent alors du dernier élément au premier sans s'arrêter sur le champ. |
 | `id` | `string` | un id fabriqué | L'`id` du champ (celui du déclencheur avec le champ dans la fenêtre). |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label` sur le champ. |
 | `labelledBy` | `Reactive<string \| undefined>` | — | Pose `aria-labelledby` sur le champ. |
@@ -290,7 +295,7 @@ ComboboxChip({ value, removeLabel: 'Retirer', children: value })
 | `showClear` | `boolean` | `false` | Un bouton d'effacement, affiché tant qu'un choix existe. |
 | `triggerLabel` | `string` | `'Open'` | L'`aria-label` du chevron. |
 | `clearLabel` | `string` | `'Clear'` | L'`aria-label` du bouton d'effacement. |
-| `id`, `label`, `labelledBy`, `describedBy` | | ceux de la racine | Nomment le champ, comme sur `Combobox`. |
+| `id`, `label`, `labelledBy`, `describedBy` | `string`, `Reactive<string \| undefined>` | ceux de la racine, hors de la fenêtre | Nomment le champ, comme sur `Combobox`. Dans la fenêtre, le nom donné à la racine va au déclencheur. |
 | `invalid` | `Reactive<boolean>` | celle de la racine | Pose `aria-invalid`. |
 | `disabled` | `Reactive<boolean>` | celle de la racine | Désactive le champ et ses boutons. |
 | `children` | `Slot` | — | D'autres compléments, après le chevron. |
@@ -300,7 +305,7 @@ ComboboxChip({ value, removeLabel: 'Retirer', children: value })
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `() => Child` | — | Les parties de la fenêtre. |
+| `children` | `Parts` | — | Les parties de la fenêtre, dans un thunk. |
 | `side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Où elle s'ouvre. |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | Son alignement sur le champ. |
 | `sideOffset` | `number` | `6` | L'écart avec le champ, en pixels. |
@@ -319,18 +324,19 @@ La fenêtre a la largeur du champ (ou des puces, ou du déclencheur) et s'ouvre 
 | `ComboboxItem.keywords` | `readonly string[]` | — | Des termes supplémentaires qui trouvent l'élément. |
 | `ComboboxItem.disabled` | `boolean` | — | Affiché estompé ; il ne peut pas être choisi et les flèches le sautent. |
 
-Chaque partie prend `class`, fusionnée dans ses classes.
+Chaque partie sauf `ComboboxValue` prend `class`, fusionnée dans ses classes.
 
 ### ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator
 
-`ComboboxEmpty` affiche ses enfants quand la recherche ne trouve rien. `ComboboxGroup` prend ses enfants sous forme de fonction et range des éléments sous un `ComboboxLabel`. `ComboboxSeparator` trace un trait.
+`ComboboxEmpty` affiche ses enfants quand la recherche ne trouve rien. `ComboboxGroup` prend ses enfants dans un thunk (`Parts`) et range des éléments sous un `ComboboxLabel` ; le groupe prend le nom de ce libellé. `ComboboxSeparator` trace un trait.
 
 ### ComboboxTrigger, ComboboxValue
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `ComboboxTrigger.children` | `Slot` | — | Affiché avant le chevron, en général un `ComboboxValue`. |
-| `ComboboxTrigger.id`, `label`, `labelledBy`, `describedBy` | | ceux de la racine | Nomment le déclencheur. |
+| `ComboboxTrigger.id`, `label`, `labelledBy`, `describedBy` | `string`, `Reactive<string \| undefined>` | ceux de la racine | Nomment le déclencheur. |
+| `ComboboxTrigger.disabled` | `Reactive<boolean>` | celui de la racine | Désactive le déclencheur. |
 | `ComboboxTrigger.class` | `Reactive<string>` | — | Son allure, par exemple `buttonVariants({ variant: 'outline' })`. |
 | `ComboboxValue.placeholder` | `string` | — | Affiché tant que rien n'est choisi. |
 | `ComboboxValue.children` | `(selected: readonly string[]) => Child` | — | Dessine les valeurs choisies, en puces par exemple. Sans elle, les libellés s'affichent, séparés par des virgules. |
@@ -345,6 +351,8 @@ Chaque partie prend `class`, fusionnée dans ses classes.
 | `ComboboxChip.showRemove` | `boolean` | `true` | Le bouton qui la retire. |
 | `ComboboxChip.removeLabel` | `string` | `'Remove'` | L'`aria-label` de ce bouton. |
 | `ComboboxChipsInput.placeholder` | `Reactive<string \| undefined>` | — | Affiché tant que le champ est vide. |
+| `ComboboxChipsInput.id`, `label`, `labelledBy`, `describedBy` | `string`, `Reactive<string \| undefined>` | ceux de la racine | Nomment le champ. |
+| `ComboboxChipsInput.invalid` | `Reactive<boolean>` | celui de la racine | Pose `aria-invalid`. |
 
 ## Accessibilité
 
@@ -352,12 +360,12 @@ Le champ porte `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, e
 
 Le chevron et le bouton d'effacement ont `tabindex="-1"` : ils servent au pointeur, et le clavier fait la même chose depuis le champ. Ils sont nommés `Open` et `Clear`. Avec le champ dans la fenêtre, c'est le déclencheur qui est le contrôle : `role="combobox"`, dans l'ordre de tabulation, il ouvre un `dialog`.
 
-Un clic hors de la fenêtre, ou Tab hors du champ, la ferme.
+Un clic hors de la fenêtre, ou Tab hors du champ, la ferme. Le pointeur qui passe sur un élément le surligne.
 
 | Touche | Action |
 |---|---|
 | saisie | Ouvrir la fenêtre et garder les éléments qui correspondent. |
-| <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Fermée : l'ouvrir, sur l'élément choisi ou sur le premier (le dernier). Ouverte : surligner la correspondance suivante ou précédente. Au-delà d'un bout, le surlignage revient au champ, puis boucle. |
+| <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Fermée : l'ouvrir, sur l'élément choisi ou sur le premier (le dernier). Ouverte : surligner la correspondance suivante ou précédente. Au-delà d'un bout, le surlignage revient au champ, puis boucle ; avec `autoHighlight`, il boucle tout de suite. |
 | <kbd>Entrée</kbd> | Choisir l'élément surligné. Rien de surligné : fermer et laisser partir le formulaire. |
 | <kbd>Échap</kbd> | Ouverte : fermer et remettre le libellé choisi dans le champ. Fermée : effacer le choix. |
 | <kbd>Retour arrière</kbd> | Avec des puces, dans un champ vide : retirer la dernière puce. |

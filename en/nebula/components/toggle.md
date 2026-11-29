@@ -33,6 +33,9 @@ With no `pressed`, the toggle keeps its own state: a click flips it, and `onPres
 ### Variants and sizes
 
 ```ts
+import { signal } from '@c9up/aurora'
+import { Toggle } from '@c9up/nebula'
+
 const italic = signal(false)
 
 Toggle({ variant: 'outline', pressed: italic, onPressedChange: italic, label: 'Italic', children: 'I' })
@@ -40,15 +43,15 @@ Toggle({ size: 'sm', pressed: italic, onPressedChange: italic, label: 'Italic', 
 Toggle({ size: 'lg', pressed: italic, onPressedChange: italic, label: 'Italic', children: 'I' })
 ```
 
-`default` is transparent until pressed; `outline` adds a border. Pressed, both take the accent colour.
+`default` is transparent until pressed; `outline` adds a border. Pressed, both take the muted background (`bg-muted`).
 
 ### With an icon and text
 
 An SVG inside is sized to 16 px unless it carries its own `size-*` class. With visible text, no `label` is needed:
 
 ```ts
-import { html } from '@c9up/aurora'
-import { CheckIcon } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { CheckIcon, Toggle } from '@c9up/nebula'
 
 const done = signal(false)
 
@@ -65,6 +68,9 @@ Toggle({
 `onPressedChange` is where the effect goes. Write the value back, then act on it — and let the label and content follow the same signal:
 
 ```ts
+import { signal } from '@c9up/aurora'
+import { Toggle } from '@c9up/nebula'
+
 const muted = signal(false)
 
 Toggle({
@@ -90,7 +96,7 @@ Several toggles that act as one control belong in a [ToggleGroup](/en/nebula/com
 | `pressed` | `Reactive<boolean \| undefined>` | — | Controlled: whether it is drawn and announced as pressed. A click only asks to change it. |
 | `defaultPressed` | `boolean` | `false` | The state an uncontrolled toggle starts in. |
 | `variant` | `Reactive<'default' \| 'outline'>` | `'default'` | The look. |
-| `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | `'default'` | 36, 32 or 40 px high. |
+| `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | `'default'` | 32, 28 or 36 px high. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled` and `data-disabled`. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`. Required in practice when the content is an icon or a single letter. |
 | `value` | `string` | — | Written to `data-value`, for host CSS or tests to find the toggle by. |
@@ -99,11 +105,11 @@ Several toggles that act as one control belong in a [ToggleGroup](/en/nebula/com
 
 ### toggleVariants
 
-`toggleVariants({ variant?, size?, class? }): string` — a toggle's classes. [ToggleGroup](/en/nebula/components/toggle-group) builds its items from them, so a grouped toggle and a standalone one cannot drift apart. The pressed colours key off `aria-pressed`, so an element given these classes needs that attribute too.
+`toggleVariants({ variant?, size?, class? }): string` — a toggle's classes. [ToggleGroup](/en/nebula/components/toggle-group) builds its items from them, so a grouped toggle and a standalone one cannot drift apart. The pressed colours key off `aria-pressed` or `data-state="on"`, so an element given these classes needs one of them too.
 
 ## Accessibility
 
-A native `<button type="button">` with `aria-pressed="true"` or `"false"`: focusable, announced as a toggle button and its state, removed from the tab order when `disabled`. The focus ring is drawn on `:focus-visible`.
+A native `<button type="button">` with `aria-pressed="true"` or `"false"`: focusable, announced as a toggle button and its state, removed from the tab order when `disabled`. It also carries Radix's `data-state` (`on` or `off`). The focus ring is drawn on `:focus-visible`.
 
 | Key | Action |
 |---|---|

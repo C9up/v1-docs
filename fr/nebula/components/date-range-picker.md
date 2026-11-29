@@ -2,7 +2,7 @@
 
 Un [Calendar](/fr/nebula/components/calendar) en mode période, derrière un bouton. C'est la même coque que [DatePicker](/fr/nebula/components/date-picker), et c'est voulu : les deux diffèrent par ce qu'ils recueillent, pas par leur comportement. Tous deux se ferment une fois la saisie complète, rendent le focus au déclencheur, formatent par `Intl` et envoient des dates ISO.
 
-La seule différence est le moment de fermer. Une date seule est faite en un clic ; une période ne l'est qu'au second, donc le popover reste ouvert entre les deux — le fermer au premier clic et le rouvrir pour le second donne l'impression d'un contrôle cassé. Le déclencheur affiche `14 mars 2026 — …` tant que la seconde borne manque.
+La seule différence est le moment de fermer. Une date seule est faite en un clic ; une période ne l'est qu'au second, donc le popover reste ouvert entre les deux — le fermer au premier clic et le rouvrir pour le second donne l'impression d'un contrôle cassé. Le déclencheur affiche une icône de calendrier avant les dates, et `14 mars 2026 — …` tant que la seconde borne manque.
 
 Deux champs cachés plutôt qu'un seul joint par une virgule : un serveur qui lit `from` et `to` séparément n'a jamais à découper une chaîne, et un `to` vide ne prête à aucune confusion.
 

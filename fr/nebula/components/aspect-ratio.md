@@ -81,7 +81,7 @@ AspectRatio({
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | Ce que contient la boîte. |
-| `ratio` | `Reactive<number>` | `1` | La largeur divisée par la hauteur : `16 / 9` pour du panoramique, `1` pour un carré. |
+| `ratio` | `Reactive<number>` | `1` | La largeur divisée par la hauteur : `16 / 9` pour du panoramique, `1` pour un carré. Une valeur qui n'est pas un nombre fini positif compte pour `1`. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier dans les classes de la boîte du contenu (`data-slot="aspect-ratio"`) : une utilitaire en conflit l'emporte. |
 
 ## Accessibilité

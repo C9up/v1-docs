@@ -165,7 +165,7 @@ DropdownMenu({
 
 ### Submenus
 
-`DropdownMenuSub` pairs a row with a panel. The panel opens beside the row as soon as the pointer reaches it, or on <kbd>ArrowRight</kbd>, <kbd>Enter</kbd> or <kbd>Space</kbd>, overlapping the parent slightly so the pointer can travel diagonally into it.
+`DropdownMenuSub` pairs a row with a panel. The panel opens beside the row as soon as a mouse reaches it, on a click or a tap, or on <kbd>ArrowRight</kbd>, <kbd>Enter</kbd> or <kbd>Space</kbd>, overlapping the parent slightly so the pointer can travel diagonally into it.
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -335,7 +335,7 @@ Renders nothing where it is written: the menu portals the panel when it opens.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The row's content. A chevron is added after it. |
-| `disabled` | `boolean` | `false` | Keeps the arrows and the pointer off the row, so its submenu never opens. Unlike the other rows, it is not dimmed and not marked `aria-disabled`. |
+| `disabled` | `boolean` | `false` | Keeps the arrows, the pointer and clicks off the row, so its submenu never opens. Sets `aria-disabled="true"`. Unlike the other rows, it is not dimmed. |
 | `inset` | `boolean` | `false` | Indents the row. |
 | `class` | `Reactive<string>` | — | Merged into the row's classes. |
 
@@ -359,7 +359,7 @@ Mounts its children at the end of `container`, outside the component's own place
 
 The trigger carries `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` while the menu is open. The panel is `role="menu"`, named by the trigger through `aria-labelledby`. Rows are `menuitem`, `menuitemcheckbox` or `menuitemradio`, the last two with `aria-checked`; a disabled item, checkbox or radio row has `aria-disabled="true"`. A submenu row has `aria-haspopup="menu"`, and `aria-expanded` with `aria-controls` while its submenu is open.
 
-Opened with the keyboard, focus lands on the first row; opened with the pointer, the panel itself takes focus, so the arrows and Escape reach the menu rather than the page behind it. When the menu closes while focus is in its top-level panel, focus goes back to the trigger. The pointer moving onto a row focuses it.
+Opened with the keyboard, focus lands on the first row; opened with the pointer, the panel itself takes focus, so the arrows and Escape reach the menu rather than the page behind it. When the menu closes while focus is in its top-level panel, focus goes back to the trigger. A mouse moving onto a row focuses it; leaving the row gives focus back to the panel, so no row stays lit.
 
 | Key | Action |
 |---|---|
@@ -369,6 +369,6 @@ Opened with the keyboard, focus lands on the first row; opened with the pointer,
 | <kbd>Enter</kbd>, <kbd>Space</kbd> | Choose the focused row, or open its submenu. |
 | <kbd>ArrowRight</kbd> | On a submenu row: open the submenu and focus its first row. |
 | <kbd>ArrowLeft</kbd> | In a submenu: close it and return to its row. |
-| <kbd>Escape</kbd> | Close the menu, from a submenu too. |
+| <kbd>Escape</kbd> | Close the whole menu, from a submenu too, as Radix's does. <kbd>ArrowLeft</kbd> is the key that closes one level. |
 | <kbd>Tab</kbd> | Close the menu. |
 | Letters | Focus the next row whose text starts with what was typed; keys typed within a second build one search. |

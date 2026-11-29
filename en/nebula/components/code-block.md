@@ -124,6 +124,7 @@ CodeBlock({
 `'added'` and `'removed'` tint a line and mark it with `+` or `−` in the margin; `'highlighted'` tints it only:
 
 ```ts
+import { html } from '@c9up/aurora'
 import { CodeBlock, CodeBlockContent, CodeBlockLine } from '@c9up/nebula'
 
 CodeBlock({
@@ -151,6 +152,7 @@ CodeBlockContent({ lineNumbers: true, startLine: 42, lines })
 Placed directly in the `CodeBlock` rather than in a header, `CodeBlockActions` floats over the top corner of the code and shows on hover or focus — always on a touch screen:
 
 ```ts
+import { html } from '@c9up/aurora'
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton } from '@c9up/nebula'
 
 const command = 'ream nebula:add code-block'
@@ -168,6 +170,7 @@ CodeBlock({
 `variant: 'destructive'` draws the frame, the header and the code in the destructive colour; `size: 'sm'` tightens the padding and the text:
 
 ```ts
+import { html } from '@c9up/aurora'
 import { CodeBlock, CodeBlockContent, CodeBlockFooter, CodeBlockHeader, CodeBlockTitle } from '@c9up/nebula'
 
 CodeBlock({
@@ -219,7 +222,7 @@ A `<div>` for the buttons. In a header it sits at the end of the row; straight i
 |---|---|---|---|
 | `children` | `Slot` | — | The code as a string, or `CodeBlockLine`s written by hand. |
 | `lines` | `Reactive<readonly Child[]>` | — | The code as lines already highlighted, one per line. Wins over `children`. |
-| `lineVariant` | `(index: number) => CodeBlockLineVariant` | — | The look of each line built from `lines` or from a string. |
+| `lineVariant` | `(index: number) => CodeBlockLineVariant` | — | The look of each line built from `lines`, or from a string when `lineNumbers` is on, by its index. |
 | `lineNumbers` | `boolean` | `false` | Shows a number before each line, and splits a string into lines. |
 | `startLine` | `number` | `1` | The number of the first line the content builds. |
 | `wrap` | `Reactive<boolean>` | `false` | Wraps long lines instead of scrolling sideways. Written to `data-wrap`. |

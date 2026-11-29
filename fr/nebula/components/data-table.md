@@ -111,7 +111,7 @@ DataTable<Payment>({
 })
 ```
 
-Une colonne sans `cell` affiche la propriété de la ligne nommée par sa `key`. Toute colonne se trie sauf si elle dit le contraire : son en-tête est un bouton discret, et un clic dessus trie en ordre croissant, un second en décroissant, et un clic sur une autre colonne la trie à son tour en croissant.
+Une colonne sans `cell` affiche la propriété de la ligne nommée par sa `key`. Toute colonne se trie sauf si elle dit le contraire : son en-tête est un bouton discret, et un clic dessus trie en ordre croissant, le suivant en décroissant, le suivant encore en croissant, et un clic sur une autre colonne la trie à son tour en croissant.
 
 ## Exemples
 

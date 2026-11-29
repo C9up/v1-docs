@@ -26,7 +26,7 @@ ToggleGroup({
   children: () => html`
     ${ToggleGroupItem({ value: 'bold', ariaLabel: 'Gras', children: BoldIcon() })}
     ${ToggleGroupItem({ value: 'italic', ariaLabel: 'Italique', children: ItalicIcon() })}
-    ${ToggleGroupItem({ value: 'strikethrough', ariaLabel: 'Barré', children: UnderlineIcon() })}
+    ${ToggleGroupItem({ value: 'underline', ariaLabel: 'Souligné', children: UnderlineIcon() })}
   `,
 })
 ```
@@ -69,7 +69,8 @@ ToggleGroup({
 ### Contour, avec une icône
 
 ```ts
-import { CheckIcon } from '@c9up/nebula'
+import { html } from '@c9up/aurora'
+import { CheckIcon, ToggleGroup, ToggleGroupItem } from '@c9up/nebula'
 
 ToggleGroup({
   type: 'single',
@@ -87,6 +88,9 @@ ToggleGroup({
 ### Désactivé
 
 ```ts
+import { html, signal } from '@c9up/aurora'
+import { ToggleGroup, ToggleGroupItem } from '@c9up/nebula'
+
 const saving = signal(false)
 
 ToggleGroup({
@@ -114,8 +118,8 @@ En mode `'single'`, cliquer l'élément actif le désactive et laisse le groupe 
 |---|---|---|---|
 | `type` | `'single' \| 'multiple'` | `'single'` | Une valeur ou plusieurs — et les rôles qui vont avec. Lu une fois, à la construction. |
 | `defaultValue` | `string \| readonly string[]` | — | Actif au premier rendu. Sans lui, rien n'est actif. |
-| `variant` | `Reactive<'default' \| 'outline'>` | — | L'allure des éléments, au-dessus de la leur. Lu une fois, à la construction, pour les éléments. |
-| `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | — | La taille des éléments, au-dessus de la leur. Lu une fois, à la construction, pour les éléments. |
+| `variant` | `Reactive<'default' \| 'outline'>` | — | L'allure des éléments, au-dessus de la leur. Les éléments la suivent quand elle change. |
+| `size` | `Reactive<'default' \| 'sm' \| 'lg'>` | — | La taille des éléments, au-dessus de la leur. Les éléments la suivent quand elle change. |
 | `spacing` | `0 … 8 \| 'default' \| '0'` | `2` | L'écart entre les éléments, en unités d'espacement. `0` les soude en une barre. `'default'` vaut `2`, `'0'` vaut `0`. Lu une fois, à la construction. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Une rangée, ou une colonne d'éléments pleine largeur. Écrite dans `data-orientation`. Lu une fois, à la construction. |
 | `value` | `Reactive<string \| readonly string[] \| undefined>` | — | Les éléments actifs, en contrôlé. L'emporte sur l'état du groupe tant qu'elle se lit comme définie. |

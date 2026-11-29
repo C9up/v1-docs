@@ -2,7 +2,7 @@
 
 One choice from a set. Each item is a real `<input type="radio">`, and the items share a `name` — which is what makes the browser treat them as one group: the arrow keys move between them, exactly one can be checked, and the choice posts with a plain HTML form. A `div` with `role="radio"` gets none of that without rewriting it.
 
-This is a deliberate difference from shadcn, which renders a `<button role="radio">` because Radix needs an element it fully controls. nebula keeps the native input and styles it with `appearance-none`; the `data-slot` names and the dot indicator are shadcn's.
+This is a deliberate difference from shadcn, which renders a `<button role="radio">` because Radix needs an element it fully controls. nebula keeps the native input and styles it with `appearance-none`; the `data-slot` names and the dot indicator are shadcn's. The input carries the `data-state` (`checked` or `unchecked`) that Radix puts on its button, so shadcn's checked styles apply as they are.
 
 ```sh
 ream nebula:add radio-group

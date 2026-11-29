@@ -49,6 +49,8 @@ SidebarProvider({
 
 `AppShell` already renders the page in a `<main>`: use it instead of `SidebarInset`, not around it.
 
+The header is 64 px high. When the Sidebar is collapsed to icons (`collapsible: 'icon'`), it shrinks to 48 px, as shadcn's sidebar blocks do.
+
 ### Without a header
 
 Leave `header` out and no top bar is rendered — the content column starts at the top:
@@ -84,7 +86,7 @@ AppShell({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `sidebar` | `Slot` | — | The navigation column — usually a `Sidebar`. |
-| `header` | `Slot` | — | The top bar, 56 px high, spanning the content column. Left out, there is no bar. |
+| `header` | `Slot` | — | The top bar, 64 px high (48 px while a Sidebar is collapsed to icons), spanning the content column. Left out, there is no bar. |
 | `children` | `Slot` | — | The page. |
 | `class` | `Reactive<string>` | — | Merged into the shell's classes. |
 | `contentClass` | `Reactive<string>` | — | Merged into the content column's classes — its padding, above all. |

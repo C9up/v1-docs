@@ -49,7 +49,7 @@ Spinner({ label: 'Loading invoices' })
 Spinner({ class: 'size-8 text-muted-foreground' })
 ```
 
-`class` goes on the glyph, which is the whole component, as shadcn's: `data-slot="spinner"` is on the `<svg>`, so a parent that sizes it through the slot reaches it. It is a 16 px icon in the text's colour, and a `size-*` or `text-*` utility replaces either. It is read once, at setup.
+`class` goes on the glyph, which is the whole component, as shadcn's: `data-slot="spinner"` is on the `<svg>`, so a parent that sizes it through the slot reaches it. It is a 16 px icon in the text's colour, and a `size-*` or `text-*` utility replaces either. It takes an accessor too.
 
 ### In a button
 
@@ -75,6 +75,7 @@ The spinner gives a screen reader the word "Saving", and the disabled button kee
 
 ```ts
 import { html } from '@c9up/aurora'
+import { Spinner } from '@c9up/nebula'
 
 html`<section aria-busy="${() => (loading() ? 'true' : 'false')}">
   ${() => (loading() ? Spinner({ label: 'Loading the report' }) : report())}
@@ -88,7 +89,7 @@ html`<section aria-busy="${() => (loading() ? 'true' : 'false')}">
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `Reactive<string>` | `'Loading'` | Announced to assistive technology, never shown. |
-| `class` | `Reactive<string>` | — | Merged into the glyph's classes. Read at setup. |
+| `class` | `Reactive<string>` | — | Merged into the glyph's classes. |
 
 ## Accessibility
 

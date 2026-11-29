@@ -35,8 +35,6 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  Label,
-  List,
   ListFilterIcon,
   MailCheckIcon,
   MoreHorizontalIcon,
@@ -119,7 +117,7 @@ ButtonGroup({
 })
 ```
 
-`ButtonGroup` provides no context, so its children are a plain value. The `outline` variant is the usual choice: each member's border is pulled one pixel over its neighbour's, so two borders meet as one.
+`ButtonGroup` provides no context, so its children are a plain value. The `outline` variant is the usual choice: every member after the first drops its left border (its top border in a column), so two borders meet as one. A group made of groups, as here, spaces them 0.5 rem apart instead of welding them.
 
 ## Examples
 
@@ -206,6 +204,6 @@ The separator is a vertical line, drawn for a horizontal group.
 
 ## Accessibility
 
-The group is `role="group"` with `label` as its `aria-label`. Give it one whenever the buttons do not explain themselves together: "Left, Center, Right" means little until it is "Text alignment". `ButtonGroupSeparator` is a plain `<div>` with no role — a drawn line, not announced.
+The group is `role="group"` with `label` as its `aria-label`. Give it one whenever the buttons do not explain themselves together: "Left, Center, Right" means little until it is "Text alignment". `ButtonGroupSeparator` is a `<div role="none">` — a drawn line, not announced.
 
 The focused member is raised above its neighbours, so its focus ring is not hidden under the next button's edge. The group adds no key handling: each button is its own tab stop, activated by <kbd>Enter</kbd> and <kbd>Space</kbd> as any button is. For a row that should be a single tab stop with arrow keys inside, use a [Toolbar](/en/nebula/components/toolbar).

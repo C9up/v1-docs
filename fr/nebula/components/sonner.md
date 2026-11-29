@@ -77,7 +77,7 @@ toast('Supprimer ce brouillon ?', {
 })
 ```
 
-L'action exécute son `onClick`, puis ferme la notification — sauf si le gestionnaire a appelé `event.preventDefault()`, ce qui la garde. Le bouton d'annulation exécute son `onClick` et ferme la notification sans appeler `onDismiss`. Les deux prennent `{ label, onClick }` ; pour un contenu à vous, utilisez `toast.custom`.
+L'action exécute son `onClick`, puis ferme la notification — sauf si le gestionnaire a appelé `event.preventDefault()`, ce qui la garde. Le bouton d'annulation exécute son `onClick` et ferme la notification. Aucun des deux boutons n'appelle `onDismiss`. Les deux prennent `{ label, onClick }` ; pour un contenu à vous, utilisez `toast.custom`.
 
 ### Une notification par problème
 
@@ -192,9 +192,9 @@ Ce que prend chaque appel de `toast` après son message (`ExternalToast`).
 | `description` | `Slot` | Une seconde ligne, atténuée. |
 | `duration` | `number` | Millisecondes à l'écran. `Infinity` la garde jusqu'à sa fermeture. |
 | `action` / `cancel` | `{ label, onClick }` | Les deux boutons. |
-| `onDismiss` | `(toast) => void` | Appelé quand la croix de fermeture ou `toast.dismiss` la retire — pas sur `cancel`. |
+| `onDismiss` | `(toast) => void` | Appelé quand la croix de fermeture ou `toast.dismiss` la retire — pas sur `action` ni sur `cancel`. |
 | `onAutoClose` | `(toast) => void` | Appelé quand son temps est écoulé. |
-| `dismissible` | `boolean` | `false` empêche la croix de fermeture et le bouton d'annulation de la retirer ; son minuteur tourne toujours, associez-la donc à `duration: Infinity` pour l'épingler. |
+| `dismissible` | `boolean` | `false` rend la croix de fermeture et le bouton d'annulation sans effet ; son minuteur tourne toujours, associez-la donc à `duration: Infinity` pour l'épingler. |
 | `closeButton`, `richColors`, `invert` | `boolean` | Surcharges par notification de ceux du Toaster. |
 | `icon` | `Child` | Remplace l'icône du type ; `null` n'en affiche aucune. |
 | `position` | `Position` | Un coin à elle. |

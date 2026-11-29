@@ -189,6 +189,7 @@ Une décimale sous 10, aucune au-dessus — « 9.4 MB » est utile, « 941.3 MB 
 | `href` | `string` | — | Ouvre le fichier. Sans lui, la pastille est inerte. |
 | `previewSrc` | `string` | `href` | La source de la vignette, pour une image. |
 | `onRemove` | `() => void` | — | Affiche un bouton de suppression, qui l'appelle. |
+| `removeLabel` | `(name: string) => string` | `` `Remove ${name}` `` | Le nom accessible du bouton de suppression. |
 | `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Où en est le fichier : une bordure en tirets au repos, un nom qui scintille pendant l'envoi ou le traitement, une teinte rouge en cas d'erreur. Écrit dans `data-state`. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | La tuile à côté du nom, ou au-dessus. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
@@ -233,4 +234,4 @@ Posé sur toute la pièce jointe, pour qu'elle forme une seule cible. Un lien av
 
 Une vignette est un `<img>` dont l'`alt` est le nom du fichier, chargé paresseusement. La tuile d'extension d'une pastille est `aria-hidden` : le nom à côté le dit déjà. Avec `href`, la vignette ou la pastille est un lien, atteint avec <kbd>Tab</kbd> et suivi avec <kbd>Entrée</kbd>.
 
-Le bouton de suppression est un `<button>` natif distinct, nommé `"Remove <name>"` — `"Remove contrat.pdf"`. Ce nom est intégré et aucune prop ne le remplace encore.
+Le bouton de suppression est un `<button>` natif distinct, nommé `"Remove <name>"` — `"Remove contrat.pdf"`. `removeLabel` remplace ce nom : `` removeLabel: (name) => `Retirer ${name}` ``.

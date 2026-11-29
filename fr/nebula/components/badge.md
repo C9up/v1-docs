@@ -1,6 +1,6 @@
 # Badge
 
-Un petit marqueur d'état ou de compte : quatre variantes, une taille, un emplacement d'icône à la taille du texte. Les variantes sont exportées en plus du composant, pour la même raison que celles de [Button](/fr/nebula/components/button) : un badge est souvent un lien vers ce qu'il compte, et une ancre a besoin des classes sans l'élément.
+Un petit marqueur d'état ou de compte : six variantes, une taille, des icônes à la taille du texte. Les variantes sont exportées en plus du composant, pour la même raison que celles de [Button](/fr/nebula/components/button) : un badge est souvent un lien vers ce qu'il compte, et une ancre a besoin des classes sans l'élément.
 
 ```sh
 ream nebula:add badge
@@ -33,17 +33,19 @@ Badge({ children: 'Actif' })                              // default
 Badge({ variant: 'secondary', children: 'Brouillon' })
 Badge({ variant: 'destructive', children: 'En retard' })
 Badge({ variant: 'outline', children: 'v2.4' })
+Badge({ variant: 'ghost', children: 'Archivé' })
+Badge({ variant: 'link', children: 'Journal des versions' })
 ```
 
 ### Avec une icône
 
-Un SVG placé dans le badge fait 12 px et ne capte pas le pointeur.
+Un SVG placé dans le badge fait 12 px et ne capte pas le pointeur. Une icône créée avec `placement: 'inline-start'` ou `'inline-end'` resserre le remplissage de son côté.
 
 ```ts
 import { html } from '@c9up/aurora'
-import { CheckIcon } from '@c9up/nebula'
+import { Badge, CheckIcon } from '@c9up/nebula'
 
-Badge({ variant: 'secondary', children: html`${CheckIcon()} Vérifié` })
+Badge({ variant: 'secondary', children: html`${CheckIcon({ placement: 'inline-start' })} Vérifié` })
 ```
 
 ### Un compte qui suit un signal
@@ -77,6 +79,8 @@ html`<a href="/inbox" class="${badgeVariants({ variant: 'secondary' })}">3 non l
 | `children` | `Slot` | — | Du texte, une icône, ou les deux. |
 | `variant` | `Reactive<'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'>` | `'default'` | L'allure. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
+
+Le badge porte `data-variant`.
 
 ### badgeVariants
 

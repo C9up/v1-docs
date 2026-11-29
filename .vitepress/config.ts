@@ -6,9 +6,10 @@ import { nav_en, nav_fr, sidebar_en, sidebar_fr } from './sidebar'
 // page at /<lang>/nebula/components/<name>; the title is the export's name.
 const nebulaLayers = {
   atoms: ['AccessibleIcon', 'AspectRatio', 'Avatar', 'Badge', 'Button', 'Checkbox', 'Direction', 'Image', 'Input', 'Kbd', 'Label', 'Marker', 'NativeSelect', 'PasswordStrength', 'Progress', 'ScrollArea', 'Separator', 'Skeleton', 'Slider', 'Spinner', 'Switch', 'Textarea', 'Toggle', 'VisuallyHidden'],
-  molecules: ['Accordion', 'Alert', 'Attachment', 'Breadcrumb', 'Bubble', 'ButtonGroup', 'Card', 'CodeBlock', 'Collapsible', 'Empty', 'Field', 'InputGroup', 'InputOTP', 'Item', 'Message', 'Pagination', 'PasswordInput', 'Picture', 'PieceMap', 'RadioGroup', 'Resizable', 'Table', 'Tabs', 'ToggleGroup', 'Toolbar', 'Trace', 'Typography'],
-  organisms: ['AlertDialog', 'Calendar', 'Carousel', 'Chart', 'Combobox', 'Command', 'CommandDialog', 'ContextMenu', 'DataTable', 'DatePicker', 'DateRangePicker', 'Dialog', 'Drawer', 'DropdownMenu', 'Form', 'HoverCard', 'Menubar', 'MessageScroller', 'NavigationMenu', 'Popover', 'Questionnaire', 'Select', 'Sheet', 'Sidebar', 'Sonner', 'Toast', 'Tooltip'],
+  molecules: ['Accordion', 'Alert', 'Attachment', 'Bento', 'Breadcrumb', 'Bubble', 'ButtonGroup', 'Card', 'CodeBlock', 'Collapsible', 'Empty', 'Field', 'InputGroup', 'InputOTP', 'Item', 'Message', 'Pagination', 'PasswordInput', 'Picture', 'PieceMap', 'RadioGroup', 'Resizable', 'Table', 'Tabs', 'ToggleGroup', 'Toolbar', 'Trace', 'Typography'],
+  organisms: ['Agenda', 'AlertDialog','Calendar', 'Carousel', 'Chart', 'Combobox', 'Command', 'CommandDialog', 'ContextMenu', 'DataTable', 'DatePicker', 'DateRangePicker', 'Dialog', 'Drawer', 'DropdownMenu', 'Form', 'HoverCard', 'Menubar', 'MessageScroller', 'NavigationMenu', 'Popover', 'Questionnaire', 'Select', 'Sheet', 'Sidebar', 'Sonner', 'Toast', 'Tooltip'],
   templates: ['AppShell', 'AuthLayout', 'SettingsLayout'],
+  ai: ['ChainOfThought', 'Chat', 'Checkpoint', 'Confirmation', 'Context', 'Conversation', 'FileTree', 'InlineCitation', 'ModelSelector', 'Plan', 'PromptInput', 'Queue', 'Reasoning', 'Sources', 'StackTrace', 'Subagent', 'Suggestion', 'Task', 'Terminal', 'TestResults', 'Tool'],
 } as const
 
 /** `InputOTP` → `input-otp`, `DataTable` → `data-table`: the registry's names. */
@@ -17,8 +18,8 @@ const registryName = (title: string): string =>
 
 function nebulaSidebar(lang: 'en' | 'fr') {
   const t = lang === 'en'
-    ? { guide: 'Nebula', overview: 'Overview', installation: 'Installation', source: 'Owning the source', composition: 'Composition and reactivity', languages: 'Languages and direction', scope: 'Narrower than shadcn', atoms: 'Atoms', molecules: 'Molecules', organisms: 'Organisms', templates: 'Templates' }
-    : { guide: 'Nebula', overview: "Vue d'ensemble", installation: 'Installation', source: 'Posséder la source', composition: 'Composition et réactivité', languages: 'Langues et sens de lecture', scope: 'Plus étroit que shadcn', atoms: 'Atomes', molecules: 'Molécules', organisms: 'Organismes', templates: 'Templates' }
+    ? { guide: 'Nebula', overview: 'Overview', installation: 'Installation', source: 'Owning the source', composition: 'Composition and reactivity', languages: 'Languages and direction', scope: 'Narrower than shadcn', atoms: 'Atoms', molecules: 'Molecules', organisms: 'Organisms', templates: 'Templates', ai: 'AI Elements' }
+    : { guide: 'Nebula', overview: "Vue d'ensemble", installation: 'Installation', source: 'Posséder la source', composition: 'Composition et réactivité', languages: 'Langues et sens de lecture', scope: 'Plus étroit que shadcn', atoms: 'Atomes', molecules: 'Molécules', organisms: 'Organismes', templates: 'Templates', ai: 'AI Elements' }
   const base = `/${lang}/nebula`
   return [
     {

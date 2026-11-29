@@ -1,6 +1,6 @@
 # Questionnaire
 
-Une enquête, une question par étape. Il est composé plutôt que réimplémenté : [RadioGroup](/fr/nebula/components/radio-group), [Checkbox](/fr/nebula/components/checkbox), [Input](/fr/nebula/components/input), [Textarea](/fr/nebula/components/textarea), [Progress](/fr/nebula/components/progress) et [Button](/fr/nebula/components/button) existent déjà, si bien que ce composant est la machine à états qui les pilote — quelle question est affichée, ce qui a été répondu, et si le lecteur peut avancer.
+Une enquête, une question par étape. Il réutilise [Input](/fr/nebula/components/input), [Textarea](/fr/nebula/components/textarea), [Progress](/fr/nebula/components/progress) et les classes de [Button](/fr/nebula/components/button), si bien que ce composant est surtout la machine à états qui les pilote — quelle question est affichée, ce qui a été répondu, et si le lecteur peut avancer. Les choix sont dessinés comme des cartes posées sur des boutons radio et des cases à cocher natifs, comme dans le style radix-nova de shadcn.
 
 Trois décisions le façonnent, chacune avec sa mauvaise réponse évidente. **Le compteur d'étapes est annoncé**, pour qu'un utilisateur de lecteur d'écran ne subisse pas une suite de changements de page inexpliqués. **Les réponses survivent au retour en arrière** : revenir à la question précédente puis repartir garde ce qui a été donné, plutôt que de punir le lecteur d'avoir vérifié. **Une question obligatoire bloque Suivant, et dit pourquoi** — au lieu d'un bouton désactivé en silence — et seulement après une tentative, pour que l'enquête ne s'ouvre pas sur un reproche.
 
@@ -8,7 +8,7 @@ Trois décisions le façonnent, chacune avec sa mauvaise réponse évidente. **L
 ream nebula:add questionnaire
 ```
 
-Organisme · `organisms/Questionnaire.ts` · [Button](/fr/nebula/components/button), [Checkbox](/fr/nebula/components/checkbox), [Input](/fr/nebula/components/input), [Progress](/fr/nebula/components/progress), [RadioGroup](/fr/nebula/components/radio-group), [Textarea](/fr/nebula/components/textarea)
+Organisme · `organisms/Questionnaire.ts` · [Button](/fr/nebula/components/button), [Input](/fr/nebula/components/input), [Progress](/fr/nebula/components/progress), [Textarea](/fr/nebula/components/textarea)
 
 ## Utilisation
 
@@ -113,11 +113,11 @@ const questions: Question[] = [
 ]
 ```
 
-`single` rend un groupe de boutons radio, `multiple` une liste de cases à cocher, `text` un champ — une zone de texte avec `multiline`. Typez la liste en `Question[]` quand elle est déclarée à part de l'appel, pour que chaque objet soit vérifié contre sa propre sorte.
+`single` rend une liste de cartes à bouton radio, `multiple` une liste de cartes à case à cocher, `text` un champ — une zone de texte de quatre lignes avec `multiline`. Toute la carte est la cible du clic. Typez la liste en `Question[]` quand elle est déclarée à part de l'appel, pour que chaque objet soit vérifié contre sa propre sorte.
 
 ### Obligatoire, et passer
 
-Une question en `required: true` retient le lecteur tant qu'elle n'a pas de réponse : Suivant affiche la raison sous la question au lieu d'avancer. Toute autre question a un bouton Passer à côté de Suivant, qui avance sans rien enregistrer. `skippable: false` retire Passer partout :
+Une question en `required: true` retient le lecteur tant qu'elle n'a pas de réponse : Suivant affiche la raison sous la question au lieu d'avancer. Toute autre question a un bouton Passer à côté de Suivant, qui avance sans rien enregistrer. Retour est désactivé sur la première question. `skippable: false` retire Passer partout :
 
 ```ts
 Questionnaire({ questions, skippable: false, onComplete: (answers) => save(answers) })
@@ -191,6 +191,7 @@ Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(an
 | `submitLabel` | `string` | `'Submit'` | Ce que dit Suivant sur la dernière question. |
 | `progressLabel` | `string` | `'Questionnaire progress'` | Le nom accessible de la barre de progression. |
 | `counterLabel` | `(position: number, total: number) => string` | `` `Question ${position} of ${total}` `` | Le compteur sous la barre. |
+| `requiredLabel` | `string` | `'This question needs an answer before you can continue.'` | Le message sous une question obligatoire après un Suivant bloqué. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 
 ### Question
@@ -222,10 +223,10 @@ Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(an
 
 ## Accessibilité
 
-La racine est une `<section>` décrite par le compteur d'étapes, et le compteur est `aria-live="polite"` (l'un et l'autre seulement tant que `showProgress` est actif) : passer à la question suivante annonce « Question 3 of 8 ». La barre est un [Progress](/fr/nebula/components/progress) nommé par `progressLabel`. Chaque question est un `<h2>` ; l'astérisque d'une question obligatoire est `aria-hidden`.
+La racine est une `<section>` décrite par le compteur d'étapes, et le compteur est `aria-live="polite"` (l'un et l'autre seulement tant que `showProgress` est actif) : passer à la question suivante annonce « Question 3 of 8 ». La barre est un [Progress](/fr/nebula/components/progress) nommé par `progressLabel`. Chaque question est un `<fieldset>` : son `<legend>` contient l'énoncé en `<h2>`. Les choix sont ainsi nommés comme un groupe, et la navigation par titres trouve toujours l'énoncé. L'astérisque d'une question obligatoire est `aria-hidden`.
 
-La raison du blocage d'une question obligatoire est un paragraphe `role="alert"`, vide jusqu'à une tentative bloquée, si bien qu'il est annoncé dès qu'il apparaît. Une réponse texte est en plus marquée `aria-invalid` et reliée à ce paragraphe par `aria-describedby`.
+La raison du blocage d'une question obligatoire est un paragraphe `role="alert"`, vide jusqu'à une tentative bloquée, si bien qu'il est annoncé dès qu'il apparaît. Les contrôles de la réponse — le champ texte, ou chaque bouton radio ou case à cocher — sont alors marqués `aria-invalid` et reliés à ce paragraphe par `aria-describedby`.
 
-Le composant ne gère aucune touche lui-même : le clavier est celui de ses contrôles — les flèches dans le [groupe de boutons radio](/fr/nebula/components/radio-group#accessibilite), <kbd>Espace</kbd> sur une case à cocher, <kbd>Tab</kbd> entre eux et les boutons.
+Le composant ne gère aucune touche lui-même : le clavier est celui de ses contrôles natifs — les flèches passent d'un bouton radio à l'autre dans une question, <kbd>Espace</kbd> coche ou décoche une case, <kbd>Tab</kbd> passe de l'un à l'autre et aux boutons.
 
-Les textes des boutons, le nom de la barre et le compteur sont des props — voir [langues](/fr/nebula/languages). Le message de blocage lui-même, « This question needs an answer before you can continue. », est figé en anglais : changez-le dans [la source qui vous appartient](/fr/nebula/owning-the-source).
+Les textes des boutons, le nom de la barre, le compteur et le message de blocage (`requiredLabel`) sont des props — voir [langues](/fr/nebula/languages).

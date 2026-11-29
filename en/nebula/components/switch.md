@@ -4,6 +4,8 @@ An on/off setting that takes effect the moment it is flipped. It is a native che
 
 The thumb is a sibling moved by `peer-checked:`, not a pseudo-element, so its travel stays in utility classes and the size can be changed without leaving the class string.
 
+The native input carries the state, so the classes key on `checked:` and `disabled:`. The input also carries `data-state` (`checked` or `unchecked`), kept in step on every flip, and the wrapper carries `data-size`, for a parent to style on — a [Field](/en/nebula/components/field) row keys on `has-data-checked:`. A click flips the switch even when `checked` is given and not updated, so it works before any script runs and posts with its form.
+
 ```sh
 ream nebula:add switch
 ```
@@ -69,6 +71,7 @@ The `FieldLabel` points at the switch's `id`, so clicking the caption flips it.
 
 ```ts
 import { signal } from '@c9up/aurora'
+import { Switch } from '@c9up/nebula'
 
 const saving = signal(false)
 const publicProfile = signal(true)

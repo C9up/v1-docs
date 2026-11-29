@@ -60,10 +60,10 @@ La barre reste vide et ne dessine aucun mouvement propre ; pour une activité sa
 ### Hauteur et couleur
 
 ```ts
-Progress({ value: 72, class: 'h-1' })
+Progress({ value: 72, class: 'h-2' })
 ```
 
-`class` est fusionnée dans les classes de la piste : une hauteur en conflit l'emporte. Le remplissage est `fill-primary`, et la piste `bg-primary` à 20 %.
+La piste mesure `h-1` par défaut. `class` est fusionnée dans les classes de la piste : une hauteur en conflit l'emporte. Le remplissage est `fill-primary`, et la piste `bg-muted`.
 
 ## API
 

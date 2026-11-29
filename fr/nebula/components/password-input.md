@@ -73,14 +73,14 @@ PasswordInput({ name: 'password', visible, onVisibleChange: (next) => visible(ne
 
 ## API
 
-Toutes les props d'[Input](/fr/nebula/components/input) sauf `type`, et :
+Toutes les props d'[Input](/fr/nebula/components/input) sauf `type`. Le composant pose lui-même `spellcheck`, `autocapitalize` et `dataSlot` : les valeurs que vous passez pour elles sont ignorées. Il ajoute :
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `autocomplete` | `'current-password' \| 'new-password'` | `'current-password'` | Ce que le navigateur propose : le mot de passe enregistré, ou un mot de passe généré. |
 | `visible` | `Reactive<boolean \| undefined>` | — | Affiché (`true`) ou masqué. Fourni, l'état est à vous. |
 | `defaultVisible` | `boolean` | `false` | Affiché dès le départ, quand le composant gère l'état. |
-| `onVisibleChange` | `(visible: boolean) => void` | — | Chaque appui sur l'œil, avec l'état demandé. |
+| `onVisibleChange` | `(visible: boolean) => void` | — | Chaque changement, avec le nouvel état : un appui sur l'œil, ou `false` quand le champ est masqué à nouveau à l'envoi. |
 | `showLabel` | `Reactive<string>` | `'Show password'` | Le nom de l'œil quand le mot de passe est masqué. |
 | `hideLabel` | `Reactive<string>` | `'Hide password'` | Le nom de l'œil quand le mot de passe est affiché. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du groupe : la bordure est celle du groupe. |

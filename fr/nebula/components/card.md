@@ -95,16 +95,16 @@ Card({
 
 L'action couvre les deux rangées de l'en-tête : une longue description passe à la ligne sous le titre sans glisser sous le bouton.
 
-### En-tête et pied soulignés
+### En-tête souligné, bande de pied
 
-Un en-tête qui reçoit `border-b` ajoute son propre espace sous le filet, un pied qui reçoit `border-t` au-dessus — sans avoir à défaire l'espacement de la carte :
+Un en-tête qui reçoit `border-b` ajoute son propre espace sous le filet. Le pied est toujours une bande atténuée, avec un filet au-dessus et un espace tout autour ; la carte retire alors son propre espace du bas :
 
 ```ts
 Card({
   children: html`
     ${CardHeader({ class: 'border-b', children: CardTitle({ children: "Membres de l'équipe" }) })}
     ${CardContent({ children: memberList })}
-    ${CardFooter({ class: 'border-t', children: Button({ variant: 'outline', children: 'Inviter' }) })}
+    ${CardFooter({ children: Button({ variant: 'outline', children: 'Inviter' }) })}
   `,
 })
 ```
@@ -119,11 +119,11 @@ CardDescription({ children: () => `${used()} Go utilisés sur ${quota()} Go` })
 
 ## API
 
-Toutes les parties prennent les mêmes props, exportées sous le nom `CardProps`.
+Chaque partie prend `children`, `class` et `id` (`StyledProps`). `Card` ajoute `size` ; ses props sont exportées sous le nom `CardProps`.
 
 ### Card
 
-La surface : un anneau fin, des coins arrondis, et 16 px d'écart entre ses parties (12 px avec `size: 'sm'`).
+La surface : un anneau fin, des coins arrondis, et 16 px d'écart entre ses parties (12 px avec `size: 'sm'`). Une `<img>` placée en premier touche le bord du haut, avec les coins arrondis de la carte.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
@@ -146,7 +146,7 @@ Une grille de titre et de description, avec une seconde colonne quand il contien
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | Le titre, en demi-gras. |
+| `children` | `Slot` | — | Le titre, dans la police des titres, en graisse moyenne ; plus petit avec `size: 'sm'`. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 | `id` | `string` | — | L'`id` de l'élément. |
 
@@ -178,8 +178,8 @@ Une grille de titre et de description, avec une seconde colonne quand il contien
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `Slot` | — | Une rangée d'actions, centrées verticalement. |
-| `class` | `Reactive<string>` | — | Fusionnée en dernier. `border-t` ajoute l'espace au-dessus du filet. |
+| `children` | `Slot` | — | Une rangée d'actions, centrées verticalement, sur une bande atténuée avec un filet au-dessus. |
+| `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 | `id` | `string` | — | L'`id` de l'élément. |
 
 ## Accessibilité

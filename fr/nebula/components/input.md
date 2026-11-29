@@ -133,6 +133,8 @@ Input({ type: 'file', name: 'avatar' })
 | `value` | `Reactive<string>` | `''` | Liée à la propriété `value`. Absente, le navigateur garde le texte. |
 | `placeholder` | `Reactive<string>` | — | Indication affichée tant que le champ est vide. Pas un libellé. |
 | `autocomplete` | `string` | — | Le jeton `autocomplete` natif. |
+| `spellcheck` | `boolean` | — | `false` coupe le correcteur orthographique du navigateur. Certains correcteurs envoient le texte à un service distant. Sans la prop, aucun attribut n'est posé. |
+| `autocapitalize` | `'off' \| 'none' \| 'on' \| 'sentences' \| 'words' \| 'characters'` | — | L'`autocapitalize` natif. `off` empêche le clavier d'un téléphone de mettre la première lettre en majuscule. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `readonly` | `Reactive<boolean>` | `false` | Pose le `readonly` natif. |
 | `required` | `Reactive<boolean>` | `false` | Pose le `required` natif. |
@@ -140,6 +142,7 @@ Input({ type: 'file', name: 'avatar' })
 | `describedBy` | `Reactive<string \| undefined>` | — | Pose `aria-describedby` : l'id du texte d'aide ou de l'erreur. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`, pour un champ qu'aucun `<label>` ne nomme. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
+| `dataSlot` | `string` | `'input'` | Le `data-slot`. Un groupe qui stylise son contrôle par le slot le renomme, comme `InputGroupInput` avec `input-group-control`. |
 | `onInput` | `(value: string, event: Event) => void` | — | À chaque frappe, avec le texte courant. |
 | `onChange` | `(value: string, event: Event) => void` | — | Le `change` natif : à la validation, en général quand le champ perd le focus. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Le champ a perdu le focus. |

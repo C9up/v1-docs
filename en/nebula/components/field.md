@@ -8,7 +8,7 @@ The control is the one part `Field` does not build, so it still needs the set: c
 ream nebula:add field
 ```
 
-Molecule · `molecules/Field.ts` · no dependencies
+Molecule · `molecules/Field.ts` · [separator](/en/nebula/components/separator)
 
 ## Usage
 
@@ -18,7 +18,6 @@ Molecule · `molecules/Field.ts` · no dependencies
 import { html, type TemplateResult } from '@c9up/aurora'
 import {
   Button,
-  Card,
   Checkbox,
   Field,
   FieldDescription,
@@ -382,6 +381,10 @@ Plain `<div>`s with a `data-slot` and a class list: `FieldGroup` stacks fields, 
 | `error` | `FieldError`'s `id`. |
 | `describedBy` | `"<description> <error>"` — ready for the control's `describedBy`. |
 
+### fieldVariants
+
+`fieldVariants({ orientation, class })` returns the class list of a `Field` with that orientation. Use it to give another element the look of a field.
+
 ## Accessibility
 
-`FieldLabel` names the control through `for`, and `describedBy` makes a screen reader read the help text and the error with the control. `FieldError` is `role="alert"` and always present, so a message that appears is announced as it appears. The asterisk of a required field is `aria-hidden`: the control's own `required` is what assistive technology reports. The ids come from Aurora's counter, which is reset for each server render and each hydration, so the ids a page was rendered with are the ids its script finds.
+`Field` renders a `<div role="group">` with `data-orientation`. `FieldLabel` names the control through `for`, and `describedBy` makes a screen reader read the help text and the error with the control. `FieldError` is `role="alert"` and always present, so a message that appears is announced as it appears. The asterisk of a required field is `aria-hidden`: the control's own `required` is what assistive technology reports. The ids come from Aurora's counter, which is reset for each server render and each hydration, so the ids a page was rendered with are the ids its script finds.

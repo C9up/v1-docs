@@ -30,7 +30,7 @@ html`<div class="flex max-w-sm flex-col gap-4 text-sm">
 
 ### Vertical
 
-Un séparateur vertical est `h-full` : il prend la hauteur de sa rangée, il faut donc que la rangée en ait une.
+Un séparateur vertical s'étire à la hauteur de sa rangée (`self-stretch`) : il faut donc que la rangée en ait une.
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -45,7 +45,7 @@ html`<div class="flex h-5 items-center gap-4 text-sm">
 </div>`
 ```
 
-La hauteur et la largeur du filet sont posées sous `data-[orientation=…]:`, qui l'emporte sur une utilitaire simple : `class: 'h-4'` perd face au `h-full`. Dimensionnez-le sous la même variante — `class: 'data-[orientation=vertical]:h-4'`.
+`class: 'h-4'` donne plutôt une hauteur fixe à un filet vertical. Son épaisseur — `w-px` debout, `h-px` couché — est posée sous une variante d'orientation, qui passe après une utilitaire simple : changez-la sous une variante aussi, comme `class: 'data-[orientation=vertical]:w-0.5'`.
 
 ### Une vraie frontière
 
@@ -73,9 +73,9 @@ Separator({ orientation: () => (wide() ? 'vertical' : 'horizontal') })
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `orientation` | `Reactive<'horizontal' \| 'vertical'>` | `'horizontal'` | Horizontal : 1 px de haut, toute la largeur ; vertical : 1 px de large, toute la hauteur. Recopiée dans `data-orientation`. |
+| `orientation` | `Reactive<'horizontal' \| 'vertical'>` | `'horizontal'` | Horizontal : 1 px de haut, toute la largeur ; vertical : 1 px de large, étiré à la hauteur de sa rangée. Recopiée dans `data-orientation`. |
 | `decorative` | `Reactive<boolean>` | `true` | `false` l'expose aux technologies d'assistance comme une vraie frontière. |
-| `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. Une hauteur ou une largeur se pose sous `data-[orientation=…]:` pour battre celle du filet. |
+| `class` | `Reactive<string>` | — | Fusionnée en dernier. L'épaisseur de 1 px est posée sous une variante d'orientation : changez-la sous `data-[orientation=…]:`. |
 
 ## Accessibilité
 

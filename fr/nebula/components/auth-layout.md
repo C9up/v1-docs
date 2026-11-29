@@ -37,11 +37,13 @@ AuthLayout({
     </div>
     ${Button({ type: 'submit', class: 'w-full', children: 'Continuer' })}
   </form>`,
-  footer: html`Déjà un compte ? <a href="/login" class="underline underline-offset-4">Se connecter</a>`,
+  footer: html`Déjà un compte ? <a href="/login">Se connecter</a>`,
 })
 ```
 
 La carte fait au plus 24rem de large (`max-w-sm`) et a déjà sa marge intérieure : le formulaire n'a pas besoin d'enveloppe à lui.
+
+Le pied de page est centré et atténué. Un lien placé directement dedans est souligné et prend la couleur primaire au survol : il n'a besoin d'aucune classe.
 
 ### Un point de repère pour la page
 
@@ -62,7 +64,7 @@ html`<main>${AuthLayout({ title: 'Réinitialiser le mot de passe', children: res
 | `children` | `Slot` | — | Le formulaire. |
 | `brand` | `Slot` | — | Nom ou logo du produit, au-dessus de la carte. |
 | `footer` | `Slot` | — | Sous la carte — « Déjà un compte ? » et ce genre de chose. |
-| `class` | `Reactive<string>` | — | Fusionnée dans les classes de la page ; le fond est `bg-muted/40`. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes de la page ; le fond est `bg-muted`. |
 
 `title` et `description` sont de simples valeurs, lues une fois : une page d'authentification dit ce qu'elle est au moment où elle s'affiche. `brand`, `footer` et `description` sont absents du balisage quand ils ne sont pas fournis.
 

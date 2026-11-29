@@ -92,7 +92,9 @@ Checkbox({
 })
 ```
 
-Left without `checked`, the box starts unchecked and the browser owns its state; `onCheckedChange` still reports each change.
+Left without `checked`, the box starts unchecked (or as `defaultChecked` says) and the browser owns its state; `onCheckedChange` still reports each change.
+
+A click flips the box even when `checked` is given and nothing updates it: the native input toggles itself, before any script runs too. Pass the new state back through `onCheckedChange`, as above, to keep the two in step.
 
 ### A parent box over a selection
 
@@ -149,7 +151,7 @@ Checkbox({ id: 'consent', name: 'consent', invalid: true })
 | `id` | `string` | — | The input's `id` — what a `<label for>` points at. |
 | `name` | `string` | — | The name the box is posted under. |
 | `value` | `string` | — | What a checked box posts. The browser posts `"on"` without one. |
-| `checked` | `Reactive<boolean>` | `false` | Bound to the `checked` property. |
+| `checked` | `Reactive<boolean>` | `defaultChecked` | Bound to the `checked` property. |
 | `defaultChecked` | `boolean` | `false` | The state it starts in when `checked` is not given. Also written as the `checked` attribute, so the server's markup shows it. |
 | `indeterminate` | `Reactive<boolean>` | `false` | The mixed state, bound to the `indeterminate` property. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
@@ -165,4 +167,4 @@ Checkbox({ id: 'consent', name: 'consent', invalid: true })
 
 ## Accessibility
 
-A native checkbox: focusable, toggled by <kbd>Space</kbd>, announced as checked, not checked or — with `indeterminate` — mixed. The icons are decorative and hidden from assistive technology. `invalid` sets `aria-invalid="true"` and `label` sets `aria-label`. The focus ring is drawn on `:focus-visible`.
+A native checkbox: focusable, toggled by <kbd>Space</kbd>, announced as checked, not checked or — with `indeterminate` — mixed. The icons are decorative and hidden from assistive technology. `invalid` sets `aria-invalid="true"` and `label` sets `aria-label`. The focus ring is drawn on `:focus-visible`. The input carries `data-state` (`checked`, `unchecked` or `indeterminate`), updated on every change, so a wrapper such as a [Field](/en/nebula/components/field) can style on it.

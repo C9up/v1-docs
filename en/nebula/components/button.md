@@ -1,6 +1,6 @@
 # Button
 
-A `<button>` with the library's look: six variants, four sizes, an icon slot that sizes itself. It is the reference component — every other one follows the shape set here.
+A `<button>` with the library's look: six variants, eight sizes (four heights and four icon squares), icons that size themselves. It is the reference component — every other one follows the shape set here.
 
 ```sh
 ream nebula:add button
@@ -37,13 +37,13 @@ Button({ variant: 'link', children: 'Read the guide' })
 
 ### Sizes and icons
 
-An SVG inside the button is sized to 16 px unless it carries its own `size-*` class, and the padding tightens around it.
+An SVG inside the button is sized to 16 px (12 px at `xs` and `icon-xs`, 14 px at `sm`) unless it carries its own `size-*` class. An icon given `placement: 'inline-start'` or `'inline-end'` carries `data-icon`, and the padding on that side tightens.
 
 ```ts
 import { html } from '@c9up/aurora'
 import { ArrowRightIcon, SearchIcon } from '@c9up/nebula'
 
-Button({ size: 'sm', children: html`Next ${ArrowRightIcon()}` })
+Button({ size: 'sm', children: html`Next ${ArrowRightIcon({ placement: 'inline-end' })}` })
 Button({ size: 'lg', children: 'Continue' })
 Button({ size: 'icon', label: 'Search', children: SearchIcon() })
 ```
@@ -112,4 +112,4 @@ Button({ type: 'submit', children: 'Create account' })
 
 ## Accessibility
 
-A native `<button>`: focusable, activated by <kbd>Enter</kbd> and <kbd>Space</kbd>, announced as a button, removed from the tab order when `disabled`. The focus ring is drawn on `:focus-visible`, so it shows for the keyboard and not for a mouse click. `aria-invalid` on the button draws it in the destructive colour, which is how a [Field](/en/nebula/components/field) marks a control in error.
+A native `<button>`: focusable, activated by <kbd>Enter</kbd> and <kbd>Space</kbd>, announced as a button, removed from the tab order when `disabled`. The focus ring is drawn on `:focus-visible`, so it shows for the keyboard and not for a mouse click. `aria-invalid` on the button draws it in the destructive colour, which is how a [Field](/en/nebula/components/field) marks a control in error. The button carries `data-variant` and `data-size`, so CSS can target one look without reading its classes.

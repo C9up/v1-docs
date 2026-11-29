@@ -36,8 +36,8 @@ Toolbar({
 ### N'importe quel contrôle
 
 ```ts
-import { signal } from '@c9up/aurora'
-import { Button, Toggle } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { Button, Toggle, Toolbar, ToolbarButton, ToolbarSeparator } from '@c9up/nebula'
 
 const bold = signal(false)
 
@@ -96,7 +96,7 @@ Un [Button](/fr/nebula/components/button) aux défauts d'une barre d'outils ; il
 |---|---|---|---|
 | `children` | `Slot` | — | Le contenu : du texte, une icône, ou les deux. |
 | `variant` | `Reactive<'default' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link'>` | `'ghost'` | L'allure. |
-| `size` | `Reactive<'default' \| 'sm' \| 'lg' \| 'icon'>` | `'sm'` | `icon` est un carré à la taille d'un glyphe. |
+| `size` | `Reactive<'default' \| 'xs' \| 'sm' \| 'lg' \| 'icon' \| 'icon-xs' \| 'icon-sm' \| 'icon-lg'>` | `'sm'` | Les tailles `icon*` sont des carrés à la taille d'un glyphe. |
 | `type` | `Reactive<'button' \| 'submit' \| 'reset'>` | `'button'` | Le `type` natif. |
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`. Indispensable en pratique pour une icône seule. |
@@ -125,4 +125,4 @@ La barre est un seul arrêt de tabulation, et les flèches circulent à l'intér
 | <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Contrôle suivant / précédent, à la verticale. |
 | <kbd>Home</kbd> / <kbd>End</kbd> | Premier / dernier contrôle. |
 
-Les flèches reviennent au début aux extrémités, sauf avec `loop: false`. Une touche pressée avec <kbd>Alt</kbd>, <kbd>Ctrl</kbd> ou <kbd>Meta</kbd> est laissée au navigateur. Le sens est lu dans le style calculé de la page — voir [de droite à gauche](/fr/nebula/languages#de-droite-a-gauche).
+Les flèches reviennent au début aux extrémités, sauf avec `loop: false`. Une touche pressée avec <kbd>Alt</kbd>, <kbd>Ctrl</kbd> ou <kbd>Meta</kbd> est laissée au navigateur. Le sens est lu dans le style calculé de la page : un attribut `dir` ou un [DirectionProvider](/fr/nebula/components/direction) autour de la partie suffit — voir [de droite à gauche](/fr/nebula/languages#de-droite-a-gauche).

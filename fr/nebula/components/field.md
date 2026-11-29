@@ -8,7 +8,7 @@ Le contrôle est la seule partie que `Field` ne construit pas : il lui faut donc
 ream nebula:add field
 ```
 
-Molécule · `molecules/Field.ts` · aucune dépendance
+Molécule · `molecules/Field.ts` · [separator](/fr/nebula/components/separator)
 
 ## Utilisation
 
@@ -381,6 +381,10 @@ De simples `<div>` avec un `data-slot` et une liste de classes : `FieldGroup` em
 | `error` | L'`id` de `FieldError`. |
 | `describedBy` | `"<description> <error>"` — prêt pour le `describedBy` du contrôle. |
 
+### fieldVariants
+
+`fieldVariants({ orientation, class })` renvoie la liste de classes d'un `Field` dans cette orientation. Servez-vous-en pour donner l'aspect d'un champ à un autre élément.
+
 ## Accessibilité
 
-`FieldLabel` nomme le contrôle par `for`, et `describedBy` fait lire au lecteur d'écran le texte d'aide et l'erreur avec le contrôle. `FieldError` est `role="alert"` et toujours présent : un message qui apparaît est annoncé au moment où il apparaît. L'astérisque d'un champ obligatoire est `aria-hidden` : c'est le `required` du contrôle lui-même que rapportent les technologies d'assistance. Les ids viennent du compteur d'Aurora, remis à zéro à chaque rendu serveur et à chaque hydratation : les ids avec lesquels une page a été rendue sont ceux que son script retrouve.
+`Field` rend un `<div role="group">` avec `data-orientation`. `FieldLabel` nomme le contrôle par `for`, et `describedBy` fait lire au lecteur d'écran le texte d'aide et l'erreur avec le contrôle. `FieldError` est `role="alert"` et toujours présent : un message qui apparaît est annoncé au moment où il apparaît. L'astérisque d'un champ obligatoire est `aria-hidden` : c'est le `required` du contrôle lui-même que rapportent les technologies d'assistance. Les ids viennent du compteur d'Aurora, remis à zéro à chaque rendu serveur et à chaque hydratation : les ids avec lesquels une page a été rendue sont ceux que son script retrouve.

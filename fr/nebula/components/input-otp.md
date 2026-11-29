@@ -117,7 +117,9 @@ InputOTP({
 | `onComplete` | `(value: string) => void` | — | Déclenché quand un changement laisse toutes les cases remplies. |
 | `children` | `Parts` | — | Les groupes, cases et séparateurs, construits en `() =>`. |
 
-Les caractères vivent dans le champ : il n'y a pas de `value` contrôlée.
+`value` est écrite dans les cases une fois le champ monté dans le navigateur. Le serveur rend `defaultValue`.
+
+`REGEXP_ONLY_DIGITS` (`'^\d+$'`), `REGEXP_ONLY_CHARS` (`'^[a-zA-Z]+$'`) et `REGEXP_ONLY_DIGITS_AND_CHARS` (`'^[a-zA-Z0-9]+$'`) sont des chaînes, prêtes pour `pattern`.
 
 ### InputOTPGroup
 

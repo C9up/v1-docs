@@ -189,6 +189,7 @@ One decimal below 10, none above — "9.4 MB" is useful, "941.3 MB" is noise. Un
 | `href` | `string` | — | Opens the file. Without it the chip is inert. |
 | `previewSrc` | `string` | `href` | The thumbnail's source, for an image. |
 | `onRemove` | `() => void` | — | Shows a remove button, which calls it. |
+| `removeLabel` | `(name: string) => string` | `` `Remove ${name}` `` | The remove button's accessible name. |
 | `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Where the file is in its life: a dashed border while idle, a shimmering name while it uploads or is processed, a red tint on error. Written to `data-state`. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | The tile beside the name, or above it. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
@@ -233,4 +234,4 @@ Laid over the whole attachment, so the chip is one target. A link with `href`, a
 
 A thumbnail is an `<img>` with the file name as its `alt`, loaded lazily. A chip's extension tile is `aria-hidden`: the name beside it already says it. With `href`, the thumbnail or the chip is a link, reached with <kbd>Tab</kbd> and followed with <kbd>Enter</kbd>.
 
-The remove button is a separate native `<button>` named `"Remove <name>"` — `"Remove contract.pdf"`. That name is built in and no prop replaces it yet.
+The remove button is a separate native `<button>` named `"Remove <name>"` — `"Remove contract.pdf"`. `removeLabel` replaces that name: `` removeLabel: (name) => `Retirer ${name}` ``.

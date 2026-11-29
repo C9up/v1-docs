@@ -37,11 +37,13 @@ AuthLayout({
     </div>
     ${Button({ type: 'submit', class: 'w-full', children: 'Continue' })}
   </form>`,
-  footer: html`Already have an account? <a href="/login" class="underline underline-offset-4">Sign in</a>`,
+  footer: html`Already have an account? <a href="/login">Sign in</a>`,
 })
 ```
 
 The card is at most 24rem wide (`max-w-sm`) and already padded: the form inside needs no wrapper of its own.
+
+The footer is centred and muted. A link placed directly in it is underlined, and takes the primary colour on hover: it needs no class.
 
 ### A page landmark
 
@@ -62,7 +64,7 @@ html`<main>${AuthLayout({ title: 'Reset your password', children: resetForm })}<
 | `children` | `Slot` | — | The form. |
 | `brand` | `Slot` | — | Product name or logo, above the card. |
 | `footer` | `Slot` | — | Under the card — "Already have an account?" and the like. |
-| `class` | `Reactive<string>` | — | Merged into the page's classes; the background is `bg-muted/40`. |
+| `class` | `Reactive<string>` | — | Merged into the page's classes; the background is `bg-muted`. |
 
 `title` and `description` are plain values, read once: an authentication page says what it is when it renders. `brand`, `footer` and `description` are left out of the markup when not given.
 

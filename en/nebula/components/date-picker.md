@@ -2,7 +2,7 @@
 
 A [Calendar](/en/nebula/components/calendar) in a popover, behind a button. The composition looks trivial and has three details that are easy to get wrong, so nebula ships it rather than leaving each project to rediscover them.
 
-The popover closes on a choice — a picker that stays open after one leaves the user hunting for the way out — and focus goes back to the trigger, so the tab order does not restart at the top of the page. The trigger shows the date in full ("November 29, 2026") through `Intl.DateTimeFormat` in `locale`, with a chevron at its end, not in an American order everyone else has to decode. And a hidden input carries the value as ISO `YYYY-MM-DD`, which is what a server wants — never the localised text on the button.
+The popover closes on a choice — a picker that stays open after one leaves the user hunting for the way out — and focus goes back to the trigger, so the tab order does not restart at the top of the page. The trigger shows the date in full ("November 29, 2026") through `Intl.DateTimeFormat` in `locale`, with a chevron at its end. Month names are written out, so no reader has to guess which number is the day. And a hidden input carries the value as ISO `YYYY-MM-DD`, which is what a server wants — never the localised text on the button.
 
 ```sh
 ream nebula:add date-picker
@@ -49,7 +49,7 @@ DatePicker({
 })
 ```
 
-`min` and `max` go to the calendar. A rule over individual days (`disabled(date)`) or a fixed first day of the week are not forwarded: for those, put a [Calendar](/en/nebula/components/calendar) in a [Popover](/en/nebula/components/popover) yourself.
+`min` and `max` go to the calendar. A rule over individual days (`disabled(date)`), a fixed first day of the week, month and year dropdowns (`captionLayout`) and `fixedWeeks` are not forwarded: for those, put a [Calendar](/en/nebula/components/calendar) in a [Popover](/en/nebula/components/popover) yourself.
 
 ### Marking an error
 
@@ -99,7 +99,7 @@ DatePicker({
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
 | `onValueChange` | `(date: Date) => void` | — | A day was chosen. Local midnight. |
 
-`DatePickerLabels` is `CalendarLabels` plus `dialog: string`, the popup's name.
+`DatePickerLabels` is `CalendarLabels` plus `dialog: string`, the popup's name. `CalendarLabels` also has `monthDropdown` and `yearDropdown`; the picker shows the month arrows only, so those two are not used.
 
 ### toISODate
 

@@ -2,7 +2,7 @@
 
 Un panneau venu d'un bord, que l'on écarte d'un glissement, par défaut depuis le bas. Il est modal comme un [Sheet](/fr/nebula/components/sheet) : fond assombri, focus piégé puis rendu, défilement de la page bloqué, page derrière masquée aux technologies d'assistance. Il ajoute le geste qui le rend naturel sur un téléphone : ramener le panneau vers son bord pour le fermer.
 
-Il bouge comme le drawer de shadcn. Il s'ouvre et se ferme en une demi-seconde, sur la courbe des panneaux d'iOS, et le fond suit le même mouvement. Quand vous tirez vers le bord, le panneau suit le doigt et le fond s'éclaircit. Tiré dans l'autre sens, il résiste. Relâché au-delà du quart de sa taille, ou d'un geste vif, il se ferme depuis l'endroit où il est ; sinon il revient en place. Un glissement ne démarre jamais dans un champ, sur une partie marquée `data-drawer-no-drag`, sur du texte sélectionné, dans une liste qui n'est pas en haut de son défilement, ni pendant que le panneau s'ouvre encore : ces appuis appartiennent au contenu. La poignée est décorative : <kbd>Échap</kbd>, le fond et un `DrawerClose` font tout ce que fait le glissement, parce qu'un geste ne doit jamais être la seule sortie d'une surface modale.
+Il bouge comme le drawer de shadcn. Il s'ouvre et se ferme en une demi-seconde, sur la courbe des panneaux d'iOS, et le fond suit le même mouvement. Quand vous tirez vers le bord, le panneau suit le doigt et le fond s'éclaircit. Tiré à l'opposé de son bord, il résiste : la distance est amortie. Relâché au-delà du quart de sa taille, ou d'un geste plus rapide que 0,4 px/ms, il se ferme depuis l'endroit où il est ; sinon il revient en place. Un glissement ne démarre jamais dans un champ ni sur une partie marquée `data-drawer-no-drag`. Sur un drawer du haut ou du bas, il ne démarre pas non plus sur du texte sélectionné, dans une liste qui n'est pas en haut de son défilement, pendant la demi-seconde qui suit l'ouverture, ni sur un appui qui part d'abord à l'opposé du bord : ces appuis appartiennent au contenu, et le dernier le fait défiler. La poignée est décorative : <kbd>Échap</kbd>, le fond et un `DrawerClose` font tout ce que fait le glissement, parce qu'un geste ne doit jamais être la seule sortie d'une surface modale.
 
 ```sh
 ream nebula:add drawer
@@ -166,7 +166,7 @@ Le panneau, épinglé au bord du drawer. Enregistre ce qu'il faut rendre et ne r
 | `children` | `Slot` | — | Le contenu. Passez une valeur à `DrawerHeader` quand il contient le titre. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la partie. |
 
-`DrawerTitle` est un `<h2>` qui nomme le panneau, `DrawerDescription` un `<p>` qui le décrit. `DrawerHeader` et `DrawerFooter` sont des colonnes avec remplissage, le pied poussé en bas.
+`DrawerTitle` est un `<h2>` qui nomme le panneau, `DrawerDescription` un `<p>` qui le décrit. `DrawerHeader` et `DrawerFooter` sont des colonnes avec remplissage, le pied poussé en bas. Dans un drawer du haut ou du bas, l'en-tête est centré sous le point de rupture `md`.
 
 ### DrawerClose
 

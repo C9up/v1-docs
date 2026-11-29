@@ -86,7 +86,7 @@ ContextMenu({
 
 ### The region
 
-`ContextMenuTrigger` is a `<div>` with no classes of its own: it is whatever area should answer to the right-click, styled as you need. It carries `data-state="open"` while its menu is showing, which is how a row stays highlighted while the menu opened on it is up:
+`ContextMenuTrigger` is a `<div>` whose only class is `select-none`: it is whatever area should answer to the right-click, styled as you need. It carries `data-state="open"` while its menu is showing, which is how a row stays highlighted while the menu opened on it is up:
 
 ```ts
 ContextMenuTrigger({ class: 'rounded-sm px-2 py-1 data-[state=open]:bg-accent', children: fileName })
@@ -170,7 +170,7 @@ The region that answers to the right-click and the long press, and the place the
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The region's content. |
-| `class` | `Reactive<string>` | — | The region's classes. It has none of its own. |
+| `class` | `Reactive<string>` | — | Merged into the region's classes. Its own is `select-none`. |
 
 ### ContextMenuContent
 
@@ -261,7 +261,7 @@ Renders nothing where it is written: the menu portals the panel when it opens, 2
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Slot` | — | The row's content. A chevron is added after it. |
-| `disabled` | `boolean` | `false` | Keeps the arrows and the pointer off the row, so its submenu never opens. Unlike the other rows, it is not dimmed and not marked `aria-disabled`. |
+| `disabled` | `boolean` | `false` | Keeps the arrows, the pointer and clicks off the row, so its submenu never opens. Sets `aria-disabled="true"`. Unlike the other rows, it is not dimmed. |
 | `inset` | `boolean` | `false` | Indents the row. |
 | `class` | `Reactive<string>` | — | Merged into the row's classes. |
 
@@ -285,7 +285,7 @@ Mounts its children at the end of `container`, outside the component's own place
 
 The panel is `role="menu"` with `aria-orientation="vertical"`. Rows are `menuitem`, `menuitemcheckbox` or `menuitemradio`, the last two with `aria-checked`; a disabled item, checkbox or radio row has `aria-disabled="true"`. A submenu row has `aria-haspopup="menu"`, and `aria-expanded` with `aria-controls` while its submenu is open. The trigger region has no role: it is whatever content you put in it.
 
-The menu listens to the `contextmenu` event, which browsers also fire for the <kbd>Menu</kbd> key and <kbd>Shift</kbd>+<kbd>F10</kbd> when focus is inside the region — so put something focusable in it if keyboard users need the menu. On open, the panel takes focus, so the arrows and Escape reach the menu rather than the page behind it. The pointer moving onto a row focuses it.
+The menu listens to the `contextmenu` event, which browsers also fire for the <kbd>Menu</kbd> key and <kbd>Shift</kbd>+<kbd>F10</kbd> when focus is inside the region — so put something focusable in it if keyboard users need the menu. On open, the panel takes focus, so the arrows and Escape reach the menu rather than the page behind it. A mouse moving onto a row focuses it; leaving the row gives focus back to the panel, so no row stays lit. A click or a tap on a submenu row opens its submenu.
 
 | Key | Action |
 |---|---|
@@ -294,6 +294,6 @@ The menu listens to the `contextmenu` event, which browsers also fire for the <k
 | <kbd>Enter</kbd>, <kbd>Space</kbd> | Choose the focused row, or open its submenu. |
 | <kbd>ArrowRight</kbd> | On a submenu row: open the submenu and focus its first row. |
 | <kbd>ArrowLeft</kbd> | In a submenu: close it and return to its row. |
-| <kbd>Escape</kbd> | Close the menu, from a submenu too. |
+| <kbd>Escape</kbd> | Close the whole menu, from a submenu too, as Radix's does. <kbd>ArrowLeft</kbd> is the key that closes one level. |
 | <kbd>Tab</kbd> | Close the menu. |
 | Letters | Focus the next row whose text starts with what was typed; keys typed within a second build one search. |

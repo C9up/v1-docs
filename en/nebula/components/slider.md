@@ -2,7 +2,7 @@
 
 Pick a number from a range by dragging a thumb along a track: a volume, an opacity, a budget.
 
-It has shadcn's parts — a muted track, the primary range filling it up to the value, a thumb — around a native `<input type="range">` laid transparent over the track, with one thumb. For one thumb the native control already brings the keyboard, the right role and value announcements, and touch behaviour that a rebuilt slider would have to get right on its own. There is no two-thumb range slider; two sliders, or two number fields, cover a minimum and a maximum.
+It has shadcn's parts — a muted track, the primary range filling it up to the value, a thumb — around a native `<input type="range">` laid transparent over the track, with one thumb. For one thumb the native control already brings the keyboard, the right role and value announcements, and touch behaviour that a rebuilt slider would have to get right on its own. There is no two-thumb range slider, and the slider is horizontal only; two sliders, or two number fields, cover a minimum and a maximum.
 
 The range is an SVG `<rect>` moved by its `transform` attribute, as in [Progress](/en/nebula/components/progress): it is in the server's markup and no Content-Security-Policy blocks it. The price is the thumb, which can only be reached through two vendor pseudo-elements. Both are written out in full as literal classes — Tailwind finds classes by reading the file as text, so a variant assembled at runtime would generate no rule, and a browser drops a whole rule that names a pseudo-element it does not know, so the two cannot share one selector.
 
@@ -26,6 +26,7 @@ Left to itself, the slider starts at `defaultValue` and follows the thumb. Given
 
 ```ts
 import { signal } from '@c9up/aurora'
+import { Slider } from '@c9up/nebula'
 
 const volume = signal(50)
 
@@ -37,6 +38,9 @@ Slider({ label: 'Volume', value: volume, onValueChange: (value) => volume(value)
 ### Range and step
 
 ```ts
+import { signal } from '@c9up/aurora'
+import { Slider } from '@c9up/nebula'
+
 const opacity = signal(1)
 
 Slider({
@@ -54,8 +58,8 @@ Slider({
 ### A visible label, a readout, and a form
 
 ```ts
-import { html } from '@c9up/aurora'
-import { Label } from '@c9up/nebula'
+import { html, signal } from '@c9up/aurora'
+import { Label, Slider } from '@c9up/nebula'
 
 const budget = signal(500)
 
@@ -64,7 +68,7 @@ html`
     ${Label({ for: 'budget', children: 'Monthly budget' })}
     <span class="text-sm text-muted-foreground">${() => `CHF ${budget()}`}</span>
   </div>
-  ${Slider({ id: 'budget', name: 'budget', min: 100, max: 2000, step: 50, value: budget, onValueChange: (value) => budget(value), disabled: locked })}
+  ${Slider({ id: 'budget', name: 'budget', min: 100, max: 2000, step: 50, value: budget, onValueChange: (value) => budget(value) })}
 `
 ```
 
@@ -85,17 +89,18 @@ A [Label](/en/nebula/components/label) pointing at the slider's `id` names it, s
 | `step` | `Reactive<number>` | `1` | The increment the thumb snaps to. |
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`, and `data-disabled` on the root. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, for a slider no `<label>` names. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A row, or a column with the minimum at the bottom. Written to `data-orientation` on the root, the track and the range, and to `aria-orientation` on the input when vertical. Read once, at setup. A vertical slider takes its height from its parent (`h-full`, at least `min-h-40`). |
 | `class` | `Reactive<string>` | — | Merged last into the root's classes: size the slider here. |
 | `onValueChange` | `(value: number, event: Event) => void` | — | Every movement of the thumb, with the value as a number. |
 | `onValueCommit` | `(value: number, event: Event) => void` | — | Once the thumb is let go, or a key has moved it (the input's `change`). |
 
 ### sliderClasses
 
-`sliderClasses: string` — the classes of the transparent native input and its thumb, laid over a track.
+`sliderClasses: string` — the classes of the transparent native input and its thumb, laid over a horizontal track. A vertical slider stands its input up with `writing-mode: vertical-lr` and `direction: rtl`, so the minimum is at the bottom.
 
 ## Accessibility
 
-A native range input: announced as a slider with its current value, its minimum and its maximum, focusable, removed from the tab order when `disabled`. It needs a name — `label`, or a `<label>` pointing at its `id`. The focus ring is drawn around the thumb on `:focus-visible`.
+A native range input: announced as a slider with its current value, its minimum and its maximum, focusable, removed from the tab order when `disabled`. It needs a name — `label`, or a `<label>` pointing at its `id`. A ring is drawn around the thumb on hover, while it is pressed and on `:focus-visible`.
 
 The keys are the browser's own:
 

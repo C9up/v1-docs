@@ -2,7 +2,7 @@
 
 Un [Calendar](/fr/nebula/components/calendar) dans un popover, derrière un bouton. L'assemblage a l'air trivial et cache trois détails faciles à rater : nebula le livre plutôt que de laisser chaque projet les redécouvrir.
 
-Le popover se ferme sur un choix — un sélecteur qui reste ouvert après coup laisse l'utilisateur chercher la sortie — et le focus revient au déclencheur, si bien que l'ordre de tabulation ne repart pas du haut de la page. Le déclencheur affiche la date en entier (« 29 novembre 2026 ») par `Intl.DateTimeFormat` dans la `locale`, avec un chevron au bout, pas dans un ordre américain que tous les autres doivent déchiffrer. Et un champ caché porte la valeur en ISO `YYYY-MM-DD`, ce qu'attend un serveur — jamais le texte localisé du bouton.
+Le popover se ferme sur un choix — un sélecteur qui reste ouvert après coup laisse l'utilisateur chercher la sortie — et le focus revient au déclencheur, si bien que l'ordre de tabulation ne repart pas du haut de la page. Le déclencheur affiche la date en entier (« 29 novembre 2026 ») par `Intl.DateTimeFormat` dans la `locale`, avec un chevron au bout. Le mois est écrit en toutes lettres : personne n'a à deviner quel nombre est le jour. Et un champ caché porte la valeur en ISO `YYYY-MM-DD`, ce qu'attend un serveur — jamais le texte localisé du bouton.
 
 ```sh
 ream nebula:add date-picker
@@ -49,7 +49,7 @@ DatePicker({
 })
 ```
 
-`min` et `max` sont transmis au calendrier. Une règle jour par jour (`disabled(date)`) ou un premier jour de la semaine imposé ne le sont pas : pour ceux-là, placez vous-même un [Calendar](/fr/nebula/components/calendar) dans un [Popover](/fr/nebula/components/popover).
+`min` et `max` sont transmis au calendrier. Une règle jour par jour (`disabled(date)`), un premier jour de la semaine imposé, les listes déroulantes du mois et de l'année (`captionLayout`) et `fixedWeeks` ne le sont pas : pour ceux-là, placez vous-même un [Calendar](/fr/nebula/components/calendar) dans un [Popover](/fr/nebula/components/popover).
 
 ### Signaler une erreur
 
@@ -99,7 +99,7 @@ DatePicker({
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 | `onValueChange` | `(date: Date) => void` | — | Un jour a été choisi. Minuit local. |
 
-`DatePickerLabels` vaut `CalendarLabels` plus `dialog: string`, le nom de la fenêtre.
+`DatePickerLabels` vaut `CalendarLabels` plus `dialog: string`, le nom de la fenêtre. `CalendarLabels` a aussi `monthDropdown` et `yearDropdown` ; le sélecteur n'affiche que les flèches du mois, donc ces deux-là ne servent pas.
 
 ### toISODate
 

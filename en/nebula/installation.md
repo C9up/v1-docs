@@ -10,7 +10,7 @@ Changing the engine later: `ream configure @c9up/nebula --adapter unocss`.
 
 ## Choose your CSS engine
 
-nebula declares **no CSS dependency at all**, not even a peer one. You install the engine you want, `config/nebula.ts` names it, nebula generates the matching files and build command.
+nebula does not depend on a CSS engine. You install the engine you want, `config/nebula.ts` names it, and nebula generates the matching files and build command. Its one CSS package is `tw-animate-css`, an optional peer dependency that the `tailwind` adapter imports (see [Animations](#animations) below).
 
 ```ts
 // config/nebula.ts
@@ -26,6 +26,8 @@ export default defineConfig({
 })
 ```
 
+`language` is the other option: `'js'` or `'ts'`, what `ream nebula:add` copies when the components folder holds neither. See [Owning the source](/en/nebula/owning-the-source).
+
 | Adapter | What it does | You install |
 |---|---|---|
 | `tailwind` | Tailwind v4, configured in CSS. What shadcn itself targets. | `tailwindcss @tailwindcss/cli tw-animate-css` |
@@ -34,7 +36,7 @@ export default defineConfig({
 
 All three consume the same class names, which is what lets one set of components serve all of them. See also [Tailwind CSS](/en/guides/frontend/tailwind).
 
-The class names are those of shadcn's **radix-nova** style, the one its site shows. They rely on a few things beyond Tailwind's own utilities: the `data-open:` family of variants, the radius scale up to `rounded-4xl`, a `font-heading` family (set `--heading-font` to change it) and shadcn's utilities `no-scrollbar`, `scroll-fade-*` and `shimmer`. The `tailwind` and `css` adapters provide all of them. Under `unocss`, those last three utilities do nothing: a scrollbar shows where it would be hidden, and an edge does not fade.
+The class names are those of shadcn's **radix-nova** style, the one its site shows. They rely on a few things beyond Tailwind's own utilities: the `data-open:` family of variants, the radius scale up to `rounded-4xl`, a `font-heading` family (set `--heading-font` to change it) and shadcn's utilities `no-scrollbar`, `scroll-fade-*` and `shimmer`. The `tailwind` and `css` adapters provide all of them. Under `unocss`, shadcn's own utilities and keyframes do nothing: a scrollbar shows where it would be hidden, an edge does not fade, a placeholder does not shimmer, and `Accordion` opens and closes without its height animation.
 
 **The `css` adapter's limit, stated plainly.** `nebula.css` is compiled at release time and covers the components as published. Edit a copied component to add a utility nebula never used and nothing emits it — the class silently does nothing. Use it when you take the components as they are; use `tailwind` or `unocss` when you intend to retune them.
 
@@ -42,34 +44,36 @@ A CSS engine with a different authoring model — Panda's recipes, StyleX — ca
 
 ## Zero runtime dependencies
 
-shadcn stands on Radix, `clsx`, `tailwind-merge`, `class-variance-authority`, `lucide-react`, `@floating-ui/dom`, `cmdk`, `sonner`, `recharts`, `@tanstack/react-table` and `react-day-picker`. None are agnostic of the rendering framework.
+shadcn's radix-nova components stand on Radix, `class-variance-authority`, `lucide-react`, `cmdk`, `sonner`, `vaul`, `embla-carousel-react`, `input-otp`, `react-resizable-panels`, `recharts`, `react-day-picker`, Base UI and `@shadcn/react`. They are React libraries. nebula's components import none of them: a component copied with `ream nebula:add` needs only Aurora.
+
+The package itself depends on `@c9up/flare`, for the errors that the CLI and `configure()` raise. The copied components never import it.
 
 | What shadcn installs | What nebula does |
 |---|---|
 | `clsx` + `tailwind-merge` | `cn`, already written from scratch in [Aurora](/en/guides/frontend/aurora/) |
 | `class-variance-authority` | `lib/cva.ts`, reimplemented, running its result through `cn` |
 | Radix UI | `primitives/` — focus trap, dismissable layers, roving focus, type-ahead, presence, portals |
-| `@floating-ui/dom` | `primitives/floating.ts` — offset, flip, shift, arrow, available height |
-| `lucide-react` | `lib/icons.ts` — the glyphs the set needs, inlined |
+| Radix's positioning (Floating UI) | `primitives/floating.ts` — offset, flip, shift, arrow, available height |
+| `lucide-react` | `lib/icons.ts` — the Lucide icons the components and their examples use, inlined and exported (`CheckIcon`, `XIcon`…) |
 | `cmdk` | `organisms/Command.ts` |
 | `sonner` | `organisms/Sonner.ts` |
+| Base UI | `organisms/Combobox.ts`, `organisms/Toast.ts` |
+| `@shadcn/react` | `organisms/MessageScroller.ts`, `organisms/Questionnaire.ts` |
+| `vaul` | `organisms/Drawer.ts` |
+| `embla-carousel-react` | `organisms/Carousel.ts` — CSS scroll-snap |
+| `input-otp` | `molecules/InputOTP.ts` |
+| `react-resizable-panels` | `molecules/Resizable.ts` — two panes, one handle |
 | `react-day-picker` + `date-fns` | `organisms/Calendar.ts` — `Date` and `Intl` |
-| `@tanstack/react-table` | `organisms/DataTable.ts` — sort, filter, page, select |
+| `@tanstack/react-table` (shadcn's data table example) | `organisms/DataTable.ts` — sort, filter, page, select, hide columns |
 | `recharts` | `organisms/Chart.ts` — line, area and bar, as inline SVG |
-| `react-hook-form` | Aurora's `form()`, bound by `organisms/Form.ts` |
+| `react-hook-form` (shadcn's form examples) | Aurora's `form()`, bound by `organisms/Form.ts` |
 
 Several of these are **narrower** than what they replace. [The exact list](/en/nebula/scope) is stated, rather than a reassuring summary.
 
-**Animations are the exception, and deliberately so.** Overlays use shadcn's own
-class strings — `animate-in`, `fade-out-0`, `zoom-in-95`, `slide-in-from-right`
-— which come from `tw-animate-css` under Tailwind and `unocss-preset-animations`
-under UnoCSS. The generated stylesheet imports it and `configure()` lists it
-among the packages to install.
+## Animations
 
-Reimplementing them was tried and is what made a missing stylesheet dangerous
-rather than merely plain: bespoke keyframes referenced through an arbitrary
-animation value (`animate-[nebula-zoom-out_120ms]`) compile whether or not the
-keyframes exist, so an app that skipped the stylesheet had overlays that never
-finished closing — they stayed in the document, invisible, swallowing clicks.
-A theme-registered utility is simply not emitted when its theme is absent, so
-the same mistake produces no animation and an instant close.
+Overlays use shadcn's own class strings: `animate-in`, `fade-out-0`, `zoom-in-95`, `slide-in-from-right`. They come from `tw-animate-css` under Tailwind and from `unocss-preset-animations` under UnoCSS. The generated stylesheet imports the package, and `configure()` lists it among the packages to install. The `css` adapter needs nothing: `nebula.css` already holds them.
+
+Without the package, those classes are not emitted. Overlays then open and close with no animation. Closing still works: a surface that is not animating is removed at once, and one whose animation never ends is removed after a deadline.
+
+nebula once wrote its own keyframes, used through arbitrary values such as `animate-[nebula-zoom-out_120ms]`. Tailwind compiles an arbitrary value whether the keyframes exist or not. An app without the stylesheet then had overlays that never finished closing: they stayed in the page, invisible, and caught the clicks. A registered utility is simply not emitted, so the same mistake only removes the animation.

@@ -105,7 +105,7 @@ DataTable<Payment>({
 })
 ```
 
-A column without `cell` shows the row's property named by its `key`. Every column sorts unless it says otherwise: its header is a ghost button, and a click on it sorts ascending, a second descending, and a click on another column starts that one ascending.
+A column without `cell` shows the row's property named by its `key`. Every column sorts unless it says otherwise: its header is a ghost button, and a click on it sorts ascending, the next one descending, the one after ascending again, and a click on another column starts that one ascending.
 
 ## Examples
 

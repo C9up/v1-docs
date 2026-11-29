@@ -2,7 +2,7 @@
 
 A short label that appears when the pointer rests on a control or the keyboard lands on it. Four parts: a `TooltipProvider` that owns the timing for a group, a `Tooltip` that owns one tooltip's state, a `TooltipTrigger` around the control and a `TooltipContent` with the text.
 
-What separates a usable tooltip from an irritating one is time, not looks. A **close delay** of 150 ms lets the pointer travel from the trigger into the tooltip — to read a long one — without dismissing it halfway. **No delay between neighbours**: once one tooltip has closed, the next in the same group opens instantly for `skipDelayDuration`, because a user moving along a toolbar has decided to browse it. And **focus opens it at once**: a keyboard user landing on a control has already committed to it. The open delay on hover is 0 ms unless a provider or the tooltip sets `delayDuration`.
+What separates a usable tooltip from an irritating one is time, not looks. A **close delay** of 150 ms lets the pointer travel from the trigger into the tooltip — to read a long one — without dismissing it halfway. **No delay between neighbours**: while one tooltip is open, and for `skipDelayDuration` after it closes, the next in the same group opens instantly and the first one closes, because a user moving along a toolbar has decided to browse it. And **focus opens it at once**: a keyboard user landing on a control has already committed to it. The open delay on hover is 0 ms unless a provider or the tooltip sets `delayDuration`.
 
 A tooltip *describes* its control; it never names it. The trigger points `aria-describedby` at it, and a button labelled only by its tooltip is unlabelled to anything that does not hover — give an icon button its own `label`.
 
@@ -115,7 +115,7 @@ Timing shared by every tooltip inside it. Renders no element of its own.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `delayDuration` | `number` | `0` | Hover delay before opening, in ms. |
-| `skipDelayDuration` | `number` | `300` | How long after one closes that the next in the group opens instantly, in ms. |
+| `skipDelayDuration` | `number` | `300` | How long after one closes that the next in the group still opens instantly, in ms. `0` turns the skip off. |
 | `disableHoverableContent` | `boolean` | `false` | Close when the pointer leaves the trigger, even towards the tooltip. |
 | `children` | `Parts` | — | The tooltips, in a `() =>`. |
 
@@ -155,7 +155,7 @@ The label, with its arrow. Registers what to render and returns nothing in place
 
 ## Accessibility
 
-The content is `role="tooltip"`. While it is open, the trigger wrapper carries `aria-describedby` pointing at it — a description, never `aria-labelledby` — and `data-state`. The tooltip never takes focus and is not a layer a click outside dismisses: it closes because the pointer or the focus left, after 150 ms. Pressing or clicking the control closes it at once, as Radix's does, and the focus that press gives the control does not reopen it.
+The content is `role="tooltip"`. While it is open, the focusable control inside the trigger carries `aria-describedby` pointing at it — a description, never `aria-labelledby` — next to its own ids, and the wrapper carries `data-state`. With nothing focusable inside, the wrapper carries `aria-describedby` itself. The tooltip never takes focus and is not a layer a click outside dismisses: it closes because the pointer or the focus left, after 150 ms. Pressing or clicking the control closes it at once, as Radix's does, and the focus that press gives the control does not reopen it.
 
 | Key | Action |
 |---|---|

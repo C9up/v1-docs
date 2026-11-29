@@ -73,14 +73,14 @@ PasswordInput({ name: 'password', visible, onVisibleChange: (next) => visible(ne
 
 ## API
 
-Every [Input](/en/nebula/components/input) prop except `type`, plus:
+Every [Input](/en/nebula/components/input) prop except `type`. The component sets `spellcheck`, `autocapitalize` and `dataSlot` itself, so the values you pass for them are ignored. It adds:
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `autocomplete` | `'current-password' \| 'new-password'` | `'current-password'` | What the browser offers: the saved password, or a generated one. |
 | `visible` | `Reactive<boolean \| undefined>` | — | Shown (`true`) or hidden. Given, the caller owns the state. |
 | `defaultVisible` | `boolean` | `false` | Shown from the start, when the component owns the state. |
-| `onVisibleChange` | `(visible: boolean) => void` | — | Each press of the eye, with the state it asks for. |
+| `onVisibleChange` | `(visible: boolean) => void` | — | Each change, with the new state: a press of the eye, or `false` when the field is hidden again on submit. |
 | `showLabel` | `Reactive<string>` | `'Show password'` | The eye's name while the password is hidden. |
 | `hideLabel` | `Reactive<string>` | `'Hide password'` | The eye's name while the password is shown. |
 | `class` | `Reactive<string>` | — | Merged into the group's classes: the border is the group's. |

@@ -24,11 +24,7 @@ html`<div class="grid w-full max-w-md items-start gap-4">
       ${CircleCheckIcon()}
       ${AlertTitle({ children: 'Paiement réussi' })}
       ${AlertDescription({
-        children: say(
-          lang,
-          'Your payment of $29.99 has been processed. A receipt has been sent to your email address.',
-          'Votre paiement de 29,99 $ a été traité. Un reçu a été envoyé à votre adresse e-mail.',
-        ),
+        children: 'Your payment of $29.99 has been processed. A receipt has been sent to your email address.',
       })}
     `,
   })}
@@ -37,11 +33,7 @@ html`<div class="grid w-full max-w-md items-start gap-4">
       ${InfoIcon()}
       ${AlertTitle({ children: 'Nouvelle fonctionnalité' })}
       ${AlertDescription({
-        children: say(
-          lang,
-          'We’ve added dark mode support. You can enable it in your account settings.',
-          'Le mode sombre est arrivé. Vous pouvez l’activer dans les réglages de votre compte.',
-        ),
+        children: 'We’ve added dark mode support. You can enable it in your account settings.',
       })}
     `,
   })}
@@ -79,7 +71,24 @@ Alert({
 })
 ```
 
-La description est elle-même une grille : plusieurs paragraphes s'empilent avec un petit écart et un interlignage aéré.
+Les paragraphes de la description sont séparés par une marge de 1 rem. Les liens du titre ou de la description sont soulignés.
+
+### Avec une action
+
+`AlertAction` fixe un contrôle dans le coin en haut à droite, et l'alerte lui garde de la place à droite.
+
+```ts
+import { html } from '@c9up/aurora'
+import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from '@c9up/nebula'
+
+Alert({
+  children: html`
+    ${AlertTitle({ children: 'Mise à jour disponible' })}
+    ${AlertDescription({ children: 'La version 2.4 est prête à être installée.' })}
+    ${AlertAction({ children: Button({ size: 'xs', variant: 'outline', children: 'Installer' }) })}
+  `,
+})
+```
 
 ### Affichée sous condition
 
@@ -114,7 +123,7 @@ html`${() =>
 
 ### AlertTitle, AlertDescription
 
-Le titre (graisse moyenne, une ligne) et la description (atténuée, sur plusieurs lignes). Chacun est un `<div>` avec son `data-slot`.
+Le titre (graisse moyenne) et la description (atténuée, sur plusieurs lignes). Chacun est un `<div>` avec son `data-slot`.
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|

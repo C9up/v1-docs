@@ -2,7 +2,7 @@
 
 Conversational content in a speech bubble — the body of a [Message](/en/nebula/components/message), or a bubble on its own where a whole message would be too much.
 
-Alignment is **logical**: `align: 'end'` pushes the bubble with `ms-auto`, so the same outgoing message sits on the right in English and on the left in Arabic without the caller knowing which. Long content can be clamped behind a "Show more" toggle; the clamp is `line-clamp`, which cuts at a line boundary and adds the ellipsis itself, where a max-height would slice through the middle of a line. Reactions are a list of toggle buttons with `aria-pressed`, not decorative spans: a reaction the user can add is a control.
+Alignment is **logical**: `align: 'end'` sets `data-align="end"`, which places the bubble with `self-end` in a flex column (a `BubbleGroup`, a `Message`). The same outgoing message sits on the right in English and on the left in Arabic without the caller knowing which. Long content can be clamped behind a "Show more" toggle; the clamp is `line-clamp`, which cuts at a line boundary and adds the ellipsis itself, where a max-height would slice through the middle of a line. Reactions are a list of toggle buttons with `aria-pressed`, not decorative spans: a reaction the user can add is a control.
 
 ```sh
 ream nebula:add bubble
@@ -28,11 +28,7 @@ html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
         composed: true,
         children: html`
           ${BubbleContent({
-            children: say(
-              lang,
-              'I can group messages, switch sides, and keep the whole thread easy to scan.',
-              'Je regroupe les messages, je change de côté et le fil reste facile à parcourir.',
-            ),
+            children: 'I can group messages, switch sides, and keep the whole thread easy to scan.',
           })}
           ${BubbleReactions({ label: 'Reaction: thumbs up', children: html`<span>👍</span>` })}
         `,
@@ -45,11 +41,7 @@ html`<div class="flex w-full max-w-sm flex-col gap-8 py-12">
     composed: true,
     children: html`
       ${BubbleContent({
-        children: say(
-          lang,
-          'Yes. You are reading a demo that is demoing itself. Very meta. Very on-brand.',
-          'Oui. Vous lisez une démo qui se démontre elle-même. Très méta. Très dans le ton.',
-        ),
+        children: 'Yes. You are reading a demo that is demoing itself. Very meta. Very on-brand.',
       })}
       ${BubbleReactions({
         label: 'Reactions: thumbs up, fire, eyes, and 2 more',
@@ -71,7 +63,7 @@ Bubble({ variant: 'outline', children: 'A quoted message' })
 Bubble({ variant: 'ghost', children: 'Plain text, no bubble' })
 ```
 
-`ghost` drops the background and the inline padding: the text lines up with whatever sits above it, the way an assistant's long answer reads in a chat.
+`ghost` drops the background, the padding and the 80 % width limit: the text lines up with whatever sits above it, the way an assistant's long answer reads in a chat.
 
 ### Long content
 
@@ -93,8 +85,6 @@ Bubble({
   children: longReply,
 })
 ```
-
-The clamp class is built at runtime — `line-clamp-[${collapsedLines}]` — so Tailwind's scanner never sees it in the source. Write the class you use once in a file your build scans (`line-clamp-[6]` for the default), or the content is not clamped at all.
 
 ### Reactions
 

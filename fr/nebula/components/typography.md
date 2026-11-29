@@ -29,30 +29,18 @@ const rows = [
 html`<div>
   ${H1({ children: 'Taxer le rire : chroniques de l’impôt sur les blagues' })}
   ${Lead({
-    children: say(
-      lang,
-      'Once upon a time, in a far-off land, there was a very lazy king who spent all day lounging on his throne. One day, his advisors came to him with a problem: the kingdom was running out of money.',
-      'Il était une fois, dans un pays lointain, un roi très paresseux qui passait ses journées vautré sur son trône. Un jour, ses conseillers vinrent lui annoncer un problème : le royaume manquait d’argent.',
-    ),
+    children: 'Il était une fois, dans un pays lointain, un roi très paresseux qui passait ses journées vautré sur son trône. Un jour, ses conseillers vinrent lui annoncer un problème : le royaume manquait d’argent.',
   })}
   ${H2({ children: 'Le plan du roi' })}
   ${P({
     children: html`Le roi réfléchit longuement et trouva enfin <a href="#" class="font-medium text-primary underline underline-offset-4">un plan brillant</a> : il taxerait les blagues du royaume.`,
   })}
   ${Blockquote({
-    children: say(
-      lang,
-      '“After all,” he said, “everyone enjoys a good joke, so it’s only fair that they should pay for the privilege.”',
-      '« Après tout, dit-il, tout le monde aime une bonne blague : il est juste d’en payer le privilège. »',
-    ),
+    children: '« Après tout, dit-il, tout le monde aime une bonne blague : il est juste d’en payer le privilège. »',
   })}
   ${H3({ children: 'L’impôt sur les blagues' })}
   ${P({
-    children: say(
-      lang,
-      'The king’s subjects were not amused. They grumbled and complained, but the king was firm:',
-      'Les sujets du roi ne rirent pas. Ils grognèrent et se plaignirent, mais le roi resta ferme :',
-    ),
+    children: 'Les sujets du roi ne rirent pas. Ils grognèrent et se plaignirent, mais le roi resta ferme :',
   })}
   ${List({
     children: html`
@@ -62,34 +50,18 @@ html`<div>
     `,
   })}
   ${P({
-    children: say(
-      lang,
-      'As a result, people stopped telling jokes, and the kingdom fell into a gloom. But there was one person who refused to let the king’s foolishness get him down: a court jester named Jokester.',
-      'Les gens cessèrent donc de raconter des blagues, et le royaume sombra dans la morosité. Mais quelqu’un refusa de se laisser abattre par la sottise du roi : un bouffon nommé Farceur.',
-    ),
+    children: 'Les gens cessèrent donc de raconter des blagues, et le royaume sombra dans la morosité. Mais quelqu’un refusa de se laisser abattre par la sottise du roi : un bouffon nommé Farceur.',
   })}
   ${H3({ children: 'La révolte de Farceur' })}
   ${P({
-    children: say(
-      lang,
-      'Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king’s pillow, in his soup, even in the royal toilet. The king was furious, but he couldn’t seem to stop Jokester.',
-      'Farceur se mit à entrer au château en pleine nuit et à semer des blagues partout : sous l’oreiller du roi, dans sa soupe, jusque dans les toilettes royales. Le roi était furieux, mais rien n’arrêtait Farceur.',
-    ),
+    children: 'Farceur se mit à entrer au château en pleine nuit et à semer des blagues partout : sous l’oreiller du roi, dans sa soupe, jusque dans les toilettes royales. Le roi était furieux, mais rien n’arrêtait Farceur.',
   })}
   ${P({
-    children: say(
-      lang,
-      'And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn’t help but laugh. And once they started laughing, they couldn’t stop.',
-      'Puis, un jour, le peuple découvrit que les blagues de Farceur étaient si drôles qu’il ne pouvait s’empêcher de rire. Et une fois lancé, il ne put plus s’arrêter.',
-    ),
+    children: 'Puis, un jour, le peuple découvrit que les blagues de Farceur étaient si drôles qu’il ne pouvait s’empêcher de rire. Et une fois lancé, il ne put plus s’arrêter.',
   })}
   ${H3({ children: 'La rébellion du peuple' })}
   ${P({
-    children: say(
-      lang,
-      'The people of the kingdom, feeling uplifted by the laughter, started to tell jokes and puns again, and soon the entire kingdom was in on the joke.',
-      'Porté par les rires, le peuple se remit aux blagues et aux jeux de mots, et bientôt tout le royaume fut dans le coup.',
-    ),
+    children: 'Porté par les rires, le peuple se remit aux blagues et aux jeux de mots, et bientôt tout le royaume fut dans le coup.',
   })}
   <div class="my-6 w-full overflow-y-auto">
     <table class="w-full">
@@ -110,18 +82,10 @@ html`<div>
     </table>
   </div>
   ${P({
-    children: say(
-      lang,
-      'The king, seeing how much happier his subjects were, realized the error of his ways and repealed the joke tax. Jokester was declared a hero, and the kingdom lived happily ever after.',
-      'Voyant ses sujets bien plus heureux, le roi comprit son erreur et abolit l’impôt sur les blagues. Farceur fut déclaré héros, et le royaume vécut heureux pour toujours.',
-    ),
+    children: 'Voyant ses sujets bien plus heureux, le roi comprit son erreur et abolit l’impôt sur les blagues. Farceur fut déclaré héros, et le royaume vécut heureux pour toujours.',
   })}
   ${P({
-    children: say(
-      lang,
-      'The moral of the story is: never underestimate the power of a good laugh and always be careful of bad ideas.',
-      'Morale de l’histoire : ne sous-estimez jamais le pouvoir d’un bon rire, et méfiez-vous toujours des mauvaises idées.',
-    ),
+    children: 'Morale de l’histoire : ne sous-estimez jamais le pouvoir d’un bon rire, et méfiez-vous toujours des mauvaises idées.',
   })}
 </div>`
 ```
@@ -139,7 +103,7 @@ H3({ children: 'Imports' })
 H4({ children: 'Résolus à la construction' })
 ```
 
-Chaque titre porte `scroll-m-20`, si bien qu'un titre atteint par son `id` — `#breaking-changes` — n'atterrit pas sous un en-tête collant. `H2` trace un filet sous lui et prend une marge haute qu'il perd quand il est le premier enfant ; `H3` en prend une plus petite. `Lead` s'espace comme un `P`.
+Chaque titre est composé en `font-heading` : la police de `--heading-font` quand votre application la définit, celle du texte sinon. Chaque titre porte `scroll-m-20`, si bien qu'un titre atteint par son `id` — `#breaking-changes` — n'atterrit pas sous un en-tête collant. `H2` trace un filet sous lui et prend une marge haute qu'il perd quand il est le premier enfant ; `H3` en prend une plus petite. `Lead` s'espace comme un `P`.
 
 ### Texte courant
 
