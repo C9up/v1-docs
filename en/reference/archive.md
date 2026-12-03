@@ -33,7 +33,7 @@ pnpm add @c9up/archive
 | `services` | const | Disk factories: `fs(options?: FsServiceOptions)`, `s3(config: S3Config)`, `gcs(config: GcsConfig)`. |
 | `LocalDriver` | class | Files under a root directory; signed URLs served by the signed route. `new LocalDriver(root: string, options?: LocalDriverOptions)`. |
 | `S3Driver` | class | Any S3-compatible service. `new S3Driver(config: S3Config)`. |
-| `GcsDriver` | class | Google Cloud Storage with a service account. `new GcsDriver(config: GcsConfig)`. |
+| `GcsDriver` | class | Google Cloud Storage with a service account. `new GcsDriver(config: GcsConfig)`. The visibility is the object's ACL (public on an `allUsers` reader grant), read with `projection=full`: without the right to read object ACLs (`storage.objects.getIamPolicy`), or on a bucket with uniform access, every object reads as private. With uniform access, `copy()` and `move()` apply no ACL, and an explicit `visibility` or `setVisibility()` is refused by GCS (`E_ARCHIVE_REMOTE_FAILED`, 400). |
 | `DriveFile` | class | A handle on one file, read only when a method asks. |
 | `DriveDirectory` | class | A directory entry of `listAll()`: `{ isFile: false; isDirectory: true; name; prefix }`. |
 | `StaticMiddleware` | class | Serves a directory under a URL prefix, with ETag and Last-Modified. Dot-files are not served by default. `new StaticMiddleware(config: StaticConfig)`. |

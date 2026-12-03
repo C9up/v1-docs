@@ -342,13 +342,15 @@ Raised while the application is assembled, configured and started.
 | Code | HTTP | Description |
 |------|------|-------------|
 | <span id="e-events-unsupported-store"></span>`E_EVENTS_UNSUPPORTED_STORE` | 500 | `config/events.ts` names a `store` other than `'memory'`, the only one this build has. |
-| <span id="e-events-unsupported-option"></span>`E_EVENTS_UNSUPPORTED_OPTION` | 500 | `config/events.ts` holds an option nothing reads (`retries` included), or is not an object. |
+| <span id="e-events-unsupported-option"></span>`E_EVENTS_UNSUPPORTED_OPTION` | 500 | `config/events.ts` holds an option nothing reads (`retries` included), an `outbox` setting that is unknown or invalid, or is not an object. |
 | <span id="e-events-missing-listener-method"></span>`E_EVENTS_MISSING_LISTENER_METHOD` | 500 | A listener class has no method of the name the listener was registered with. |
-| <span id="e-events-invalid-argument"></span>`E_EVENTS_INVALID_ARGUMENT` | 500 | `onAny()` without a listener, or `waitForChain()` with no event names. |
+| <span id="e-events-invalid-argument"></span>`E_EVENTS_INVALID_ARGUMENT` | 500 | `onAny()` without a listener, `waitForChain()` with no event names, a durable event without a `type` or that does not convert to JSON, or an event id or subscriber name that is empty, longer than 200 characters or holds a control character. |
 | <span id="e-events-assertion-failed"></span>`E_EVENTS_ASSERTION_FAILED` | 500 | An event assertion failed (`assertEmitted()`, `assertNotEmitted()`, on the helpers or the `FakeBus`). |
 | <span id="e-events-timeout"></span>`E_EVENTS_TIMEOUT` | 500 | An awaited event, event chain or fake request reply did not arrive within its timeout. |
 | <span id="e-events-duplicate-request-handler"></span>`E_EVENTS_DUPLICATE_REQUEST_HANDLER` | 500 | `FakeBus.onRequest()` was given a second handler for the same name. |
 | <span id="e-events-no-request-handler"></span>`E_EVENTS_NO_REQUEST_HANDLER` | 500 | `emitter.request()` or `FakeBus.request()` named a request no handler answers. |
+| <span id="e-events-duplicate-subscriber"></span>`E_EVENTS_DUPLICATE_SUBSCRIBER` | 500 | `emitter.subscribe()` was given a subscriber name already used on the same event. |
+| <span id="e-events-outbox-no-transaction"></span>`E_EVENTS_OUTBOX_NO_TRANSACTION` | 500 | `outbox.record()` was called without an open transaction of the outbox's store. |
 | <span id="e-events-handler-failed"></span>`E_EVENTS_HANDLER_FAILED` | 500 | A request handler panicked, or refused the request with an error of its own. |
 | <span id="e-events-bus-failed"></span>`E_EVENTS_BUS_FAILED` | 500 | The native event bus failed: its task panicked or was cancelled, or an event could not be serialized. |
 
@@ -480,6 +482,8 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-atlas-listen-channel"></span>`E_ATLAS_LISTEN_CHANNEL` | 500 | A LISTEN channel name is empty, longer than 63 bytes, or holds a NUL. |
 | <span id="e-atlas-listen-closed"></span>`E_ATLAS_LISTEN_CLOSED` | 500 | The listener was closed while a request was pending. |
 | <span id="e-atlas-listen-event"></span>`E_ATLAS_LISTEN_EVENT` | 500 | The native listener reported an event atlas does not define. |
+| <span id="e-atlas-outbox-unsupported"></span>`E_ATLAS_OUTBOX_UNSUPPORTED` | 500 | The outbox store or the delivery guard was given a connection that is not PostgreSQL. |
+| <span id="e-atlas-outbox-invalid-option"></span>`E_ATLAS_OUTBOX_INVALID_OPTION` | 500 | An outbox option is invalid: a table name that is not a plain identifier, a negative or non-finite delay, or a batch size outside 1 to 10 000. |
 | <span id="e-atlas-migration-invalid-table-name"></span>`E_ATLAS_MIGRATION_INVALID_TABLE_NAME` | 500 | `migrations.tableName` is not a plain identifier. |
 | <span id="e-atlas-migration-invalid"></span>`E_ATLAS_MIGRATION_INVALID` | 500 | A migration file does not default-export a class. |
 | <span id="e-atlas-migration-duplicate"></span>`E_ATLAS_MIGRATION_DUPLICATE` | 500 | Two migration files share a name. |
@@ -514,7 +518,7 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-atlas-connection-unavailable"></span>`E_ATLAS_CONNECTION_UNAVAILABLE` | 500 | A container connection token was resolved before boot opened it, or after shutdown closed it. |
 | <span id="e-atlas-boot-failed"></span>`E_ATLAS_BOOT_FAILED` | 500 | `AtlasProvider.boot()` could not open one or more configured connections; `cause` holds the first failure. |
 | <span id="e-atlas-read-only"></span>`E_ATLAS_READ_ONLY` | 500 | A write ran on a query builder scoped to a connection opened with `{ mode: 'read' }`. |
-| <span id="e-atlas-invalid-pragma"></span>`E_ATLAS_INVALID_PRAGMA` | 500 | A SQLite pragma key or value is outside `[A-Za-z0-9_]`. |
+| <span id="e-atlas-invalid-pragma"></span>`E_ATLAS_INVALID_PRAGMA` | 500 | A SQLite pragma key or value is outside `[A-Za-z0-9_]`, or is a value the pragma does not take (`journal_mode`, `synchronous`, `auto_vacuum`). |
 | <span id="e-atlas-db-driver-not-found"></span>`E_ATLAS_DB_DRIVER_NOT_FOUND` | 500 | The Rust database driver could not be loaded, or the loaded binary is stale; `cause` holds the load failure. |
 | <span id="e-atlas-no-repository"></span>`E_ATLAS_NO_REPOSITORY` | 500 | `refresh()`, `fresh()`, `load()`, `loadCount()`, `loadAggregate()` or `related()` was called on an entity no repository hydrated. |
 | <span id="e-atlas-fillable-and-guarded"></span>`E_ATLAS_FILLABLE_AND_GUARDED` | 500 | A model declares both `static fillable` and `static guarded`. |
@@ -544,6 +548,13 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-atlas-invalid-cursor"></span>`E_ATLAS_INVALID_CURSOR` | 500 | A `cursorPaginate()` cursor does not decode, or its tuple length does not match the order columns. |
 | <span id="e-atlas-empty-update"></span>`E_ATLAS_EMPTY_UPDATE` | 500 | An update was given an empty payload: a model query's `update()`, or an UPDATE with no SET assignment that reached the compiler. |
 | <span id="e-atlas-query-timeout"></span>`E_ATLAS_QUERY_TIMEOUT` | 500 | A query ran longer than its `timeout(ms)`. |
+| <span id="e-atlas-query-failed"></span>`E_ATLAS_QUERY_FAILED` | 500 | The database refused a statement: a constraint violation, a syntax error, a deadlock… The message is the database's. `databaseCode` holds the database's own code, for a duplicate key `23505` on PostgreSQL, `23000` on MySQL, `2067` on SQLite. See [Database errors](/en/guides/database/orm/error-handling#database-errors). |
+| <span id="e-atlas-connection-failed"></span>`E_ATLAS_CONNECTION_FAILED` | 500 | The driver could not reach the database or lost the connection: a refused or closed socket, a TLS failure, no free pool connection within the acquire timeout. |
+| <span id="e-atlas-invalid-connection-config"></span>`E_ATLAS_INVALID_CONNECTION_CONFIG` | 500 | The driver cannot use a connection URL, `PGSSLMODE` or TLS file: a URL that does not parse, a certificate that is not PEM, an encrypted key. |
+| <span id="e-atlas-invalid-binding"></span>`E_ATLAS_INVALID_BINDING` | 500 | A bound value does not fit the type the database expects: a string that is not a valid integer, uuid or timestamp, or an integer out of range. |
+| <span id="e-atlas-decode-failed"></span>`E_ATLAS_DECODE_FAILED` | 500 | The driver could not read a column value into JavaScript. The message names the column and its type. |
+| <span id="e-atlas-invalid-isolation-level"></span>`E_ATLAS_INVALID_ISOLATION_LEVEL` | 500 | A transaction was opened with an isolation level other than `read uncommitted`, `read committed`, `repeatable read` or `serializable`. |
+| <span id="e-atlas-transaction-finished"></span>`E_ATLAS_TRANSACTION_FINISHED` | 500 | A query, a commit or a rollback ran on a transaction that was already committed or rolled back. |
 | <span id="e-atlas-compile-empty"></span>`E_ATLAS_COMPILE_EMPTY` | 500 | The query compiler returned no statement. |
 | <span id="e-atlas-schema-mismatch"></span>`E_ATLAS_SCHEMA_MISMATCH` | 500 | `verifySchema()` in `throw` mode found drift between the models and the database; the message lists the findings. |
 | <span id="e-atlas-schema-dump-manifest"></span>`E_ATLAS_SCHEMA_DUMP_MANIFEST` | 500 | A schema-dump manifest (`.meta.json`) is not version 1 with a `schemaTableName`. |
@@ -557,7 +568,7 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-atlas-factory-pivot-length"></span>`E_ATLAS_FACTORY_PIVOT_LENGTH` | 500 | A factory's `pivotAttributes` array length differs from the related-row count. |
 | <span id="e-atlas-factory-unsupported-relation"></span>`E_ATLAS_FACTORY_UNSUPPORTED_RELATION` | 500 | A factory's `with()` names a relation kind it cannot build (a through relation). |
 | <span id="e-atlas-seeder-dir-required"></span>`E_ATLAS_SEEDER_DIR_REQUIRED` | 500 | `testUtils().db().seed()` ran without a `seedersDir`. |
-| <span id="e-atlas-internal"></span>`E_ATLAS_INTERNAL` | 500 | An invariant inside atlas broke, or the Rust compiler panicked or could not serialize what it compiled: always a bug in atlas itself. |
+| <span id="e-atlas-internal"></span>`E_ATLAS_INTERNAL` | 500 | An invariant inside atlas broke, the Rust compiler panicked or could not serialize what it compiled, or the native driver raised an error with no code: always a bug in atlas itself. |
 | <span id="e-invalid-date-column-value"></span>`E_INVALID_DATE_COLUMN_VALUE` | 500 | A date column was given a value that is not a valid date: a JavaScript `Date`, which carries no zone, or a datetime string without an offset. |
 | <span id="e-undefined-relationship"></span>`E_UNDEFINED_RELATIONSHIP` | 500 | A relation name the model does not declare (`load()`, `withCount()`, `whereHas()`…). |
 | <span id="e-unable-acquire-lock"></span>`E_UNABLE_ACQUIRE_LOCK` | 500 | Another run holds the migration lock. Wait for it, or clear a stale lock with `migration:unlock`. |
@@ -1093,6 +1104,7 @@ Raised by `@c9up/helix-plugin-ream`.
 | <span id="e-nebula-invalid-registry"></span>`E_NEBULA_INVALID_REGISTRY` | 500 | The installed package's `registry.json` is not a nebula registry. |
 | <span id="e-nebula-unknown-component"></span>`E_NEBULA_UNKNOWN_COMPONENT` | 500 | `nebula add` was given a component the registry does not hold. |
 | <span id="e-nebula-unknown-adapter"></span>`E_NEBULA_UNKNOWN_ADAPTER` | 500 | `configure --adapter` named an adapter other than `tailwind`, `unocss` or `css`. |
+| <span id="e-nebula-invalid-token"></span>`E_NEBULA_INVALID_TOKEN` | 500 | An entry of `tokens` or `darkTokens` in `config/nebula.ts` is refused: its name is not a CSS custom property, another key already sets it, or its value could close the declaration (`;`, `{`, `}`, a comment, a line break…). Nothing is written. |
 
 ## Neutrino Errors
 
@@ -1513,7 +1525,7 @@ Raised by `@c9up/robledo`.
 | <span id="e-robledo-invalid-prefix"></span>`E_ROBLEDO_INVALID_PREFIX` | 500 | The routes' prefix does not start with `/`, or ends with one. |
 | <span id="e-robledo-not-booted"></span>`E_ROBLEDO_NOT_BOOTED` | 500 | `services/main` was used before the provider booted. |
 | <span id="e-robledo-no-native-module"></span>`E_ROBLEDO_NO_NATIVE_MODULE` | 500 | The app has no native robledo module: it was not built with robledo installed. |
-| <span id="e-robledo-bad-response"></span>`E_ROBLEDO_BAD_RESPONSE` | 500 | The server answered an update check, or a file download, with something other than an update: an error status, no manifest, a `latest` answer over 1 MiB, or a file larger than its signed size. |
+| <span id="e-robledo-bad-response"></span>`E_ROBLEDO_BAD_RESPONSE` | 500 | The server answered an update check, or a file download, with something other than an update: an error status, no manifest, a `latest` answer over 1 MiB, a file larger than its signed size, a compressed body, or a connection that dropped. |
 | <span id="e-robledo-refused"></span>`E_ROBLEDO_REFUSED` | 500 | The phone refused an update: bad signature (checked before any file is fetched), altered file, wrong runtime, another app's update… |
 | <span id="e-robledo-not-newer"></span>`E_ROBLEDO_NOT_NEWER` | 500 | The phone refused an update that is not newer (by its signed `createdAt`) than the newest it accepted, or than the bundle inside the app: an old, validly signed update served again. A deliberate rollback is published as a new update. |
 

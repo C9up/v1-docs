@@ -8,6 +8,7 @@ Ce guide couvre les erreurs d'atlas :
 - `E_RELATION_NOT_LOADED`
 - `E_OPTIMISTIC_LOCK`
 - Les erreurs du compilateur et du pilote Rust
+- Les erreurs de la base de données
 - Attraper par code ou par classe
 
 Chaque erreur d'atlas porte un `code` stable : l'appelant branche sur le code
@@ -45,7 +46,7 @@ La plupart des codes n'ont aucun champ propre : le code et le message disent
 tout — par exemple `E_EXTRA_PROPERTIES` (remplir une colonne non déclarée),
 `E_MODEL_NOT_PERSISTED`, `E_MISSING_PRIMARY_KEY`, `E_STRICT_MODE` (SQL brut
 refusé en mode strict), `E_ROLLBACK_DISABLED_IN_PRODUCTION` et
-`E_ATLAS_MIGRATION_INVALID_TABLE_NAME`. Les quatre classes ci-dessous portent
+`E_ATLAS_MIGRATION_INVALID_TABLE_NAME`. Les cinq classes ci-dessous portent
 aussi des données. La [référence des erreurs](/fr/reference/errors#erreurs-atlas)
 liste tous les codes.
 
@@ -179,10 +180,42 @@ try {
 }
 ```
 
+## Les erreurs de la base de données
+
+Une erreur de la base de données elle-même arrive en `E_ATLAS_QUERY_FAILED` :
+une clé en double, une clé étrangère qui ne pointe sur rien, une erreur de
+syntaxe, un interblocage… Le message est celui que la base a écrit. Le champ
+`databaseCode` porte le code propre à la base, ou `undefined` quand elle n'en
+a donné aucun :
+
+| Base de données | Code | Clé en double |
+| --- | --- | --- |
+| PostgreSQL | SQLSTATE | `23505` |
+| MySQL | SQLSTATE | `23000` |
+| SQLite | Code de résultat étendu | `2067` |
+
+```ts
+try {
+  await users.create(payload)
+} catch (err) {
+  if (err instanceof errors.E_ATLAS_QUERY_FAILED && err.databaseCode === '23505') {
+    return response.conflict()
+  }
+  throw err
+}
+```
+
+Les autres échecs du pilote ont leur propre code : la base est injoignable
+(`E_ATLAS_CONNECTION_FAILED`), l'URL de connexion ou les fichiers TLS sont
+inutilisables (`E_ATLAS_INVALID_CONNECTION_CONFIG`), une valeur liée ne
+correspond pas au type de sa colonne (`E_ATLAS_INVALID_BINDING`), une valeur
+de colonne ne se lit pas (`E_ATLAS_DECODE_FAILED`). Chacun garde l'erreur
+native en `cause`.
+
 ## Attraper par code ou par classe
 
 `instanceof errors.E_…` et `err.code` sont équivalents ; la classe type en plus
-les champs des quatre classes qui portent des données :
+les champs des cinq classes qui portent des données :
 
 ```ts
 import { errors } from '@c9up/atlas'

@@ -27,6 +27,7 @@ There is no JavaScript fallback. Without the binaries, the first query throws `E
 | `@c9up/atlas/seeders` | `BaseSeeder`, `Seeder`, `runSeeders`, `runSeederDirectory`, `dbSeedCommand`, `makeSeederCommand` |
 | `@c9up/atlas/testing` | `useTransaction`, `truncateAll`, `testUtils`, `createDbAssertions`, `db` (helix plugin), `Database`, `factory` |
 | `@c9up/atlas/types/relations` | The relation property types `HasOne`, `BelongsTo`, `HasMany`, `ManyToMany`, `HasOneThrough`, `HasManyThrough` |
+| `@c9up/atlas/outbox` | `outboxStores`, `deliveryGuards`, `PostgresOutboxStore`, `PostgresDeliveryGuard`, `outboxMigrationSource`: ream's durable events on PostgreSQL. See [Durable events on PostgreSQL](/en/guides/database/orm/outbox) |
 | `@c9up/atlas/commands` | The command loader: `getMetaData`, `getCommand`, `primaryConnectionName` |
 | `@c9up/atlas/configure` | `configure(codemods)`, run by `ream configure` |
 
@@ -218,6 +219,7 @@ There is no JavaScript fallback. Without the binaries, the first query throws `E
 | `db:wipe` | Drop every table, the migrations table included. |
 | `db:seed` | Run seeders (`--files=A,B`, `--connection=name`). |
 | `make:migration` | Scaffold a timestamped migration. |
+| `make:outbox-migration` | Scaffold the migration of the outbox tables (`--tenant`, `--connection`). |
 | `make:seeder` | Scaffold a seeder. |
 | `make:factory` | Scaffold a factory. |
 | `schema:dump` | Dump the schema to a `.sql` file and a manifest (`--prune`, `--connection`, `--path`). |
@@ -382,7 +384,7 @@ All are typed on `ContainerBindings` once `@c9up/atlas` is imported.
 
 ## Errors
 
-Each code is a class of the `errors` namespace (`import { errors } from '@c9up/atlas'`) and a `@c9up/flare` `Exception`: branch on `error.code` or on `error instanceof errors.E_…`. The status is 500, except `E_ROW_NOT_FOUND` (404); `help`, when set, says how to fix the cause. The Rust query compiler's and driver's refusals (`E_UNSAFE_*`, `E_INJECTION_PATTERN`, `E_UNSUPPORTED`, `E_ATLAS_INSECURE_SSLMODE`…) are rethrown as their class too, with the native error as `cause`. Every compiler refusal carries a code, a malformed spec (`E_ATLAS_INVALID_SPEC`) and a compiler panic (`E_ATLAS_INTERNAL`) included. See [Error handling](/en/guides/database/orm/error-handling) for the classes that carry data.
+Each code is a class of the `errors` namespace (`import { errors } from '@c9up/atlas'`) and a `@c9up/flare` `Exception`: branch on `error.code` or on `error instanceof errors.E_…`. The status is 500, except `E_ROW_NOT_FOUND` (404); `help`, when set, says how to fix the cause. The Rust query compiler's and driver's refusals (`E_UNSAFE_*`, `E_INJECTION_PATTERN`, `E_UNSUPPORTED`, `E_ATLAS_INSECURE_SSLMODE`…) are rethrown as their class too, with the native error as `cause`. Every compiler refusal carries a code, a malformed spec (`E_ATLAS_INVALID_SPEC`) and a compiler panic (`E_ATLAS_INTERNAL`) included. So does every driver error: an error of the database itself is `E_ATLAS_QUERY_FAILED`, with the database's own code on `databaseCode`. See [Error handling](/en/guides/database/orm/error-handling) for the classes that carry data.
 
 | Code | Raised when |
 |---|---|
@@ -425,6 +427,8 @@ Each code is a class of the `errors` namespace (`import { errors } from '@c9up/a
 | [`E_ATLAS_LISTEN_CHANNEL`](/en/reference/errors#e-atlas-listen-channel) | A LISTEN channel name is empty, longer than 63 bytes, or holds a NUL. |
 | [`E_ATLAS_LISTEN_CLOSED`](/en/reference/errors#e-atlas-listen-closed) | The listener was closed while a request was pending. |
 | [`E_ATLAS_LISTEN_EVENT`](/en/reference/errors#e-atlas-listen-event) | The native listener reported an event atlas does not define. |
+| [`E_ATLAS_OUTBOX_UNSUPPORTED`](/en/reference/errors#e-atlas-outbox-unsupported) | The outbox store or the delivery guard was given a connection that is not PostgreSQL. |
+| [`E_ATLAS_OUTBOX_INVALID_OPTION`](/en/reference/errors#e-atlas-outbox-invalid-option) | An outbox option is invalid: a table name that is not a plain identifier, a negative or non-finite delay, or a batch size outside 1 to 10 000. |
 | [`E_ATLAS_MIGRATION_INVALID_TABLE_NAME`](/en/reference/errors#e-atlas-migration-invalid-table-name) | `migrations.tableName` is not a plain identifier. |
 | [`E_MISSING_SCHEMA_FILES`](/en/reference/errors#e-missing-schema-files) | A migration recorded as applied has no file in the migrations directory, so it cannot be rolled back. |
 | [`E_ATLAS_MIGRATION_INVALID`](/en/reference/errors#e-atlas-migration-invalid) | A migration file does not default-export a class. |
@@ -468,7 +472,7 @@ Each code is a class of the `errors` namespace (`import { errors } from '@c9up/a
 | [`E_ATLAS_CONNECTION_UNAVAILABLE`](/en/reference/errors#e-atlas-connection-unavailable) | A container connection token was resolved before boot opened it, or after shutdown closed it. |
 | [`E_ATLAS_BOOT_FAILED`](/en/reference/errors#e-atlas-boot-failed) | `AtlasProvider.boot()` could not open one or more configured connections; `cause` holds the first failure. |
 | [`E_ATLAS_READ_ONLY`](/en/reference/errors#e-atlas-read-only) | A write ran on a query builder scoped to a connection opened with `{ mode: 'read' }`. |
-| [`E_ATLAS_INVALID_PRAGMA`](/en/reference/errors#e-atlas-invalid-pragma) | A SQLite pragma key or value is outside `[A-Za-z0-9_]`. |
+| [`E_ATLAS_INVALID_PRAGMA`](/en/reference/errors#e-atlas-invalid-pragma) | A SQLite pragma key or value is outside `[A-Za-z0-9_]`, or is a value the pragma does not take (`journal_mode`, `synchronous`, `auto_vacuum`). |
 | [`E_ATLAS_DB_DRIVER_NOT_FOUND`](/en/reference/errors#e-atlas-db-driver-not-found) | The Rust database driver could not be loaded, or the loaded binary is stale. The message names the platform package to install; `cause` holds the load failure. |
 | [`E_ATLAS_NO_REPOSITORY`](/en/reference/errors#e-atlas-no-repository) | `refresh()`, `fresh()`, `load()`, `loadCount()`, `loadAggregate()` or `related()` was called on an entity no repository hydrated. |
 | [`E_ATLAS_FILLABLE_AND_GUARDED`](/en/reference/errors#e-atlas-fillable-and-guarded) | A model declares both `static fillable` and `static guarded`. |
@@ -499,6 +503,13 @@ Each code is a class of the `errors` namespace (`import { errors } from '@c9up/a
 | [`E_ATLAS_INVALID_CURSOR`](/en/reference/errors#e-atlas-invalid-cursor) | A `cursorPaginate()` cursor does not decode, or its tuple length does not match the order columns. |
 | [`E_ATLAS_EMPTY_UPDATE`](/en/reference/errors#e-atlas-empty-update) | An update was given an empty payload: a model query's `update()`, or an UPDATE with no SET assignment that reached the compiler. |
 | [`E_ATLAS_QUERY_TIMEOUT`](/en/reference/errors#e-atlas-query-timeout) | A query ran longer than its `timeout(ms)`. |
+| [`E_ATLAS_QUERY_FAILED`](/en/reference/errors#e-atlas-query-failed) | The database refused a statement: a constraint violation, a syntax error, a deadlock… The message is the database's. `databaseCode` holds the database's own code, for a duplicate key `23505` on PostgreSQL, `23000` on MySQL, `2067` on SQLite. See [Database errors](/en/guides/database/orm/error-handling#database-errors). |
+| [`E_ATLAS_CONNECTION_FAILED`](/en/reference/errors#e-atlas-connection-failed) | The driver could not reach the database or lost the connection: a refused or closed socket, a TLS failure, no free pool connection within the acquire timeout. |
+| [`E_ATLAS_INVALID_CONNECTION_CONFIG`](/en/reference/errors#e-atlas-invalid-connection-config) | The driver cannot use a connection URL, `PGSSLMODE` or TLS file: a URL that does not parse, a certificate that is not PEM, an encrypted key. |
+| [`E_ATLAS_INVALID_BINDING`](/en/reference/errors#e-atlas-invalid-binding) | A bound value does not fit the type the database expects: a string that is not a valid integer, uuid or timestamp, or an integer out of range. |
+| [`E_ATLAS_DECODE_FAILED`](/en/reference/errors#e-atlas-decode-failed) | The driver could not read a column value into JavaScript. The message names the column and its type. |
+| [`E_ATLAS_INVALID_ISOLATION_LEVEL`](/en/reference/errors#e-atlas-invalid-isolation-level) | A transaction was opened with an isolation level other than `read uncommitted`, `read committed`, `repeatable read` or `serializable`. |
+| [`E_ATLAS_TRANSACTION_FINISHED`](/en/reference/errors#e-atlas-transaction-finished) | A query, a commit or a rollback ran on a transaction that was already committed or rolled back. |
 | [`E_ATLAS_COMPILE_EMPTY`](/en/reference/errors#e-atlas-compile-empty) | The query compiler returned no statement. |
 | [`E_ATLAS_SCHEMA_MISMATCH`](/en/reference/errors#e-atlas-schema-mismatch) | `verifySchema()` in `throw` mode found drift between the models and the database; the message lists the findings. |
 | [`E_ATLAS_SCHEMA_DUMP_MANIFEST`](/en/reference/errors#e-atlas-schema-dump-manifest) | A schema-dump manifest (`.meta.json`) is not version 1 with a `schemaTableName`. |
@@ -512,7 +523,7 @@ Each code is a class of the `errors` namespace (`import { errors } from '@c9up/a
 | [`E_ATLAS_FACTORY_PIVOT_LENGTH`](/en/reference/errors#e-atlas-factory-pivot-length) | A factory's `pivotAttributes` array length differs from the related-row count. |
 | [`E_ATLAS_FACTORY_UNSUPPORTED_RELATION`](/en/reference/errors#e-atlas-factory-unsupported-relation) | A factory's `with()` names a relation kind it cannot build (a through relation). |
 | [`E_ATLAS_SEEDER_DIR_REQUIRED`](/en/reference/errors#e-atlas-seeder-dir-required) | `testUtils().db().seed()` ran without a `seedersDir`. |
-| [`E_ATLAS_INTERNAL`](/en/reference/errors#e-atlas-internal) | An invariant inside atlas broke, or the Rust compiler panicked or could not serialize what it compiled: always a bug in atlas itself. |
+| [`E_ATLAS_INTERNAL`](/en/reference/errors#e-atlas-internal) | An invariant inside atlas broke, the Rust compiler panicked or could not serialize what it compiled, or the native driver raised an error with no code: always a bug in atlas itself. |
 
 ## Migration
 

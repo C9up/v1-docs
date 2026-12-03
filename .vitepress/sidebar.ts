@@ -351,6 +351,10 @@ export const sidebar_en = {
               "link": "/en/guides/database/orm/domain-events"
             },
             {
+              "text": "Durable events (outbox)",
+              "link": "/en/guides/database/orm/outbox"
+            },
+            {
               "text": "SQL security",
               "link": "/en/guides/database/orm/security"
             },
@@ -1493,6 +1497,10 @@ export const sidebar_fr = {
             {
               "text": "Événements de domaine",
               "link": "/fr/guides/database/orm/domain-events"
+            },
+            {
+              "text": "Événements durables (outbox)",
+              "link": "/fr/guides/database/orm/outbox"
             },
             {
               "text": "Sécurité SQL",

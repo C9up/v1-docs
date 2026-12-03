@@ -344,13 +344,15 @@ Levées pendant l'assemblage, la configuration et le démarrage de l'application
 | Code | HTTP | Description |
 |------|------|-------------|
 | <span id="e-events-unsupported-store"></span>`E_EVENTS_UNSUPPORTED_STORE` | 500 | `config/events.ts` nomme un `store` autre que `'memory'`, le seul de ce build. |
-| <span id="e-events-unsupported-option"></span>`E_EVENTS_UNSUPPORTED_OPTION` | 500 | `config/events.ts` contient une option que rien ne lit (`retries` compris), ou n'est pas un objet. |
+| <span id="e-events-unsupported-option"></span>`E_EVENTS_UNSUPPORTED_OPTION` | 500 | `config/events.ts` contient une option que rien ne lit (`retries` compris), un réglage `outbox` inconnu ou invalide, ou n'est pas un objet. |
 | <span id="e-events-missing-listener-method"></span>`E_EVENTS_MISSING_LISTENER_METHOD` | 500 | Une classe listener n'a pas de méthode du nom sous lequel le listener a été enregistré. |
-| <span id="e-events-invalid-argument"></span>`E_EVENTS_INVALID_ARGUMENT` | 500 | `onAny()` sans listener, ou `waitForChain()` sans noms d'événements. |
+| <span id="e-events-invalid-argument"></span>`E_EVENTS_INVALID_ARGUMENT` | 500 | `onAny()` sans listener, `waitForChain()` sans noms d'événements, un événement durable sans `type` ou qui ne se convertit pas en JSON, ou un id d'événement ou un nom d'abonné vide, de plus de 200 caractères ou qui contient un caractère de contrôle. |
 | <span id="e-events-assertion-failed"></span>`E_EVENTS_ASSERTION_FAILED` | 500 | Une assertion sur les événements a échoué (`assertEmitted()`, `assertNotEmitted()`, sur les helpers ou le `FakeBus`). |
 | <span id="e-events-timeout"></span>`E_EVENTS_TIMEOUT` | 500 | Un événement, une chaîne d'événements ou la réponse à une requête factice attendus ne sont pas arrivés dans leur délai. |
 | <span id="e-events-duplicate-request-handler"></span>`E_EVENTS_DUPLICATE_REQUEST_HANDLER` | 500 | `FakeBus.onRequest()` a reçu un second handler pour le même nom. |
 | <span id="e-events-no-request-handler"></span>`E_EVENTS_NO_REQUEST_HANDLER` | 500 | `emitter.request()` ou `FakeBus.request()` a nommé une requête à laquelle aucun handler ne répond. |
+| <span id="e-events-duplicate-subscriber"></span>`E_EVENTS_DUPLICATE_SUBSCRIBER` | 500 | `emitter.subscribe()` a reçu un nom d'abonné déjà utilisé sur le même événement. |
+| <span id="e-events-outbox-no-transaction"></span>`E_EVENTS_OUTBOX_NO_TRANSACTION` | 500 | `outbox.record()` a été appelé sans transaction ouverte du store de l'outbox. |
 | <span id="e-events-handler-failed"></span>`E_EVENTS_HANDLER_FAILED` | 500 | Un handler de requête a paniqué, ou a refusé la requête avec sa propre erreur. |
 | <span id="e-events-bus-failed"></span>`E_EVENTS_BUS_FAILED` | 500 | Le bus d'événements natif a échoué : sa tâche a paniqué ou a été annulée, ou un événement n'a pas pu être sérialisé. |
 
@@ -483,6 +485,8 @@ native en `cause`.
 | <span id="e-atlas-listen-channel"></span>`E_ATLAS_LISTEN_CHANNEL` | 500 | Un nom de canal LISTEN est vide, dépasse 63 octets, ou contient un NUL. |
 | <span id="e-atlas-listen-closed"></span>`E_ATLAS_LISTEN_CLOSED` | 500 | Le listener a été fermé pendant qu'une demande était en cours. |
 | <span id="e-atlas-listen-event"></span>`E_ATLAS_LISTEN_EVENT` | 500 | Le listener natif a signalé un événement qu'atlas ne définit pas. |
+| <span id="e-atlas-outbox-unsupported"></span>`E_ATLAS_OUTBOX_UNSUPPORTED` | 500 | Le store de l'outbox ou le garde de livraison a reçu une connexion qui n'est pas PostgreSQL. |
+| <span id="e-atlas-outbox-invalid-option"></span>`E_ATLAS_OUTBOX_INVALID_OPTION` | 500 | Une option de l'outbox est invalide : un nom de table qui n'est pas un identifiant simple, un délai négatif ou non fini, ou une taille de lot hors de 1 à 10 000. |
 | <span id="e-atlas-migration-invalid-table-name"></span>`E_ATLAS_MIGRATION_INVALID_TABLE_NAME` | 500 | `migrations.tableName` n'est pas un identifiant simple. |
 | <span id="e-atlas-migration-invalid"></span>`E_ATLAS_MIGRATION_INVALID` | 500 | Un fichier de migration n'exporte pas de classe par défaut. |
 | <span id="e-atlas-migration-duplicate"></span>`E_ATLAS_MIGRATION_DUPLICATE` | 500 | Deux fichiers de migration partagent un nom. |
@@ -517,7 +521,7 @@ native en `cause`.
 | <span id="e-atlas-connection-unavailable"></span>`E_ATLAS_CONNECTION_UNAVAILABLE` | 500 | Un jeton de connexion du conteneur a été résolu avant que le boot ne l'ouvre, ou après que l'arrêt l'a fermé. |
 | <span id="e-atlas-boot-failed"></span>`E_ATLAS_BOOT_FAILED` | 500 | `AtlasProvider.boot()` n'a pas pu ouvrir une ou plusieurs des connexions configurées ; `cause` porte le premier échec. |
 | <span id="e-atlas-read-only"></span>`E_ATLAS_READ_ONLY` | 500 | Une écriture a tourné sur un query builder lié à une connexion ouverte avec `{ mode: 'read' }`. |
-| <span id="e-atlas-invalid-pragma"></span>`E_ATLAS_INVALID_PRAGMA` | 500 | Une clé ou une valeur de pragma SQLite sort de `[A-Za-z0-9_]`. |
+| <span id="e-atlas-invalid-pragma"></span>`E_ATLAS_INVALID_PRAGMA` | 500 | Une clé ou une valeur de pragma SQLite sort de `[A-Za-z0-9_]`, ou est une valeur que le pragma n'accepte pas (`journal_mode`, `synchronous`, `auto_vacuum`). |
 | <span id="e-atlas-db-driver-not-found"></span>`E_ATLAS_DB_DRIVER_NOT_FOUND` | 500 | Le driver de base Rust n'a pas pu être chargé, ou le binaire chargé est périmé ; `cause` porte l'échec du chargement. |
 | <span id="e-atlas-no-repository"></span>`E_ATLAS_NO_REPOSITORY` | 500 | `refresh()`, `fresh()`, `load()`, `loadCount()`, `loadAggregate()` ou `related()` a été appelé sur une entité qu'aucun repository n'a hydratée. |
 | <span id="e-atlas-fillable-and-guarded"></span>`E_ATLAS_FILLABLE_AND_GUARDED` | 500 | Un modèle déclare à la fois `static fillable` et `static guarded`. |
@@ -547,6 +551,13 @@ native en `cause`.
 | <span id="e-atlas-invalid-cursor"></span>`E_ATLAS_INVALID_CURSOR` | 500 | Un curseur de `cursorPaginate()` ne se décode pas, ou la longueur de son tuple ne correspond pas aux colonnes de tri. |
 | <span id="e-atlas-empty-update"></span>`E_ATLAS_EMPTY_UPDATE` | 500 | Une mise à jour a reçu un contenu vide : le `update()` d'une requête de modèle, ou un UPDATE sans affectation SET arrivé au compilateur. |
 | <span id="e-atlas-query-timeout"></span>`E_ATLAS_QUERY_TIMEOUT` | 500 | Une requête a duré plus longtemps que son `timeout(ms)`. |
+| <span id="e-atlas-query-failed"></span>`E_ATLAS_QUERY_FAILED` | 500 | La base de données a refusé une instruction : violation de contrainte, erreur de syntaxe, interblocage… Le message est celui de la base. `databaseCode` porte le code propre à la base, pour une clé en double `23505` sous PostgreSQL, `23000` sous MySQL, `2067` sous SQLite. Voir [Les erreurs de la base de données](/fr/guides/database/orm/error-handling#les-erreurs-de-la-base-de-donnees). |
+| <span id="e-atlas-connection-failed"></span>`E_ATLAS_CONNECTION_FAILED` | 500 | Le pilote n'a pas pu joindre la base de données ou a perdu la connexion : socket refusée ou fermée, échec TLS, aucune connexion libre du pool dans le délai d'acquisition. |
+| <span id="e-atlas-invalid-connection-config"></span>`E_ATLAS_INVALID_CONNECTION_CONFIG` | 500 | Le pilote ne peut pas utiliser une URL de connexion, un `PGSSLMODE` ou un fichier TLS : une URL illisible, un certificat qui n'est pas au format PEM, une clé chiffrée. |
+| <span id="e-atlas-invalid-binding"></span>`E_ATLAS_INVALID_BINDING` | 500 | Une valeur liée ne correspond pas au type attendu par la base : une chaîne qui n'est pas un entier, un uuid ou un horodatage valide, ou un entier hors limites. |
+| <span id="e-atlas-decode-failed"></span>`E_ATLAS_DECODE_FAILED` | 500 | Le pilote n'a pas pu lire une valeur de colonne en JavaScript. Le message nomme la colonne et son type. |
+| <span id="e-atlas-invalid-isolation-level"></span>`E_ATLAS_INVALID_ISOLATION_LEVEL` | 500 | Une transaction a été ouverte avec un niveau d'isolation autre que `read uncommitted`, `read committed`, `repeatable read` ou `serializable`. |
+| <span id="e-atlas-transaction-finished"></span>`E_ATLAS_TRANSACTION_FINISHED` | 500 | Une requête, un commit ou un rollback a visé une transaction déjà validée ou annulée. |
 | <span id="e-atlas-compile-empty"></span>`E_ATLAS_COMPILE_EMPTY` | 500 | Le compilateur de requêtes n'a rendu aucune instruction. |
 | <span id="e-atlas-schema-mismatch"></span>`E_ATLAS_SCHEMA_MISMATCH` | 500 | `verifySchema()` en mode `throw` a trouvé un écart entre les modèles et la base ; le message liste les constats. |
 | <span id="e-atlas-schema-dump-manifest"></span>`E_ATLAS_SCHEMA_DUMP_MANIFEST` | 500 | Un manifeste de dump de schéma (`.meta.json`) n'est pas en version 1 avec un `schemaTableName`. |
@@ -560,7 +571,7 @@ native en `cause`.
 | <span id="e-atlas-factory-pivot-length"></span>`E_ATLAS_FACTORY_PIVOT_LENGTH` | 500 | La longueur du tableau `pivotAttributes` d'une factory diffère du nombre de lignes liées. |
 | <span id="e-atlas-factory-unsupported-relation"></span>`E_ATLAS_FACTORY_UNSUPPORTED_RELATION` | 500 | Le `with()` d'une factory nomme un type de relation qu'elle ne sait pas construire (une relation through). |
 | <span id="e-atlas-seeder-dir-required"></span>`E_ATLAS_SEEDER_DIR_REQUIRED` | 500 | `testUtils().db().seed()` a tourné sans `seedersDir`. |
-| <span id="e-atlas-internal"></span>`E_ATLAS_INTERNAL` | 500 | Un invariant interne d'atlas a cassé, ou le compilateur Rust a paniqué ou n'a pas pu sérialiser son résultat : toujours un bug d'atlas. |
+| <span id="e-atlas-internal"></span>`E_ATLAS_INTERNAL` | 500 | Un invariant interne d'atlas a cassé, le compilateur Rust a paniqué ou n'a pas pu sérialiser son résultat, ou le pilote natif a levé une erreur sans code : toujours un bug d'atlas. |
 | <span id="e-invalid-date-column-value"></span>`E_INVALID_DATE_COLUMN_VALUE` | 500 | Une colonne de date a reçu une valeur qui n'est pas une date valide : une `Date` JavaScript, qui ne porte pas de fuseau, ou une date-heure sans décalage. |
 | <span id="e-undefined-relationship"></span>`E_UNDEFINED_RELATIONSHIP` | 500 | Un nom de relation que le modèle ne déclare pas (`load()`, `withCount()`, `whereHas()`…). |
 | <span id="e-unable-acquire-lock"></span>`E_UNABLE_ACQUIRE_LOCK` | 500 | Une autre exécution tient le verrou de migration. Attendez-la, ou libérez un verrou resté bloqué avec `migration:unlock`. |
@@ -1096,6 +1107,7 @@ Levées par `@c9up/helix-plugin-ream`.
 | <span id="e-nebula-invalid-registry"></span>`E_NEBULA_INVALID_REGISTRY` | 500 | Le `registry.json` du paquet installé n'est pas un registre nebula. |
 | <span id="e-nebula-unknown-component"></span>`E_NEBULA_UNKNOWN_COMPONENT` | 500 | `nebula add` a reçu un composant que le registre ne contient pas. |
 | <span id="e-nebula-unknown-adapter"></span>`E_NEBULA_UNKNOWN_ADAPTER` | 500 | `configure --adapter` a nommé un adaptateur autre que `tailwind`, `unocss` ou `css`. |
+| <span id="e-nebula-invalid-token"></span>`E_NEBULA_INVALID_TOKEN` | 500 | Une entrée de `tokens` ou `darkTokens` dans `config/nebula.ts` est refusée : son nom n'est pas une propriété CSS personnalisée, une autre clé la définit déjà, ou sa valeur pourrait fermer la déclaration (`;`, `{`, `}`, un commentaire, un saut de ligne…). Rien n'est écrit. |
 
 ## Erreurs Neutrino
 
@@ -1516,7 +1528,7 @@ Levées par `@c9up/robledo`.
 | <span id="e-robledo-invalid-prefix"></span>`E_ROBLEDO_INVALID_PREFIX` | 500 | Le préfixe des routes ne commence pas par `/`, ou se termine par un `/`. |
 | <span id="e-robledo-not-booted"></span>`E_ROBLEDO_NOT_BOOTED` | 500 | `services/main` utilisé avant le démarrage du provider. |
 | <span id="e-robledo-no-native-module"></span>`E_ROBLEDO_NO_NATIVE_MODULE` | 500 | L'app n'a pas le module natif de robledo : elle n'a pas été construite avec robledo installé. |
-| <span id="e-robledo-bad-response"></span>`E_ROBLEDO_BAD_RESPONSE` | 500 | Le serveur a répondu à une vérification de mise à jour, ou à un téléchargement de fichier, par autre chose qu'une mise à jour : un statut d'erreur, pas de manifeste, une réponse `latest` de plus de 1 Mio, ou un fichier plus grand que sa taille signée. |
+| <span id="e-robledo-bad-response"></span>`E_ROBLEDO_BAD_RESPONSE` | 500 | Le serveur a répondu à une vérification de mise à jour, ou à un téléchargement de fichier, par autre chose qu'une mise à jour : un statut d'erreur, pas de manifeste, une réponse `latest` de plus de 1 Mio, un fichier plus grand que sa taille signée, un corps compressé, ou une connexion coupée. |
 | <span id="e-robledo-refused"></span>`E_ROBLEDO_REFUSED` | 500 | Le téléphone a refusé une mise à jour : signature invalide (vérifiée avant tout téléchargement), fichier altéré, mauvais runtime, mise à jour d'une autre app… |
 | <span id="e-robledo-not-newer"></span>`E_ROBLEDO_NOT_NEWER` | 500 | Le téléphone a refusé une mise à jour qui n'est pas plus récente (selon son `createdAt` signé) que la plus récente qu'il a acceptée, ni que le bundle inclus dans l'app : une ancienne mise à jour, validement signée, servie à nouveau. Un retour en arrière volontaire se publie comme une nouvelle mise à jour. |
 

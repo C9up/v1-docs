@@ -8,6 +8,7 @@ This guide covers the event emitter:
 - Core lifecycle events
 - Registering subscribers
 - Configuration
+- Durable delivery and the outbox
 - Testing
 - Notes
 
@@ -241,11 +242,200 @@ export default defineConfig({
 })
 ```
 
+The `outbox` key turns on the transactional outbox and its relay. See
+[Durable delivery and the outbox](#durable-delivery-and-the-outbox).
+
 The store is in-memory. The native crate has a durable Redis store behind the
 `redis-store` cargo feature and a delivery-retry loop, but neither is reachable
 from JavaScript yet, so the provider refuses them at boot rather than ignoring
 them: `store` other than `'memory'` fails with `E_EVENTS_UNSUPPORTED_STORE`, any
 other option (`retries` included) with `E_EVENTS_UNSUPPORTED_OPTION`.
+
+## Durable delivery and the outbox
+
+`emit` runs the listeners once. If a listener throws, the error is logged and
+the event is gone for that listener: nothing runs it again. That is fine for a
+log line or a cache refresh. It is not fine when a listener does work that must
+happen, such as updating a score, sending an invoice or starting the next step
+of a chain.
+
+For that work, use a **durable subscriber**. Ream then tells you, subscriber by
+subscriber, whether the work was done, and runs again only the subscribers that
+failed.
+
+### Durable subscribers
+
+A durable subscriber has a name. The name must stay the same across deploys:
+ream uses it, with the event id, to remember which subscriber has already done
+its work.
+
+```ts
+emitter.subscribe(TaskCompleted, 'scoring.rescore', async (data, delivery) => {
+  await scoring.rescore(data.taskId)
+})
+
+emitter.subscribe('invoice.paid', 'mail.receipt', [SendReceipt, 'handle'])
+```
+
+- The listener receives the event's data after a round trip through JSON: plain
+  fields, no methods, dates as ISO strings. It receives the same data on the
+  first delivery and on a retry.
+- The second argument tells it the event `type`, the `eventId`, `occurredAt`,
+  the `correlationId` and its own `subscriber` name.
+- Two subscribers with the same name on the same event are refused with
+  `E_EVENTS_DUPLICATE_SUBSCRIBER`.
+- A durable subscriber does not run on `emit`. It runs on `deliver` and on the
+  outbox's deliveries, because it may run more than once.
+
+`deliver` runs the subscribers and returns a report instead of throwing:
+
+```ts
+const report = await emitter.deliver(new TaskCompleted(task.id))
+
+report.succeeded  // ['scoring.rescore']
+report.failed     // [{ subscriber: 'mail.receipt', error }]
+report.complete   // false: at least one subscriber still has work to do
+```
+
+Each subscriber runs on its own: one that fails does not stop the others. Its
+error also goes to `emitter:error`.
+
+An event is a class instance, or a plain object with a string `type`. It keeps
+its own `eventId` when it has one; otherwise ream makes a UUID. An event that
+does not convert to JSON (a cycle, a `BigInt`) is refused with
+`E_EVENTS_INVALID_ARGUMENT`.
+
+### Running a subscriber in a context
+
+`aroundDelivery` wraps every durable subscriber call. Use it to run the
+subscriber inside the right tenant, a transaction or a tracing span:
+
+```ts
+emitter.aroundDelivery(async (delivery, next) => {
+  const tenantId = Reflect.get(Object(delivery.data), 'tenantId')
+  return tenancy.run(tenantId, next)
+})
+```
+
+The first hook registered is the outermost one.
+
+### Doing the work only once
+
+A retry must not run again a subscriber that already succeeded. A
+`DeliveryGuard` remembers it, per subscriber name and event id:
+
+```ts
+import { MemoryDeliveryGuard } from '@c9up/ream/events'
+
+const guard = new MemoryDeliveryGuard()
+await emitter.deliver(event, { guard })  // 'mail.receipt' fails
+await emitter.deliver(event, { guard })  // only 'mail.receipt' runs again
+```
+
+The guard also keeps two deliveries from running the same subscriber for the
+same event at the same time. If the guard cannot be reached, the subscriber does
+not run: it is counted as failed and retried later.
+
+`MemoryDeliveryGuard` lives in the process memory. With several instances, use
+a guard backed by your database.
+
+### The outbox
+
+An event that is only emitted after a change is lost if the process stops
+between the two. The outbox writes the event **in the same transaction** as the
+change:
+
+- if the transaction commits, the event is saved with it;
+- if it rolls back, the event never existed.
+
+```ts
+const outbox = await app.container.make('outbox')
+
+await db.transaction(async (tx) => {
+  await task.merge({ completedAt: now }).useTransaction(tx).save()
+  await outbox.record(tx, { type: 'task.completed', eventId: task.uuid, taskId: task.id })
+})
+```
+
+Your domain code does not need to import ream to declare an event: an object
+with a `type` and an `eventId` is enough.
+
+After the commit, ream delivers the event right away. When every subscriber
+succeeds, the event leaves the outbox. Otherwise it stays there and the relay
+retries it.
+
+`record` outside a transaction is refused with `E_EVENTS_OUTBOX_NO_TRANSACTION`.
+
+### The relay
+
+The relay runs in the background. In each round it:
+
+1. takes a batch of events that are due;
+2. delivers them again, to the subscribers that have not succeeded yet;
+3. waits a little longer before each new attempt (1 s, 2 s, 4 s…, up to a
+   ceiling).
+
+After the last attempt, the event becomes a **dead letter**. It stays in the
+store so you can read it, and the relay does not pick it up again. Ream writes a
+line on stderr and emits `events:dead-letter`:
+
+```ts
+emitter.on('events:dead-letter', ({ type, eventId, attempts, failed }) => {
+  alerts.notify(`${type} ${eventId}: ${failed.map((f) => f.subscriber).join(', ')}`)
+})
+```
+
+The relay starts when the app is ready and stops at shutdown, after the round in
+progress. It does not keep the process alive on its own.
+
+Several instances can each run a relay. The store gives each row to one
+instance at a time, and the guard stops a subscriber from running twice.
+
+### Configuring the outbox
+
+```ts
+// config/events.ts
+import { defineConfig } from '@c9up/ream/events/config'
+import { MemoryDeliveryGuard, MemoryOutboxStore } from '@c9up/ream/events'
+
+export default defineConfig({
+  outbox: {
+    store: () => new MemoryOutboxStore(),
+    guard: () => new MemoryDeliveryGuard(),
+    batchSize: 50,        // events per relay round
+    pollInterval: '1s',   // pause when there is nothing to do
+    minDelay: '1s',       // first retry delay, doubled at each attempt
+    maxDelay: '5m',       // ceiling of the retry delay
+    maxAttempts: 10,      // attempts before the dead letter
+    grace: '30s',         // time left to the first delivery before the relay may take the event
+    lease: '1m',          // how long a taken event or subscriber stays reserved
+    retention: '7d',      // how long the guard remembers a done subscriber
+  },
+})
+```
+
+`store` and `guard` are required. The memory store and guard are for tests and
+single-process apps: they lose everything on restart. In production, use the
+store and guard of your database package: with atlas, see
+[Durable events on PostgreSQL](/en/guides/database/orm/outbox).
+
+Durations take milliseconds or a string such as `'30s'`. A wrong setting or an
+unknown key fails the boot with `E_EVENTS_UNSUPPORTED_OPTION`.
+
+With an outbox configured, the container binds it under `'outbox'`, as in the
+example above. Without one, nothing is bound.
+
+### Writing a store
+
+A store implements `OutboxStore`: `isTransaction`, `enqueue`, `afterCommit`,
+`claim`, `remove`, `reschedule`, `bury` and `deadLetters`. A guard implements
+`DeliveryGuard`: `claim`, `commit`, `release` and `prune`. The transaction
+handle passed to `record` is only read by the store.
+
+The outbox never sends a date. It sends delays: "due in 30 seconds",
+"forget what was served more than 7 days ago". The store adds them to its own
+clock. A database store uses the database's `now()`, so two servers whose
+clocks drift apart still agree on when a row is due.
 
 ## Testing
 

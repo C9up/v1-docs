@@ -27,6 +27,7 @@ Il n'y a pas de repli en JavaScript. Sans les binaires, la première requête l�
 | `@c9up/atlas/seeders` | `BaseSeeder`, `Seeder`, `runSeeders`, `runSeederDirectory`, `dbSeedCommand`, `makeSeederCommand` |
 | `@c9up/atlas/testing` | `useTransaction`, `truncateAll`, `testUtils`, `createDbAssertions`, `db` (plugin helix), `Database`, `factory` |
 | `@c9up/atlas/types/relations` | Les types de propriété de relation `HasOne`, `BelongsTo`, `HasMany`, `ManyToMany`, `HasOneThrough`, `HasManyThrough` |
+| `@c9up/atlas/outbox` | `outboxStores`, `deliveryGuards`, `PostgresOutboxStore`, `PostgresDeliveryGuard`, `outboxMigrationSource` : les événements durables de ream sur PostgreSQL. Voir [Événements durables sur PostgreSQL](/fr/guides/database/orm/outbox) |
 | `@c9up/atlas/commands` | Le chargeur de commandes : `getMetaData`, `getCommand`, `primaryConnectionName` |
 | `@c9up/atlas/configure` | `configure(codemods)`, lancé par `ream configure` |
 
@@ -218,6 +219,7 @@ Il n'y a pas de repli en JavaScript. Sans les binaires, la première requête l�
 | `db:wipe` | Supprime toutes les tables, table des migrations comprise. |
 | `db:seed` | Exécute les seeders (`--files=A,B`, `--connection=name`). |
 | `make:migration` | Crée une migration horodatée. |
+| `make:outbox-migration` | Crée la migration des tables de l'outbox (`--tenant`, `--connection`). |
 | `make:seeder` | Crée un seeder. |
 | `make:factory` | Crée une factory. |
 | `schema:dump` | Écrit le schéma dans un fichier `.sql` et un manifeste (`--prune`, `--connection`, `--path`). |
@@ -382,7 +384,7 @@ Tous sont typés sur `ContainerBindings` dès que `@c9up/atlas` est importé.
 
 ## Erreurs
 
-Chaque code est une classe de l'espace de noms `errors` (`import { errors } from '@c9up/atlas'`) et une `Exception` de `@c9up/flare` : testez `error.code` ou `error instanceof errors.E_…`. Le statut est 500, sauf `E_ROW_NOT_FOUND` (404) ; `help`, quand il est présent, dit comment corriger la cause. Les refus du compilateur de requêtes et du pilote Rust (`E_UNSAFE_*`, `E_INJECTION_PATTERN`, `E_UNSUPPORTED`, `E_ATLAS_INSECURE_SSLMODE`…) sont relancés eux aussi en leur classe, l'erreur native en `cause`. Chaque refus du compilateur porte un code, y compris une spec mal formée (`E_ATLAS_INVALID_SPEC`) et une panique du compilateur (`E_ATLAS_INTERNAL`). Voir [Gestion des erreurs](/fr/guides/database/orm/error-handling) pour les classes qui portent des données.
+Chaque code est une classe de l'espace de noms `errors` (`import { errors } from '@c9up/atlas'`) et une `Exception` de `@c9up/flare` : testez `error.code` ou `error instanceof errors.E_…`. Le statut est 500, sauf `E_ROW_NOT_FOUND` (404) ; `help`, quand il est présent, dit comment corriger la cause. Les refus du compilateur de requêtes et du pilote Rust (`E_UNSAFE_*`, `E_INJECTION_PATTERN`, `E_UNSUPPORTED`, `E_ATLAS_INSECURE_SSLMODE`…) sont relancés eux aussi en leur classe, l'erreur native en `cause`. Chaque refus du compilateur porte un code, y compris une spec mal formée (`E_ATLAS_INVALID_SPEC`) et une panique du compilateur (`E_ATLAS_INTERNAL`). Chaque erreur du pilote aussi : une erreur de la base elle-même est `E_ATLAS_QUERY_FAILED`, avec le code propre à la base dans `databaseCode`. Voir [Gestion des erreurs](/fr/guides/database/orm/error-handling) pour les classes qui portent des données.
 
 | Code | Levée quand |
 |---|---|
@@ -425,6 +427,8 @@ Chaque code est une classe de l'espace de noms `errors` (`import { errors } from
 | [`E_ATLAS_LISTEN_CHANNEL`](/fr/reference/errors#e-atlas-listen-channel) | Un nom de canal LISTEN est vide, dépasse 63 octets, ou contient un NUL. |
 | [`E_ATLAS_LISTEN_CLOSED`](/fr/reference/errors#e-atlas-listen-closed) | Le listener a été fermé pendant qu'une demande était en cours. |
 | [`E_ATLAS_LISTEN_EVENT`](/fr/reference/errors#e-atlas-listen-event) | Le listener natif a signalé un événement qu'atlas ne définit pas. |
+| [`E_ATLAS_OUTBOX_UNSUPPORTED`](/fr/reference/errors#e-atlas-outbox-unsupported) | Le store de l'outbox ou le garde de livraison a reçu une connexion qui n'est pas PostgreSQL. |
+| [`E_ATLAS_OUTBOX_INVALID_OPTION`](/fr/reference/errors#e-atlas-outbox-invalid-option) | Une option de l'outbox est invalide : un nom de table qui n'est pas un identifiant simple, un délai négatif ou non fini, ou une taille de lot hors de 1 à 10 000. |
 | [`E_ATLAS_MIGRATION_INVALID_TABLE_NAME`](/fr/reference/errors#e-atlas-migration-invalid-table-name) | `migrations.tableName` n'est pas un identifiant simple. |
 | [`E_MISSING_SCHEMA_FILES`](/fr/reference/errors#e-missing-schema-files) | Une migration enregistrée comme appliquée n'a pas de fichier dans le répertoire de migrations : elle ne peut pas être annulée. |
 | [`E_ATLAS_MIGRATION_INVALID`](/fr/reference/errors#e-atlas-migration-invalid) | Un fichier de migration n'exporte pas de classe par défaut. |
@@ -468,7 +472,7 @@ Chaque code est une classe de l'espace de noms `errors` (`import { errors } from
 | [`E_ATLAS_CONNECTION_UNAVAILABLE`](/fr/reference/errors#e-atlas-connection-unavailable) | Un jeton de connexion du conteneur a été résolu avant que le boot ne l'ouvre, ou après que l'arrêt l'a fermé. |
 | [`E_ATLAS_BOOT_FAILED`](/fr/reference/errors#e-atlas-boot-failed) | `AtlasProvider.boot()` n'a pas pu ouvrir une ou plusieurs des connexions configurées ; `cause` porte le premier échec. |
 | [`E_ATLAS_READ_ONLY`](/fr/reference/errors#e-atlas-read-only) | Une écriture a tourné sur un query builder lié à une connexion ouverte avec `{ mode: 'read' }`. |
-| [`E_ATLAS_INVALID_PRAGMA`](/fr/reference/errors#e-atlas-invalid-pragma) | Une clé ou une valeur de pragma SQLite sort de `[A-Za-z0-9_]`. |
+| [`E_ATLAS_INVALID_PRAGMA`](/fr/reference/errors#e-atlas-invalid-pragma) | Une clé ou une valeur de pragma SQLite sort de `[A-Za-z0-9_]`, ou est une valeur que le pragma n'accepte pas (`journal_mode`, `synchronous`, `auto_vacuum`). |
 | [`E_ATLAS_DB_DRIVER_NOT_FOUND`](/fr/reference/errors#e-atlas-db-driver-not-found) | Le driver de base Rust n'a pas pu être chargé, ou le binaire chargé est périmé. Le message nomme le paquet de plateforme à installer ; `cause` porte l'échec du chargement. |
 | [`E_ATLAS_NO_REPOSITORY`](/fr/reference/errors#e-atlas-no-repository) | `refresh()`, `fresh()`, `load()`, `loadCount()`, `loadAggregate()` ou `related()` a été appelé sur une entité qu'aucun repository n'a hydratée. |
 | [`E_ATLAS_FILLABLE_AND_GUARDED`](/fr/reference/errors#e-atlas-fillable-and-guarded) | Un modèle déclare à la fois `static fillable` et `static guarded`. |
@@ -499,6 +503,13 @@ Chaque code est une classe de l'espace de noms `errors` (`import { errors } from
 | [`E_ATLAS_INVALID_CURSOR`](/fr/reference/errors#e-atlas-invalid-cursor) | Un curseur de `cursorPaginate()` ne se décode pas, ou la longueur de son tuple ne correspond pas aux colonnes de tri. |
 | [`E_ATLAS_EMPTY_UPDATE`](/fr/reference/errors#e-atlas-empty-update) | Une mise à jour a reçu un contenu vide : le `update()` d'une requête de modèle, ou un UPDATE sans affectation SET arrivé au compilateur. |
 | [`E_ATLAS_QUERY_TIMEOUT`](/fr/reference/errors#e-atlas-query-timeout) | Une requête a duré plus longtemps que son `timeout(ms)`. |
+| [`E_ATLAS_QUERY_FAILED`](/fr/reference/errors#e-atlas-query-failed) | La base de données a refusé une instruction : violation de contrainte, erreur de syntaxe, interblocage… Le message est celui de la base. `databaseCode` porte le code propre à la base, pour une clé en double `23505` sous PostgreSQL, `23000` sous MySQL, `2067` sous SQLite. Voir [Les erreurs de la base de données](/fr/guides/database/orm/error-handling#les-erreurs-de-la-base-de-donnees). |
+| [`E_ATLAS_CONNECTION_FAILED`](/fr/reference/errors#e-atlas-connection-failed) | Le pilote n'a pas pu joindre la base de données ou a perdu la connexion : socket refusée ou fermée, échec TLS, aucune connexion libre du pool dans le délai d'acquisition. |
+| [`E_ATLAS_INVALID_CONNECTION_CONFIG`](/fr/reference/errors#e-atlas-invalid-connection-config) | Le pilote ne peut pas utiliser une URL de connexion, un `PGSSLMODE` ou un fichier TLS : une URL illisible, un certificat qui n'est pas au format PEM, une clé chiffrée. |
+| [`E_ATLAS_INVALID_BINDING`](/fr/reference/errors#e-atlas-invalid-binding) | Une valeur liée ne correspond pas au type attendu par la base : une chaîne qui n'est pas un entier, un uuid ou un horodatage valide, ou un entier hors limites. |
+| [`E_ATLAS_DECODE_FAILED`](/fr/reference/errors#e-atlas-decode-failed) | Le pilote n'a pas pu lire une valeur de colonne en JavaScript. Le message nomme la colonne et son type. |
+| [`E_ATLAS_INVALID_ISOLATION_LEVEL`](/fr/reference/errors#e-atlas-invalid-isolation-level) | Une transaction a été ouverte avec un niveau d'isolation autre que `read uncommitted`, `read committed`, `repeatable read` ou `serializable`. |
+| [`E_ATLAS_TRANSACTION_FINISHED`](/fr/reference/errors#e-atlas-transaction-finished) | Une requête, un commit ou un rollback a visé une transaction déjà validée ou annulée. |
 | [`E_ATLAS_COMPILE_EMPTY`](/fr/reference/errors#e-atlas-compile-empty) | Le compilateur de requêtes n'a rendu aucune instruction. |
 | [`E_ATLAS_SCHEMA_MISMATCH`](/fr/reference/errors#e-atlas-schema-mismatch) | `verifySchema()` en mode `throw` a trouvé un écart entre les modèles et la base ; le message liste les constats. |
 | [`E_ATLAS_SCHEMA_DUMP_MANIFEST`](/fr/reference/errors#e-atlas-schema-dump-manifest) | Un manifeste de dump de schéma (`.meta.json`) n'est pas en version 1 avec un `schemaTableName`. |
@@ -512,7 +523,7 @@ Chaque code est une classe de l'espace de noms `errors` (`import { errors } from
 | [`E_ATLAS_FACTORY_PIVOT_LENGTH`](/fr/reference/errors#e-atlas-factory-pivot-length) | La longueur du tableau `pivotAttributes` d'une factory diffère du nombre de lignes liées. |
 | [`E_ATLAS_FACTORY_UNSUPPORTED_RELATION`](/fr/reference/errors#e-atlas-factory-unsupported-relation) | Le `with()` d'une factory nomme un type de relation qu'elle ne sait pas construire (une relation through). |
 | [`E_ATLAS_SEEDER_DIR_REQUIRED`](/fr/reference/errors#e-atlas-seeder-dir-required) | `testUtils().db().seed()` a tourné sans `seedersDir`. |
-| [`E_ATLAS_INTERNAL`](/fr/reference/errors#e-atlas-internal) | Un invariant interne d'atlas a cassé, ou le compilateur Rust a paniqué ou n'a pas pu sérialiser son résultat : toujours un bug d'atlas. |
+| [`E_ATLAS_INTERNAL`](/fr/reference/errors#e-atlas-internal) | Un invariant interne d'atlas a cassé, le compilateur Rust a paniqué ou n'a pas pu sérialiser son résultat, ou le pilote natif a levé une erreur sans code : toujours un bug d'atlas. |
 
 ## Migration
 

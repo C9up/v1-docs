@@ -8,6 +8,7 @@ Ce guide couvre l'émetteur d'événements :
 - Events de lifecycle du core
 - Enregistrer des souscripteurs
 - Configuration
+- Livraison durable et outbox
 - Tests
 - Notes
 
@@ -247,12 +248,203 @@ export default defineConfig({
 })
 ```
 
+La clé `outbox` active l'outbox transactionnelle et son relais. Voir
+[Livraison durable et outbox](#livraison-durable-et-outbox).
+
 Le store est en mémoire. La crate native a un store Redis durable derrière la
 feature cargo `redis-store` et une boucle de relivraison, mais aucun des deux
 n'est encore atteignable depuis JavaScript : le provider les refuse au boot
 plutôt que de les ignorer. Un `store` autre que `'memory'` échoue avec
 `E_EVENTS_UNSUPPORTED_STORE`, toute autre option (`retries` comprise) avec
 `E_EVENTS_UNSUPPORTED_OPTION`.
+
+## Livraison durable et outbox
+
+`emit` exécute les listeners une fois. Si un listener lève une erreur, elle est
+journalisée et l'événement est perdu pour ce listener : rien ne le relance.
+C'est acceptable pour une ligne de log ou un cache à rafraîchir. Ce ne l'est pas
+quand le listener fait un travail qui doit avoir lieu : recalculer un score,
+envoyer une facture, lancer l'étape suivante d'une chaîne.
+
+Pour ce travail, utilisez un **abonné durable**. Ream vous dit alors, abonné par
+abonné, si le travail a été fait, et ne relance que les abonnés qui ont échoué.
+
+### Abonnés durables
+
+Un abonné durable a un nom. Ce nom doit rester le même d'un déploiement à
+l'autre : ream s'en sert, avec l'id de l'événement, pour se souvenir des abonnés
+qui ont déjà fait leur travail.
+
+```ts
+emitter.subscribe(TaskCompleted, 'scoring.rescore', async (data, delivery) => {
+  await scoring.rescore(data.taskId)
+})
+
+emitter.subscribe('invoice.paid', 'mail.receipt', [SendReceipt, 'handle'])
+```
+
+- Le listener reçoit les données de l'événement après un aller-retour en JSON :
+  des champs simples, sans méthodes, les dates en chaînes ISO. Il reçoit les
+  mêmes données à la première livraison et lors d'une relance.
+- Le second argument lui donne le `type` de l'événement, son `eventId`,
+  `occurredAt`, le `correlationId` et son propre nom (`subscriber`).
+- Deux abonnés du même nom sur le même événement sont refusés avec
+  `E_EVENTS_DUPLICATE_SUBSCRIBER`.
+- Un abonné durable ne s'exécute pas sur `emit`. Il s'exécute sur `deliver` et
+  sur les livraisons de l'outbox, parce qu'il peut s'exécuter plus d'une fois.
+
+`deliver` exécute les abonnés et renvoie un rapport au lieu de lever une erreur :
+
+```ts
+const report = await emitter.deliver(new TaskCompleted(task.id))
+
+report.succeeded  // ['scoring.rescore']
+report.failed     // [{ subscriber: 'mail.receipt', error }]
+report.complete   // false : au moins un abonné a encore du travail
+```
+
+Chaque abonné s'exécute seul : un abonné qui échoue n'arrête pas les autres. Son
+erreur part aussi sur `emitter:error`.
+
+Un événement est une instance de classe, ou un objet simple avec un `type` en
+chaîne. Il garde son propre `eventId` s'il en a un ; sinon ream crée un UUID. Un
+événement qui ne se convertit pas en JSON (un cycle, un `BigInt`) est refusé avec
+`E_EVENTS_INVALID_ARGUMENT`.
+
+### Exécuter un abonné dans un contexte
+
+`aroundDelivery` enveloppe chaque appel d'un abonné durable. Servez-vous-en pour
+exécuter l'abonné dans le bon tenant, une transaction ou un span de traçage :
+
+```ts
+emitter.aroundDelivery(async (delivery, next) => {
+  const tenantId = Reflect.get(Object(delivery.data), 'tenantId')
+  return tenancy.run(tenantId, next)
+})
+```
+
+Le premier hook enregistré est le plus extérieur.
+
+### Ne faire le travail qu'une fois
+
+Une relance ne doit pas réexécuter un abonné qui a déjà réussi. Un
+`DeliveryGuard` s'en souvient, par nom d'abonné et id d'événement :
+
+```ts
+import { MemoryDeliveryGuard } from '@c9up/ream/events'
+
+const guard = new MemoryDeliveryGuard()
+await emitter.deliver(event, { guard })  // 'mail.receipt' échoue
+await emitter.deliver(event, { guard })  // seul 'mail.receipt' est relancé
+```
+
+Le garde empêche aussi deux livraisons d'exécuter le même abonné pour le même
+événement en même temps. Si le garde est injoignable, l'abonné ne s'exécute
+pas : il compte comme un échec et sera relancé plus tard.
+
+`MemoryDeliveryGuard` vit dans la mémoire du processus. Avec plusieurs
+instances, utilisez un garde adossé à votre base de données.
+
+### L'outbox
+
+Un événement émis seulement après une modification est perdu si le processus
+s'arrête entre les deux. L'outbox écrit l'événement **dans la même transaction**
+que la modification :
+
+- si la transaction est validée, l'événement est enregistré avec elle ;
+- si elle est annulée, l'événement n'a jamais existé.
+
+```ts
+const outbox = await app.container.make('outbox')
+
+await db.transaction(async (tx) => {
+  await task.merge({ completedAt: now }).useTransaction(tx).save()
+  await outbox.record(tx, { type: 'task.completed', eventId: task.uuid, taskId: task.id })
+})
+```
+
+Votre code métier n'a pas besoin d'importer ream pour déclarer un événement : un
+objet avec un `type` et un `eventId` suffit.
+
+Après la validation, ream livre l'événement tout de suite. Quand tous les
+abonnés réussissent, l'événement quitte l'outbox. Sinon il y reste et le relais
+le relance.
+
+`record` hors d'une transaction est refusé avec `E_EVENTS_OUTBOX_NO_TRANSACTION`.
+
+### Le relais
+
+Le relais tourne en arrière-plan. À chaque tour, il :
+
+1. prend un lot d'événements arrivés à échéance ;
+2. les livre de nouveau, aux abonnés qui n'ont pas encore réussi ;
+3. attend un peu plus longtemps avant chaque nouvelle tentative (1 s, 2 s,
+   4 s…, jusqu'à un plafond).
+
+Après la dernière tentative, l'événement devient une **lettre morte**. Il reste
+dans le store pour que vous puissiez le lire, et le relais ne le reprend plus.
+Ream écrit une ligne sur stderr et émet `events:dead-letter` :
+
+```ts
+emitter.on('events:dead-letter', ({ type, eventId, attempts, failed }) => {
+  alerts.notify(`${type} ${eventId} : ${failed.map((f) => f.subscriber).join(', ')}`)
+})
+```
+
+Le relais démarre quand l'application est prête et s'arrête à l'extinction,
+après le tour en cours. Il ne garde pas le processus en vie à lui seul.
+
+Plusieurs instances peuvent faire tourner chacune un relais. Le store confie
+chaque ligne à une seule instance à la fois, et le garde empêche un abonné de
+s'exécuter deux fois.
+
+### Configurer l'outbox
+
+```ts
+// config/events.ts
+import { defineConfig } from '@c9up/ream/events/config'
+import { MemoryDeliveryGuard, MemoryOutboxStore } from '@c9up/ream/events'
+
+export default defineConfig({
+  outbox: {
+    store: () => new MemoryOutboxStore(),
+    guard: () => new MemoryDeliveryGuard(),
+    batchSize: 50,        // événements par tour du relais
+    pollInterval: '1s',   // pause quand il n'y a rien à faire
+    minDelay: '1s',       // délai de la première relance, doublé à chaque tentative
+    maxDelay: '5m',       // plafond du délai de relance
+    maxAttempts: 10,      // tentatives avant la lettre morte
+    grace: '30s',         // temps laissé à la première livraison avant que le relais puisse prendre l'événement
+    lease: '1m',          // durée de réservation d'un événement ou d'un abonné pris
+    retention: '7d',      // durée pendant laquelle le garde se souvient d'un abonné servi
+  },
+})
+```
+
+`store` et `guard` sont obligatoires. Le store et le garde en mémoire servent
+aux tests et aux applications à un seul processus : ils perdent tout au
+redémarrage. En production, utilisez le store et le garde de votre paquet de
+base de données : avec atlas, voir
+[Événements durables sur PostgreSQL](/fr/guides/database/orm/outbox).
+
+Les durées acceptent des millisecondes ou une chaîne comme `'30s'`. Un réglage
+faux ou une clé inconnue fait échouer le boot avec `E_EVENTS_UNSUPPORTED_OPTION`.
+
+Avec une outbox configurée, le conteneur la lie sous `'outbox'`, comme dans
+l'exemple plus haut. Sans outbox, rien n'est lié.
+
+### Écrire un store
+
+Un store implémente `OutboxStore` : `isTransaction`, `enqueue`, `afterCommit`,
+`claim`, `remove`, `reschedule`, `bury` et `deadLetters`. Un garde implémente
+`DeliveryGuard` : `claim`, `commit`, `release` et `prune`. Le handle de
+transaction passé à `record` n'est lu que par le store.
+
+L'outbox n'envoie jamais de date. Elle envoie des délais : « dû dans
+30 secondes », « oubliez ce qui a été servi il y a plus de 7 jours ». Le store
+les ajoute à sa propre horloge. Un store en base de données utilise le `now()`
+de la base : deux serveurs dont les horloges divergent restent d'accord sur le
+moment où une ligne est due.
 
 ## Tests
 

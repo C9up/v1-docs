@@ -8,6 +8,7 @@ This guide covers atlas errors:
 - `E_RELATION_NOT_LOADED`
 - `E_OPTIMISTIC_LOCK`
 - Errors from the Rust compiler and driver
+- Database errors
 - Catching by code vs. class
 
 Every atlas error has a stable `code`, so a caller branches on the code or on
@@ -44,7 +45,7 @@ Most codes have no field of their own: for those, the code and the message say
 everything — for example `E_EXTRA_PROPERTIES` (filling an undeclared column),
 `E_MODEL_NOT_PERSISTED`, `E_MISSING_PRIMARY_KEY`, `E_STRICT_MODE` (raw SQL
 refused in strict mode), `E_ROLLBACK_DISABLED_IN_PRODUCTION` and
-`E_ATLAS_MIGRATION_INVALID_TABLE_NAME`. The four classes below also carry data.
+`E_ATLAS_MIGRATION_INVALID_TABLE_NAME`. The five classes below also carry data.
 The [error reference](/en/reference/errors#atlas-errors) lists every code.
 
 ## `E_ROW_NOT_FOUND`
@@ -173,10 +174,40 @@ try {
 }
 ```
 
+## Database errors
+
+An error of the database itself arrives as `E_ATLAS_QUERY_FAILED`: a
+duplicate key, a foreign key that points nowhere, a syntax error, a
+deadlock… The message is the one the database wrote. The `databaseCode`
+field holds the database's own code, or `undefined` when it gave none:
+
+| Database | Code | Duplicate key |
+| --- | --- | --- |
+| PostgreSQL | SQLSTATE | `23505` |
+| MySQL | SQLSTATE | `23000` |
+| SQLite | Extended result code | `2067` |
+
+```ts
+try {
+  await users.create(payload)
+} catch (err) {
+  if (err instanceof errors.E_ATLAS_QUERY_FAILED && err.databaseCode === '23505') {
+    return response.conflict()
+  }
+  throw err
+}
+```
+
+The driver's other failures have their own code: the database cannot be
+reached (`E_ATLAS_CONNECTION_FAILED`), the connection URL or TLS files cannot
+be used (`E_ATLAS_INVALID_CONNECTION_CONFIG`), a bound value does not fit its
+column type (`E_ATLAS_INVALID_BINDING`), a column value cannot be read
+(`E_ATLAS_DECODE_FAILED`). Each keeps the native error as `cause`.
+
 ## Catching by code vs. class
 
 `instanceof errors.E_…` and `err.code` are equivalent; the class also types the
-fields of the four classes that carry data:
+fields of the five classes that carry data:
 
 ```ts
 import { errors } from '@c9up/atlas'
