@@ -124,6 +124,7 @@ CommandDialog({
 | `onSelect` | `(value: string) => void` | — | Appelée avec la `value` de l'élément choisi, avant la fermeture. |
 | `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Transmise à la `Command` — voir [son filtre](/fr/nebula/components/command#votre-propre-filtre). |
 | `title` | `Child` | `'Command Palette'` | Le nom accessible de la boîte de dialogue. |
+| `label` | `Reactive<string>` | `'Command menu'` | Le nom accessible du champ de recherche, transmis à la `Command`. |
 | `description` | `Child` | `'Search for a command to run...'` | Lue après le titre. Toujours masquée visuellement. |
 | `showTitle` | `boolean` | `false` | Affiche le titre au-dessus du champ. |
 | `contentClass` | `Reactive<string>` | — | Fusionnée dans les classes du panneau. |

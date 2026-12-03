@@ -1,6 +1,6 @@
 # parsec
 
-`@c9up/parsec`: metrics: counters, gauges and histograms behind one driver contract, with a zero-dependency Prometheus driver, an OpenTelemetry driver, an HTTP middleware and a protected scrape endpoint. Guide: [Metrics](/en/guides/digging-deeper/metrics).
+`@c9up/parsec`: metrics: counters, gauges and histograms behind one driver contract, with a zero-dependency Prometheus driver, an OpenTelemetry driver, an HTTP middleware and a protected scrape endpoint. It also starts OpenTelemetry tracing: SDK, OTLP export, a request span per HTTP request and helpers. Guide: [Metrics](/en/guides/digging-deeper/metrics).
 
 ## Installation
 
@@ -8,7 +8,7 @@
 pnpm add @c9up/parsec
 ```
 
-`ream configure @c9up/parsec` registers the provider and the HTTP middleware (server tier), writes `config/metrics.ts` and `start/metrics.ts` (the `/__metrics` route), and adds `METRICS_EXPORTER` and a random `METRICS_TOKEN` to `.env`. The OpenTelemetry driver needs `@opentelemetry/api` (an optional peer) and a meter from the application's SDK.
+`ream configure @c9up/parsec` registers the provider and the HTTP middleware (server tier), writes `config/metrics.ts` and `start/metrics.ts` (the `/__metrics` route), and adds `METRICS_EXPORTER` and a random `METRICS_TOKEN` to `.env`. The OpenTelemetry driver needs `@opentelemetry/api` (an optional peer) and a meter from the application's SDK. Tracing is set up by hand, see [OpenTelemetry tracing](#opentelemetry-tracing).
 
 ## Entry points
 
@@ -20,7 +20,10 @@ pnpm add @c9up/parsec
 | `@c9up/parsec/http` | The HTTP middleware (default export `ParsecHttpMiddleware`, and `parsecHttpMiddleware`) and its label helpers |
 | `@c9up/parsec/endpoint` | `metricsHandler` and its types |
 | `@c9up/parsec/prometheus` | `PrometheusDriver`, `PROMETHEUS_CONTENT_TYPE` |
-| `@c9up/parsec/otel` | `OtelDriver`, `OtelDriverOptions`, `OtelMeter` |
+| `@c9up/parsec/otel` | `OtelDriver`, `OtelDriverOptions`, `OtelMeter`, and the tracing API: `defineConfig`, `destinations`, `OtelManager`, the helpers, `span`, `spanAll`, `HttpUrlFilter` |
+| `@c9up/parsec/otel/init` | `init(dirname)`, `isSdkDisabled` |
+| `@c9up/parsec/otel/provider` | `OtelProvider` (default export), `instrumentExceptionHandler` |
+| `@c9up/parsec/otel/middleware` | `OtelMiddleware` (default export) |
 | `@c9up/parsec/diagnostics` | `instrumentHealthChecks`, `HEALTH_CHANNEL` |
 | `@c9up/parsec/testing` | `fakeMetrics` |
 | `@c9up/parsec/configure` | `configure(codemods)`, run by `ream configure` |
@@ -101,6 +104,51 @@ pnpm add @c9up/parsec
 |---|---|---|
 | `fakeMetrics` | function | `fakeMetrics(): { metrics: MetricsManager; restore: () => void }`. Seats a Prometheus-backed manager on `services/main`; `restore()` puts the previous one back. |
 
+### `@c9up/parsec/otel`
+
+The metrics driver (`OtelDriver`, `OtelDriverOptions`, `OtelMeter`, described above) and the tracing API. Loading this entry imports `@opentelemetry/api` only. The SDK packages load when `OtelManager.create()` runs.
+
+| Export | Kind | Description |
+|---|---|---|
+| `defineConfig` | function | `defineConfig(config: OtelConfig): OtelConfig`. |
+| `destinations` | const | `destinations.otlp(options?: OtlpDestinationOptions): OtlpDestination`. Enabled, every signal, by default. |
+| `OtelManager` | class | `OtelManager.create(config): Promise<OtelManager \| null>` builds the SDK, or answers `null` when tracing is off. Then `start()`, `shutdown()`, `OtelManager.getInstance()`, `OtelManager.isEnabled(config)`, and the `sdk`, `serviceName`, `serviceVersion`, `environment` fields. |
+| `getCurrentSpan` | function | `getCurrentSpan(): Span \| undefined`: the active span. |
+| `record` | function | `record(name, callback)`: runs `callback(span)` in a new active span. The span ends when the callback returns or its promise settles. A throw or a rejection is recorded, the span gets the ERROR status, and the error is rethrown. |
+| `setUser` | function | `setUser(user: OtelUser): void`: sets `user.id`, `user.email`, `user.roles` (from `role`) and `user.<key>` for other keys on the active span. Objects and functions are skipped. |
+| `setAttributes` | function | `setAttributes(attributes): void` on the active span. |
+| `recordEvent` | function | `recordEvent(name, attributes?): void` on the active span. |
+| `injectTraceContext` | function | `injectTraceContext(headers: Record<string, string>): void`: writes `traceparent` (and `tracestate`) for an outgoing call. |
+| `extractTraceContext` | function | `extractTraceContext(headers): Context`: reads the caller's trace from incoming headers. |
+| `span` | decorator | `@span(options?: { name?; attributes? })`: wraps a method in `record()`. The default name is `ClassName.method`. |
+| `spanAll` | decorator | `@spanAll(options?: { prefix?; attributes? })`: wraps every method of a class. Names are `prefix.method`, or `ClassName.method`. |
+| `HttpUrlFilter` | class | `new HttpUrlFilter(http?: OtelHttpConfig)`, `shouldIgnore({ method, url }): boolean`. |
+| `DEFAULT_IGNORED_URLS` | const | `/health`, `/healthz`, `/ready`, `/metrics`, `/favicon.ico`, `/robots.txt` and the other paths the middleware skips by default. |
+| `TRACER_NAME` | const | `'@c9up/parsec'`. |
+| `buildPipelines`, `buildSdkConfiguration`, `resolveEndpoint`, `resolveSignals` | function | What `OtelManager.create()` builds, exported for inspection and tests. |
+| `OtelConfig`, `OtlpDestinationOptions`, `OtlpDestination`, `OtelDestination`, `OtelSignal`, `OtlpCompression`, `OtelUserContextConfig`, `OtelUserContextResult`, `OtelHttpConfig`, `OtelIncomingRequest`, `OtelUser`, `SpanOptions`, `SpanAllOptions`, `OtelDebugLog` | type | The types of the above. |
+
+### `@c9up/parsec/otel/init`
+
+| Export | Kind | Description |
+|---|---|---|
+| `init` | function | `init(dirname: string): Promise<OtelManager \| null>`. Registers the ESM loader hook, loads `<dirname>/config/otel.js`, then creates and starts the SDK. Answers `null` when tracing is off. |
+| `isSdkDisabled` | function | `isSdkDisabled(env?): boolean`: `true` when `OTEL_SDK_DISABLED` is `true` (any case). |
+
+### `@c9up/parsec/otel/provider`
+
+| Export | Kind | Description |
+|---|---|---|
+| `default` (`OtelProvider`) | provider | `register()` binds `OtelMiddleware` with the `userContext` and `http` settings of `config/otel.ts`. `boot()` hooks the HTTP exception handler. `shutdown()` flushes and stops the SDK. |
+| `instrumentExceptionHandler` | function | `instrumentExceptionHandler(handlerClass)`: wraps `report` so a reported error is recorded on the active span. Calling it twice changes nothing. |
+
+### `@c9up/parsec/otel/middleware`
+
+| Export | Kind | Description |
+|---|---|---|
+| `default` (`OtelMiddleware`) | class | `new OtelMiddleware(options?: { userContext?; http? })`, `handle(ctx, next)`. Opens one SERVER span per request, see [OpenTelemetry tracing](#opentelemetry-tracing). |
+| `OtelHttpContext` | interface | The slice of the HTTP context the middleware reads. |
+
 ### `MetricsManager`
 
 `new MetricsManager(config?: MetricsConfig)`; without a config, a single `noop` exporter. Throws `E_PARSEC_UNKNOWN_EXPORTER` when `default` is not declared.
@@ -143,6 +191,120 @@ pnpm add @c9up/parsec
 | `token` | `string \| ReleasableSecret` | — | Required `Authorization: Bearer` token; a wrong or missing one gets 404. |
 | `public` | `boolean` | `false` | Serve without a token. Neither option set is an error. |
 
+## OpenTelemetry tracing
+
+Install the SDK packages next to parsec. They are optional peers:
+
+```bash
+pnpm add @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/sdk-trace \
+  @opentelemetry/sdk-metrics @opentelemetry/sdk-logs @opentelemetry/resources \
+  @opentelemetry/exporter-trace-otlp-http @opentelemetry/exporter-metrics-otlp-http \
+  @opentelemetry/exporter-logs-otlp-http @opentelemetry/instrumentation \
+  import-in-the-middle
+```
+
+Write `config/otel.ts`:
+
+```ts
+import { defineConfig, destinations } from '@c9up/parsec/otel'
+import env from '#start/env'
+
+export default defineConfig({
+  serviceName: env.get('APP_NAME'),
+  serviceVersion: env.get('APP_VERSION'),
+  environment: env.get('APP_ENV'),
+  destinations: {
+    collector: destinations.otlp({
+      endpoint: env.get('OTEL_EXPORTER_OTLP_ENDPOINT'),
+      headers: { authorization: `Bearer ${env.get('OTEL_TOKEN')}` },
+    }),
+  },
+})
+```
+
+Start the SDK before the application. Create `otel.ts` at the root:
+
+```ts
+import { init } from '@c9up/parsec/otel/init'
+
+await init(import.meta.dirname)
+```
+
+Import it on the first line of `bin/server.ts`, before anything else:
+
+```ts
+import '../otel.js'
+```
+
+An instrumentation patches a module when the module is imported. Anything imported before `otel.js` is not traced.
+
+Register the provider and the middleware:
+
+```ts
+// reamrc.ts
+providers: [() => import('@c9up/parsec/otel/provider')]
+
+// start/kernel.ts, first in the server tier
+server.use([() => import('@c9up/parsec/otel/middleware')])
+```
+
+Put the middleware first. A middleware placed before it runs outside the trace.
+
+What you get for each request:
+
+- one SERVER span, named `GET /users/:id` once the route is matched, or `GET` when no route matches;
+- the attributes `http.request.method`, `url.path` (without the query string), `http.route`, `ream.route.name`, `http.response.status_code`, and `http.connection_type: 'sse'` for server-sent events;
+- the user from `ctx.auth.user` (`user.id`, `user.email`, `user.roles`), or from your `userContext.resolver`;
+- the caller's trace continued from the `traceparent` header;
+- an error the exception handler reports, recorded on the span. A 5xx sets the ERROR status. A 4xx is recorded but keeps the status unset: it is the client's error.
+
+Requests to `/health`, `/metrics`, static files, dev-server paths and `OPTIONS` preflights get no span. Change this with the `http` option.
+
+The SDK stays off when `OTEL_SDK_DISABLED=true`: `init()` returns before it reads the config. It is also off when `NODE_ENV` is `test`, unless the config sets `enabled: true`.
+
+parsec does not install instrumentations for you. List the ones you want:
+
+```ts
+import { HttpInstrumentation } from '@opentelemetry/instrumentation-http'
+
+export default defineConfig({
+  instrumentations: [new HttpInstrumentation()],
+})
+```
+
+### `config/otel.ts`
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `enabled` | `boolean` | `false` under `NODE_ENV=test`, else `true` | Starts the SDK. |
+| `serviceName` | `string` | `OTEL_SERVICE_NAME`, `APP_NAME`, `'unknown_service'` | `service.name`. |
+| `serviceVersion` | `string` | `APP_VERSION`, `'0.0.0'` | `service.version`. |
+| `environment` | `string` | `APP_ENV`, `'development'` | `deployment.environment.name`. |
+| `resourceAttributes` | `Attributes` | — | More resource attributes. |
+| `samplingRatio` | `number` | — | Share of new traces kept, from 0 to 1. A child follows its parent's decision. |
+| `debug` | `boolean` | `false` | Also prints each span to the console. |
+| `destinations` | `Record<string, OtelDestination>` | — | Where to export. Each destination gets its own exporters. |
+| `userContext` | `false \| { enabled?; resolver?(ctx) }` | read `ctx.auth.user` | The user put on the request span. |
+| `http` | `OtelHttpConfig` | — | Which requests get no span: `ignoredUrls` (`/path` or `/path/*`), `mergeIgnoredUrls` (default `true`), `ignoreStaticFiles` (default `true`), `ignoreOptionsRequests` (default `true`), `ignoreIncomingRequestHook(request)`. |
+| `instrumentations` | `Instrumentation[]` | `[]` | The instrumentations the SDK registers. |
+| `sampler`, `spanProcessors`, `traceExporter`, `metricReaders`, `logRecordProcessors`, `views`, `resourceDetectors`, `spanLimits`, `idGenerator` | | — | Passed to the NodeSDK. `traceExporter` is kept next to the destinations. |
+
+### `destinations.otlp()`
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `endpoint` | `string` | `OTEL_EXPORTER_OTLP_*` variables | Base URL; each signal is sent to `<endpoint>/v1/<signal>`. |
+| `endpoints` | `{ traces?; metrics?; logs? }` | — | A full URL for one signal. |
+| `headers` | `Record<string, string>` | — | Sent with each export, usually the credentials. They are never logged. |
+| `signals` | `'all' \| OtelSignal[]` | `'all'` | `traces`, `metrics`, `logs`. |
+| `enabled` | `boolean` | `true` | `false` keeps the destination in the file without using it. |
+| `name` | `string` | the key | The name in debug output. |
+| `timeoutMillis`, `concurrencyLimit`, `compression` | | — | Exporter settings. |
+| `maxExportBatchSize`, `scheduledDelayMillis`, `exportTimeoutMillis`, `maxQueueSize` | `number` | SDK defaults | Batching of spans and logs. |
+| `metricExportIntervalMillis`, `metricExportTimeoutMillis` | `number` | SDK defaults | Metric push period. |
+
+Run with `NODE_DEBUG=parsec:otel` to see which destination receives which signal.
+
 ## Container bindings
 
 | Token | Resolves to |
@@ -169,6 +331,9 @@ The two string tokens are typed on `ContainerBindings` once `@c9up/parsec` is im
 | [`E_PARSEC_INVALID_CONFIG`](/en/reference/errors#e-parsec-invalid-config) | `config/metrics.ts` does not export `defineConfig({ default, exporters })`. |
 | [`E_PARSEC_INVALID_BINDING`](/en/reference/errors#e-parsec-invalid-binding) | The container answers something other than a `MetricsManager` for the `MetricsManager` token. |
 | [`E_PARSEC_NOT_BOOTED`](/en/reference/errors#e-parsec-not-booted) | The `metrics` service or the HTTP middleware is used before `ParsecProvider` bound the manager, or before `setMetrics()`. |
+| [`E_PARSEC_OTEL_CONFIG`](/en/reference/errors#e-parsec-otel-config) | `init()` could not load `config/otel.js`. The cause is attached. |
+| [`E_PARSEC_OTEL_CONFIG_INVALID`](/en/reference/errors#e-parsec-otel-config-invalid) | `config/otel.js` does not export a configuration object. |
+| [`E_PARSEC_OTEL_MISSING_PEER`](/en/reference/errors#e-parsec-otel-missing-peer) | An OpenTelemetry package the bootstrap needs is not installed. The message names it. |
 
 Each one is a class of the `errors` namespace and a `@c9up/flare` `Exception` with status 500: branch on `error.code` or on `error instanceof errors.E_PARSEC_*`.
 

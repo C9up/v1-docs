@@ -964,6 +964,8 @@ Chaque refus, y compris ceux du compilateur de requêtes, porte son code dans `e
 | <span id="e-ephemeris-too-deep"></span>`E_EPHEMERIS_TOO_DEEP` | 500 | Les données sont imbriquées au-delà de la profondeur permise. |
 | <span id="e-ephemeris-too-long"></span>`E_EPHEMERIS_TOO_LONG` | 500 | Une valeur texte dépasse la longueur permise. |
 | <span id="e-ephemeris-too-many"></span>`E_EPHEMERIS_TOO_MANY` | 500 | Une liste (un fil d'Ariane…) a plus d'éléments que permis. |
+| <span id="e-ephemeris-invalid-character"></span>`E_EPHEMERIS_INVALID_CHARACTER` | 500 | Une valeur écrite en XML (un sitemap, un fichier robots) contient un caractère que XML 1.0 ne peut pas porter : un caractère de contrôle, U+FFFE, U+FFFF ou une moitié de paire de substitution isolée. |
+| <span id="e-ephemeris-sitemap-too-large"></span>`E_EPHEMERIS_SITEMAP_TOO_LARGE` | 500 | Un sitemap listerait plus de 50 000 URL ou pèserait plus de 50 Mo non compressé. Répartissez les URL dans un index de sitemaps. |
 
 ## Erreurs Flare
 
@@ -1230,6 +1232,9 @@ Levées par `@c9up/orbit-secure-store`. Une vérification biométrique annulée 
 | <span id="e-parsec-invalid-config"></span>`E_PARSEC_INVALID_CONFIG` | 500 | `config/metrics.ts` n'exporte pas `defineConfig({ default, exporters })`. |
 | <span id="e-parsec-invalid-binding"></span>`E_PARSEC_INVALID_BINDING` | 500 | Le conteneur répond autre chose qu'un `MetricsManager` pour le jeton `MetricsManager`. |
 | <span id="e-parsec-not-booted"></span>`E_PARSEC_NOT_BOOTED` | 500 | Le service `metrics` ou le middleware HTTP a servi avant que `ParsecProvider` ait lié le gestionnaire, ou avant `setMetrics()`. |
+| <span id="e-parsec-otel-config"></span>`E_PARSEC_OTEL_CONFIG` | 500 | Le point d'entrée OpenTelemetry n'a pas pu charger `config/otel.js` : le fichier manque ou contient une erreur. La cause est jointe. |
+| <span id="e-parsec-otel-config-invalid"></span>`E_PARSEC_OTEL_CONFIG_INVALID` | 500 | `config/otel.js` n'exporte pas d'objet de configuration. |
+| <span id="e-parsec-otel-missing-peer"></span>`E_PARSEC_OTEL_MISSING_PEER` | 500 | L'amorçage OpenTelemetry a besoin d'un paquet qui n'est pas installé. Le message le nomme. |
 
 ## Erreurs Photon
 
@@ -1528,6 +1533,7 @@ Levées par `@c9up/robledo`.
 | <span id="e-robledo-invalid-prefix"></span>`E_ROBLEDO_INVALID_PREFIX` | 500 | Le préfixe des routes ne commence pas par `/`, ou se termine par un `/`. |
 | <span id="e-robledo-not-booted"></span>`E_ROBLEDO_NOT_BOOTED` | 500 | `services/main` utilisé avant le démarrage du provider. |
 | <span id="e-robledo-no-native-module"></span>`E_ROBLEDO_NO_NATIVE_MODULE` | 500 | L'app n'a pas le module natif de robledo : elle n'a pas été construite avec robledo installé. |
+| <span id="e-robledo-no-http-client"></span>`E_ROBLEDO_NO_HTTP_CLIENT` | 500 | `checkForUpdate` n'a trouvé aucun `XMLHttpRequest` : il tourne hors d'une app React Native et n'a pas reçu de `request`. |
 | <span id="e-robledo-bad-response"></span>`E_ROBLEDO_BAD_RESPONSE` | 500 | Le serveur a répondu à une vérification de mise à jour, ou à un téléchargement de fichier, par autre chose qu'une mise à jour : un statut d'erreur, pas de manifeste, une réponse `latest` de plus de 1 Mio, un fichier plus grand que sa taille signée, un corps compressé, ou une connexion coupée. |
 | <span id="e-robledo-refused"></span>`E_ROBLEDO_REFUSED` | 500 | Le téléphone a refusé une mise à jour : signature invalide (vérifiée avant tout téléchargement), fichier altéré, mauvais runtime, mise à jour d'une autre app… |
 | <span id="e-robledo-not-newer"></span>`E_ROBLEDO_NOT_NEWER` | 500 | Le téléphone a refusé une mise à jour qui n'est pas plus récente (selon son `createdAt` signé) que la plus récente qu'il a acceptée, ni que le bundle inclus dans l'app : une ancienne mise à jour, validement signée, servie à nouveau. Un retour en arrière volontaire se publie comme une nouvelle mise à jour. |

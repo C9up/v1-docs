@@ -2,7 +2,7 @@
 
 La colonne de navigation de l'application, avec deux présentations pour une seule définition — une barre latérale est moins un composant qu'une décision de mise en page qui change avec la fenêtre. Sur un écran large, c'est une colonne à côté du contenu, repliable en une bande d'icônes ou hors de vue. Sous 768 px — ou sous le `mobileBreakpoint` du fournisseur — c'est une [Sheet](/fr/nebula/components/sheet) qui glisse par-dessus la page : une colonne de 16rem sur un téléphone ne laisse rien au contenu. Les deux présentations ont chacune leur état. L'état de la colonne est conservé. Celui du panneau démarre fermé à chaque chargement et n'est jamais enregistré : une colonne laissée ouverte ne recouvre donc pas la page d'un téléphone.
 
-L'état ouvert ou replié vit dans un cookie, `nebula:sidebar`, gardé un an, pas dans `localStorage`. shadcn nomme son cookie `sidebar_state` et le garde 7 jours. Le nom de nebula a un préfixe pour ne pas entrer en conflit avec un cookie que l'application pose elle-même, et il dure un an parce qu'un choix de mise en page est une préférence durable. Les deux datent de la première version de nebula, et renommer le cookie effacerait chaque état enregistré. Le serveur rend la coquille, et seul un cookie y est lisible : avec `localStorage`, la barre serait rendue dépliée, puis se refermerait d'un coup à l'hydratation, à chaque chargement. Pour que le serveur le lise, ajoutez-le aux cookies que le `renderPage` d'Aurora a le droit de lire — `cookies: ['nebula:sidebar']`. Cet état est un seul signal pour toute la page, partagé par toutes les parties de la barre, si bien qu'un déclencheur placé dans un en-tête hors du fournisseur fonctionne quand même. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> la bascule, la convention de tous les éditeurs qui en ont une.
+L'état ouvert ou replié vit dans un cookie, `nebula:sidebar`, gardé un an, pas dans `localStorage`. shadcn nomme son cookie `sidebar_state` et le garde 7 jours. Le nom de nebula a un préfixe pour ne pas entrer en conflit avec un cookie que l'application pose elle-même, et il dure un an parce qu'un choix de mise en page est une préférence durable. Les deux datent de la première version de nebula, et renommer le cookie effacerait chaque état enregistré. Le serveur rend la coquille, et seul un cookie y est lisible : avec `localStorage`, la barre serait rendue dépliée, puis se refermerait d'un coup à l'hydratation, à chaque chargement. Pour que le serveur le lise, ajoutez-le aux cookies que le `renderPage` d'Aurora a le droit de lire — `cookies: ['nebula:sidebar']`. Cet état est un signal par cookie, partagé par toutes les parties de la barre, si bien qu'un déclencheur placé dans un en-tête hors du fournisseur fonctionne quand même. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> la bascule, la convention de tous les éditeurs qui en ont une.
 
 ```sh
 ream nebula:add sidebar
@@ -287,6 +287,31 @@ open(false)
 
 Un déclencheur hors du fournisseur bascule cet état partagé. Il n'a pas de fournisseur à joindre : sur un téléphone, il n'ouvre donc pas le panneau.
 
+### Deux barres sur une page
+
+Une seconde barre, comme un panneau d'informations à droite, reçoit son propre fournisseur avec son propre `cookie`. Chaque fournisseur garde alors son état : fermer le panneau laisse le menu ouvert. Ajoutez les deux cookies dans `renderPage` : `cookies: ['nebula:sidebar', 'nebula:panel']`. Donnez `shortcut: false` à l'un des deux, pour que <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> ne bascule que l'autre :
+
+```ts
+SidebarProvider({
+  children: () => html`
+    ${Sidebar({ label: 'Menu', children: () => SidebarContent({ children: navigation }) })}
+    ${SidebarInset({
+      children: SidebarProvider({
+        cookie: 'nebula:panel',
+        shortcut: false,
+        children: () => html`
+          ${SidebarTrigger({ label: 'Afficher les détails' })}
+          ${page}
+          ${Sidebar({ side: 'right', collapsible: 'offcanvas', label: 'Détails', children: () => details })}
+        `,
+      }),
+    })}
+  `,
+})
+```
+
+Un déclencheur et `useSidebar()` joignent le fournisseur le plus proche. Hors des deux, `sidebarState(true, 'nebula:panel')` et `sidebarCollapsed('nebula:panel')` lisent l'état du panneau.
+
 ### Une entrée qui est un autre élément
 
 `sidebarMenuButtonVariants` est la liste de classes d'un bouton de menu, pour un élément que `SidebarMenuButton` ne rend pas :
@@ -306,7 +331,9 @@ Tient l'état et rend l'enveloppe (`flex min-h-svh w-full`) autour de la barre e
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | La `Sidebar` et la page, construites dans `() =>`. |
-| `defaultOpen` | `boolean` | `true` | L'état de départ tant qu'il n'y a pas de cookie. Seul le premier fournisseur de la page le fixe. |
+| `defaultOpen` | `boolean` | `true` | L'état de départ tant qu'il n'y a pas de cookie. Seul le premier fournisseur d'un cookie le fixe. |
+| `cookie` | `string` | `'nebula:sidebar'` | Le cookie qui garde l'état. Une seconde barre sur la page a besoin du sien. Lu une seule fois, à la construction. |
+| `shortcut` | `boolean` | `true` | <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> bascule ce fournisseur. `false` coupe le raccourci, pour une seconde barre. Lu une seule fois, à la construction. |
 | `open` | `Reactive<boolean>` | — | L'état, contrôlé. |
 | `onOpenChange` | `(open: boolean) => void` | — | Appelée quand le fournisseur change l'état de la colonne : `SidebarTrigger`, `SidebarRail` ou <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> sur grand écran, et `useSidebar().setOpen`. Le panneau mobile a son propre état et ne l'appelle pas. |
 | `mobileBreakpoint` | `number` | `768` | La largeur de fenêtre, en px, sous laquelle la colonne devient un panneau. Un ajout de nebula, pour une barre dans un cadre plus étroit que la fenêtre, comme un aperçu de documentation. En dessous, le panneau fonctionne comme d'habitude. Avec une autre valeur que `768`, la colonne n'est plus masquée par les classes `md:` avant l'hydratation de la page. |
@@ -537,7 +564,7 @@ Un `<ul>` imbriqué, souligné d'un filet à gauche. Masqué quand la barre est 
 
 ### sidebarState et sidebarCollapsed
 
-`sidebarState(defaultOpen = true): Signal<boolean>` — l'état d'ouverture adossé au cookie, partagé par toutes les barres de la page, créé au premier appel ; `defaultOpen` ne compte qu'à cet appel. `sidebarCollapsed(): boolean` vaut `!sidebarState()()`.
+`sidebarState(defaultOpen = true, cookie = 'nebula:sidebar'): Signal<boolean>` — l'état d'ouverture gardé dans `cookie`, partagé par toutes les parties de barre qui utilisent ce cookie, créé au premier appel ; `defaultOpen` ne compte qu'à cet appel. `sidebarCollapsed(cookie = 'nebula:sidebar'): boolean` vaut `!sidebarState(true, cookie)()`.
 
 ## Accessibilité
 
@@ -547,6 +574,6 @@ Le déclencheur est un [Button](/fr/nebula/components/button) nommé par son `la
 
 | Touche | Action |
 |---|---|
-| <kbd>Cmd</kbd> + <kbd>B</kbd> / <kbd>Ctrl</kbd> + <kbd>B</kbd> | Bascule la barre, depuis n'importe où dans la page. |
+| <kbd>Cmd</kbd> + <kbd>B</kbd> / <kbd>Ctrl</kbd> + <kbd>B</kbd> | Bascule la barre, depuis n'importe où dans la page. Un fournisseur avec `shortcut: false` l'ignore. |
 
 Les textes intégrés sont en anglais ; `label` et `closeLabel` sur `Sidebar`, et `label` sur `SidebarTrigger` et `SidebarRail`, les remplacent — voir [langues](/fr/nebula/languages).

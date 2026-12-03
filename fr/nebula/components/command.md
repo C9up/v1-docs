@@ -157,6 +157,7 @@ Quand l'élément surligné est démonté, le surlignage revient à la première
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | Le champ et la liste. |
+| `label` | `Reactive<string>` | `'Command menu'` | Le nom accessible du champ de recherche. Un lecteur d'écran le lit ; il n'est jamais affiché. |
 | `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Dit si un élément survit à la recherche. |
 | `loop` | `boolean` | `false` | Les flèches passent de la dernière correspondance à la première, et inversement. |
 | `onSelect` | `(value: string) => void` | — | Appelée avec la `value` de tout élément exécuté, après le `onSelect` de l'élément lui-même. |
@@ -176,6 +177,7 @@ Une icône de recherche et le champ.
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | `CommandEmpty`, groupes, éléments, séparateurs. |
+| `label` | `Reactive<string>` | `'Suggestions'` | Le nom accessible de la liste. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la liste. Elle défile au-delà de 288 px (`max-h-72`). |
 
 ### CommandEmpty
@@ -229,7 +231,7 @@ Affiché seulement tant que la recherche ne trouve rien.
 
 ## Accessibilité
 
-Le champ est `role="combobox"`, avec `aria-controls` qui pointe vers la liste et `aria-activedescendant` vers l'élément surligné. La liste est `role="listbox"`, chaque élément `role="option"`, avec `aria-selected="true"` sur celui qui est surligné. Un groupe est `role="group"`. Les éléments filtrés et les groupes vides sont `hidden` : ils quittent aussi l'arbre d'accessibilité.
+Le champ est `role="combobox"`, avec `aria-controls` qui pointe vers la liste et `aria-activedescendant` vers l'élément surligné. Le champ prend son nom du `label` de `Command`, par un `<label>` masqué. La liste est `role="listbox"`, nommée par son propre `label`. Chaque élément `role="option"`, avec `aria-selected="true"` sur celui qui est surligné. Un groupe est `role="group"`. Les éléments filtrés et les groupes vides sont `hidden` : ils quittent aussi l'arbre d'accessibilité.
 
 Le clavier ne fait jamais sortir le focus du champ. Les éléments désactivés sont sautés. Avant que l'utilisateur ne bouge, la première correspondance est surlignée ; chaque modification de la recherche ramène le surlignage sur la première correspondance, si bien qu'Entrée n'exécute jamais un élément que la recherche a masqué. Le pointeur qui passe sur un élément le surligne.
 
@@ -239,4 +241,4 @@ Le clavier ne fait jamais sortir le focus du champ. Les éléments désactivés 
 | <kbd>Home</kbd>, <kbd>End</kbd> | Surligner la première ou la dernière correspondance. |
 | <kbd>Entrée</kbd> | Exécuter l'élément surligné. |
 
-Le texte indicatif du champ est en anglais par défaut ; `placeholder` le remplace, et `CommandEmpty` dit ce que vous lui donnez — voir [langues](/fr/nebula/languages).
+Le texte indicatif du champ et les deux noms sont en anglais par défaut ; `placeholder` et les props `label` les remplacent, et `CommandEmpty` dit ce que vous lui donnez — voir [langues](/fr/nebula/languages).

@@ -214,11 +214,11 @@ import { metrics as otel } from '@opentelemetry/api'
 drivers.otel({ meter: otel.getMeter('my-app') })
 ```
 
-Parsec never imports `@opentelemetry/api` — pass your own meter, already configured with whatever exporter and resource attributes you have set up. An application that only wants a scrape endpoint installs nothing extra, which is why the package has no OTel dependency at all.
+The driver does not import `@opentelemetry/api`. Pass your own meter, already configured with your exporter and resource attributes. An application that only wants a scrape endpoint installs nothing extra: the OpenTelemetry packages are optional peers.
 
 The instrument contract is the same as with Prometheus: names, declared labels, label values, finite and non-negative measurements, type conflicts and the `maxSeries` cap are all checked before the meter sees anything, so switching `METRICS_EXPORTER` never changes what your code is allowed to record. An instrument with `collect` becomes an observable instrument, read on each collection. `remove()` and `reset()` release parsec's own state (the cap slot, a gauge's last value); a stream the SDK has already aggregated stays the SDK's.
 
-Parsec covers metrics only. It does not start the OpenTelemetry SDK or export traces.
+Parsec can also start the OpenTelemetry SDK and trace each HTTP request. See [OpenTelemetry tracing](/en/reference/parsec#opentelemetry-tracing).
 
 ## Health checks, for free
 

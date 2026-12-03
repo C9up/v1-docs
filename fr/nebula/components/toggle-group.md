@@ -125,6 +125,7 @@ En mode `'single'`, cliquer l'élément actif le désactive et laisse le groupe 
 | `value` | `Reactive<string \| readonly string[] \| undefined>` | — | Les éléments actifs, en contrôlé. L'emporte sur l'état du groupe tant qu'elle se lit comme définie. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive tous les éléments. |
 | `onValueChange` | `(value: readonly string[]) => void` | — | Les valeurs actives, après chaque clic, contrôlé ou non. |
+| `label` | `Reactive<string>` | — | Le nom accessible du groupe, par exemple `'Alignement du texte'`. Écrit dans `aria-label`. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du groupe. |
 | `children` | `Parts` | — | Les `ToggleGroupItem`, construits en `() =>`. |
 
@@ -144,7 +145,7 @@ En mode `'single'`, cliquer l'élément actif le désactive et laisse le groupe 
 
 `type: 'single'` rend `role="radiogroup"`, avec `role="radio"` et `aria-checked` sur chaque élément ; `type: 'multiple'` rend `role="toolbar"`, comme Radix, avec `aria-pressed` sur chaque élément et aucun rôle. `data-state="on"` ou `"off"` est posé sur chaque élément pour le style, et l'élément qui a le focus passe au-dessus de ses voisins pour que son anneau ne soit pas caché sous eux.
 
-Le groupe ne prend aucun nom à lui. Là où son rôle ne ressort pas clairement de ce qui l'entoure, placez-le dans un `FieldSet` avec un `FieldLegend` (voir [Field](/fr/nebula/components/field)) : le `<fieldset>` est annoncé avec sa légende avant les éléments.
+`label` nomme le groupe : un lecteur d'écran l'annonce avant les éléments. Sans lui, le groupe n'a pas de nom. Vous pouvez aussi le placer dans un `FieldSet` avec un `FieldLegend` (voir [Field](/fr/nebula/components/field)) : le `<fieldset>` est annoncé avec sa légende avant les éléments.
 
 Comme celui de Radix, le groupe est un seul arrêt de tabulation, et les flèches circulent entre ses éléments :
 

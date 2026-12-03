@@ -78,6 +78,7 @@ DateRangePicker({
 | `placeholder` | `string` | `'Pick a date range'` | The trigger's text while nothing is chosen. |
 | `min` | `Date` | — | Earliest day that can be chosen. |
 | `max` | `Date` | — | Latest day that can be chosen. |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | The calendar's title, or dropdowns to jump to a month, a year, or both. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables the trigger. |
 | `invalid` | `Reactive<boolean>` | `false` | Sets `aria-invalid` on the trigger. |
 | `locale` | `string` | the browser's | The trigger's date format and the calendar's names. |
@@ -94,7 +95,7 @@ As [DatePicker](/en/nebula/components/date-picker#accessibility): the trigger is
 | Key | Action |
 |---|---|
 | <kbd>Enter</kbd> / <kbd>Space</kbd> on the trigger | Opens or closes the popup. |
-| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between the month arrows and the grid; past either end, focus leaves the popup, which closes. |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between the month arrows, the dropdowns and the grid; past either end, focus leaves the popup, which closes. |
 | <kbd>Escape</kbd> | Closes the popup, keeping a half-picked span. |
 | Arrows, <kbd>Page Up</kbd>/<kbd>Page Down</kbd>, <kbd>Home</kbd>/<kbd>End</kbd> | As in the [Calendar](/en/nebula/components/calendar#accessibility). |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> on a day | Fixes one end; the second closes the popup. |

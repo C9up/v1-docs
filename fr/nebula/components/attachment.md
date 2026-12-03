@@ -175,7 +175,23 @@ formatBytes(941.3 * 1024 * 1024)      // "941 MB"
 formatBytes(-1)                       // ""
 ```
 
-Une décimale sous 10, aucune au-dessus — « 9.4 MB » est utile, « 941.3 MB » est du bruit. Les unités s'arrêtent au TB. Les unités et le séparateur décimal sont ceux de l'anglais, quelle que soit la langue de la page.
+Une décimale sous 10, aucune au-dessus — « 9.4 MB » est utile, « 941.3 MB » est du bruit. Les unités s'arrêtent au TB. Par défaut, les unités et le séparateur décimal sont ceux de l'anglais. `locale` règle le séparateur décimal, `units` les noms des cinq unités :
+
+```ts
+const units = ['o', 'Ko', 'Mo', 'Go', 'To'] as const
+
+formatBytes(1.2 * 1024 * 1024, { locale: 'fr', units })   // "1,2 Mo"
+```
+
+Une pastille reçoit le même choix par `formatSize` :
+
+```ts
+Attachment({
+  name: 'contrat.pdf',
+  size: 1_258_291,
+  formatSize: (bytes) => formatBytes(bytes, { locale: 'fr', units }),
+})
+```
 
 ## API
 
@@ -190,6 +206,7 @@ Une décimale sous 10, aucune au-dessus — « 9.4 MB » est utile, « 941.3 MB 
 | `previewSrc` | `string` | `href` | La source de la vignette, pour une image. |
 | `onRemove` | `() => void` | — | Affiche un bouton de suppression, qui l'appelle. |
 | `removeLabel` | `(name: string) => string` | `` `Remove ${name}` `` | Le nom accessible du bouton de suppression. |
+| `formatSize` | `(bytes: number) => string` | `formatBytes` | Écrit la taille. Servez-vous-en pour afficher la taille dans la langue de la page. |
 | `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Où en est le fichier : une bordure en tirets au repos, un nom qui scintille pendant l'envoi ou le traitement, une teinte rouge en cas d'erreur. Écrit dans `data-state`. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | La tuile à côté du nom, ou au-dessus. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
@@ -228,7 +245,7 @@ Posé sur toute la pièce jointe, pour qu'elle forme une seule cible. Un lien av
 
 ### formatBytes
 
-`formatBytes(bytes: number): string` — un nombre d'octets en unités binaires (`B`, `KB`, `MB`, `GB`, `TB`) ; une chaîne vide pour une valeur négative ou non finie.
+`formatBytes(bytes: number, options?: { locale?: string; units?: ByteUnits }): string` — un nombre d'octets en unités binaires (`B`, `KB`, `MB`, `GB`, `TB` par défaut) ; une chaîne vide pour une valeur négative ou non finie. `locale` règle le séparateur décimal. `units` remplace les noms des cinq unités, des octets aux téraoctets.
 
 ## Accessibilité
 

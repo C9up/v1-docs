@@ -26,8 +26,10 @@ Almost every text a component writes on its own can be replaced (two exceptions 
 | `Combobox` | `emptyMessage` (`"No results found."`), with `options` |
 | `ComboboxInput` | `triggerLabel` (`"Open"`), `clearLabel` (`"Clear"`) |
 | `ComboboxChip` | `removeLabel` (`"Remove"`) |
+| `Command` | `label` (`"Command menu"`), the search field's name |
 | `CommandInput` | `placeholder` (`"Type a command or search…"`) |
-| `CommandDialog` | `title` (`"Command Palette"`), `description` (`"Search for a command to run..."`) |
+| `CommandList` | `label` (`"Suggestions"`) |
+| `CommandDialog` | `title` (`"Command Palette"`), `description` (`"Search for a command to run..."`), `label` (`"Command menu"`) |
 | `SelectValue` | `placeholder` (`"Select…"`) |
 | `InputOTP` | `slotLabel(position, length)` (`"Character 1 of 6"`) |
 | `ResizableHandle` | `label` (`"Resize panes"`) |
@@ -44,7 +46,9 @@ Almost every text a component writes on its own can be replaced (two exceptions 
 | `Toaster` ([Toast](/en/nebula/components/toast)) | `label` (`"Notifications"`), `closeLabel` (`"Close toast"`) |
 | `Sonner` ([Sonner](/en/nebula/components/sonner)) | `containerAriaLabel` (`"Notifications"`), `customAriaLabel`, `toastOptions.closeButtonAriaLabel` (`"Close toast"`) |
 
-A control with no visible label — `SelectTrigger`, `ComboboxInput`, `Checkbox`, `Switch` — takes a `label`, written as its `aria-label`. It has no default. `SelectTrigger` and `ComboboxInput` also take `labelledBy`, the id of the element that names them.
+A control with no visible label — `SelectTrigger`, `ComboboxInput`, `Checkbox`, `Switch` — takes a `label`, written as its `aria-label`. It has no default. `SelectTrigger` and `ComboboxInput` also take `labelledBy`, the id of the element that names them. A group of toggles — `ToggleGroup`, like `ButtonGroup` and `Toolbar` — takes a `label` too, with no default.
+
+File sizes are English too (`"1.2 MB"`): `formatSize` on `Attachment` writes them your way, with `formatBytes` and its `locale` and `units` options — see [Attachment](/en/nebula/components/attachment#formatbytes).
 
 Month and weekday names need none of this: `Calendar` formats them with `Intl` in its `locale`. Labels are props rather than a setting given once, because a server rendering pages for two visitors in two languages has no single setting to give.
 

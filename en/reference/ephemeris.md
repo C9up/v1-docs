@@ -114,6 +114,8 @@ The rules applied to nested nodes are exported too: `NESTED_REVIEW`, `NESTED_AGG
 | [`E_EPHEMERIS_TOO_DEEP`](/en/reference/errors#e-ephemeris-too-deep) | The data is nested deeper than 64 levels. |
 | [`E_EPHEMERIS_TOO_LONG`](/en/reference/errors#e-ephemeris-too-long) | A text value is longer than `MAX_TEXT_LENGTH`. |
 | [`E_EPHEMERIS_TOO_MANY`](/en/reference/errors#e-ephemeris-too-many) | A list, such as a breadcrumb, has more items than allowed. |
+| [`E_EPHEMERIS_INVALID_CHARACTER`](/en/reference/errors#e-ephemeris-invalid-character) | A value written to XML holds a character XML 1.0 cannot hold. |
+| [`E_EPHEMERIS_SITEMAP_TOO_LARGE`](/en/reference/errors#e-ephemeris-sitemap-too-large) | A sitemap passes 50,000 URLs or 50 MB uncompressed. |
 
 ## Migration
 

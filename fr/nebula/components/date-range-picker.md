@@ -78,6 +78,7 @@ DateRangePicker({
 | `placeholder` | `string` | `'Pick a date range'` | Le texte du déclencheur tant que rien n'est choisi. |
 | `min` | `Date` | — | Premier jour qu'on peut choisir. |
 | `max` | `Date` | — | Dernier jour qu'on peut choisir. |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Le titre du calendrier, ou des listes pour aller à un mois, une année, ou les deux. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive le déclencheur. |
 | `invalid` | `Reactive<boolean>` | `false` | Pose `aria-invalid` sur le déclencheur. |
 | `locale` | `string` | celle du navigateur | Le format de date du déclencheur et les noms du calendrier. |
@@ -94,7 +95,7 @@ Comme pour [DatePicker](/fr/nebula/components/date-picker#accessibilite) : le d�
 | Touche | Action |
 |---|---|
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> sur le déclencheur | Ouvre ou ferme la fenêtre. |
-| <kbd>Tab</kbd> / <kbd>Maj</kbd>+<kbd>Tab</kbd> | Passe des flèches de mois à la grille ; au-delà, le focus quitte la fenêtre, qui se ferme. |
+| <kbd>Tab</kbd> / <kbd>Maj</kbd>+<kbd>Tab</kbd> | Passe des flèches de mois aux listes puis à la grille ; au-delà, le focus quitte la fenêtre, qui se ferme. |
 | <kbd>Échap</kbd> | Ferme la fenêtre, en gardant une période à moitié choisie. |
 | Flèches, <kbd>Page préc.</kbd>/<kbd>Page suiv.</kbd>, <kbd>Début</kbd>/<kbd>Fin</kbd> | Comme dans le [Calendar](/fr/nebula/components/calendar#accessibilite). |
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> sur un jour | Fixe une borne ; la seconde ferme la fenêtre. |

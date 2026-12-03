@@ -26,8 +26,10 @@ Presque tout texte qu'un composant écrit de lui-même peut être remplacé (deu
 | `Combobox` | `emptyMessage` (`"No results found."`), avec `options` |
 | `ComboboxInput` | `triggerLabel` (`"Open"`), `clearLabel` (`"Clear"`) |
 | `ComboboxChip` | `removeLabel` (`"Remove"`) |
+| `Command` | `label` (`"Command menu"`), le nom du champ de recherche |
 | `CommandInput` | `placeholder` (`"Type a command or search…"`) |
-| `CommandDialog` | `title` (`"Command Palette"`), `description` (`"Search for a command to run..."`) |
+| `CommandList` | `label` (`"Suggestions"`) |
+| `CommandDialog` | `title` (`"Command Palette"`), `description` (`"Search for a command to run..."`), `label` (`"Command menu"`) |
 | `SelectValue` | `placeholder` (`"Select…"`) |
 | `InputOTP` | `slotLabel(position, length)` (`"Character 1 of 6"`) |
 | `ResizableHandle` | `label` (`"Resize panes"`) |
@@ -44,7 +46,9 @@ Presque tout texte qu'un composant écrit de lui-même peut être remplacé (deu
 | `Toaster` ([Toast](/fr/nebula/components/toast)) | `label` (`"Notifications"`), `closeLabel` (`"Close toast"`) |
 | `Sonner` ([Sonner](/fr/nebula/components/sonner)) | `containerAriaLabel` (`"Notifications"`), `customAriaLabel`, `toastOptions.closeButtonAriaLabel` (`"Close toast"`) |
 
-Un contrôle sans libellé visible — `SelectTrigger`, `ComboboxInput`, `Checkbox`, `Switch` — prend un `label`, écrit comme son `aria-label`. Il n'a pas de valeur par défaut. `SelectTrigger` et `ComboboxInput` prennent aussi `labelledBy`, l'identifiant de l'élément qui les nomme.
+Un contrôle sans libellé visible — `SelectTrigger`, `ComboboxInput`, `Checkbox`, `Switch` — prend un `label`, écrit comme son `aria-label`. Il n'a pas de valeur par défaut. `SelectTrigger` et `ComboboxInput` prennent aussi `labelledBy`, l'identifiant de l'élément qui les nomme. Un groupe de boutons à bascule — `ToggleGroup`, comme `ButtonGroup` et `Toolbar` — prend aussi un `label`, sans valeur par défaut.
+
+Les tailles de fichier sont aussi en anglais (`"1.2 MB"`) : `formatSize` sur `Attachment` les écrit à votre façon, avec `formatBytes` et ses options `locale` et `units` — voir [Attachment](/fr/nebula/components/attachment#formatbytes).
 
 Les noms des mois et des jours n'en ont pas besoin : `Calendar` les formate avec `Intl`, dans sa `locale`. Les libellés sont des props plutôt qu'un réglage donné une fois, parce qu'un serveur qui rend les pages de deux visiteurs dans deux langues n'a pas de réglage unique à donner.
 

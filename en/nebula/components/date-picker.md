@@ -49,7 +49,22 @@ DatePicker({
 })
 ```
 
-`min` and `max` go to the calendar. A rule over individual days (`disabled(date)`), a fixed first day of the week, month and year dropdowns (`captionLayout`) and `fixedWeeks` are not forwarded: for those, put a [Calendar](/en/nebula/components/calendar) in a [Popover](/en/nebula/components/popover) yourself.
+`min` and `max` go to the calendar. A rule over individual days (`disabled(date)`), a fixed first day of the week and `fixedWeeks` are not forwarded: for those, put a [Calendar](/en/nebula/components/calendar) in a [Popover](/en/nebula/components/popover) yourself.
+
+### A date of birth
+
+A date far in the past takes many clicks on the month arrows. `captionLayout: 'dropdown'` puts a month and a year dropdown in the calendar's title:
+
+```ts
+DatePicker({
+  name: 'birthdate',
+  captionLayout: 'dropdown',
+  min: new Date(1920, 0, 1),
+  max: new Date(),
+})
+```
+
+Picking a month or a year keeps the popup open. Only a day closes it.
 
 ### Marking an error
 
@@ -92,6 +107,7 @@ DatePicker({
 | `placeholder` | `string` | `'Pick a date'` | The trigger's text while nothing is chosen. |
 | `min` | `Date` | — | Earliest day that can be chosen. |
 | `max` | `Date` | — | Latest day that can be chosen. |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | The calendar's title, or dropdowns to jump to a month, a year, or both. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables the trigger. |
 | `invalid` | `Reactive<boolean>` | `false` | Sets `aria-invalid` on the trigger. |
 | `locale` | `string` | the browser's | The trigger's date format and the calendar's names. |
@@ -99,7 +115,7 @@ DatePicker({
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
 | `onValueChange` | `(date: Date) => void` | — | A day was chosen. Local midnight. |
 
-`DatePickerLabels` is `CalendarLabels` plus `dialog: string`, the popup's name. `CalendarLabels` also has `monthDropdown` and `yearDropdown`; the picker shows the month arrows only, so those two are not used.
+`DatePickerLabels` is `CalendarLabels` plus `dialog: string`, the popup's name. `CalendarLabels` also has `monthDropdown` and `yearDropdown`, the names of the two dropdowns when `captionLayout` shows them.
 
 ### toISODate
 
@@ -112,7 +128,7 @@ The trigger is a `<button>` with `aria-haspopup="dialog"`, `aria-expanded`, and 
 | Key | Action |
 |---|---|
 | <kbd>Enter</kbd> / <kbd>Space</kbd> on the trigger | Opens or closes the popup. |
-| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between the month arrows and the grid; past either end, focus leaves the popup, which closes. |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between the month arrows, the dropdowns and the grid; past either end, focus leaves the popup, which closes. |
 | <kbd>Escape</kbd> | Closes the popup. |
 | Arrows, <kbd>Page Up</kbd>/<kbd>Page Down</kbd>, <kbd>Home</kbd>/<kbd>End</kbd>, <kbd>Enter</kbd> | As in the [Calendar](/en/nebula/components/calendar#accessibility); <kbd>Enter</kbd> chooses and closes. |
 

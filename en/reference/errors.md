@@ -961,6 +961,8 @@ Every refusal, the query compiler's included, carries its code in `error.code`. 
 | <span id="e-ephemeris-too-deep"></span>`E_EPHEMERIS_TOO_DEEP` | 500 | The data is nested deeper than the allowed depth. |
 | <span id="e-ephemeris-too-long"></span>`E_EPHEMERIS_TOO_LONG` | 500 | A text value is longer than the allowed length. |
 | <span id="e-ephemeris-too-many"></span>`E_EPHEMERIS_TOO_MANY` | 500 | A list (a breadcrumb…) has more items than allowed. |
+| <span id="e-ephemeris-invalid-character"></span>`E_EPHEMERIS_INVALID_CHARACTER` | 500 | A value written to XML (a sitemap, a robots file) holds a character XML 1.0 cannot hold: a control character, U+FFFE, U+FFFF or a lone surrogate. |
+| <span id="e-ephemeris-sitemap-too-large"></span>`E_EPHEMERIS_SITEMAP_TOO_LARGE` | 500 | A sitemap would list more than 50,000 URLs or weigh more than 50 MB uncompressed. Split the URLs into a sitemap index. |
 
 ## Flare Errors
 
@@ -1227,6 +1229,9 @@ Raised by `@c9up/orbit-secure-store`. A cancelled biometric check is not a faile
 | <span id="e-parsec-invalid-config"></span>`E_PARSEC_INVALID_CONFIG` | 500 | `config/metrics.ts` does not export `defineConfig({ default, exporters })`. |
 | <span id="e-parsec-invalid-binding"></span>`E_PARSEC_INVALID_BINDING` | 500 | The container answers something other than a `MetricsManager` for the `MetricsManager` token. |
 | <span id="e-parsec-not-booted"></span>`E_PARSEC_NOT_BOOTED` | 500 | The `metrics` service or the HTTP middleware was used before `ParsecProvider` bound the manager, or before `setMetrics()`. |
+| <span id="e-parsec-otel-config"></span>`E_PARSEC_OTEL_CONFIG` | 500 | `config/otel.js` could not be loaded by the OpenTelemetry init entry: the file is missing or has an error. The cause is attached. |
+| <span id="e-parsec-otel-config-invalid"></span>`E_PARSEC_OTEL_CONFIG_INVALID` | 500 | `config/otel.js` does not export a configuration object. |
+| <span id="e-parsec-otel-missing-peer"></span>`E_PARSEC_OTEL_MISSING_PEER` | 500 | The OpenTelemetry bootstrap needs a package that is not installed. The message names it. |
 
 ## Photon Errors
 
@@ -1525,6 +1530,7 @@ Raised by `@c9up/robledo`.
 | <span id="e-robledo-invalid-prefix"></span>`E_ROBLEDO_INVALID_PREFIX` | 500 | The routes' prefix does not start with `/`, or ends with one. |
 | <span id="e-robledo-not-booted"></span>`E_ROBLEDO_NOT_BOOTED` | 500 | `services/main` was used before the provider booted. |
 | <span id="e-robledo-no-native-module"></span>`E_ROBLEDO_NO_NATIVE_MODULE` | 500 | The app has no native robledo module: it was not built with robledo installed. |
+| <span id="e-robledo-no-http-client"></span>`E_ROBLEDO_NO_HTTP_CLIENT` | 500 | `checkForUpdate` found no `XMLHttpRequest`: it runs outside a React Native app and was given no `request`. |
 | <span id="e-robledo-bad-response"></span>`E_ROBLEDO_BAD_RESPONSE` | 500 | The server answered an update check, or a file download, with something other than an update: an error status, no manifest, a `latest` answer over 1 MiB, a file larger than its signed size, a compressed body, or a connection that dropped. |
 | <span id="e-robledo-refused"></span>`E_ROBLEDO_REFUSED` | 500 | The phone refused an update: bad signature (checked before any file is fetched), altered file, wrong runtime, another app's update… |
 | <span id="e-robledo-not-newer"></span>`E_ROBLEDO_NOT_NEWER` | 500 | The phone refused an update that is not newer (by its signed `createdAt`) than the newest it accepted, or than the bundle inside the app: an old, validly signed update served again. A deliberate rollback is published as a new update. |

@@ -125,6 +125,7 @@ In `'single'` mode, clicking the item that is on turns it off and leaves the gro
 | `value` | `Reactive<string \| readonly string[] \| undefined>` | — | The items that are on, controlled. Wins over the group's own state while it reads as defined. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables every item. |
 | `onValueChange` | `(value: readonly string[]) => void` | — | The values that are on, after each click, controlled or not. |
+| `label` | `Reactive<string>` | — | The group's accessible name, such as `'Text alignment'`. Written to `aria-label`. |
 | `class` | `Reactive<string>` | — | Merged into the group's classes. |
 | `children` | `Parts` | — | The `ToggleGroupItem`s, built in `() =>`. |
 
@@ -144,7 +145,7 @@ In `'single'` mode, clicking the item that is on turns it off and leaves the gro
 
 `type: 'single'` renders `role="radiogroup"` with `role="radio"` and `aria-checked` on each item; `type: 'multiple'` renders `role="toolbar"`, as Radix's, with `aria-pressed` on each item and no role. `data-state="on"` or `"off"` is set on every item for styling, and the focused item is raised above its neighbours so its ring is not hidden under them.
 
-The group takes no name of its own. Where its purpose is not plain from what surrounds it, put it in a `FieldSet` with a `FieldLegend` (see [Field](/en/nebula/components/field)): the `<fieldset>` is announced with its legend before the items.
+`label` names the group: a screen reader announces it before the items. Without it the group has no name. You can also put it in a `FieldSet` with a `FieldLegend` (see [Field](/en/nebula/components/field)): the `<fieldset>` is announced with its legend before the items.
 
 As Radix's, the group is one tab stop, and the arrows move between its items:
 

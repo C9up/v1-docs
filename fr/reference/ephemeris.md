@@ -114,6 +114,8 @@ Les règles appliquées aux nœuds imbriqués sont exportées aussi : `NESTED_RE
 | [`E_EPHEMERIS_TOO_DEEP`](/fr/reference/errors#e-ephemeris-too-deep) | Les données sont imbriquées sur plus de 64 niveaux. |
 | [`E_EPHEMERIS_TOO_LONG`](/fr/reference/errors#e-ephemeris-too-long) | Une valeur texte dépasse `MAX_TEXT_LENGTH`. |
 | [`E_EPHEMERIS_TOO_MANY`](/fr/reference/errors#e-ephemeris-too-many) | Une liste, comme un fil d'Ariane, a trop d'éléments. |
+| [`E_EPHEMERIS_INVALID_CHARACTER`](/fr/reference/errors#e-ephemeris-invalid-character) | Une valeur écrite en XML contient un caractère que XML 1.0 ne peut pas porter. |
+| [`E_EPHEMERIS_SITEMAP_TOO_LARGE`](/fr/reference/errors#e-ephemeris-sitemap-too-large) | Un sitemap dépasse 50 000 URL ou 50 Mo non compressé. |
 
 ## Migration
 

@@ -49,7 +49,22 @@ DatePicker({
 })
 ```
 
-`min` et `max` sont transmis au calendrier. Une règle jour par jour (`disabled(date)`), un premier jour de la semaine imposé, les listes déroulantes du mois et de l'année (`captionLayout`) et `fixedWeeks` ne le sont pas : pour ceux-là, placez vous-même un [Calendar](/fr/nebula/components/calendar) dans un [Popover](/fr/nebula/components/popover).
+`min` et `max` sont transmis au calendrier. Une règle jour par jour (`disabled(date)`), un premier jour de la semaine imposé et `fixedWeeks` ne le sont pas : pour ceux-là, placez vous-même un [Calendar](/fr/nebula/components/calendar) dans un [Popover](/fr/nebula/components/popover).
+
+### Une date de naissance
+
+Une date lointaine demande beaucoup de clics sur les flèches du mois. `captionLayout: 'dropdown'` place une liste du mois et une liste de l'année dans le titre du calendrier :
+
+```ts
+DatePicker({
+  name: 'birthdate',
+  captionLayout: 'dropdown',
+  min: new Date(1920, 0, 1),
+  max: new Date(),
+})
+```
+
+Choisir un mois ou une année laisse la fenêtre ouverte. Seul un jour la ferme.
 
 ### Signaler une erreur
 
@@ -92,6 +107,7 @@ DatePicker({
 | `placeholder` | `string` | `'Pick a date'` | Le texte du déclencheur tant que rien n'est choisi. |
 | `min` | `Date` | — | Premier jour qu'on peut choisir. |
 | `max` | `Date` | — | Dernier jour qu'on peut choisir. |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Le titre du calendrier, ou des listes pour aller à un mois, une année, ou les deux. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive le déclencheur. |
 | `invalid` | `Reactive<boolean>` | `false` | Pose `aria-invalid` sur le déclencheur. |
 | `locale` | `string` | celle du navigateur | Le format de date du déclencheur et les noms du calendrier. |
@@ -99,7 +115,7 @@ DatePicker({
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 | `onValueChange` | `(date: Date) => void` | — | Un jour a été choisi. Minuit local. |
 
-`DatePickerLabels` vaut `CalendarLabels` plus `dialog: string`, le nom de la fenêtre. `CalendarLabels` a aussi `monthDropdown` et `yearDropdown` ; le sélecteur n'affiche que les flèches du mois, donc ces deux-là ne servent pas.
+`DatePickerLabels` vaut `CalendarLabels` plus `dialog: string`, le nom de la fenêtre. `CalendarLabels` a aussi `monthDropdown` et `yearDropdown`, les noms des deux listes quand `captionLayout` les affiche.
 
 ### toISODate
 
@@ -112,7 +128,7 @@ Le déclencheur est un `<button>` avec `aria-haspopup="dialog"`, `aria-expanded`
 | Touche | Action |
 |---|---|
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> sur le déclencheur | Ouvre ou ferme la fenêtre. |
-| <kbd>Tab</kbd> / <kbd>Maj</kbd>+<kbd>Tab</kbd> | Passe des flèches de mois à la grille ; au-delà, le focus quitte la fenêtre, qui se ferme. |
+| <kbd>Tab</kbd> / <kbd>Maj</kbd>+<kbd>Tab</kbd> | Passe des flèches de mois aux listes puis à la grille ; au-delà, le focus quitte la fenêtre, qui se ferme. |
 | <kbd>Échap</kbd> | Ferme la fenêtre. |
 | Flèches, <kbd>Page préc.</kbd>/<kbd>Page suiv.</kbd>, <kbd>Début</kbd>/<kbd>Fin</kbd>, <kbd>Entrée</kbd> | Comme dans le [Calendar](/fr/nebula/components/calendar#accessibilite) ; <kbd>Entrée</kbd> choisit et ferme. |
 

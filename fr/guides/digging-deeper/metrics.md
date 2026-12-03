@@ -215,11 +215,11 @@ import { metrics as otel } from '@opentelemetry/api'
 drivers.otel({ meter: otel.getMeter('my-app') })
 ```
 
-Parsec n'importe jamais `@opentelemetry/api` — passez votre propre meter, déjà configuré avec l'exporteur et les attributs de ressource que vous avez mis en place. Une application qui ne veut qu'un endpoint de scrape n'installe rien de plus, et c'est pourquoi le paquet n'a aucune dépendance OTel.
+Le driver n'importe pas `@opentelemetry/api`. Passez votre propre meter, déjà configuré avec votre exporteur et vos attributs de ressource. Une application qui ne veut qu'un endpoint de scrape n'installe rien de plus : les paquets OpenTelemetry sont des pairs facultatifs.
 
 Le contrat des instruments est le même qu'avec Prometheus : noms, étiquettes déclarées, valeurs d'étiquette, mesures finies et positives, conflits de type et plafond `maxSeries` sont tous vérifiés avant que le meter ne voie quoi que ce soit, donc changer `METRICS_EXPORTER` ne change jamais ce que votre code a le droit d'enregistrer. Un instrument avec `collect` devient un instrument observable, lu à chaque collecte. `remove()` et `reset()` libèrent l'état propre à parsec (la place sous le plafond, la dernière valeur d'une jauge) ; un flux déjà agrégé par le SDK reste au SDK.
 
-Parsec ne couvre que les métriques. Il ne démarre pas le SDK OpenTelemetry et n'exporte pas de traces.
+Parsec peut aussi démarrer le SDK OpenTelemetry et tracer chaque requête HTTP. Voir [Traçage OpenTelemetry](/fr/reference/parsec#tracage-opentelemetry).
 
 ## Health checks, gratuitement
 

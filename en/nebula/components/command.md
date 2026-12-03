@@ -157,6 +157,7 @@ When the highlighted item unmounts, the highlight goes back to the first match. 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | The input and the list. |
+| `label` | `Reactive<string>` | `'Command menu'` | The search field's accessible name. A screen reader reads it; it is never shown. |
 | `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Says whether an item survives the query. |
 | `loop` | `boolean` | `false` | The arrows wrap from the last match to the first and back. |
 | `onSelect` | `(value: string) => void` | — | Called with the `value` of any item run, after the item's own `onSelect`. |
@@ -176,6 +177,7 @@ A search icon and the field.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | `CommandEmpty`, groups, items, separators. |
+| `label` | `Reactive<string>` | `'Suggestions'` | The list's accessible name. |
 | `class` | `Reactive<string>` | — | Merged into the list's classes. It scrolls past 288 px (`max-h-72`). |
 
 ### CommandEmpty
@@ -229,7 +231,7 @@ Shown only while the query matches nothing.
 
 ## Accessibility
 
-The field is `role="combobox"` with `aria-controls` pointing at the list and `aria-activedescendant` at the highlighted item. The list is `role="listbox"`, each item `role="option"` with `aria-selected="true"` on the highlighted one. A group is `role="group"`. Filtered-out items and empty groups are `hidden`, so they leave the accessibility tree too.
+The field is `role="combobox"` with `aria-controls` pointing at the list and `aria-activedescendant` at the highlighted item. The field takes its name from `label` on `Command`, through a hidden `<label>`. The list is `role="listbox"`, named by its own `label`. Each item `role="option"` with `aria-selected="true"` on the highlighted one. A group is `role="group"`. Filtered-out items and empty groups are `hidden`, so they leave the accessibility tree too.
 
 The keyboard never takes focus out of the field. Disabled items are skipped. Before the user moves, the first match is highlighted; every change to the query brings the highlight back to the first match, so Enter never runs an item the query has hidden. The pointer moving onto an item highlights it.
 
@@ -239,4 +241,4 @@ The keyboard never takes focus out of the field. Disabled items are skipped. Bef
 | <kbd>Home</kbd>, <kbd>End</kbd> | Highlight the first or the last match. |
 | <kbd>Enter</kbd> | Run the highlighted item. |
 
-The field's placeholder is English by default; `placeholder` replaces it, and `CommandEmpty` says whatever you give it — see [languages](/en/nebula/languages).
+The field's placeholder and the two names are English by default; `placeholder` and the `label` props replace them, and `CommandEmpty` says whatever you give it — see [languages](/en/nebula/languages).
