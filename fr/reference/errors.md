@@ -41,6 +41,7 @@ Ce guide couvre tous les codes d'erreur :
 - Erreurs Orbit Secure Store
 - Erreurs Parsec
 - Erreurs Photon
+- Erreurs Polaris
 - Erreurs Prism
 - Erreurs Quasar
 - Erreurs Ream MCP
@@ -1403,6 +1404,36 @@ Si vous en voyez un, la cause est presque toujours un **render non déterministe
 | <span id="e-photon-invalid-svelte-root"></span>`E_PHOTON_INVALID_SVELTE_ROOT` | — | Le `svelteRoot` passé à l'adaptateur Svelte n'exporte pas `setPage()` ; passez la racine de `@c9up/photon/svelte`. |
 | <span id="e-photon-invalid-ssr-setup"></span>`E_PHOTON_INVALID_SSR_SETUP` | — | Le `createPhotonApp` de Svelte a rendu côté serveur sans `setup`, ou son `setup` n'a pas renvoyé `render(App, { props })` de `svelte/server`. |
 | <span id="e-photon-deferred-props-missing"></span>`E_PHOTON_DEFERRED_PROPS_MISSING` | — | La réponse à un groupe différé ne contient pas les props demandées ; signalée par l'événement `exception` du routeur (`photon:exception`), pas levée, et pas redemandée pendant cette visite. |
+
+## Erreurs Polaris
+
+Levées vers l'appelant de `@c9up/polaris`. Les erreurs pour une réponse du fournisseur portent le statut avec lequel répond le gestionnaire d'exceptions de l'application, jamais celui du fournisseur.
+
+| Code | HTTP | Description |
+|------|------|-------------|
+| <span id="e-polaris-not-booted"></span>`E_POLARIS_NOT_BOOTED` | — | `@c9up/polaris/services/main` a servi avant le démarrage de `PolarisProvider`. Vérifiez que `@c9up/polaris/provider` figure dans `reamrc.ts`. |
+| <span id="e-polaris-missing-config"></span>`E_POLARIS_MISSING_CONFIG` | 500 | L'application n'a pas de config `polaris` : ajoutez `config/polaris.ts` qui exporte `defineConfig({ default, providers })`. |
+| <span id="e-polaris-invalid-config"></span>`E_POLARIS_INVALID_CONFIG` | 500 | Une valeur de config ou une option d'appel est hors limites : aucun fournisseur, un `default` non déclaré, un `timeout` ou un `maxResponseBytes` qui n'est pas un entier positif, un prix qui n'est pas une chaîne décimale positive ou nulle, un `budget` sans `pricing`, une factory qui ne construit pas de driver. |
+| <span id="e-polaris-no-default-provider"></span>`E_POLARIS_NO_DEFAULT_PROVIDER` | 500 | `use()` a été appelé sans nom, et la config ne fixe pas de `default`. |
+| <span id="e-polaris-unknown-provider"></span>`E_POLARIS_UNKNOWN_PROVIDER` | 500 | `use(name)` nomme un fournisseur que la config ne déclare pas. |
+| <span id="e-polaris-invalid-request"></span>`E_POLARIS_INVALID_REQUEST` | 500 | La requête est mal formée : pas de messages, un `maxTokens` qui n'est pas un entier positif, deux outils du même nom, un nom d'outil ou de réponse qui n'est pas fait de 1 à 64 lettres, chiffres, `_` ou `-`, un schéma qui n'implémente pas Standard Schema. |
+| <span id="e-polaris-unsupported"></span>`E_POLARIS_UNSUPPORTED` | 500 | Le fournisseur ne sait pas servir ce que demande la requête (outils, sortie structurée, images, flux, embeddings). Rien n'a été envoyé. |
+| <span id="e-polaris-timeout"></span>`E_POLARIS_TIMEOUT` | 500 | L'appel n'a pas fini dans son échéance (`timeout`), nouvelles tentatives et flux compris. |
+| <span id="e-polaris-response-too-large"></span>`E_POLARIS_RESPONSE_TOO_LARGE` | 500 | Le fournisseur a envoyé un corps plus grand que `maxResponseBytes`. |
+| <span id="e-polaris-stream-incomplete"></span>`E_POLARIS_STREAM_INCOMPLETE` | 500 | Un flux s'est terminé avant son événement final `done`. |
+| <span id="e-polaris-budget-exceeded"></span>`E_POLARIS_BUDGET_EXCEEDED` | 429 | La requête dépasserait son propre `maxCost`, ou le budget de sa portée. Rien n'a été envoyé. |
+| <span id="e-polaris-unknown-price"></span>`E_POLARIS_UNKNOWN_PRICE` | 500 | Un budget s'applique, mais `pricing` n'a pas de prix pour le modèle. Rien n'a été envoyé. |
+| <span id="e-polaris-invalid-output"></span>`E_POLARIS_INVALID_OUTPUT` | 500 | `extract()` n'a obtenu aucune réponse conforme au schéma après ses nouvelles tentatives, ou la réponse a été refusée ou coupée à la limite de sortie. `cause.issues` liste ce qui n'allait pas. |
+| <span id="e-polaris-too-many-steps"></span>`E_POLARIS_TOO_MANY_STEPS` | 500 | `run()` a atteint `maxSteps` alors que le modèle appelait encore des outils. |
+| <span id="e-polaris-invalid-response"></span>`E_POLARIS_INVALID_RESPONSE` | 500 | Un driver a rendu quelque chose qui rompt le contrat : un mauvais nombre de vecteurs, des vecteurs de tailles différentes. |
+| <span id="e-polaris-authentication"></span>`E_POLARIS_AUTHENTICATION` | 502 | Le fournisseur a refusé la clé (401, 403). |
+| <span id="e-polaris-rate-limited"></span>`E_POLARIS_RATE_LIMITED` | 503 | Le fournisseur limite le débit de cette clé (429), après les nouvelles tentatives. |
+| <span id="e-polaris-provider-unavailable"></span>`E_POLARIS_PROVIDER_UNAVAILABLE` | 503 | Le fournisseur est surchargé ou en panne (5xx, 529), après les nouvelles tentatives. |
+| <span id="e-polaris-provider-rejected"></span>`E_POLARIS_PROVIDER_REJECTED` | 502 | Le fournisseur a rejeté la requête elle-même (400, 404, 413, 422…). |
+| <span id="e-polaris-provider-unreachable"></span>`E_POLARIS_PROVIDER_UNREACHABLE` | 502 | Le fournisseur était injoignable (DNS, connexion, TLS), après les nouvelles tentatives. |
+| <span id="e-polaris-provider-failed"></span>`E_POLARIS_PROVIDER_FAILED` | 500 | Un appel au fournisseur a échoué et son erreur mentionnait la clé donnée pour cet appel : le message a la clé remplacée, et l'erreur d'origine n'est pas jointe. |
+| <span id="e-polaris-fake-no-reply"></span>`E_POLARIS_FAKE_NO_REPLY` | — | On a demandé au faux fournisseur une réponse qu'on ne lui avait pas donnée. Scriptez-en une avec `reply()`, `replyJson()`, `callTool()` ou `fail()`. |
+| <span id="e-polaris-assertion-failed"></span>`E_POLARIS_ASSERTION_FAILED` | — | `assertSent()`, `assertNotSent()` ou `assertSentCount()` du faux fournisseur ne tient pas. |
 
 ## Erreurs Prism
 

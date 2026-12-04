@@ -1,0 +1,641 @@
+# polaris
+
+`@c9up/polaris` : une seule API pour les modèles de langage, quel que soit le fournisseur. Une application envoie une requête et lit une réponse de la même façon, d'un coup ou en flux, qu'elle parle à Claude, à un point d'accès compatible OpenAI (Groq, Cloudflare Workers AI, Infomaniak, un Ollama local, OpenAI) ou à un modèle sur son propre serveur : changer de fournisseur est une affaire de configuration. Appels d'outils, sortie structurée validée par un schéma, embeddings, coût de chaque requête, budgets, et un faux fournisseur pour les tests.
+
+## Installation
+
+```bash
+pnpm add @c9up/polaris
+```
+
+Enregistrez le provider dans `reamrc.ts`, et écrivez `config/polaris.ts` (voir [Configuration](#configuration)) :
+
+```ts
+providers: [() => import('@c9up/polaris/provider')]
+```
+
+Parler à Claude demande le SDK officiel, dépendance pair optionnelle chargée la première fois que le fournisseur sert :
+
+```bash
+pnpm add @anthropic-ai/sdk
+```
+
+Le driver compatible OpenAI n'a besoin d'aucun SDK. polaris ne dépend d'aucune bibliothèque de validation : les outils et la sortie structurée prennent tout schéma qui implémente Standard Schema v1 et Standard JSON Schema v1, comme ceux de [rune](/fr/reference/rune).
+
+## Points d'entrée
+
+| Import | Contenu |
+|---|---|
+| `@c9up/polaris` | `Polaris`, `PolarisClient`, `defineConfig`, `providers`, `defineTool`, `ToolError`, `createResponse`, `addUsage`, `NO_USAGE`, `memoryBudgetStore`, `ClientLeft`, `errors` et les types. |
+| `@c9up/polaris/types` | Les types seuls. Le module qu'une application augmente pour typer `polaris.use(name)`. |
+| `@c9up/polaris/provider` | `PolarisProvider` (export par défaut). |
+| `@c9up/polaris/services/main` | Le gestionnaire de l'application (export par défaut), un `PolarisService`. S'en servir avant le démarrage du provider lève `E_POLARIS_NOT_BOOTED`. |
+| `@c9up/polaris/testing` | `FakeProvider`, le fournisseur qui répond d'après un script. |
+
+## Exports
+
+### `@c9up/polaris`
+
+| Export | Nature | Description |
+|---|---|---|
+| `Polaris` | classe | Le gestionnaire de fournisseurs : construit chaque fournisseur déclaré à sa première utilisation. Voir [`Polaris`](#polaris-1). |
+| `PolarisClient` | classe | Un fournisseur, avec les bornes sous lesquelles tourne chaque appel. Voir [`PolarisClient`](#polarisclient). |
+| `defineConfig` | fonction | `defineConfig<P extends Record<string, ProviderFactory>>(config: PolarisConfig<P>): PolarisConfig<P>`. Renvoie la config telle quelle. |
+| `providers` | const | `providers.anthropic(config)` et `providers.openaiCompatible(config)`, les factories que nomme une config. Voir [Fournisseurs](#fournisseurs). |
+| `defineTool` | fonction | `defineTool<S extends StandardSchema>(spec: ToolSpec<S>): PolarisTool`. Voir [Outils](#outils). |
+| `ToolError` | classe | Une erreur dont le modèle peut lire le message. |
+| `createResponse` | fonction | `createResponse(input: ResponseInput): ChatResponse` : construit une réponse, `text` et `toolCalls` tirés de `content`, les compteurs d'usage absents à 0. Pour les drivers. |
+| `addUsage` | fonction | `addUsage(a: Usage, b: Usage): Usage`. |
+| `NO_USAGE` | const | Un `Usage` à zéro, d'où part une somme. |
+| `memoryBudgetStore` | fonction | `memoryBudgetStore(): BudgetStore` : les dépenses gardées en mémoire, pour un processus et sa durée de vie. |
+| `ClientLeft` | classe | La raison avec laquelle polaris annule la requête au fournisseur quand le navigateur ferme le flux de `streamTo()`. |
+| `errors` | namespace | Les erreurs du paquet, une classe par code, voir [Erreurs](#erreurs). |
+| `PolarisConfig` | interface | Voir [Configuration](#configuration). |
+| `PolarisOptions` | interface | La partie de la config qui borne chaque appel : `pricing`, `budget`, `log`, `timeout`, `maxResponseBytes`, `fetch`. |
+| `ProvidersList` | interface | Vide ; l'application l'augmente avec `InferProviders<typeof config>`. |
+| `InferProviders` | type | `InferProviders<T>` : les fournisseurs que déclare une config. |
+| `DeclaredProviders` | type | Les fournisseurs de `ProvidersList`, sous la forme d'objet que prend `Polaris`. |
+| `PolarisService` | type | `Polaris<DeclaredProviders>` : ce que donnent `services/main` et le conteneur. |
+| `ProviderFactory` | type | `() => PolarisDriver`. Un driver est construit, et son SDK chargé, la première fois que son fournisseur sert. |
+| `AnthropicConfig`, `OpenAICompatibleConfig` | interface | Les options des deux drivers, voir [Fournisseurs](#fournisseurs). |
+| `CallOptions`, `RunOptions`, `ExtractOptions`, `StreamToOptions` | interface | Les options d'un appel, voir [Options des appels](#options-des-appels). |
+| `RunRequest`, `RunResult` | type, interface | Voir [Outils](#outils). |
+| `ExtractRequest`, `ExtractResult` | type, interface | Voir [Sortie structurée](#sortie-structuree). |
+| `SseSink`, `StreamToResult`, `DoneEventData` | interface, type | Voir [Diffuser vers le navigateur](#diffuser-vers-le-navigateur). |
+| `PolarisTool`, `ToolSpec`, `ToolContext`, `ToolOutcome` | interface, type | Voir [Outils](#outils). |
+| `StandardSchema`, `SchemaOutput`, `SchemaResult`, `SchemaIssue` | interface, type | La part de Standard Schema dont se sert polaris, et la valeur que rend un schéma. |
+| `Pricing`, `ModelPrice`, `Cost` | interface | Voir [Coût](#cout). |
+| `BudgetConfig`, `BudgetStore` | interface | Voir [Budgets](#budgets). |
+| `ExchangeLog`, `ExchangeEntry` | interface | Voir [Journal des échanges](#journal-des-echanges). |
+| `FakeProvider`, `FakeReply`, `FakeOptions`, `FakeCall` | type | Les types du faux fournisseur ; la classe elle-même est exportée par `@c9up/polaris/testing`. |
+| `PolarisDriver`, `DriverCall`, `DriverFeatures`, `DriverDefaults`, `Transport`, `ResponseInput` | interface, type | Voir [Écrire un driver](#ecrire-un-driver). |
+| `Message`, `UserMessage`, `AssistantMessage`, les parties, `ChatRequest`, `ChatResponse`, `StreamEvent`, `StopReason`, `Usage`, `EmbedRequest`, `EmbedResponse`, `ToolDefinition`, `OutputFormat`, `Effort`, `JsonSchema`, `Origin` | interface, type | Voir [Messages et réponses](#messages-et-reponses). |
+
+### `Polaris`
+
+Le gestionnaire. `@c9up/polaris/services/main` et le conteneur tiennent celui de l'application.
+
+| Membre | Signature | Description |
+|---|---|---|
+| constructeur | `new Polaris(config: PolarisConfig<P>)` | Vérifie la config : au moins un fournisseur, chacun une factory, `default` parmi eux, `timeout` et `maxResponseBytes` entiers positifs, des prix en chaînes décimales positives ou nulles, une table `pricing` quand il y a un `budget`. Sinon `E_POLARIS_INVALID_CONFIG`. |
+| `use` | `use<K extends keyof P & string>(name?: K): PolarisClient` | Le fournisseur déclaré sous `name`, ou celui de `default`. Construit à la première utilisation, puis le même client à chaque fois. Un driver sans `provider`, `features` ou `chat()` lève `E_POLARIS_INVALID_CONFIG`. |
+| `chat` | `chat(request: ChatRequest, options?: CallOptions): Promise<ChatResponse>` | `use().chat()` : le fournisseur par défaut. |
+| `stream` | `stream(request: ChatRequest, options?: CallOptions): AsyncGenerator<StreamEvent, void, undefined>` | `use().stream()`. |
+| `run` | `run(request: RunRequest, options?: RunOptions): Promise<RunResult>` | `use().run()`. |
+| `extract` | `extract<S extends StandardSchema>(request: ExtractRequest<S>, options?: ExtractOptions): Promise<ExtractResult<SchemaOutput<S>>>` | `use().extract()`. |
+| `streamTo` | `streamTo(sink: SseSink, request: ChatRequest, options?: StreamToOptions): Promise<StreamToResult>` | `use().streamTo()`. |
+| `embed` | `embed(request: EmbedRequest, options?: CallOptions): Promise<EmbedResponse>` | `use().embed()`. |
+| `fake` | `fake(options?: FakeOptions): FakeProvider` | Chaque fournisseur répond d'après un script jusqu'à `restore()`. Prix, budgets et journal s'appliquent comme d'habitude. Voir [Tests](#tests). |
+| `restore` | `restore(): void` | Retour aux vrais fournisseurs. |
+
+### `PolarisClient`
+
+Un fournisseur. Chaque appel est confronté à ce que le fournisseur sait faire avant que rien ne parte, et tourne sous l'échéance et la limite de taille.
+
+| Membre | Signature | Description |
+|---|---|---|
+| `name` | `get name(): string` | Le nom du fournisseur dans la config. |
+| `provider` | `get provider(): string` | Le fournisseur derrière, tel que son driver se nomme (`anthropic`, `groq`…). |
+| `features` | `get features(): DriverFeatures & { streaming: boolean; embeddings: boolean }` | Ce que le fournisseur sait servir. |
+| `chat` | `chat(request: ChatRequest, options?: CallOptions): Promise<ChatResponse>` | Envoie une requête et attend la réponse entière. |
+| `stream` | `stream(request: ChatRequest, options?: CallOptions): AsyncGenerator<StreamEvent, void, undefined>` | La réponse au fil de l'eau, terminée par un unique événement `done` qui porte la réponse entière. Quitter la boucle avant la fin annule la requête au fournisseur. Un flux qui finit sans `done` lève `E_POLARIS_STREAM_INCOMPLETE`. |
+| `run` | `run(request: RunRequest, options?: RunOptions): Promise<RunResult>` | Envoie la requête, exécute les outils qu'appelle le modèle, renvoie leurs résultats, jusqu'à ce que le modèle réponde sans appeler d'outil. Voir [Outils](#outils). |
+| `extract` | `extract<S extends StandardSchema>(request: ExtractRequest<S>, options?: ExtractOptions): Promise<ExtractResult<SchemaOutput<S>>>` | Une valeur JSON conforme à un schéma, validée. Voir [Sortie structurée](#sortie-structuree). |
+| `streamTo` | `streamTo(sink: SseSink, request: ChatRequest, options?: StreamToOptions): Promise<StreamToResult>` | Diffuse la réponse vers le navigateur sur un flux SSE. Ne rejette jamais. Voir [Diffuser vers le navigateur](#diffuser-vers-le-navigateur). |
+| `embed` | `embed(request: EmbedRequest, options?: CallOptions): Promise<EmbedResponse>` | Un vecteur par entrée, dans l'ordre des entrées. Voir [Embeddings](#embeddings). |
+
+```ts
+import polaris from '@c9up/polaris/services/main'
+
+const reply = await polaris.use('claude').chat({
+  system: 'Answer in one sentence.',
+  messages: [{ role: 'user', content: 'What is a cross-border commuter?' }],
+})
+
+reply.text // les parties texte, mises bout à bout
+reply.toolCalls // les outils que le modèle demande d'exécuter
+reply.stopReason // 'end', 'max_tokens', 'tool_use', 'refusal'…
+reply.usage // tokens d'entrée, de sortie et de cache
+reply.cost // { amount, currency }, quand le modèle a un prix
+```
+
+### Options des appels
+
+| `CallOptions` | Type | Description |
+|---|---|---|
+| `signal` | `AbortSignal` | Annule l'appel. Un appel annulé rejette avec la raison du signal. |
+| `apiKey` | `string` | Une clé pour cet appel seulement (la clé propre d'un compte), à la place de celle de la config. Voir [Une clé par appel](#une-cle-par-appel). |
+| `timeout` | `number` | Remplace l'échéance de la config pour cet appel, en ms. |
+| `scope` | `string` | La portée de budget à laquelle l'appel est imputé (`user:42`, `tenant:7`). Voir [Budgets](#budgets). |
+| `maxCost` | `string` | Le plus que cette requête peut coûter, en chaîne décimale dans la devise des prix. |
+
+`RunOptions` ajoute `maxSteps` et `onToolError`, `ExtractOptions` ajoute `retries`, `StreamToOptions` ajoute `prefix` ; ils sont décrits avec leur méthode.
+
+## Messages et réponses
+
+Un seul modèle de messages pour tous les fournisseurs ; chaque driver le traduit.
+
+| Type | Forme |
+|---|---|
+| `Message` | `UserMessage \| AssistantMessage`. |
+| `UserMessage` | `{ role: 'user'; content: string \| UserPart[] }`, où `UserPart` est `TextPart \| ImagePart \| ToolResultPart`. |
+| `AssistantMessage` | `{ role: 'assistant'; content: string \| AssistantPart[] }`, où `AssistantPart` est `TextPart \| ReasoningPart \| ToolCallPart \| ProviderPart`. |
+| `TextPart` | `{ type: 'text'; text: string; origin?: Origin }`. |
+| `ImagePart` | `{ type: 'image'; mediaType: 'image/png' \| 'image/jpeg' \| 'image/gif' \| 'image/webp'; data: string }` : les octets en base64, sans préfixe `data:`. |
+| `ReasoningPart` | `{ type: 'reasoning'; text: string; origin?: Origin }`. Le texte peut être vide (raisonnement masqué ou chiffré). |
+| `ToolCallPart` | `{ type: 'tool_call'; id: string; name: string; input: unknown; origin?: Origin }`. `input` est lu depuis le JSON, pas encore validé. |
+| `ToolResultPart` | `{ type: 'tool_result'; toolCallId: string; content: string; isError?: boolean }`. |
+| `ProviderPart` | `{ type: 'provider'; origin: Origin }` : un bloc sans équivalent neutre (le résultat d'un outil exécuté chez le fournisseur), gardé pour que la conversation reparte telle quelle vers son fournisseur. |
+| `Origin` | `{ provider: string; block: unknown }` : le bloc d'où vient une partie, tel que son fournisseur l'a envoyé. |
+
+Une réponse renvoyée dans la requête suivante atteint son fournisseur exactement comme il l'a écrite : un driver renvoie une partie dont l'`origin` est son propre fournisseur sous la forme de ce bloc, intact. Claude refuse un historique dont le raisonnement a été altéré. Un driver d'un autre fournisseur ignore l'origine et se sert des champs neutres ; les parties de raisonnement et `provider` d'un autre fournisseur sont laissées de côté.
+
+| `ChatRequest` | Type | Description |
+|---|---|---|
+| `messages` | `Message[]` | Obligatoire, non vide. |
+| `system` | `string` | |
+| `model` | `string` | Remplace le modèle configuré du fournisseur. |
+| `maxTokens` | `number` | La limite de sortie. Par défaut : celle du driver. |
+| `tools` | `ToolDefinition[]` | `{ name, description, inputSchema }`. `run()` les construit depuis `defineTool()`. |
+| `toolChoice` | `'auto' \| 'none'` | Il n'y a pas de « forcer cet outil » : les modèles Claude actuels le refusent, et la sortie structurée couvre ce à quoi il servait. |
+| `output` | `OutputFormat` | `{ name, schema, description? }` : demander une valeur JSON. `extract()` le remplit. |
+| `stopSequences` | `string[]` | |
+| `effort` | `'low' \| 'medium' \| 'high' \| 'xhigh' \| 'max'` | L'effort du modèle, pour les fournisseurs qui laissent le choisir. |
+| `providerOptions` | `{ [provider: string]: unknown }` | Les champs que polaris ne modélise pas, transmis par le driver qui les connaît, tels que les écrit l'API du fournisseur. |
+
+| `ChatResponse` | Type | Description |
+|---|---|---|
+| `id` | `string` | L'identifiant de la réponse chez le fournisseur. |
+| `provider` | `string` | Le fournisseur qui a répondu. |
+| `model` | `string` | Le modèle qui a répondu, tel que le fournisseur le donne. |
+| `message` | `AssistantMessage` | La réponse, son contenu toujours en parties. |
+| `text` | `string` | Les parties texte, mises bout à bout. |
+| `toolCalls` | `ToolCallPart[]` | Les appels d'outils, dans l'ordre. |
+| `stopReason` | `StopReason` | Ci-dessous. |
+| `usage` | `Usage` | Ci-dessous. |
+| `cost` | `Cost` | Ce qu'a coûté la requête, quand la config a un prix pour le modèle. |
+
+| `StopReason` | Sens |
+|---|---|
+| `end` | Le modèle a fini sa réponse. |
+| `max_tokens` | Il a atteint la limite de sortie ; la réponse est coupée. |
+| `tool_use` | Il attend des résultats d'outils. |
+| `stop_sequence` | Il a écrit une des séquences d'arrêt de la requête. |
+| `refusal` | Le fournisseur a refusé de répondre ; le contenu peut être vide. |
+| `pause` | Le fournisseur a mis en pause un long tour ; renvoyez la réponse pour le reprendre. |
+| `content_filter` | Le fournisseur a filtré le contenu. |
+| `other` | Une raison que polaris ne connaît pas encore. |
+
+`Usage` vaut `{ inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens }`. Les trois comptes d'entrée ne se recouvrent jamais : `inputTokens` sont les tokens facturés au plein prix d'entrée, ni lus ni écrits dans un cache. Un compte que le fournisseur ne donne pas vaut 0.
+
+`StreamEvent` est l'un de `{ type: 'text'; text }`, `{ type: 'reasoning'; text }`, `{ type: 'tool_call'; call: ToolCallPart }` (une fois ses arguments complets) et `{ type: 'done'; response: ChatResponse }`, qui vient exactement une fois, en dernier.
+
+```ts
+for await (const event of polaris.stream({ messages })) {
+  if (event.type === 'text') process.stdout.write(event.text)
+  if (event.type === 'done') console.log(event.response.usage)
+}
+```
+
+## Outils
+
+Un outil est une fonction que le modèle peut demander à l'application d'exécuter. `defineTool()` le déclare avec un schéma pour son entrée ; `run()` mène les allers-retours.
+
+```ts
+import rune from '@c9up/rune'
+import { defineTool, ToolError } from '@c9up/polaris'
+
+const cantonRule = defineTool({
+  name: 'canton_rule',
+  description: 'Look up a tax rule for a Swiss canton',
+  schema: rune.create({ canton: rune.string().minLength(2) }),
+  async run({ canton }) {
+    const rule = await rules.find(canton)
+    if (!rule) throw new ToolError(`No canton named '${canton}'.`)
+    return rule
+  },
+})
+
+const { response, messages, steps, usage } = await polaris.run(
+  { messages: [{ role: 'user', content: 'How is a cross-border commuter taxed in Geneva?' }], tools: [cantonRule] },
+  { maxSteps: 5, onToolError: (error, call) => logger.warn({ error, tool: call.name }) },
+)
+```
+
+| `ToolSpec` | Type | Description |
+|---|---|---|
+| `name` | `string` | 1 à 64 lettres, chiffres, `_` ou `-` ; sinon `E_POLARIS_INVALID_REQUEST`. |
+| `description` | `string` | Envoyée au modèle. |
+| `schema` | `StandardSchema` | Décrit un objet. Son JSON Schema part au modèle ; sa validation s'applique à l'entrée du modèle. |
+| `run` | `(input: SchemaOutput<S>, context: ToolContext) => unknown` | S'exécute une fois l'entrée acceptée par le schéma. Une chaîne part au modèle telle quelle ; le reste en JSON. `context` vaut `{ toolCallId, signal }`, `signal` annulé quand l'exécution est annulée ou à court de temps. |
+
+`defineTool()` rend un `PolarisTool` : `{ name, definition, execute(call, context): Promise<ToolOutcome> }`, où `execute` valide puis exécute, et ne lève jamais. `ToolOutcome` vaut `{ ok: true; content }` ou `{ ok: false; content; error }`.
+
+| `RunOptions` | Type | Défaut | Description |
+|---|---|---|---|
+| `maxSteps` | `number` | `8` | Requêtes envoyées au plus, la première comprise. Au-delà, si le modèle appelle encore des outils, `E_POLARIS_TOO_MANY_STEPS`. |
+| `onToolError` | `(error: unknown, call: ToolCallPart) => void` | aucun | Prévenu de chaque appel d'outil en échec : entrée invalide, outil inconnu, handler qui a levé. |
+
+| `RunResult` | Type | Description |
+|---|---|---|
+| `response` | `ChatResponse` | La dernière réponse, celle qui n'a appelé aucun outil. |
+| `messages` | `Message[]` | Les messages de la requête, puis chaque tour de l'exécution. |
+| `steps` | `number` | Requêtes envoyées. |
+| `usage` | `Usage` | Les tokens de chaque requête, additionnés. |
+| `cost` | `Cost` | Le coût de chaque requête, additionné, quand chacune a un prix. |
+
+- Une entrée refusée par le schéma repart au modèle comme une erreur qu'il peut corriger ; le handler ne s'exécute pas.
+- Les appels d'un même tour s'exécutent en même temps, et leurs résultats repartent dans un seul message.
+- Le message d'une `ToolError` est montré au modèle. Toute autre erreur lui parvient comme « The tool failed. » : son message et sa pile restent sur le serveur, et `onToolError` la reçoit.
+- Une réponse coupée à la limite de sortie, ou refusée, est rendue sans exécuter ses appels d'outils, qui peuvent être incomplets.
+
+## Sortie structurée
+
+`extract()` demande une valeur JSON conforme à un schéma, et la rend typée et validée.
+
+```ts
+const profile = rune.create({
+  canton: rune.string().minLength(2),
+  borderCommuter: rune.boolean(),
+})
+
+const { value, attempts, usage } = await polaris.extract({
+  messages: conversation,
+  schema: profile,
+  name: 'profile',
+  description: "The person's situation, as far as the conversation tells",
+})
+```
+
+`ExtractRequest<S>` est une `ChatRequest` sans `output`, `tools` ni `toolChoice`, plus `schema: S`, `name?` (le nom de la réponse envoyé au fournisseur, `result` par défaut, 1 à 64 lettres, chiffres, `_` ou `-`) et `description?`. `ExtractOptions` ajoute `retries` (`1` par défaut) : les requêtes renvoyées après une réponse refusée par le schéma.
+
+| `ExtractResult<T>` | Type | Description |
+|---|---|---|
+| `value` | `T` | La réponse, telle que le schéma l'a rendue. |
+| `response` | `ChatResponse` | La dernière réponse du fournisseur. |
+| `attempts` | `number` | Requêtes envoyées. |
+| `usage` | `Usage` | Les tokens de chaque tentative, additionnés. |
+| `cost` | `Cost` | Le coût de chaque tentative, additionné, quand chacune a un prix. |
+
+- Le mode de sortie structurée du fournisseur sert quand il en a un ; sinon polaris donne au modèle un outil à appeler avec la réponse. Un fournisseur qui n'a ni l'un ni l'autre lève `E_POLARIS_UNSUPPORTED`.
+- La réponse est toujours vérifiée par le schéma lui-même, y compris les contraintes que le fournisseur n'applique pas (`minLength`, `minimum`…).
+- Une réponse refusée par le schéma, ou qui n'est pas du JSON, repart au modèle avec les problèmes relevés. Après les nouvelles tentatives, `E_POLARIS_INVALID_OUTPUT`, dont `cause.issues` liste ce qui n'allait pas.
+- Une réponse refusée par le modèle, ou coupée à la limite de sortie, lève `E_POLARIS_INVALID_OUTPUT` tout de suite.
+
+## Diffuser vers le navigateur
+
+`streamTo()` écrit la réponse sur le flux SSE de la requête qui l'a demandée. Dans une route ream, répondez avec `response.sse()` et passez-lui le flux, sans l'attendre : ream commence à envoyer la réponse une fois le handler terminé, si bien qu'un flux attendu arriverait au navigateur d'un bloc, à la fin.
+
+```ts
+router.post('/chat', async ({ auth, request, response }) => {
+  // The question comes from the browser; the history from your database.
+  // Never take assistant turns or tool results from the client.
+  const { question } = await request.validateUsing(chatValidator)
+  const messages = [...(await conversations.history(auth.user)), { role: 'user', content: question }]
+
+  const sse = await response.sse()
+  void polaris.use('claude').streamTo(sse, { messages }).then((outcome) => {
+    if (outcome.status === 'failed') logger.error(outcome.error)
+  })
+})
+```
+
+| Membre de `SseSink` | Signature | Description |
+|---|---|---|
+| `send` | `send(event: string, data: unknown): Promise<boolean> \| boolean` | Envoie un événement nommé ; `false` une fois le flux fermé. |
+| `onClose` | `onClose(callback: () => void): void` | Appelé une fois, à la fermeture du flux. |
+| `end` | `end(): Promise<void> \| void` | Ferme le flux côté serveur. |
+
+Le `SseStream` de ream convient tel quel, comme celui de relay.
+
+| Événement | Données |
+|---|---|
+| `text`, `reasoning` | `{ text }` |
+| `tool_call` | `{ id, name, input }` |
+| `done` | `DoneEventData` : `{ id, provider, model, text, stopReason, usage }`. Le flux se termine après. |
+| `error` | `{ code }` : le code polaris, ou `null` pour une autre erreur. Jamais de message, qui peut porter des détails que la page ne doit pas voir. Le flux se termine après. |
+
+`StreamToOptions` ajoute `prefix` : `'polaris.'` nomme les événements `polaris.text` et ainsi de suite.
+
+`StreamToResult` vaut `{ status: 'done'; response }`, `{ status: 'client_left' }` ou `{ status: 'failed'; error }`. Quand le navigateur ferme le flux, la requête au fournisseur est annulée avec la raison `ClientLeft`, et personne ne paie une réponse que personne ne lit.
+
+C'est le flux de la requête qui porte la réponse, pas un canal relay : il appartient au seul client qui attend, et sa fermeture dit à coup sûr que le client est parti, même avec plusieurs instances. Pour montrer la même réponse à d'autres personnes, diffusez les événements sur un canal [relay](/fr/reference/relay) à côté.
+
+## Embeddings
+
+```ts
+const { vectors, model, dimensions } = await polaris.use('local').embed({ inputs: passages })
+```
+
+| `EmbedRequest` | Type | Description |
+|---|---|---|
+| `inputs` | `string[]` | Les textes. |
+| `model` | `string` | Remplace l'`embeddingModel` du fournisseur. |
+| `dimensions` | `number` | Demande cette longueur à un modèle qui sait raccourcir ses vecteurs. |
+
+`EmbedResponse` vaut `{ provider, model, dimensions, vectors: Float32Array[], usage: { inputTokens }, cost? }` : un vecteur par entrée, dans l'ordre des entrées, chacun de `dimensions` nombres. Gardez `model` avec les vecteurs, pour qu'un index puisse refuser ceux d'un autre modèle, qui ne se comparent pas.
+
+Une longue liste part par lots de `embeddingBatchSize` entrées, l'un après l'autre, dans l'ordre ; polaris vérifie que chaque lot a répondu avec des vecteurs d'une seule taille, et que le nombre correspond (sinon `E_POLARIS_INVALID_RESPONSE`). Claude n'a pas de modèle d'embeddings : son `features.embeddings` vaut `false`, et `embed()` lève `E_POLARIS_UNSUPPORTED`. Prenez un fournisseur compatible OpenAI avec un `embeddingModel` : un Ollama local (`bge-m3`, `nomic-embed-text`), Infomaniak (`bge_multilingual_gemma2`), Workers AI (`@cf/baai/bge-m3`), OpenAI (`text-embedding-3-small`).
+
+## Fournisseurs
+
+### `providers.anthropic(config)`
+
+Claude, par le SDK officiel `@anthropic-ai/sdk`. Outils, sortie structurée, images et flux ; pas d'embeddings.
+
+| Option | Type | Défaut | Description |
+|---|---|---|---|
+| `model` | `string` | obligatoire | Le modèle de chaque requête, sauf si elle en nomme un autre. |
+| `apiKey` | `string` | `ANTHROPIC_API_KEY` | Sans elle, le SDK lit ses identifiants dans l'environnement. Une clé par appel la remplace. |
+| `baseURL` | `string` | celle d'Anthropic | Un autre point d'accès qui parle l'API Anthropic. |
+| `maxTokens` | `number` | `16000`, `64000` pour un flux | La limite de sortie quand une requête n'en fixe pas. |
+| `maxRetries` | `number` | `2` | Nouvelles tentatives d'une requête limitée en débit, surchargée ou en échec, selon `retry-after`, toutes dans l'échéance de l'appel. |
+| `fallbacks` | `'default' \| { model: string }[]` | aucun | Quand le modèle décline une requête, la relancer sur un modèle de repli : `'default'` laisse l'API choisir. Conseillé sur les modèles Opus, Sonnet et Fable actuels. |
+| `betas` | `string[]` | aucun | D'autres drapeaux `anthropic-beta` envoyés avec chaque requête. |
+
+Les champs que polaris ne modélise pas passent par `providerOptions.anthropic`, tels que l'API les écrit :
+
+```ts
+await polaris.chat({
+  messages,
+  providerOptions: { anthropic: { thinking: { type: 'adaptive', display: 'summarized' } } },
+})
+```
+
+Le schéma d'une sortie structurée est réécrit en ce que Claude accepte (chaque objet fermé, les contraintes non prises en charge déplacées dans la description) par la réécriture du SDK lui-même ; polaris vérifie ensuite la réponse avec le schéma complet. Le raisonnement de Claude revient en parties `reasoning` ; les blocs sans équivalent neutre reviennent en parties `provider`.
+
+### `providers.openaiCompatible(config)`
+
+Tout service qui parle l'API chat completions d'OpenAI. Aucun SDK.
+
+| Option | Type | Défaut | Description |
+|---|---|---|---|
+| `baseURL` | `string` | obligatoire | L'URL de base de l'API, jusqu'à `/v1` compris. |
+| `model` | `string` | obligatoire | Le modèle de chat de chaque requête, sauf si elle en nomme un autre. |
+| `apiKey` | `string` | aucune | Envoyée en jeton bearer. À omettre pour un serveur qui n'en demande pas. |
+| `name` | `string` | `'openai-compatible'` | Le nom du fournisseur dans les réponses et dans `providerOptions`. |
+| `embeddingModel` | `string` | aucun | Sans lui, le fournisseur ne fait pas d'embeddings. |
+| `embeddingBatchSize` | `number` | `128` | Entrées par requête d'embeddings. |
+| `features` | `Partial<DriverFeatures>` | outils et sortie structurée activés, images non | Ce que le modèle sait faire. polaris refuse avant l'envoi une requête qui demande plus. |
+| `maxTokens` | `number` | `16000` | La limite de sortie quand une requête n'en fixe pas. |
+| `maxTokensField` | `'max_tokens' \| 'max_completion_tokens'` | `'max_tokens'` | Le champ que lit le service : `max_completion_tokens` pour Infomaniak. |
+| `streamUsage` | `boolean` | `true` | Demander à un flux son usage en tokens ; à désactiver pour un service qui refuse le champ. |
+| `maxRetries` | `number` | `2` | Nouvelles tentatives d'une requête limitée en débit, surchargée ou en échec, selon `retry-after`. |
+| `headers` | `Record<string, string>` | aucun | D'autres en-têtes envoyés avec chaque requête. |
+
+```ts
+providers: {
+  // A local Ollama server: no key, data never leaves the machine.
+  local: providers.openaiCompatible({
+    name: 'ollama',
+    baseURL: 'http://localhost:11434/v1',
+    model: 'qwen3',
+    embeddingModel: 'bge-m3',
+  }),
+  // Hosted in Switzerland.
+  swiss: providers.openaiCompatible({
+    name: 'infomaniak',
+    baseURL: `https://api.infomaniak.com/2/ai/${env.get('INFOMANIAK_PRODUCT_ID')}/openai/v1`,
+    apiKey: env.get('INFOMANIAK_TOKEN'),
+    model: 'Qwen/Qwen3-VL-235B-A22B-Instruct',
+    maxTokensField: 'max_completion_tokens',
+  }),
+}
+```
+
+Le raisonnement revient en parties `reasoning`, où que le service le mette (`reasoning` pour Groq et Ollama, `reasoning_content` pour Workers AI). Un appel d'outil dont les arguments ne sont pas du JSON valide garde la chaîne écrite par le modèle, si bien que le schéma de l'outil la refuse. Ollama ignore `toolChoice` et signale dans le flux une erreur survenue en cours de flux ; polaris la lève en `E_POLARIS_PROVIDER_UNAVAILABLE`.
+
+## Coût
+
+Déclarez les prix, et chaque réponse porte son coût, calculé exactement avec [atom](/fr/reference/atom) (des chaînes décimales, jamais de virgule flottante).
+
+| `Pricing` | Type | Description |
+|---|---|---|
+| `currency` | `string` | La devise de chaque prix, écrite sur chaque coût : `USD`, `CHF`… Obligatoire. |
+| `models` | `{ [model: string]: ModelPrice }` | Les prix par identifiant de modèle, tel que le fournisseur le nomme dans ses réponses. |
+
+`ModelPrice` vaut `{ input: string; output?: string; cacheRead?: string; cacheWrite?: string }`, par million de tokens, en chaînes décimales. Les prix du cache valent par défaut le prix d'entrée. `Cost` vaut `{ amount: string; currency: string }`. `run()` et `extract()` additionnent le coût de leurs requêtes.
+
+### Budgets
+
+Un budget limite ce qu'une portée (un utilisateur, un locataire) peut dépenser.
+
+| `BudgetConfig` | Type | Description |
+|---|---|---|
+| `limit` | `{ [scope: string]: string } \| ((scope: string) => string \| undefined \| Promise<string \| undefined>)` | La limite d'une portée, en chaîne décimale dans la devise des prix ; `undefined` pour aucune. Une portée sans limite n'est ni refusée ni comptée. |
+| `store` | `BudgetStore` | Où les dépenses sont gardées. Par défaut `memoryBudgetStore()` : un processus, perdu au redémarrage. |
+
+`BudgetStore` vaut `{ add(scope: string, amount: string): Promise<string> }` : ajouter un montant décimal, éventuellement négatif, et rendre le nouveau total. `add` doit être atomique (un `INCRBYFLOAT` Redis, un `UPDATE … SET spent = spent + ?` SQL).
+
+Avant l'envoi d'une requête, son issue la plus chère est estimée (son entrée d'après sa longueur, en surestimant ; sa sortie au `maxTokens` complet) et réservée sur la portée. Si le total dépasse la limite, la réservation est reprise et la requête refusée avec `E_POLARIS_BUDGET_EXCEEDED`, avant tout envoi. Une fois la réponse reçue, la réservation est remplacée par le coût réel. Une requête en échec rend sa réservation ; un flux que le client a quitté après son début la garde, car le fournisseur peut le facturer. Un budget demande un prix pour le modèle demandé : sinon `E_POLARIS_UNKNOWN_PRICE`.
+
+```ts
+await polaris.chat(request, { scope: `user:${user.id}` })
+await polaris.chat(request, { maxCost: '0.50' }) // a ceiling for this one request
+```
+
+### Journal des échanges
+
+| `ExchangeLog` | Type | Description |
+|---|---|---|
+| `handler` | `(entry: ExchangeEntry) => void \| Promise<void>` | Reçoit chaque échange. Un handler qui lève ne fait pas échouer l'appel. |
+| `content` | `boolean` | Mettre la requête et la réponse dans l'entrée. `false` par défaut : les messages portent des données personnelles. |
+| `redact` | `(entry: ExchangeEntry) => ExchangeEntry` | S'exécute sur chaque entrée avant le handler. |
+
+`ExchangeEntry` porte `provider`, `model`, `operation` (`chat`, `stream`, `embed`), `status` (`ok`, `error`, `cancelled`), `errorCode` (le code polaris, ou `null`), `stopReason`, `usage`, `cost`, `durationMs`, `scope`, `responseId`, et avec `content: true`, `request` et `response`. Une clé par appel n'y figure jamais.
+
+## Une clé par appel
+
+Quand chaque compte apporte sa propre clé de fournisseur, passez-la avec l'appel :
+
+```ts
+await polaris.use('claude').chat(request, { apiKey: account.llmKey })
+```
+
+Elle remplace la clé de la config pour cet appel seulement. Si l'erreur du fournisseur mentionne la clé, polaris remplace l'erreur par `E_POLARIS_PROVIDER_FAILED`, dont le message a la clé retirée et qui ne garde aucune référence à l'erreur d'origine.
+
+## Tests
+
+`polaris.fake()` fait répondre chaque fournisseur d'après un script jusqu'à `restore()` : pas de réseau, pas de clé.
+
+```ts
+const fake = polaris.fake()
+fake
+  .reply('Bonjour')
+  .callTool('canton_rule', { canton: 'GE' })
+  .replyJson({ canton: 'VD', borderCommuter: true })
+  .fail(new errors.E_POLARIS_RATE_LIMITED(['fake', 'slow down']))
+
+await assistant.answer(question)
+
+fake.assertSent((request) => request.system?.includes('newcomer'))
+fake.assertSentCount(2)
+polaris.restore()
+```
+
+### `FakeProvider`
+
+Exporté par `@c9up/polaris/testing`.
+
+| Membre | Signature | Description |
+|---|---|---|
+| constructeur | `new FakeProvider(options?: FakeOptions)` | |
+| `reply` | `reply(reply: string \| FakeReply): this` | Répond à la prochaine requête par un texte ou une réponse scriptée. |
+| `replyJson` | `replyJson(value: unknown, extra?: Omit<FakeReply, 'text' \| 'toolCalls'>): this` | Répond en sortie structurée, ou par l'outil de la réponse quand la requête passe par un outil. |
+| `callTool` | `callTool(name: string, input: unknown, id?: string): this` | Répond par un appel d'outil. |
+| `fail` | `fail(error: unknown): this` | Fait échouer la prochaine requête avec `error`. |
+| `embedWith` | `embedWith(embed: (input: string) => readonly number[]): this` | Calcule le vecteur de chaque entrée. Par défaut, un même texte a un même vecteur. |
+| `calls` | `get calls(): readonly FakeCall[]` | Chaque appel, dans l'ordre : `{ operation, provider, request, apiKey }`. |
+| `requests` | `get requests(): readonly ChatRequest[]` | Les requêtes de chat et de flux, dans l'ordre. |
+| `pending` | `get pending(): number` | Les réponses scriptées pas encore utilisées. |
+| `assertSent` | `assertSent(matches?: (request: ChatRequest) => boolean): void` | Lève `E_POLARIS_ASSERTION_FAILED` si aucune requête ne correspond. |
+| `assertNotSent` | `assertNotSent(matches?: (request: ChatRequest) => boolean): void` | Lève si une requête correspond. |
+| `assertSentCount` | `assertSentCount(count: number): void` | Lève sauf si exactement `count` requêtes de chat et de flux ont été reçues. |
+| `driver` | `driver(name: string): PolarisDriver` | Le driver sous lequel le faux se présente, pour le déclarer comme fournisseur : `providers: { main: () => fake.driver('main') }`. |
+
+| `FakeReply` | Type | Description |
+|---|---|---|
+| `text` | `string` | |
+| `reasoning` | `string` | |
+| `toolCalls` | `{ name: string; input: unknown; id?: string }[]` | |
+| `stopReason` | `StopReason` | `end` par défaut, ou `tool_use` avec des appels d'outils. |
+| `usage` | `Partial<Usage>` | 10 tokens d'entrée et 10 de sortie par défaut. |
+| `model` | `string` | |
+| `chunks` | `string[]` | Les morceaux dans lesquels un flux envoie le texte. |
+
+| `FakeOptions` | Type | Défaut | Description |
+|---|---|---|---|
+| `features` | `Partial<DriverFeatures>` | tout activé | `{ structuredOutput: false }` fait répondre `replyJson()` par l'outil. |
+| `model` | `string` | `'fake-model'` | Le modèle avec lequel le faux répond, sauf si la requête en nomme un. Donnez-lui un prix pour tester le code de coût. |
+| `embeddingModel` | `string` | `'fake-embedding'` | |
+| `dimensions` | `number` | `8` | La longueur des vecteurs par défaut. |
+| `maxTokens` | `number` | `1000` | La limite de sortie qu'utilise l'estimation d'un budget. |
+
+Chaque requête prend la prochaine réponse scriptée, dans l'ordre ; une requête que le script n'a pas prévue lève `E_POLARIS_FAKE_NO_REPLY`. Les flux envoient les morceaux de la réponse, puis `done`. Le faux rapporte un usage, si bien que prix, budgets et journal tournent comme contre un fournisseur.
+
+## Écrire un driver
+
+Un driver est un objet simple : un nom de fournisseur, ses capacités, `chat()`, et quand le fournisseur les a, `stream()` et `embed()`.
+
+| `PolarisDriver` | Type | Description |
+|---|---|---|
+| `provider` | `string` | Le nom du fournisseur, porté par chaque réponse. |
+| `features` | `DriverFeatures` | `{ tools: boolean; structuredOutput: boolean; images: boolean }`. |
+| `defaults` | `DriverDefaults` | `{ model?, embeddingModel?, maxTokens?, streamMaxTokens? }` : ce qu'utilise une requête qui n'en fixe pas, pour que polaris puisse la chiffrer avant de l'envoyer. |
+| `chat` | `(request: ChatRequest, call: DriverCall) => Promise<ChatResponse>` | Obligatoire. |
+| `stream` | `(request: ChatRequest, call: DriverCall) => AsyncIterable<StreamEvent>` | Facultatif ; sans lui, `stream()` lève `E_POLARIS_UNSUPPORTED`. |
+| `embed` | `(request: EmbedRequest, call: DriverCall) => Promise<EmbedResponse>` | Facultatif ; de même. |
+
+`DriverCall` vaut `{ fetch: Transport; signal: AbortSignal; apiKey: string \| undefined }`. Faites passer chaque requête HTTP par `call.fetch` avec `call.signal` : c'est ainsi que l'échéance, la limite de taille et l'annulation atteignent le réseau. `apiKey` est la clé par appel, à prendre à la place de celle de la config.
+
+```ts
+import { createResponse, type PolarisDriver } from '@c9up/polaris'
+
+export function myDriver(options: { apiKey: string }): PolarisDriver {
+  return {
+    provider: 'my-provider',
+    features: { tools: false, structuredOutput: false, images: false },
+    async chat(request, call) {
+      const response = await call.fetch('https://llm.example/v1/chat', {
+        method: 'POST',
+        signal: call.signal,
+        headers: { authorization: `Bearer ${call.apiKey ?? options.apiKey}` },
+        body: JSON.stringify({ messages: request.messages }),
+      })
+      const body = await response.json()
+      return createResponse({
+        id: body.id,
+        provider: 'my-provider',
+        model: body.model,
+        content: [{ type: 'text', text: body.text }],
+        stopReason: 'end',
+        usage: { inputTokens: body.input_tokens, outputTokens: body.output_tokens },
+      })
+    },
+  }
+}
+```
+
+Déclarez-le avec `providers: { mine: () => myDriver({ apiKey }) }`.
+
+## Configuration
+
+`config/polaris.ts` exporte `defineConfig({ … })`. Le bloc `declare module` type `polaris.use(name)` : un nom absent de `providers` ne compile pas.
+
+```ts
+import { defineConfig, type InferProviders, providers } from '@c9up/polaris'
+
+const polarisConfig = defineConfig({
+  default: 'claude',
+  providers: {
+    claude: providers.anthropic({ model: 'claude-opus-5-5', apiKey: env.get('ANTHROPIC_API_KEY') }),
+  },
+  pricing: {
+    currency: 'USD',
+    models: { 'claude-opus-5-5': { input: '4', output: '20', cacheRead: '0.2' } },
+  },
+})
+
+export default polarisConfig
+
+declare module '@c9up/polaris/types' {
+  interface ProvidersList extends InferProviders<typeof polarisConfig> {}
+}
+```
+
+| Option | Type | Défaut | Description |
+|---|---|---|---|
+| `providers` | `Record<string, ProviderFactory>` | obligatoire | Les fournisseurs, par nom. Au moins un. |
+| `default` | `string` | aucun | Le fournisseur que rend `use()` sans nom. Sans lui, `use()` demande un nom. |
+| `timeout` | `number` | `600000` | L'échéance d'un appel, flux et nouvelles tentatives compris, en ms. Réglable par appel. Un appel qui la dépasse lève `E_POLARIS_TIMEOUT`. |
+| `maxResponseBytes` | `number` | `33554432` (32 Mio) | Le plus grand corps de réponse lu chez un fournisseur. Au-delà, `E_POLARIS_RESPONSE_TOO_LARGE`. |
+| `pricing` | `Pricing` | aucun | Voir [Coût](#cout). |
+| `budget` | `BudgetConfig` | aucun | Voir [Budgets](#budgets). Demande `pricing`. |
+| `log` | `ExchangeLog` | aucun | Voir [Journal des échanges](#journal-des-echanges). |
+| `fetch` | `Transport` | le `fetch` global | Ce par quoi passe chaque appel. |
+
+Chaque requête est confrontée à ce que son fournisseur sait faire avant que rien ne quitte le serveur : demander des outils, une sortie structurée, des images, un flux ou des embeddings à un fournisseur qui ne sait pas les servir lève `E_POLARIS_UNSUPPORTED` de la même façon partout.
+
+## Liaisons du conteneur
+
+| Jeton | Résout vers |
+|---|---|
+| `'polaris.manager'` | Le `Polaris` de l'application, construit depuis `config/polaris.ts`. |
+
+`'polaris.manager'` est déclaré sur `ContainerBindings`. Le provider le lie dans `register()`, sauf si l'application a lié le sien avant, le construit dans `boot()`, où une config absente ou invalide fait échouer le démarrage, et le publie dans `@c9up/polaris/services/main`.
+
+## Erreurs
+
+Les erreurs levées pour une réponse du fournisseur finissent leur message par l'identifiant de requête du fournisseur, quand il en a donné un (`(request req_…)`). Leur statut HTTP est celui avec lequel répond le gestionnaire d'exceptions de l'application : le statut du fournisseur (un 401 pour une mauvaise clé de fournisseur) ne dit rien de vrai sur la requête de l'utilisateur final, il n'est donc jamais repris.
+
+| Code | Levée quand |
+|---|---|
+| [`E_POLARIS_NOT_BOOTED`](/fr/reference/errors#e-polaris-not-booted) | `@c9up/polaris/services/main` a servi avant le démarrage du provider. |
+| [`E_POLARIS_MISSING_CONFIG`](/fr/reference/errors#e-polaris-missing-config) | L'application n'a pas de config `polaris`. |
+| [`E_POLARIS_INVALID_CONFIG`](/fr/reference/errors#e-polaris-invalid-config) | Une valeur de config ou une option d'appel est hors limites. |
+| [`E_POLARIS_NO_DEFAULT_PROVIDER`](/fr/reference/errors#e-polaris-no-default-provider) | `use()` sans nom, et la config ne fixe pas de `default`. |
+| [`E_POLARIS_UNKNOWN_PROVIDER`](/fr/reference/errors#e-polaris-unknown-provider) | `use(name)` nomme un fournisseur que la config ne déclare pas. |
+| [`E_POLARIS_INVALID_REQUEST`](/fr/reference/errors#e-polaris-invalid-request) | Pas de messages, une mauvaise limite de tokens, deux outils du même nom, un nom d'outil invalide… |
+| [`E_POLARIS_UNSUPPORTED`](/fr/reference/errors#e-polaris-unsupported) | Le fournisseur ne sait pas servir ce que demande la requête. Rien n'a été envoyé. |
+| [`E_POLARIS_TIMEOUT`](/fr/reference/errors#e-polaris-timeout) | L'appel a dépassé son échéance. |
+| [`E_POLARIS_RESPONSE_TOO_LARGE`](/fr/reference/errors#e-polaris-response-too-large) | Le fournisseur a envoyé plus que `maxResponseBytes`. |
+| [`E_POLARIS_STREAM_INCOMPLETE`](/fr/reference/errors#e-polaris-stream-incomplete) | Un flux s'est terminé sans sa réponse finale. |
+| [`E_POLARIS_BUDGET_EXCEEDED`](/fr/reference/errors#e-polaris-budget-exceeded) | Une requête dépasserait son `maxCost` ou le budget de sa portée. Rien n'a été envoyé. |
+| [`E_POLARIS_UNKNOWN_PRICE`](/fr/reference/errors#e-polaris-unknown-price) | Un budget s'applique, mais `pricing` n'a pas de prix pour le modèle. Rien n'a été envoyé. |
+| [`E_POLARIS_INVALID_OUTPUT`](/fr/reference/errors#e-polaris-invalid-output) | `extract()` n'a obtenu aucune réponse conforme au schéma après ses nouvelles tentatives, ou la réponse a été refusée ou coupée. |
+| [`E_POLARIS_TOO_MANY_STEPS`](/fr/reference/errors#e-polaris-too-many-steps) | `run()` a atteint `maxSteps` alors que le modèle appelait encore des outils. |
+| [`E_POLARIS_INVALID_RESPONSE`](/fr/reference/errors#e-polaris-invalid-response) | Un driver a rompu le contrat (un mauvais nombre de vecteurs…). |
+| [`E_POLARIS_AUTHENTICATION`](/fr/reference/errors#e-polaris-authentication) | Le fournisseur a refusé la clé (401, 403). |
+| [`E_POLARIS_RATE_LIMITED`](/fr/reference/errors#e-polaris-rate-limited) | Le fournisseur limite le débit, après les nouvelles tentatives. |
+| [`E_POLARIS_PROVIDER_UNAVAILABLE`](/fr/reference/errors#e-polaris-provider-unavailable) | Le fournisseur est surchargé ou en panne, après les nouvelles tentatives. |
+| [`E_POLARIS_PROVIDER_REJECTED`](/fr/reference/errors#e-polaris-provider-rejected) | Le fournisseur a rejeté la requête elle-même (400, 404, 413, 422…). |
+| [`E_POLARIS_PROVIDER_UNREACHABLE`](/fr/reference/errors#e-polaris-provider-unreachable) | Le fournisseur était injoignable (DNS, connexion, TLS), après les nouvelles tentatives. |
+| [`E_POLARIS_PROVIDER_FAILED`](/fr/reference/errors#e-polaris-provider-failed) | Une erreur du fournisseur mentionnait la clé de l'appel ; la clé est retirée du message. |
+| [`E_POLARIS_FAKE_NO_REPLY`](/fr/reference/errors#e-polaris-fake-no-reply) | On a demandé au faux fournisseur une réponse qu'on ne lui avait pas donnée. |
+| [`E_POLARIS_ASSERTION_FAILED`](/fr/reference/errors#e-polaris-assertion-failed) | Une assertion du faux fournisseur ne tient pas. |
+
+## Voir aussi
+
+- [rune](/fr/reference/rune) : les schémas des outils et de la sortie structurée.
+- [relay](/fr/reference/relay) : pour montrer une réponse diffusée à d'autres personnes.
+- [atom](/fr/reference/atom) : les décimaux avec lesquels les coûts sont calculés.

@@ -63,6 +63,7 @@ pnpm dev
 | `@c9up/comet` | JSON-RPC 2.0 — agnostic protocol + isomorphic, transport-injectable client | [C9up/comet](https://github.com/C9up/comet) |
 | `@c9up/relay` | Realtime — Hub + SignalR adapter | [C9up/relay](https://github.com/C9up/relay) |
 | `@c9up/rover` | Mail — Resend / Mailgun / SES / SMTP + webhooks + send-later via bay | [C9up/rover](https://github.com/C9up/rover) |
+| `@c9up/polaris` | LLM client — Claude / OpenAI-compatible drivers + tools, structured output, streaming, embeddings, cost and budgets | [C9up/polaris](https://github.com/C9up/polaris) |
 | `@c9up/nova` | Web Push (PWA + VAPID + subscription store) | [C9up/nova](https://github.com/C9up/nova) |
 
 ### Admin & tooling

@@ -1095,6 +1095,10 @@ export const sidebar_en = {
           "link": "/en/reference/parsec"
         },
         {
+          "text": "polaris",
+          "link": "/en/reference/polaris"
+        },
+        {
           "text": "prism",
           "link": "/en/reference/prism"
         },
@@ -2241,6 +2245,10 @@ export const sidebar_fr = {
         {
           "text": "parsec",
           "link": "/fr/reference/parsec"
+        },
+        {
+          "text": "polaris",
+          "link": "/fr/reference/polaris"
         },
         {
           "text": "prism",
