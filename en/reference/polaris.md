@@ -48,7 +48,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `addUsage` | function | `addUsage(a: Usage, b: Usage): Usage`. |
 | `NO_USAGE` | const | A `Usage` of zeros, what a sum starts from. |
 | `memoryBudgetStore` | function | `memoryBudgetStore(): BudgetStore`: spend kept in memory, for one process and its lifetime. |
-| `ClientLeft` | class | The reason polaris aborts a provider request when the browser closes the stream of `streamTo()`. |
+| `ClientLeft` | class | The reason polaris aborts a provider request when the browser closes the stream of `streamTo()` or `streamRunTo()`. |
 | `errors` | namespace | The package's errors, one class per code, see [Errors](#errors). |
 | `PolarisConfig` | interface | See [Configuration](#configuration). |
 | `PolarisOptions` | interface | The part of the config that bounds every call: `pricing`, `budget`, `log`, `timeout`, `maxResponseBytes`, `fetch`. |
@@ -59,9 +59,9 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `ProviderFactory` | type | `() => PolarisDriver`. A driver is built, and its SDK loaded, the first time its provider is used. |
 | `AnthropicConfig`, `OpenAICompatibleConfig` | interface | The options of the two drivers, see [Providers](#providers). |
 | `CallOptions`, `RunOptions`, `ExtractOptions`, `StreamToOptions` | interface | Options of one call, see [Call options](#call-options). |
-| `RunRequest`, `RunResult` | type, interface | See [Tools](#tools). |
+| `RunRequest`, `RunResult`, `RunEvent` | type, interface | See [Tools](#tools) and [Streaming a tool run](#streaming-a-tool-run). |
 | `ExtractRequest`, `ExtractResult` | type, interface | See [Structured output](#structured-output). |
-| `SseSink`, `StreamToResult`, `DoneEventData` | interface, type | See [Streaming to the browser](#streaming-to-the-browser). |
+| `SseSink`, `StreamToResult`, `StreamRunToResult`, `SseFailure`, `DoneEventData`, `RunDoneEventData`, `ToolResultEventData` | interface, type | See [Streaming to the browser](#streaming-to-the-browser) and [Streaming a tool run](#streaming-a-tool-run). |
 | `PolarisTool`, `ToolSpec`, `ToolContext`, `ToolOutcome` | interface, type | See [Tools](#tools). |
 | `StandardSchema`, `SchemaOutput`, `SchemaResult`, `SchemaIssue` | interface, type | The slice of Standard Schema polaris uses, and the value a schema returns. |
 | `Pricing`, `ModelPrice`, `Cost` | interface | See [Cost](#cost). |
@@ -82,8 +82,10 @@ The manager. `@c9up/polaris/services/main` and the container hold the applicatio
 | `chat` | `chat(request: ChatRequest, options?: CallOptions): Promise<ChatResponse>` | `use().chat()`: the default provider. |
 | `stream` | `stream(request: ChatRequest, options?: CallOptions): AsyncGenerator<StreamEvent, void, undefined>` | `use().stream()`. |
 | `run` | `run(request: RunRequest, options?: RunOptions): Promise<RunResult>` | `use().run()`. |
+| `streamRun` | `streamRun(request: RunRequest, options?: RunOptions): AsyncGenerator<RunEvent, void, undefined>` | `use().streamRun()`. |
 | `extract` | `extract<S extends StandardSchema>(request: ExtractRequest<S>, options?: ExtractOptions): Promise<ExtractResult<SchemaOutput<S>>>` | `use().extract()`. |
 | `streamTo` | `streamTo(sink: SseSink, request: ChatRequest, options?: StreamToOptions): Promise<StreamToResult>` | `use().streamTo()`. |
+| `streamRunTo` | `streamRunTo(sink: SseSink, request: RunRequest, options?: RunOptions & StreamToOptions): Promise<StreamRunToResult>` | `use().streamRunTo()`. |
 | `embed` | `embed(request: EmbedRequest, options?: CallOptions): Promise<EmbedResponse>` | `use().embed()`. |
 | `fake` | `fake(options?: FakeOptions): FakeProvider` | Every provider answers from a script until `restore()`. Prices, budgets and the log apply as usual. See [Testing](#testing). |
 | `restore` | `restore(): void` | Back to the real providers. |
@@ -100,8 +102,10 @@ One provider. Every call is checked against what the provider supports before an
 | `chat` | `chat(request: ChatRequest, options?: CallOptions): Promise<ChatResponse>` | Sends a request and waits for the whole reply. |
 | `stream` | `stream(request: ChatRequest, options?: CallOptions): AsyncGenerator<StreamEvent, void, undefined>` | The reply as it arrives, ending with one `done` event that holds the whole response. Leaving the loop early cancels the provider request. A stream that ends without `done` raises `E_POLARIS_STREAM_INCOMPLETE`. |
 | `run` | `run(request: RunRequest, options?: RunOptions): Promise<RunResult>` | Sends the request, runs the tools the model calls, sends their results back, until the model answers without calling a tool. See [Tools](#tools). |
+| `streamRun` | `streamRun(request: RunRequest, options?: RunOptions): AsyncGenerator<RunEvent, void, undefined>` | `run()`, read as it is written. See [Streaming a tool run](#streaming-a-tool-run). |
 | `extract` | `extract<S extends StandardSchema>(request: ExtractRequest<S>, options?: ExtractOptions): Promise<ExtractResult<SchemaOutput<S>>>` | One JSON value matching a schema, validated. See [Structured output](#structured-output). |
 | `streamTo` | `streamTo(sink: SseSink, request: ChatRequest, options?: StreamToOptions): Promise<StreamToResult>` | Streams the reply to the browser over an SSE stream. Never rejects. See [Streaming to the browser](#streaming-to-the-browser). |
+| `streamRunTo` | `streamRunTo(sink: SseSink, request: RunRequest, options?: RunOptions & StreamToOptions): Promise<StreamRunToResult>` | Streams a tool run to the browser. Never rejects. See [Streaming a tool run](#streaming-a-tool-run). |
 | `embed` | `embed(request: EmbedRequest, options?: CallOptions): Promise<EmbedResponse>` | One vector per input, in input order. See [Embeddings](#embeddings). |
 
 ```ts
@@ -321,6 +325,50 @@ ream's `SseStream` fits as it is, and so does relay's.
 
 The request's own stream carries the reply, not a relay channel: it belongs to the one client waiting, and its close tells for sure that the client left, even with several instances. To show the same reply to other people as well, broadcast the events on a [relay](/en/reference/relay) channel next to it.
 
+## Streaming a tool run
+
+`streamRun()` is `run()` read as it is written. It takes the same request and options, and yields a `RunEvent`:
+
+| `RunEvent` | Data | When |
+|---|---|---|
+| `{ type: 'text' \| 'reasoning'; text }` | A piece of the current step's reply. | As `stream()` gives it. |
+| `{ type: 'tool_call'; call }` | `ToolCallPart`. | As `stream()` gives it. |
+| `{ type: 'tool_result'; call; result }` | The call and its `ToolResultPart`: `content` as the model reads it, `isError` when it failed. | As soon as its tool is done: the calls of a turn still run at the same time, and their results still go back in the order of the calls. |
+| `{ type: 'done'; result }` | `RunResult`, what `run()` returns. | Once, last. |
+
+```ts
+for await (const event of polaris.streamRun({ messages, tools: [cantonRule] })) {
+  if (event.type === 'text') write(event.text)
+  if (event.type === 'tool_call') showLookup(event.call.name)
+  if (event.type === 'tool_result') hideLookup(event.call.id, event.result.isError)
+  if (event.type === 'done') save(event.result.messages, event.result.cost)
+}
+```
+
+- Every rule of `run()` holds: the schema checks the input first, errors other than `ToolError` reach the model as "The tool failed.", `onToolError` is told, `maxSteps` raises `E_POLARIS_TOO_MANY_STEPS`, a reply cut or refused ends the run without running its calls.
+- Each step is a streamed request of its own: it is checked against the budget, written to the exchange log (`operation: 'stream'`), and priced. The run's `cost` is their sum.
+- Leaving the loop cancels the provider request in flight and aborts the signal handed to the tools still running. The call's `signal` does the same, and the run then stops waiting for a tool that ignores it.
+
+`streamRunTo()` sends a run to the browser as `streamTo()` sends one reply, with the same `SseSink`, `prefix` and `error` event:
+
+| Event | Data |
+|---|---|
+| `text`, `reasoning`, `tool_call` | As for `streamTo()`. |
+| `tool_result` | `ToolResultEventData`: `{ id, name, isError }`. The result itself is the application's data, read by the model: it stays on the server. |
+| `done` | `RunDoneEventData`: the last reply's `DoneEventData`, with the run's `steps`, and a `usage` that counts every step. The stream ends after it. |
+
+`StreamRunToResult` is `{ status: 'done'; result }`, where `result` is the `RunResult`, or `{ status: 'client_left' }` or `{ status: 'failed'; error }`. When the browser leaves, the provider request in flight is aborted and so is the tools' signal.
+
+```ts
+router.post('/chat', async ({ response }) => {
+  const sse = await response.sse()
+  void polaris.use('claude').streamRunTo(sse, { messages, tools: [cantonRule] }).then((outcome) => {
+    if (outcome.status === 'done') return conversations.save(outcome.result.messages)
+    if (outcome.status === 'failed') logger.error(outcome.error)
+  })
+})
+```
+
 ## Embeddings
 
 ```ts
@@ -414,7 +462,7 @@ Declare prices, and every response carries its cost, computed exactly with [atom
 | `currency` | `string` | The currency of every price, written on every cost: `USD`, `CHF`… Required. |
 | `models` | `{ [model: string]: ModelPrice }` | Prices by model id, as the provider names it in its responses. |
 
-`ModelPrice` is `{ input: string; output?: string; cacheRead?: string; cacheWrite?: string }`, per million tokens, as decimal strings. Cache prices default to the input price. `Cost` is `{ amount: string; currency: string }`. `run()` and `extract()` add up the cost of their requests.
+`ModelPrice` is `{ input: string; output?: string; cacheRead?: string; cacheWrite?: string }`, per million tokens, as decimal strings. Cache prices default to the input price. `Cost` is `{ amount: string; currency: string }`. `run()`, `streamRun()` and `extract()` add up the cost of their requests.
 
 ### Budgets
 
@@ -623,7 +671,7 @@ The errors raised for a provider's answer end their message with the provider's 
 | [`E_POLARIS_BUDGET_EXCEEDED`](/en/reference/errors#e-polaris-budget-exceeded) | A request would pass its `maxCost` or its scope's budget. Nothing was sent. |
 | [`E_POLARIS_UNKNOWN_PRICE`](/en/reference/errors#e-polaris-unknown-price) | A budget applies, but `pricing` has no price for the model. Nothing was sent. |
 | [`E_POLARIS_INVALID_OUTPUT`](/en/reference/errors#e-polaris-invalid-output) | `extract()` got no answer matching the schema after its retries, or the answer was refused or cut. |
-| [`E_POLARIS_TOO_MANY_STEPS`](/en/reference/errors#e-polaris-too-many-steps) | `run()` reached `maxSteps` with the model still calling tools. |
+| [`E_POLARIS_TOO_MANY_STEPS`](/en/reference/errors#e-polaris-too-many-steps) | `run()` or `streamRun()` reached `maxSteps` with the model still calling tools. |
 | [`E_POLARIS_INVALID_RESPONSE`](/en/reference/errors#e-polaris-invalid-response) | A driver broke the contract (a wrong number of vectors…). |
 | [`E_POLARIS_AUTHENTICATION`](/en/reference/errors#e-polaris-authentication) | The provider refused the key (401, 403). |
 | [`E_POLARIS_RATE_LIMITED`](/en/reference/errors#e-polaris-rate-limited) | The provider is rate limiting, after the retries. |
