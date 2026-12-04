@@ -14,6 +14,8 @@ The client barrel ships SSR-safe DX helpers (node-free — they no-op or return 
 
 **Navigation** — `redirect(url)`, `replace(url)`, `reload()` (full page loads), plus SPA history without a reload: `navigate(url)`, `back()`, `forward()`.
 
+With photon's page visits, `navigate(url)` only changes the address. The page on screen stays as it is, with its state and focus. To show another page, make a visit: a link, or `router.visit(url)`.
+
 **Storage** — `WebStorage` is a typed, prefix-namespaced wrapper over `localStorage` / `sessionStorage`:
 
 ```js

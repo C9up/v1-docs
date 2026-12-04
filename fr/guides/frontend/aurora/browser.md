@@ -14,6 +14,8 @@ Le barrel client fournit des helpers DX sûrs en SSR (sans Node — ils sont no-
 
 **Navigation** — `redirect(url)`, `replace(url)`, `reload()` (rechargement complet), plus l'historique SPA sans reload : `navigate(url)`, `back()`, `forward()`.
 
+Avec les visites de pages de photon, `navigate(url)` change seulement l'adresse. La page affichée reste telle quelle, avec son état et son focus. Pour afficher une autre page, faites une visite : un lien, ou `router.visit(url)`.
+
 **Stockage** — `WebStorage` est un wrapper typé et namespacé par préfixe au-dessus de `localStorage` / `sessionStorage` :
 
 ```js
