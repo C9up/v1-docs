@@ -39,6 +39,13 @@ console.log(unknownClasses)  // classes the app's stylesheet does not have
 Text gets its line height (`leading-*`, and a size's own) as CSS's line box —
 every line exactly that tall, the glyphs centred — and its exact weight.
 
+On Android, text sizes and line heights follow the font size the user set in
+the system settings, as React Native's text does: a `text-base` of 16px is
+16sp, larger when the user asks for larger text. The layout grows with the
+text, so leave room for it rather than fixing a height around a line.
+Changing that setting, the display size or the language keeps the app
+running: typed text, caret, focus and scroll position stay where they were.
+
 ## Screens
 
 A stack of screens, each an aurora component:

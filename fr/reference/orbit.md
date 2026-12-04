@@ -258,6 +258,7 @@ Chaque erreur est une classe de l'export `errors`, nommée par son code. Les cin
 - Un arbre de vues de plus de 100 niveaux est refusé avec `E_ORBIT_TREE_TOO_DEEP` (il faisait planter l'app au-delà d'environ 170). Limitez la profondeur des données imbriquées dans le template (des réponses à des réponses).
 - Une valeur d'un `<svg>` que l'hôte ne sait pas lire ne fait plus échouer le commit : cette forme est laissée de côté et signalée par `E_ORBIT_SVG_VALUE`.
 - `<input maxlength>` qui reçoit une valeur plus longue la garde entière, comme en HTML ; `maxlength` ne limite que la saisie. Cela faisait planter l'app sous Android.
+- Sous Android, le texte suit maintenant la taille de police du système (sp et non plus dp) : un utilisateur qui a agrandi le texte obtient un texte et des mises en page plus grands. Une hauteur fixée autour d'une ligne de texte peut maintenant la couper.
 
 ## Voir aussi
 

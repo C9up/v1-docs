@@ -41,6 +41,14 @@ Le texte reçoit sa hauteur de ligne (`leading-*`, et celle de sa taille) comme
 la boîte de ligne de CSS — chaque ligne exactement de cette hauteur, glyphes
 centrés — et sa graisse exacte.
 
+Sous Android, les tailles de texte et les hauteurs de ligne suivent la taille
+de police choisie dans les réglages du système, comme le texte de React
+Native : un `text-base` de 16px fait 16sp, plus grand si l'utilisateur
+demande un texte plus grand. La mise en page grandit avec le texte : laissez-lui
+de la place plutôt que de fixer une hauteur autour d'une ligne. Changer ce
+réglage, la taille d'affichage ou la langue ne relance pas l'app : le texte
+saisi, le curseur, le focus et la position de défilement restent en place.
+
 ## Écrans
 
 Une pile d'écrans, chacun un composant aurora :

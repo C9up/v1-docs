@@ -258,6 +258,7 @@ Every error is a class of the `errors` export, named by its code. The five raise
 - A view tree more than 100 levels deep is refused with `E_ORBIT_TREE_TOO_DEEP` (it used to crash the app past about 170). Limit how deep a template nests data that nests (replies to replies).
 - A value of an `<svg>` the host cannot read no longer fails the commit: that shape is left out and reported as `E_ORBIT_SVG_VALUE`.
 - `<input maxlength>` given a longer value keeps the value whole, as HTML does; `maxlength` limits typing only. It used to crash the app on Android.
+- On Android, text now follows the system font size (sp, not dp), so a user with larger text gets larger text and taller layouts. A height fixed around a line of text can now cut it.
 
 ## See also
 
