@@ -165,6 +165,7 @@ Une réponse renvoyée dans la requête suivante atteint son fournisseur exactem
 | `output` | `OutputFormat` | `{ name, schema, description? }` : demander une valeur JSON. `extract()` le remplit. |
 | `stopSequences` | `string[]` | |
 | `effort` | `'low' \| 'medium' \| 'high' \| 'xhigh' \| 'max'` | L'effort du modèle, pour les fournisseurs qui laissent le choisir. |
+| `cache` | `boolean` | Met en cache le début de la requête, pour que la suivante qui commence de même le lise au prix du cache. Voir [Cache de prompt](#cache-de-prompt). |
 | `providerOptions` | `{ [provider: string]: unknown }` | Les champs que polaris ne modélise pas, transmis par le driver qui les connaît, tels que les écrit l'API du fournisseur. |
 
 | `ChatResponse` | Type | Description |
@@ -463,6 +464,18 @@ Déclarez les prix, et chaque réponse porte son coût, calculé exactement avec
 | `models` | `{ [model: string]: ModelPrice }` | Les prix par identifiant de modèle, tel que le fournisseur le nomme dans ses réponses. |
 
 `ModelPrice` vaut `{ input: string; output?: string; cacheRead?: string; cacheWrite?: string }`, par million de tokens, en chaînes décimales. Les prix du cache valent par défaut le prix d'entrée. `Cost` vaut `{ amount: string; currency: string }`. `run()`, `streamRun()` et `extract()` additionnent le coût de leurs requêtes.
+
+### Cache de prompt
+
+Une requête qui commence comme la précédente (les mêmes outils, le même prompt système, les mêmes premiers messages) peut lire ce début dans le cache du fournisseur, pour une fraction du prix d'entrée. On le demande avec `cache: true` :
+
+```ts
+await polaris.chat({ system: longInstructions, messages, cache: true })
+```
+
+Claude ne met en cache que sur demande : écrire le début coûte plus cher qu'une entrée ordinaire (1,25 fois le prix d'entrée), et chaque lecture dans les 5 minutes qui suivent en coûte le dixième. C'est rentable quand le même long début revient en quelques minutes : un long prompt système ou un document, une conversation, chaque étape d'une boucle d'outils. Un début plus court que le minimum du modèle (de 512 à 4 096 tokens selon le modèle) n'est pas mis en cache, et un changement n'importe où dedans, même une date dans le prompt système, fait réécrire le cache à la requête suivante. Pour un cache d'une heure, ajouter `providerOptions: { anthropic: { cache_control: { type: 'ephemeral', ttl: '1h' } } }` et déclarer son prix d'écriture (deux fois le prix d'entrée) en `cacheWrite`.
+
+Les services compatibles OpenAI mettent en cache d'eux-mêmes, ou pas du tout, et ignorent l'option. Dans tous les cas, `usage.cacheReadTokens` dit combien a été lu dans le cache et `usage.cacheWriteTokens` combien y a été écrit : si les lectures restent à 0 d'une requête à l'autre, le début change. Avec `cacheRead` et `cacheWrite` dans la table des prix, le coût suit, et l'estimation du budget compte l'entrée d'une requête mise en cache au prix d'écriture quand il est plus élevé.
 
 ### Budgets
 

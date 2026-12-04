@@ -165,6 +165,7 @@ A reply passed back in the next request reaches its provider exactly as the prov
 | `output` | `OutputFormat` | `{ name, schema, description? }`: ask for one JSON value. `extract()` sets it. |
 | `stopSequences` | `string[]` | |
 | `effort` | `'low' \| 'medium' \| 'high' \| 'xhigh' \| 'max'` | How hard the model works, for providers that let you choose. |
+| `cache` | `boolean` | Cache the request's prefix, so the next request that starts the same way reads it at the cache price. See [Prompt caching](#prompt-caching). |
 | `providerOptions` | `{ [provider: string]: unknown }` | Fields polaris does not model, passed through by the driver that knows them, as the provider's API writes them. |
 
 | `ChatResponse` | Type | Description |
@@ -463,6 +464,18 @@ Declare prices, and every response carries its cost, computed exactly with [atom
 | `models` | `{ [model: string]: ModelPrice }` | Prices by model id, as the provider names it in its responses. |
 
 `ModelPrice` is `{ input: string; output?: string; cacheRead?: string; cacheWrite?: string }`, per million tokens, as decimal strings. Cache prices default to the input price. `Cost` is `{ amount: string; currency: string }`. `run()`, `streamRun()` and `extract()` add up the cost of their requests.
+
+### Prompt caching
+
+A request that starts the same way as the previous one (the same tools, the same system prompt, the same first messages) can have that prefix read from the provider's cache, at a fraction of the input price. Ask for it with `cache: true`:
+
+```ts
+await polaris.chat({ system: longInstructions, messages, cache: true })
+```
+
+Claude caches only when asked: writing the prefix costs more than plain input (1.25 times the input price), and every read within the next 5 minutes costs a tenth of it. It pays off when the same long prefix comes back within minutes: a long system prompt or document, a conversation, each step of a tool run. A prefix shorter than the model's minimum (from 512 to 4 096 tokens, by model) is not cached, and a change anywhere in it, even a date in the system prompt, makes the next request write it again. For a 1-hour cache, add `providerOptions: { anthropic: { cache_control: { type: 'ephemeral', ttl: '1h' } } }` and declare its write price (twice the input price) as `cacheWrite`.
+
+The OpenAI-compatible services cache on their own, or not at all, and ignore the option. Either way, `usage.cacheReadTokens` says how much was read from the cache and `usage.cacheWriteTokens` how much was written: if reads stay at 0 over repeated requests, the prefix is changing. With `cacheRead` and `cacheWrite` in the price table, the cost follows, and the budget estimate counts the input of a cached request at the write price when it is higher.
 
 ### Budgets
 
