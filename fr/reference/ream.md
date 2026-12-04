@@ -1303,6 +1303,7 @@ Chaque code renvoie à sa ligne dans l'[index des erreurs](/fr/reference/errors)
 | [`E_EVENTS_UNSUPPORTED_STORE`](/fr/reference/errors#e-events-unsupported-store) | `config/events.ts` nomme un `store` autre que `'memory'`, le seul de ce build. |
 | [`E_EVENTS_UNSUPPORTED_OPTION`](/fr/reference/errors#e-events-unsupported-option) | `config/events.ts` contient une option que rien ne lit (`retries` compris), ou n'est pas un objet. |
 | [`E_EVENTS_MISSING_LISTENER_METHOD`](/fr/reference/errors#e-events-missing-listener-method) | Une classe listener n'a pas de méthode du nom sous lequel le listener a été enregistré. |
+| [`E_EVENTS_MISSING_SUBSCRIBER`](/fr/reference/errors#e-events-missing-subscriber) | Une livraison de l'outbox a tourné dans une instance à qui manque un abonné avec lequel l'événement a été enregistré ; l'événement reste pour une instance qui l'a. |
 | [`E_EVENTS_INVALID_ARGUMENT`](/fr/reference/errors#e-events-invalid-argument) | `onAny()` sans listener, ou `waitForChain()` sans noms d'événements. |
 | [`E_EVENTS_ASSERTION_FAILED`](/fr/reference/errors#e-events-assertion-failed) | Une assertion sur les événements a échoué (`assertEmitted()`, `assertNotEmitted()`, sur les helpers ou le `FakeBus`). |
 | [`E_EVENTS_TIMEOUT`](/fr/reference/errors#e-events-timeout) | Un événement, une chaîne d'événements ou la réponse à une requête factice attendus ne sont pas arrivés dans leur délai. |

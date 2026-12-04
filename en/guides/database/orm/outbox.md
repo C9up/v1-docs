@@ -106,7 +106,7 @@ await db.transaction(async (trx) => {
 
 ## Several instances
 
-Each instance runs its own relay. Two rules keep them from stepping on each
+Each instance runs its own relay. Three rules keep them from stepping on each
 other:
 
 - The relay takes a batch with `FOR UPDATE SKIP LOCKED` and moves it forward
@@ -115,6 +115,12 @@ other:
 - Before running a subscriber, ream reserves it in `event_deliveries`. Only
   one instance gets the reservation. When the subscriber succeeds, the row is
   marked done, and every later attempt skips it.
+- The event keeps the names of the subscribers the recording instance had.
+  An instance that lacks one of them (an older version during a deploy, a
+  worker that registers fewer) does not remove the event: it counts the
+  missing subscriber as failed (`E_EVENTS_MISSING_SUBSCRIBER`), and an
+  instance that has it serves it on a later attempt. If no instance serves
+  it before the last attempt, the event becomes a dead letter.
 
 ## Multi-tenant apps
 

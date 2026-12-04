@@ -109,7 +109,7 @@ await db.transaction(async (trx) => {
 
 ## Plusieurs instances
 
-Chaque instance fait tourner son propre relais. Deux règles les empêchent de se
+Chaque instance fait tourner son propre relais. Trois règles les empêchent de se
 marcher dessus :
 
 - Le relais prend un lot avec `FOR UPDATE SKIP LOCKED` et le repousse de la
@@ -118,6 +118,13 @@ marcher dessus :
 - Avant d'exécuter un abonné, ream le réserve dans `event_deliveries`. Une seule
   instance obtient la réservation. Quand l'abonné réussit, la ligne est marquée
   comme faite, et toutes les tentatives suivantes la sautent.
+- L'événement garde les noms des abonnés qu'avait l'instance qui l'a
+  enregistré. Une instance à qui il en manque un (une ancienne version pendant
+  un déploiement, un worker qui en enregistre moins) ne retire pas
+  l'événement : elle compte l'abonné manquant comme en échec
+  (`E_EVENTS_MISSING_SUBSCRIBER`), et une instance qui l'a le sert à une
+  tentative suivante. Si aucune instance ne le sert avant la dernière
+  tentative, l'événement devient une lettre morte.
 
 ## Applications multi-tenant
 

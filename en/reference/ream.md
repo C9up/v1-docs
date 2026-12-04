@@ -1303,6 +1303,7 @@ Each code links to its row in the [error index](/en/reference/errors).
 | [`E_EVENTS_UNSUPPORTED_STORE`](/en/reference/errors#e-events-unsupported-store) | `config/events.ts` names a `store` other than `'memory'`, the only one this build has. |
 | [`E_EVENTS_UNSUPPORTED_OPTION`](/en/reference/errors#e-events-unsupported-option) | `config/events.ts` holds an option nothing reads (`retries` included), or is not an object. |
 | [`E_EVENTS_MISSING_LISTENER_METHOD`](/en/reference/errors#e-events-missing-listener-method) | A listener class has no method of the name the listener was registered with. |
+| [`E_EVENTS_MISSING_SUBSCRIBER`](/en/reference/errors#e-events-missing-subscriber) | An outbox delivery ran in an instance that lacks a subscriber the event was recorded with; the event stays for an instance that has it. |
 | [`E_EVENTS_INVALID_ARGUMENT`](/en/reference/errors#e-events-invalid-argument) | `onAny()` without a listener, or `waitForChain()` with no event names. |
 | [`E_EVENTS_ASSERTION_FAILED`](/en/reference/errors#e-events-assertion-failed) | An event assertion failed (`assertEmitted()`, `assertNotEmitted()`, on the helpers or the `FakeBus`). |
 | [`E_EVENTS_TIMEOUT`](/en/reference/errors#e-events-timeout) | An awaited event, event chain or fake request reply did not arrive within its timeout. |
