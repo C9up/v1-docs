@@ -158,6 +158,7 @@ La table a trois colonnes — `key` (primaire), `owner`, `expiration` (milliseco
 - L'expiration est calculée et comparée sur l'horloge de la **base**, pas sur celle de la réplique : une réplique dont l'horloge avance ne peut pas prendre un bail sous lequel son détenteur travaille encore.
 - La libération et la prolongation portent le propriétaire dans le prédicat de la requête : un détenteur échu ne supprime jamais le bail du suivant.
 - Les lignes échues sont balayées au fil des prises de verrou (au plus une fois par minute), et une clé de plus de 255 caractères est stockée sous son SHA-256.
+- Quand plusieurs réplicas MySQL reprennent en même temps le même bail échu, le serveur peut choisir l'un d'eux comme victime d'un interblocage. Le store relance alors l'instruction, jusqu'à 8 fois : ce réplica reçoit une réponse nette (il a le verrou ou non) au lieu de `E_LOCK_STORAGE_ERROR`.
 
 L'option s'appelle `connection`, pas `connectionName`, parce qu'elle accepte aussi un client. Il n'y a pas de store DynamoDB (écart nommé : aucun client AWS dans l'écosystème).
 

@@ -158,6 +158,7 @@ The table has three columns — `key` (primary), `owner`, `expiration` (epoch mi
 - Expiry is computed and compared on the **database** clock, not the replica's: a replica whose clock runs ahead cannot take a lease its holder is still working under.
 - Release and extend carry the owner in the statement's predicate, so a lapsed holder never removes the next holder's lease.
 - Lapsed rows are swept as locks are taken (at most once a minute), and a key over 255 characters is stored as its SHA-256.
+- When several MySQL replicas take over the same lapsed lease at once, the server can pick one of them as a deadlock victim. The store then runs the statement again, up to 8 times, so that replica gets a plain answer (the lock or not) instead of `E_LOCK_STORAGE_ERROR`.
 
 The option is `connection`, not `connectionName`, because it also takes a client. There is no DynamoDB store (named deviation: no AWS client in the ecosystem).
 
