@@ -26,7 +26,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 
 | Import | Contents |
 |---|---|
-| `@c9up/polaris` | `Polaris`, `PolarisClient`, `defineConfig`, `providers`, `defineTool`, `ToolError`, `createResponse`, `addUsage`, `NO_USAGE`, `memoryBudgetStore`, `ClientLeft`, `errors` and the types. |
+| `@c9up/polaris` | `Polaris`, `PolarisClient`, `defineConfig`, `providers`, `defineTool`, `ToolError`, `createResponse`, `addUsage`, `NO_USAGE`, `memoryBudgetStore`, `redisBudgetStore`, `ClientLeft`, `errors` and the types. |
 | `@c9up/polaris/types` | The types only. The module an application augments to type `polaris.use(name)`. |
 | `@c9up/polaris/provider` | `PolarisProvider` (default export). |
 | `@c9up/polaris/services/main` | The application's manager (default export), a `PolarisService`. Using it before the provider booted raises `E_POLARIS_NOT_BOOTED`. |
@@ -48,6 +48,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `addUsage` | function | `addUsage(a: Usage, b: Usage): Usage`. |
 | `NO_USAGE` | const | A `Usage` of zeros, what a sum starts from. |
 | `memoryBudgetStore` | function | `memoryBudgetStore(): BudgetStore`: spend kept in memory, for one process and its lifetime. |
+| `redisBudgetStore` | function | `redisBudgetStore(client, options?): BudgetStore`: spend kept in Redis, shared by every instance. See [Budgets](#budgets). |
 | `ClientLeft` | class | The reason polaris aborts a provider request when the browser closes the stream of `streamTo()` or `streamRunTo()`. |
 | `errors` | namespace | The package's errors, one class per code, see [Errors](#errors). |
 | `PolarisConfig` | interface | See [Configuration](#configuration). |
@@ -65,7 +66,8 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `PolarisTool`, `ToolSpec`, `ToolContext`, `ToolOutcome` | interface, type | See [Tools](#tools). |
 | `StandardSchema`, `SchemaOutput`, `SchemaResult`, `SchemaIssue` | interface, type | The slice of Standard Schema polaris uses, and the value a schema returns. |
 | `Pricing`, `ModelPrice`, `Cost` | interface | See [Cost](#cost). |
-| `BudgetConfig`, `BudgetStore` | interface | See [Budgets](#budgets). |
+| `BudgetConfig`, `BudgetStore`, `BudgetPeriod` | interface, type | See [Budgets](#budgets). |
+| `RedisBudgetClient`, `RedisBudgetTransaction`, `RedisBudgetStoreOptions` | interface | What `redisBudgetStore` needs of a client, and its options. See [Budgets](#budgets). |
 | `ExchangeLog`, `ExchangeEntry` | interface | See [Exchange log](#exchange-log). |
 | `FakeProvider`, `FakeReply`, `FakeOptions`, `FakeCall` | type | The test fake's types; the class itself is exported by `@c9up/polaris/testing`. |
 | `PolarisDriver`, `DriverCall`, `DriverFeatures`, `DriverDefaults`, `Transport`, `ResponseInput` | interface, type | See [Writing a driver](#writing-a-driver). |
@@ -479,14 +481,43 @@ The OpenAI-compatible services cache on their own, or not at all, and ignore the
 
 ### Budgets
 
-A budget limits what a scope (a user, a tenant) may spend.
+A budget limits what a scope (a user, a tenant) may spend. Here, 5 CHF a month per user, counted across every instance of the application:
+
+```ts
+import { defineConfig, redisBudgetStore } from '@c9up/polaris'
+import redis from '@c9up/quasar/services/main'
+
+export default defineConfig({
+  // ...
+  budget: {
+    limit: (scope) => (scope.startsWith('user:') ? '5' : undefined),
+    period: 'month',
+    store: redisBudgetStore(() => redis.connection()),
+  },
+})
+```
 
 | `BudgetConfig` | Type | Description |
 |---|---|---|
 | `limit` | `{ [scope: string]: string } \| ((scope: string) => string \| undefined \| Promise<string \| undefined>)` | The limit of a scope, a decimal string in the pricing currency; `undefined` for none. A scope with no limit is neither refused nor counted. |
+| `period` | `'day' \| 'month'` | Spend counts from the start of the current day or month (UTC), and starts again at zero on the next. Default: no period, spend counts for as long as the store keeps it. Another value: `E_POLARIS_INVALID_CONFIG`. |
 | `store` | `BudgetStore` | Where spend is kept. Default `memoryBudgetStore()`: one process, lost on restart. |
 
-`BudgetStore` is `{ add(scope: string, amount: string): Promise<string> }`: add a decimal amount, possibly negative, and answer the new total. `add` must be atomic (a Redis `INCRBYFLOAT`, an SQL `UPDATE … SET spent = spent + ?`).
+A reservation stays on the period it was made in: a request sent just before midnight settles into the day it reserved on, and the reservation of a process that died before settling goes with its period instead of holding the scope's spend for ever.
+
+#### Shared store
+
+`redisBudgetStore(client, options?)` keeps spend in Redis, shared by every instance that talks to the same server. `client` is a `@c9up/quasar` connection or an ioredis client, as they are, or a function that answers one, called on each addition: a config read before the connections are booted can name one that way.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `prefix` | `string` | `'polaris:budget:'` | Put before every key, to share one database with others. |
+
+Spend is added with `INCRBY`, exactly and atomically, in billionths of the currency (amounts are rounded to nine decimals, half away from zero, so a release cancels its reservation); a key counts exactly up to about nine million units. With a period, the key (`polaris:budget:user:42@2026-12`) expires a day after its period ends, set in the same `MULTI` as the addition.
+
+#### Another store
+
+`BudgetStore` is `{ add(key: string, amount: string, expiresAt?: number): Promise<string> }`: add a decimal amount, possibly negative, to `key`, and answer the new total. `key` is the scope, followed by its period when the budget has one (`user:42@2026-12`). `add` must be atomic (an SQL `UPDATE … SET spent = spent + ?`). `expiresAt`, given with a period, is the time in epoch milliseconds after which the key may be dropped: a store that keeps it counts right, but grows with every period.
 
 Before a request is sent, its most expensive outcome is estimated (its input from its length, erring high; its output at the full `maxTokens`) and reserved on the scope. If the total would pass the limit, the reservation is taken back and the request refused with `E_POLARIS_BUDGET_EXCEEDED`, before anything is sent. Once the reply is in, the reservation is replaced by the real cost. A failed request gives its reservation back; a stream the client left after it started keeps it, as the provider may bill it. A budget needs a price for the model asked for: `E_POLARIS_UNKNOWN_PRICE` otherwise.
 

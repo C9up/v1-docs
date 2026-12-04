@@ -26,7 +26,7 @@ Le driver compatible OpenAI n'a besoin d'aucun SDK. polaris ne dépend d'aucune 
 
 | Import | Contenu |
 |---|---|
-| `@c9up/polaris` | `Polaris`, `PolarisClient`, `defineConfig`, `providers`, `defineTool`, `ToolError`, `createResponse`, `addUsage`, `NO_USAGE`, `memoryBudgetStore`, `ClientLeft`, `errors` et les types. |
+| `@c9up/polaris` | `Polaris`, `PolarisClient`, `defineConfig`, `providers`, `defineTool`, `ToolError`, `createResponse`, `addUsage`, `NO_USAGE`, `memoryBudgetStore`, `redisBudgetStore`, `ClientLeft`, `errors` et les types. |
 | `@c9up/polaris/types` | Les types seuls. Le module qu'une application augmente pour typer `polaris.use(name)`. |
 | `@c9up/polaris/provider` | `PolarisProvider` (export par défaut). |
 | `@c9up/polaris/services/main` | Le gestionnaire de l'application (export par défaut), un `PolarisService`. S'en servir avant le démarrage du provider lève `E_POLARIS_NOT_BOOTED`. |
@@ -48,6 +48,7 @@ Le driver compatible OpenAI n'a besoin d'aucun SDK. polaris ne dépend d'aucune 
 | `addUsage` | fonction | `addUsage(a: Usage, b: Usage): Usage`. |
 | `NO_USAGE` | const | Un `Usage` à zéro, d'où part une somme. |
 | `memoryBudgetStore` | fonction | `memoryBudgetStore(): BudgetStore` : les dépenses gardées en mémoire, pour un processus et sa durée de vie. |
+| `redisBudgetStore` | fonction | `redisBudgetStore(client, options?): BudgetStore` : les dépenses gardées dans Redis, partagées par toutes les instances. Voir [Budgets](#budgets). |
 | `ClientLeft` | classe | La raison avec laquelle polaris annule la requête au fournisseur quand le navigateur ferme le flux de `streamTo()` ou de `streamRunTo()`. |
 | `errors` | namespace | Les erreurs du paquet, une classe par code, voir [Erreurs](#erreurs). |
 | `PolarisConfig` | interface | Voir [Configuration](#configuration). |
@@ -65,7 +66,8 @@ Le driver compatible OpenAI n'a besoin d'aucun SDK. polaris ne dépend d'aucune 
 | `PolarisTool`, `ToolSpec`, `ToolContext`, `ToolOutcome` | interface, type | Voir [Outils](#outils). |
 | `StandardSchema`, `SchemaOutput`, `SchemaResult`, `SchemaIssue` | interface, type | La part de Standard Schema dont se sert polaris, et la valeur que rend un schéma. |
 | `Pricing`, `ModelPrice`, `Cost` | interface | Voir [Coût](#cout). |
-| `BudgetConfig`, `BudgetStore` | interface | Voir [Budgets](#budgets). |
+| `BudgetConfig`, `BudgetStore`, `BudgetPeriod` | interface, type | Voir [Budgets](#budgets). |
+| `RedisBudgetClient`, `RedisBudgetTransaction`, `RedisBudgetStoreOptions` | interface | Ce dont `redisBudgetStore` a besoin d'un client, et ses options. Voir [Budgets](#budgets). |
 | `ExchangeLog`, `ExchangeEntry` | interface | Voir [Journal des échanges](#journal-des-echanges). |
 | `FakeProvider`, `FakeReply`, `FakeOptions`, `FakeCall` | type | Les types du faux fournisseur ; la classe elle-même est exportée par `@c9up/polaris/testing`. |
 | `PolarisDriver`, `DriverCall`, `DriverFeatures`, `DriverDefaults`, `Transport`, `ResponseInput` | interface, type | Voir [Écrire un driver](#ecrire-un-driver). |
@@ -479,14 +481,43 @@ Les services compatibles OpenAI mettent en cache d'eux-mêmes, ou pas du tout, e
 
 ### Budgets
 
-Un budget limite ce qu'une portée (un utilisateur, un locataire) peut dépenser.
+Un budget limite ce qu'une portée (un utilisateur, un locataire) peut dépenser. Ici, 5 CHF par mois et par utilisateur, comptés sur toutes les instances de l'application :
+
+```ts
+import { defineConfig, redisBudgetStore } from '@c9up/polaris'
+import redis from '@c9up/quasar/services/main'
+
+export default defineConfig({
+  // ...
+  budget: {
+    limit: (scope) => (scope.startsWith('user:') ? '5' : undefined),
+    period: 'month',
+    store: redisBudgetStore(() => redis.connection()),
+  },
+})
+```
 
 | `BudgetConfig` | Type | Description |
 |---|---|---|
 | `limit` | `{ [scope: string]: string } \| ((scope: string) => string \| undefined \| Promise<string \| undefined>)` | La limite d'une portée, en chaîne décimale dans la devise des prix ; `undefined` pour aucune. Une portée sans limite n'est ni refusée ni comptée. |
+| `period` | `'day' \| 'month'` | Les dépenses comptent depuis le début du jour ou du mois en cours (UTC), et repartent de zéro au suivant. Par défaut : pas de période, les dépenses comptent tant que le store les garde. Une autre valeur : `E_POLARIS_INVALID_CONFIG`. |
 | `store` | `BudgetStore` | Où les dépenses sont gardées. Par défaut `memoryBudgetStore()` : un processus, perdu au redémarrage. |
 
-`BudgetStore` vaut `{ add(scope: string, amount: string): Promise<string> }` : ajouter un montant décimal, éventuellement négatif, et rendre le nouveau total. `add` doit être atomique (un `INCRBYFLOAT` Redis, un `UPDATE … SET spent = spent + ?` SQL).
+Une réservation reste sur la période où elle a été faite : une requête envoyée juste avant minuit se règle sur le jour où elle a réservé, et la réservation d'un processus mort avant de la régler part avec sa période au lieu de retenir pour toujours les dépenses de la portée.
+
+#### Store partagé
+
+`redisBudgetStore(client, options?)` garde les dépenses dans Redis, partagées par toutes les instances qui parlent au même serveur. `client` est une connexion `@c9up/quasar` ou un client ioredis, tels quels, ou une fonction qui en rend un, appelée à chaque ajout : une config lue avant le démarrage des connexions peut ainsi en nommer une.
+
+| Option | Type | Défaut | Description |
+|---|---|---|---|
+| `prefix` | `string` | `'polaris:budget:'` | Placé devant chaque clé, pour partager une base avec d'autres. |
+
+Les dépenses sont ajoutées avec `INCRBY`, exactement et atomiquement, en milliardièmes de la devise (les montants sont arrondis à neuf décimales, la moitié loin de zéro, si bien qu'une libération annule sa réservation) ; une clé compte exactement jusqu'à environ neuf millions d'unités. Avec une période, la clé (`polaris:budget:user:42@2026-12`) expire un jour après la fin de sa période, fixé dans le même `MULTI` que l'ajout.
+
+#### Un autre store
+
+`BudgetStore` vaut `{ add(key: string, amount: string, expiresAt?: number): Promise<string> }` : ajouter un montant décimal, éventuellement négatif, à `key`, et rendre le nouveau total. `key` est la portée, suivie de sa période quand le budget en a une (`user:42@2026-12`). `add` doit être atomique (un `UPDATE … SET spent = spent + ?` SQL). `expiresAt`, donné avec une période, est l'instant en millisecondes epoch après lequel la clé peut disparaître : un store qui la garde compte juste, mais grossit à chaque période.
 
 Avant l'envoi d'une requête, son issue la plus chère est estimée (son entrée d'après sa longueur, en surestimant ; sa sortie au `maxTokens` complet) et réservée sur la portée. Si le total dépasse la limite, la réservation est reprise et la requête refusée avec `E_POLARIS_BUDGET_EXCEEDED`, avant tout envoi. Une fois la réponse reçue, la réservation est remplacée par le coût réel. Une requête en échec rend sa réservation ; un flux que le client a quitté après son début la garde, car le fournisseur peut le facturer. Un budget demande un prix pour le modèle demandé : sinon `E_POLARIS_UNKNOWN_PRICE`.
 
