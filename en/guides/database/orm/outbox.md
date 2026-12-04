@@ -115,6 +115,12 @@ other:
 - Before running a subscriber, ream reserves it in `event_deliveries`. Only
   one instance gets the reservation. When the subscriber succeeds, the row is
   marked done, and every later attempt skips it.
+- A subscriber that calls `delivery.markDone(trx)` has its row marked done
+  inside its own transaction (see
+  [Marking the work done in your transaction](/en/guides/digging-deeper/emitter#marking-the-work-done-in-your-transaction)).
+  If two instances race after a lease ran out, the second one waits for the
+  first one's transaction, then gets `E_EVENTS_ALREADY_DELIVERED` and rolls
+  back.
 - The event keeps the names of the subscribers the recording instance had.
   An instance that lacks one of them (an older version during a deploy, a
   worker that registers fewer) does not remove the event: it counts the

@@ -353,6 +353,9 @@ Raised while the application is assembled, configured and started.
 | <span id="e-events-no-request-handler"></span>`E_EVENTS_NO_REQUEST_HANDLER` | 500 | `emitter.request()` or `FakeBus.request()` named a request no handler answers. |
 | <span id="e-events-duplicate-subscriber"></span>`E_EVENTS_DUPLICATE_SUBSCRIBER` | 500 | `emitter.subscribe()` was given a subscriber name already used on the same event. |
 | <span id="e-events-outbox-no-transaction"></span>`E_EVENTS_OUTBOX_NO_TRANSACTION` | 500 | `outbox.record()` was called without an open transaction of the outbox's store. |
+| <span id="e-events-delivery-no-transaction"></span>`E_EVENTS_DELIVERY_NO_TRANSACTION` | 500 | `delivery.markDone()` was not given an open transaction of the delivery guard's database, or the guard cannot write its mark in a transaction. |
+| <span id="e-events-delivery-not-marked"></span>`E_EVENTS_DELIVERY_NOT_MARKED` | 500 | A durable subscriber returned after `delivery.markDone(trx)`, but that transaction did not commit (rolled back, or still open). The delivery counts as failed and is retried. |
+| <span id="e-events-already-delivered"></span>`E_EVENTS_ALREADY_DELIVERED` | 500 | `delivery.markDone(trx)` found the work already marked done by another delivery. Let it roll the transaction back: the subscriber is counted as skipped. |
 | <span id="e-events-handler-failed"></span>`E_EVENTS_HANDLER_FAILED` | 500 | A request handler panicked, or refused the request with an error of its own. |
 | <span id="e-events-bus-failed"></span>`E_EVENTS_BUS_FAILED` | 500 | The native event bus failed: its task panicked or was cancelled, or an event could not be serialized. |
 

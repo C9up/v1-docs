@@ -339,6 +339,38 @@ not run: it is counted as failed and retried later.
 `MemoryDeliveryGuard` lives in the process memory. With several instances, use
 a guard backed by your database.
 
+### Marking the work done in your transaction
+
+The guard marks a subscriber done after it returns. If the process stops
+between your subscriber's commit and that mark, the subscriber runs again on
+the retry. When the subscriber writes to the guard's database, write the mark
+in the same transaction:
+
+```ts
+import db from '@c9up/atlas/services/db'
+
+emitter.subscribe(TaskCompleted, 'scoring.rescore', async (data, delivery) => {
+  await db.transaction(async (trx) => {
+    await Score.create({ taskId: data.taskId }, { client: trx })
+    await delivery.markDone(trx)
+  })
+})
+```
+
+- The mark commits with your changes, or rolls back with them.
+- Once you call `markDone`, the delivery is done only if that transaction
+  commits. If it rolls back, or is still open when the subscriber returns, the
+  delivery fails with `E_EVENTS_DELIVERY_NOT_MARKED` and is retried.
+- If the subscriber throws after the transaction committed, the error is
+  reported, but the subscriber does not run again.
+- If another delivery already marked the work done (its lease ran out while
+  yours ran), `markDone` throws `E_EVENTS_ALREADY_DELIVERED`. Let the error
+  roll the transaction back: your changes are not applied twice. The report
+  lists the subscriber as skipped.
+- `markDone` needs an open transaction of the guard's database. Anything else
+  is refused with `E_EVENTS_DELIVERY_NO_TRANSACTION`. Call it once, before the
+  subscriber returns. Without a guard it does nothing.
+
 ### The outbox
 
 An event that is only emitted after a change is lost if the process stops
@@ -431,6 +463,13 @@ A store implements `OutboxStore`: `isTransaction`, `enqueue`, `afterCommit`,
 `claim`, `remove`, `reschedule`, `bury` and `deadLetters`. A guard implements
 `DeliveryGuard`: `claim`, `commit`, `release` and `prune`. The transaction
 handle passed to `record` is only read by the store.
+
+To support `markDone`, a guard also implements `TransactionalDeliveryGuard`:
+`isTransaction`, `commitIn` and `isDone`. `commitIn` writes the done mark inside
+the transaction unless the key is already done, and returns `'marked'` or
+`'done'`. A second `commitIn` of the same key must wait for the first one's
+transaction (a row lock), so that it sees the first mark once it commits.
+`isDone` answers only for a committed mark.
 
 The outbox never sends a date. It sends delays: "due in 30 seconds",
 "forget what was served more than 7 days ago". The store adds them to its own

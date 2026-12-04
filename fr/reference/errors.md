@@ -355,6 +355,9 @@ Levées pendant l'assemblage, la configuration et le démarrage de l'application
 | <span id="e-events-no-request-handler"></span>`E_EVENTS_NO_REQUEST_HANDLER` | 500 | `emitter.request()` ou `FakeBus.request()` a nommé une requête à laquelle aucun handler ne répond. |
 | <span id="e-events-duplicate-subscriber"></span>`E_EVENTS_DUPLICATE_SUBSCRIBER` | 500 | `emitter.subscribe()` a reçu un nom d'abonné déjà utilisé sur le même événement. |
 | <span id="e-events-outbox-no-transaction"></span>`E_EVENTS_OUTBOX_NO_TRANSACTION` | 500 | `outbox.record()` a été appelé sans transaction ouverte du store de l'outbox. |
+| <span id="e-events-delivery-no-transaction"></span>`E_EVENTS_DELIVERY_NO_TRANSACTION` | 500 | `delivery.markDone()` n'a pas reçu de transaction ouverte de la base du garde de livraison, ou le garde ne sait pas écrire sa marque dans une transaction. |
+| <span id="e-events-delivery-not-marked"></span>`E_EVENTS_DELIVERY_NOT_MARKED` | 500 | Un abonné durable a retourné après `delivery.markDone(trx)`, mais cette transaction n'a pas été validée (annulée, ou encore ouverte). La livraison compte comme un échec et elle est relancée. |
+| <span id="e-events-already-delivered"></span>`E_EVENTS_ALREADY_DELIVERED` | 500 | `delivery.markDone(trx)` a trouvé le travail déjà marqué comme fait par une autre livraison. Laissez l'erreur annuler la transaction : l'abonné est classé comme sauté. |
 | <span id="e-events-handler-failed"></span>`E_EVENTS_HANDLER_FAILED` | 500 | Un handler de requête a paniqué, ou a refusé la requête avec sa propre erreur. |
 | <span id="e-events-bus-failed"></span>`E_EVENTS_BUS_FAILED` | 500 | Le bus d'événements natif a échoué : sa tâche a paniqué ou a été annulée, ou un événement n'a pas pu être sérialisé. |
 

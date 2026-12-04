@@ -345,6 +345,38 @@ pas : il compte comme un échec et sera relancé plus tard.
 `MemoryDeliveryGuard` vit dans la mémoire du processus. Avec plusieurs
 instances, utilisez un garde adossé à votre base de données.
 
+### Marquer le travail comme fait dans votre transaction
+
+Le garde marque un abonné comme servi après son retour. Si le processus
+s'arrête entre le commit de votre abonné et cette marque, l'abonné s'exécute de
+nouveau à la relance. Quand l'abonné écrit dans la base du garde, écrivez la
+marque dans la même transaction :
+
+```ts
+import db from '@c9up/atlas/services/db'
+
+emitter.subscribe(TaskCompleted, 'scoring.rescore', async (data, delivery) => {
+  await db.transaction(async (trx) => {
+    await Score.create({ taskId: data.taskId }, { client: trx })
+    await delivery.markDone(trx)
+  })
+})
+```
+
+- La marque est validée avec vos changements, ou annulée avec eux.
+- Une fois `markDone` appelé, la livraison n'est faite que si cette transaction
+  est validée. Annulée, ou encore ouverte au retour de l'abonné, la livraison
+  échoue avec `E_EVENTS_DELIVERY_NOT_MARKED` et elle est relancée.
+- Si l'abonné lève une erreur après la validation, l'erreur est signalée, mais
+  l'abonné ne s'exécute plus.
+- Si une autre livraison a déjà marqué le travail comme fait (son bail a expiré
+  pendant que la vôtre tournait), `markDone` lève `E_EVENTS_ALREADY_DELIVERED`.
+  Laissez l'erreur annuler la transaction : vos changements ne sont pas
+  appliqués deux fois. Le rapport classe l'abonné comme sauté.
+- `markDone` exige une transaction ouverte de la base du garde. Tout le reste
+  est refusé avec `E_EVENTS_DELIVERY_NO_TRANSACTION`. Appelez-la une fois, avant
+  le retour de l'abonné. Sans garde, elle ne fait rien.
+
 ### L'outbox
 
 Un événement émis seulement après une modification est perdu si le processus
@@ -439,6 +471,13 @@ Un store implémente `OutboxStore` : `isTransaction`, `enqueue`, `afterCommit`,
 `claim`, `remove`, `reschedule`, `bury` et `deadLetters`. Un garde implémente
 `DeliveryGuard` : `claim`, `commit`, `release` et `prune`. Le handle de
 transaction passé à `record` n'est lu que par le store.
+
+Pour prendre en charge `markDone`, un garde implémente aussi
+`TransactionalDeliveryGuard` : `isTransaction`, `commitIn` et `isDone`.
+`commitIn` écrit la marque dans la transaction, sauf si la clé est déjà faite,
+et renvoie `'marked'` ou `'done'`. Un second `commitIn` de la même clé doit
+attendre la transaction du premier (un verrou de ligne), pour voir la première
+marque une fois validée. `isDone` ne répond oui que pour une marque validée.
 
 L'outbox n'envoie jamais de date. Elle envoie des délais : « dû dans
 30 secondes », « oubliez ce qui a été servi il y a plus de 7 jours ». Le store
