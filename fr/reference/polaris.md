@@ -180,6 +180,7 @@ Une réponse renvoyée dans la requête suivante atteint son fournisseur exactem
 | `toolCalls` | `ToolCallPart[]` | Les appels d'outils, dans l'ordre. |
 | `stopReason` | `StopReason` | Ci-dessous. |
 | `usage` | `Usage` | Ci-dessous. |
+| `usageUnknown` | `true` | Le fournisseur n'a donné aucun compte de tokens, ou des comptes impossibles (négatifs, fractionnaires, pas des nombres). `usage` vaut 0 là où rien n'était utilisable, la réponse n'a pas de `cost`, et un budget garde l'estimation de la requête au lieu de la compter comme gratuite. |
 | `cost` | `Cost` | Ce qu'a coûté la requête, quand la config a un prix pour le modèle. |
 
 | `StopReason` | Sens |
@@ -241,6 +242,7 @@ const { response, messages, steps, usage } = await polaris.run(
 | `RunOptions` | Type | Défaut | Description |
 |---|---|---|---|
 | `maxSteps` | `number` | `8` | Requêtes envoyées au plus, la première comprise. Au-delà, si le modèle appelle encore des outils, `E_POLARIS_TOO_MANY_STEPS`. |
+| `maxToolCalls` | `number` | `32` | Appels d'outils permis dans une réponse. Une réponse qui en fait plus lève `E_POLARIS_TOO_MANY_TOOL_CALLS`, et aucun de ses appels ne s'exécute : un modèle orienté par un document qu'il a lu ne peut pas lancer un outil des milliers de fois d'un coup. |
 | `onToolError` | `(error: unknown, call: ToolCallPart) => void` | aucun | Prévenu de chaque appel d'outil en échec : entrée invalide, outil inconnu, handler qui a levé. |
 
 | `RunResult` | Type | Description |
@@ -249,6 +251,7 @@ const { response, messages, steps, usage } = await polaris.run(
 | `messages` | `Message[]` | Les messages de la requête, puis chaque tour de l'exécution. |
 | `steps` | `number` | Requêtes envoyées. |
 | `usage` | `Usage` | Les tokens de chaque requête, additionnés. |
+| `usageUnknown` | `true` | Une requête de l'exécution n'avait pas d'usage utilisable ; l'exécution n'a alors pas de `cost`. |
 | `cost` | `Cost` | Le coût de chaque requête, additionné, quand chacune a un prix. |
 
 - Une entrée refusée par le schéma repart au modèle comme une erreur qu'il peut corriger ; le handler ne s'exécute pas.
@@ -384,7 +387,7 @@ const { vectors, model, dimensions } = await polaris.use('local').embed({ inputs
 | `model` | `string` | Remplace l'`embeddingModel` du fournisseur. |
 | `dimensions` | `number` | Demande cette longueur à un modèle qui sait raccourcir ses vecteurs. |
 
-`EmbedResponse` vaut `{ provider, model, dimensions, vectors: Float32Array[], usage: { inputTokens }, cost? }` : un vecteur par entrée, dans l'ordre des entrées, chacun de `dimensions` nombres. Gardez `model` avec les vecteurs, pour qu'un index puisse refuser ceux d'un autre modèle, qui ne se comparent pas.
+`EmbedResponse` vaut `{ provider, model, dimensions, vectors: Float32Array[], usage: { inputTokens }, usageUnknown?, cost? }` : un vecteur par entrée, dans l'ordre des entrées, chacun de `dimensions` nombres. Gardez `model` avec les vecteurs, pour qu'un index puisse refuser ceux d'un autre modèle, qui ne se comparent pas.
 
 Une longue liste part par lots de `embeddingBatchSize` entrées, l'un après l'autre, dans l'ordre ; polaris vérifie que chaque lot a répondu avec des vecteurs d'une seule taille, et que le nombre correspond (sinon `E_POLARIS_INVALID_RESPONSE`). Claude n'a pas de modèle d'embeddings : son `features.embeddings` vaut `false`, et `embed()` lève `E_POLARIS_UNSUPPORTED`. Prenez un fournisseur compatible OpenAI avec un `embeddingModel` : un Ollama local (`bge-m3`, `nomic-embed-text`), Infomaniak (`bge_multilingual_gemma2`), Workers AI (`@cf/baai/bge-m3`), OpenAI (`text-embedding-3-small`).
 
@@ -519,7 +522,7 @@ Les dépenses sont ajoutées avec `INCRBY`, exactement et atomiquement, en milli
 
 `BudgetStore` vaut `{ add(key: string, amount: string, expiresAt?: number): Promise<string> }` : ajouter un montant décimal, éventuellement négatif, à `key`, et rendre le nouveau total. `key` est la portée, suivie de sa période quand le budget en a une (`user:42@2026-12`). `add` doit être atomique (un `UPDATE … SET spent = spent + ?` SQL). `expiresAt`, donné avec une période, est l'instant en millisecondes epoch après lequel la clé peut disparaître : un store qui la garde compte juste, mais grossit à chaque période.
 
-Avant l'envoi d'une requête, son issue la plus chère est estimée (son entrée d'après sa longueur, en surestimant ; sa sortie au `maxTokens` complet) et réservée sur la portée. Si le total dépasse la limite, la réservation est reprise et la requête refusée avec `E_POLARIS_BUDGET_EXCEEDED`, avant tout envoi. Une fois la réponse reçue, la réservation est remplacée par le coût réel. Une requête en échec rend sa réservation ; un flux que le client a quitté après son début la garde, car le fournisseur peut le facturer. Un budget demande un prix pour le modèle demandé : sinon `E_POLARIS_UNKNOWN_PRICE`.
+Avant l'envoi d'une requête, son issue la plus chère est estimée (son entrée d'après sa longueur, en surestimant ; sa sortie au `maxTokens` complet) et réservée sur la portée. Si le total dépasse la limite, la réservation est reprise et la requête refusée avec `E_POLARIS_BUDGET_EXCEEDED`, avant tout envoi. Une fois la réponse reçue, la réservation est remplacée par le coût réel. Une réponse sans usage utilisable (`usageUnknown`) garde sa réservation : un compte absent ne fait pas une requête gratuite. Une requête en échec rend sa réservation ; un flux que le client a quitté après son début la garde, car le fournisseur peut le facturer. Un budget demande un prix pour le modèle demandé : sinon `E_POLARIS_UNKNOWN_PRICE`.
 
 ```ts
 await polaris.chat(request, { scope: `user:${user.id}` })
@@ -544,7 +547,7 @@ Quand chaque compte apporte sa propre clé de fournisseur, passez-la avec l'appe
 await polaris.use('claude').chat(request, { apiKey: account.llmKey })
 ```
 
-Elle remplace la clé de la config pour cet appel seulement. Si l'erreur du fournisseur mentionne la clé, polaris remplace l'erreur par `E_POLARIS_PROVIDER_FAILED`, dont le message a la clé retirée et qui ne garde aucune référence à l'erreur d'origine.
+Elle remplace la clé de la config pour cet appel seulement. Si l'erreur du fournisseur mentionne la clé, polaris remplace l'erreur par `E_POLARIS_PROVIDER_FAILED`, dont le message a la clé retirée et qui ne garde aucune référence à l'erreur d'origine. Il en va de même pour la clé de la config, les valeurs des en-têtes configurés, et les clés que le SDK d'Anthropic lit dans l'environnement.
 
 ## Tests
 
@@ -617,8 +620,9 @@ Un driver est un objet simple : un nom de fournisseur, ses capacités, `chat()`,
 | `chat` | `(request: ChatRequest, call: DriverCall) => Promise<ChatResponse>` | Obligatoire. |
 | `stream` | `(request: ChatRequest, call: DriverCall) => AsyncIterable<StreamEvent>` | Facultatif ; sans lui, `stream()` lève `E_POLARIS_UNSUPPORTED`. |
 | `embed` | `(request: EmbedRequest, call: DriverCall) => Promise<EmbedResponse>` | Facultatif ; de même. |
+| `secrets` | `readonly string[]` | Facultatif : les identifiants que le driver envoie de lui-même (sa clé configurée, des valeurs d'en-têtes). Une erreur qui en mentionne un devient `E_POLARIS_PROVIDER_FAILED`, comme celle qui mentionne la clé de l'appel. |
 
-`DriverCall` vaut `{ fetch: Transport; signal: AbortSignal; apiKey: string \| undefined }`. Faites passer chaque requête HTTP par `call.fetch` avec `call.signal` : c'est ainsi que l'échéance, la limite de taille et l'annulation atteignent le réseau. `apiKey` est la clé par appel, à prendre à la place de celle de la config.
+`DriverCall` vaut `{ fetch: Transport; signal: AbortSignal; apiKey: string \| undefined }`. Faites passer chaque requête HTTP par `call.fetch` avec `call.signal` : c'est ainsi que l'échéance, la limite de taille et l'annulation atteignent le réseau. `call.fetch` ne suit jamais une redirection : une réponse 3xx lève `E_POLARIS_PROVIDER_REJECTED`, et la clé comme le prompt n'atteignent jamais une autre origine. `apiKey` est la clé par appel, à prendre à la place de celle de la config.
 
 ```ts
 import { createResponse, type PolarisDriver } from '@c9up/polaris'
@@ -680,7 +684,7 @@ declare module '@c9up/polaris/types' {
 | `providers` | `Record<string, ProviderFactory>` | obligatoire | Les fournisseurs, par nom. Au moins un. |
 | `default` | `string` | aucun | Le fournisseur que rend `use()` sans nom. Sans lui, `use()` demande un nom. |
 | `timeout` | `number` | `600000` | L'échéance d'un appel, flux et nouvelles tentatives compris, en ms. Réglable par appel. Un appel qui la dépasse lève `E_POLARIS_TIMEOUT`. |
-| `maxResponseBytes` | `number` | `33554432` (32 Mio) | Le plus grand corps de réponse lu chez un fournisseur. Au-delà, `E_POLARIS_RESPONSE_TOO_LARGE`. |
+| `maxResponseBytes` | `number` | `33554432` (32 Mio) | Le plus grand corps de réponse lu chez un fournisseur. Au-delà, `E_POLARIS_RESPONSE_TOO_LARGE`. Un seul événement server-sent de plus de 4 Mio est refusé avec `E_POLARIS_INVALID_RESPONSE`. |
 | `pricing` | `Pricing` | aucun | Voir [Coût](#cout). |
 | `budget` | `BudgetConfig` | aucun | Voir [Budgets](#budgets). Demande `pricing`. |
 | `log` | `ExchangeLog` | aucun | Voir [Journal des échanges](#journal-des-echanges). |
@@ -716,13 +720,14 @@ Les erreurs levées pour une réponse du fournisseur finissent leur message par 
 | [`E_POLARIS_UNKNOWN_PRICE`](/fr/reference/errors#e-polaris-unknown-price) | Un budget s'applique, mais `pricing` n'a pas de prix pour le modèle. Rien n'a été envoyé. |
 | [`E_POLARIS_INVALID_OUTPUT`](/fr/reference/errors#e-polaris-invalid-output) | `extract()` n'a obtenu aucune réponse conforme au schéma après ses nouvelles tentatives, ou la réponse a été refusée ou coupée. |
 | [`E_POLARIS_TOO_MANY_STEPS`](/fr/reference/errors#e-polaris-too-many-steps) | `run()` ou `streamRun()` a atteint `maxSteps` alors que le modèle appelait encore des outils. |
-| [`E_POLARIS_INVALID_RESPONSE`](/fr/reference/errors#e-polaris-invalid-response) | Un driver a rompu le contrat (un mauvais nombre de vecteurs…). |
+| [`E_POLARIS_TOO_MANY_TOOL_CALLS`](/fr/reference/errors#e-polaris-too-many-tool-calls) | Une réponse a appelé plus d'outils que `maxToolCalls` ; aucun ne s'est exécuté. |
+| [`E_POLARIS_INVALID_RESPONSE`](/fr/reference/errors#e-polaris-invalid-response) | Un driver a rompu le contrat (un mauvais nombre de vecteurs…), ou une réponse dépasse les bornes (un événement server-sent de plus de 4 Mio, plus de 256 appels d'outils). |
 | [`E_POLARIS_AUTHENTICATION`](/fr/reference/errors#e-polaris-authentication) | Le fournisseur a refusé la clé (401, 403). |
 | [`E_POLARIS_RATE_LIMITED`](/fr/reference/errors#e-polaris-rate-limited) | Le fournisseur limite le débit, après les nouvelles tentatives. |
 | [`E_POLARIS_PROVIDER_UNAVAILABLE`](/fr/reference/errors#e-polaris-provider-unavailable) | Le fournisseur est surchargé ou en panne, après les nouvelles tentatives. |
-| [`E_POLARIS_PROVIDER_REJECTED`](/fr/reference/errors#e-polaris-provider-rejected) | Le fournisseur a rejeté la requête elle-même (400, 404, 413, 422…). |
+| [`E_POLARIS_PROVIDER_REJECTED`](/fr/reference/errors#e-polaris-provider-rejected) | Le fournisseur a rejeté la requête elle-même (400, 404, 413, 422…), ou a répondu par une redirection, que polaris ne suit pas. |
 | [`E_POLARIS_PROVIDER_UNREACHABLE`](/fr/reference/errors#e-polaris-provider-unreachable) | Le fournisseur était injoignable (DNS, connexion, TLS), après les nouvelles tentatives. |
-| [`E_POLARIS_PROVIDER_FAILED`](/fr/reference/errors#e-polaris-provider-failed) | Une erreur du fournisseur mentionnait la clé de l'appel ; la clé est retirée du message. |
+| [`E_POLARIS_PROVIDER_FAILED`](/fr/reference/errors#e-polaris-provider-failed) | Une erreur du fournisseur mentionnait une clé envoyée par l'appel ; la clé est retirée du message. |
 | [`E_POLARIS_FAKE_NO_REPLY`](/fr/reference/errors#e-polaris-fake-no-reply) | On a demandé au faux fournisseur une réponse qu'on ne lui avait pas donnée. |
 | [`E_POLARIS_ASSERTION_FAILED`](/fr/reference/errors#e-polaris-assertion-failed) | Une assertion du faux fournisseur ne tient pas. |
 

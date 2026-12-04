@@ -1423,13 +1423,14 @@ Raised to the caller of `@c9up/polaris`. The errors for a provider's answer carr
 | <span id="e-polaris-unknown-price"></span>`E_POLARIS_UNKNOWN_PRICE` | 500 | A budget applies, but `pricing` has no price for the model. Nothing was sent. |
 | <span id="e-polaris-invalid-output"></span>`E_POLARIS_INVALID_OUTPUT` | 500 | `extract()` got no answer matching the schema after its retries, or the answer was refused or cut at the output limit. `cause.issues` lists what was wrong. |
 | <span id="e-polaris-too-many-steps"></span>`E_POLARIS_TOO_MANY_STEPS` | 500 | `run()` reached `maxSteps` with the model still calling tools. |
+| <span id="e-polaris-too-many-tool-calls"></span>`E_POLARIS_TOO_MANY_TOOL_CALLS` | 500 | A reply called more tools than the run's `maxToolCalls` (default 32); none of its calls ran. |
 | <span id="e-polaris-invalid-response"></span>`E_POLARIS_INVALID_RESPONSE` | 500 | A driver returned something that breaks the contract: a wrong number of vectors, vectors of different sizes. |
 | <span id="e-polaris-authentication"></span>`E_POLARIS_AUTHENTICATION` | 502 | The provider refused the key (401, 403). |
 | <span id="e-polaris-rate-limited"></span>`E_POLARIS_RATE_LIMITED` | 503 | The provider is rate limiting this key (429), after the retries. |
 | <span id="e-polaris-provider-unavailable"></span>`E_POLARIS_PROVIDER_UNAVAILABLE` | 503 | The provider is overloaded or failing (5xx, 529), after the retries. |
 | <span id="e-polaris-provider-rejected"></span>`E_POLARIS_PROVIDER_REJECTED` | 502 | The provider rejected the request itself (400, 404, 413, 422…). |
 | <span id="e-polaris-provider-unreachable"></span>`E_POLARIS_PROVIDER_UNREACHABLE` | 502 | The provider could not be reached (DNS, connection, TLS), after the retries. |
-| <span id="e-polaris-provider-failed"></span>`E_POLARIS_PROVIDER_FAILED` | 500 | A provider call failed and its error mentioned the key given for that call: the message has the key replaced, and the original error is not attached. |
+| <span id="e-polaris-provider-failed"></span>`E_POLARIS_PROVIDER_FAILED` | 500 | A provider call failed and its error mentioned a key the call sent (its own, the configured one, a credential header): the message has the key replaced, and the original error is not attached. |
 | <span id="e-polaris-fake-no-reply"></span>`E_POLARIS_FAKE_NO_REPLY` | — | The test fake was asked for a reply it was not given. Script one with `reply()`, `replyJson()`, `callTool()` or `fail()`. |
 | <span id="e-polaris-assertion-failed"></span>`E_POLARIS_ASSERTION_FAILED` | — | `assertSent()`, `assertNotSent()` or `assertSentCount()` of the test fake does not hold. |
 

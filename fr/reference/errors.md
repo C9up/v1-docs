@@ -1426,13 +1426,14 @@ Levées vers l'appelant de `@c9up/polaris`. Les erreurs pour une réponse du fou
 | <span id="e-polaris-unknown-price"></span>`E_POLARIS_UNKNOWN_PRICE` | 500 | Un budget s'applique, mais `pricing` n'a pas de prix pour le modèle. Rien n'a été envoyé. |
 | <span id="e-polaris-invalid-output"></span>`E_POLARIS_INVALID_OUTPUT` | 500 | `extract()` n'a obtenu aucune réponse conforme au schéma après ses nouvelles tentatives, ou la réponse a été refusée ou coupée à la limite de sortie. `cause.issues` liste ce qui n'allait pas. |
 | <span id="e-polaris-too-many-steps"></span>`E_POLARIS_TOO_MANY_STEPS` | 500 | `run()` a atteint `maxSteps` alors que le modèle appelait encore des outils. |
+| <span id="e-polaris-too-many-tool-calls"></span>`E_POLARIS_TOO_MANY_TOOL_CALLS` | 500 | Une réponse a appelé plus d'outils que le `maxToolCalls` de l'exécution (32 par défaut) ; aucun de ses appels ne s'est exécuté. |
 | <span id="e-polaris-invalid-response"></span>`E_POLARIS_INVALID_RESPONSE` | 500 | Un driver a rendu quelque chose qui rompt le contrat : un mauvais nombre de vecteurs, des vecteurs de tailles différentes. |
 | <span id="e-polaris-authentication"></span>`E_POLARIS_AUTHENTICATION` | 502 | Le fournisseur a refusé la clé (401, 403). |
 | <span id="e-polaris-rate-limited"></span>`E_POLARIS_RATE_LIMITED` | 503 | Le fournisseur limite le débit de cette clé (429), après les nouvelles tentatives. |
 | <span id="e-polaris-provider-unavailable"></span>`E_POLARIS_PROVIDER_UNAVAILABLE` | 503 | Le fournisseur est surchargé ou en panne (5xx, 529), après les nouvelles tentatives. |
 | <span id="e-polaris-provider-rejected"></span>`E_POLARIS_PROVIDER_REJECTED` | 502 | Le fournisseur a rejeté la requête elle-même (400, 404, 413, 422…). |
 | <span id="e-polaris-provider-unreachable"></span>`E_POLARIS_PROVIDER_UNREACHABLE` | 502 | Le fournisseur était injoignable (DNS, connexion, TLS), après les nouvelles tentatives. |
-| <span id="e-polaris-provider-failed"></span>`E_POLARIS_PROVIDER_FAILED` | 500 | Un appel au fournisseur a échoué et son erreur mentionnait la clé donnée pour cet appel : le message a la clé remplacée, et l'erreur d'origine n'est pas jointe. |
+| <span id="e-polaris-provider-failed"></span>`E_POLARIS_PROVIDER_FAILED` | 500 | Un appel au fournisseur a échoué et son erreur mentionnait une clé envoyée par l'appel (la sienne, celle de la config, un en-tête d'identification) : le message a la clé remplacée, et l'erreur d'origine n'est pas jointe. |
 | <span id="e-polaris-fake-no-reply"></span>`E_POLARIS_FAKE_NO_REPLY` | — | On a demandé au faux fournisseur une réponse qu'on ne lui avait pas donnée. Scriptez-en une avec `reply()`, `replyJson()`, `callTool()` ou `fail()`. |
 | <span id="e-polaris-assertion-failed"></span>`E_POLARIS_ASSERTION_FAILED` | — | `assertSent()`, `assertNotSent()` ou `assertSentCount()` du faux fournisseur ne tient pas. |
 
