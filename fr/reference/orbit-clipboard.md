@@ -19,7 +19,7 @@ Sur un téléphone, l'autolinking de React Native ajoute le module natif à une 
 | Plateforme | Ce que les appels atteignent |
 |---|---|
 | Navigateur | `navigator.clipboard`, sur une page sécurisée (https, localhost). La lecture demande l'accord de l'utilisateur. |
-| Téléphone (Android) | Le TurboModule `OrbitClipboard` de l'app, au-dessus de `ClipboardManager`. Android ne laisse une app lire le presse-papiers que lorsqu'elle a le focus (10+) et prévient l'utilisateur quand elle le fait (13+). |
+| Téléphone (Android) | Le TurboModule `OrbitClipboard` de l'app, au-dessus de `ClipboardManager`. Android ne laisse une app lire le presse-papiers que lorsqu'elle a le focus (10+) et prévient l'utilisateur quand elle lit ce qu'une autre app a copié (12+). |
 | Serveur | Pas de presse-papiers : les deux appels rejettent avec `E_ORBIT_CLIPBOARD_UNAVAILABLE`. |
 
 Texte brut uniquement.

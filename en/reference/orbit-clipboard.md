@@ -19,7 +19,7 @@ On a phone, React Native's autolinking adds the native module to an app built by
 | Platform | What the calls reach |
 |---|---|
 | Browser | `navigator.clipboard`, on a secure page (https, localhost). Reading asks the user. |
-| Phone (Android) | The app's `OrbitClipboard` TurboModule over `ClipboardManager`. Android lets an app read the clipboard only while it has focus (10+) and tells the user when it does (13+). |
+| Phone (Android) | The app's `OrbitClipboard` TurboModule over `ClipboardManager`. Android lets an app read the clipboard only while it has focus (10+) and tells the user when it reads what another app copied (12+). |
 | Server | No clipboard: both calls reject with `E_ORBIT_CLIPBOARD_UNAVAILABLE`. |
 
 Plain text only.
