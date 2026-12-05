@@ -180,7 +180,7 @@ Une réponse renvoyée dans la requête suivante atteint son fournisseur exactem
 | `toolCalls` | `ToolCallPart[]` | Les appels d'outils, dans l'ordre. |
 | `stopReason` | `StopReason` | Ci-dessous. |
 | `usage` | `Usage` | Ci-dessous. |
-| `usageUnknown` | `true` | Le fournisseur n'a donné aucun compte de tokens, ou des comptes impossibles (négatifs, fractionnaires, pas des nombres). `usage` vaut 0 là où rien n'était utilisable, la réponse n'a pas de `cost`, et un budget garde l'estimation de la requête au lieu de la compter comme gratuite. |
+| `usageUnknown` | `true` | Le fournisseur n'a donné aucun compte de tokens, a omis celui de l'entrée ou de la sortie, ou a donné des comptes impossibles (négatifs, fractionnaires, pas des nombres). `usage` vaut 0 là où rien n'était utilisable, la réponse n'a pas de `cost`, et un budget garde l'estimation de la requête au lieu de la compter comme gratuite. |
 | `cost` | `Cost` | Ce qu'a coûté la requête, quand la config a un prix pour le modèle. |
 
 | `StopReason` | Sens |

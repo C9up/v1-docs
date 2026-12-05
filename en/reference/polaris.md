@@ -180,7 +180,7 @@ A reply passed back in the next request reaches its provider exactly as the prov
 | `toolCalls` | `ToolCallPart[]` | The tool calls, in order. |
 | `stopReason` | `StopReason` | Below. |
 | `usage` | `Usage` | Below. |
-| `usageUnknown` | `true` | The provider reported no token counts, or counts that cannot be right (negative, fractional, not a number). `usage` holds 0 where it had nothing usable, the response has no `cost`, and a budget keeps the request's estimate rather than counting it as free. |
+| `usageUnknown` | `true` | The provider reported no token counts, left out the input or the output count, or reported counts that cannot be right (negative, fractional, not a number). `usage` holds 0 where it had nothing usable, the response has no `cost`, and a budget keeps the request's estimate rather than counting it as free. |
 | `cost` | `Cost` | What the request cost, when the config has a price for the model. |
 
 | `StopReason` | Meaning |
