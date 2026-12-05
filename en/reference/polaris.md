@@ -26,7 +26,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 
 | Import | Contents |
 |---|---|
-| `@c9up/polaris` | `Polaris`, `PolarisClient`, `defineConfig`, `providers`, `defineTool`, `ToolError`, `createResponse`, `addUsage`, `NO_USAGE`, `memoryBudgetStore`, `redisBudgetStore`, `ClientLeft`, `errors` and the types. |
+| `@c9up/polaris` | `Polaris`, `PolarisClient`, `defineConfig`, `providers`, `defineTool`, `jsonSchema`, `JSON_SCHEMA_KEYWORDS`, `ToolError`, `createResponse`, `addUsage`, `NO_USAGE`, `memoryBudgetStore`, `redisBudgetStore`, `ClientLeft`, `errors` and the types. |
 | `@c9up/polaris/types` | The types only. The module an application augments to type `polaris.use(name)`. |
 | `@c9up/polaris/provider` | `PolarisProvider` (default export). |
 | `@c9up/polaris/services/main` | The application's manager (default export), a `PolarisService`. Using it before the provider booted raises `E_POLARIS_NOT_BOOTED`. |
@@ -42,7 +42,9 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `PolarisClient` | class | One provider, with the bounds every call runs under. See [`PolarisClient`](#polarisclient). |
 | `defineConfig` | function | `defineConfig<P extends Record<string, ProviderFactory>>(config: PolarisConfig<P>): PolarisConfig<P>`. Returns the config unchanged. |
 | `providers` | const | `providers.anthropic(config)` and `providers.openaiCompatible(config)`, the factories a config names. See [Providers](#providers). |
-| `defineTool` | function | `defineTool<S extends StandardSchema>(spec: ToolSpec<S>): PolarisTool`. See [Tools](#tools). |
+| `defineTool` | function | `defineTool<S extends StandardSchema>(spec: ToolSpec<S>): PolarisTool`, or `defineTool<I>(spec: JsonSchemaToolSpec<I>): PolarisTool` for a plain JSON Schema. See [Tools](#tools). |
+| `jsonSchema` | function | `jsonSchema<T>(schema: JsonSchema, label?: string): StandardSchema<T>`: a plain JSON Schema as a Standard Schema. See [A plain JSON Schema](#a-plain-json-schema). |
+| `JSON_SCHEMA_KEYWORDS` | const | `ReadonlySet<string>`: the keywords `jsonSchema` checks, and the annotations it accepts. |
 | `ToolError` | class | An error whose message the model may read. |
 | `createResponse` | function | `createResponse(input: ResponseInput): ChatResponse`: builds a response, `text` and `toolCalls` derived from `content`, missing usage counts at 0. For drivers. |
 | `addUsage` | function | `addUsage(a: Usage, b: Usage): Usage`. |
@@ -63,7 +65,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `RunRequest`, `RunResult`, `RunEvent` | type, interface | See [Tools](#tools) and [Streaming a tool run](#streaming-a-tool-run). |
 | `ExtractRequest`, `ExtractResult` | type, interface | See [Structured output](#structured-output). |
 | `SseSink`, `StreamToResult`, `StreamRunToResult`, `SseFailure`, `DoneEventData`, `RunDoneEventData`, `ToolResultEventData` | interface, type | See [Streaming to the browser](#streaming-to-the-browser) and [Streaming a tool run](#streaming-a-tool-run). |
-| `PolarisTool`, `ToolSpec`, `ToolContext`, `ToolOutcome` | interface, type | See [Tools](#tools). |
+| `PolarisTool`, `ToolSpec`, `JsonSchemaToolSpec`, `ToolContext`, `ToolOutcome` | interface, type | See [Tools](#tools). |
 | `StandardSchema`, `SchemaOutput`, `SchemaResult`, `SchemaIssue` | interface, type | The slice of Standard Schema polaris uses, and the value a schema returns. |
 | `Pricing`, `ModelPrice`, `Cost` | interface | See [Cost](#cost). |
 | `BudgetConfig`, `BudgetStore`, `BudgetPeriod` | interface, type | See [Budgets](#budgets). |
@@ -258,6 +260,46 @@ const { response, messages, steps, usage } = await polaris.run(
 - The calls of one turn run at the same time, and their results go back in one message.
 - A `ToolError`'s message is shown to the model. Any other error reaches it as "The tool failed.": its message and stack stay on the server, and `onToolError` receives it.
 - A reply cut at the output limit, or refused, is returned without running its tool calls, which may be incomplete.
+
+### A plain JSON Schema
+
+A tool whose input is already described by JSON Schema (one from an MCP server, from a skill, or written by hand) takes `inputSchema` in place of `schema`:
+
+```ts
+const weather = defineTool<{ city: string }>({
+  name: 'weather',
+  description: 'The weather in a city',
+  inputSchema: {
+    type: 'object',
+    properties: { city: { type: 'string', minLength: 2 } },
+    required: ['city'],
+  },
+  run: ({ city }) => forecasts.today(city),
+})
+```
+
+| `JsonSchemaToolSpec<I>` | Type | Description |
+|---|---|---|
+| `name`, `description` | `string` | As in `ToolSpec`. |
+| `inputSchema` | `JsonSchema` | An object schema. Sent to the provider as it was given, without `$schema`. |
+| `run` | `(input: I, context: ToolContext) => unknown` | As in `ToolSpec`. `I` types the input; nothing checks it against the schema. |
+
+A tool takes `schema` or `inputSchema`, not both. The schema is checked when the tool is defined, and refused with `E_POLARIS_INVALID_REQUEST` when polaris cannot check all of it:
+
+| Checked | Keywords |
+|---|---|
+| Any value | `type` (one type or a list), `enum`, `const`, `anyOf`, `oneOf`, `allOf`, `not`, `$ref` (inside the schema: `#`, `#/$defs/...`, `#/definitions/...`), with the `$defs` and `definitions` it points into |
+| Objects | `properties`, `required`, `additionalProperties`, `patternProperties`, `propertyNames`, `minProperties`, `maxProperties` |
+| Arrays | `items` (one schema), `prefixItems`, `minItems`, `maxItems`, `uniqueItems`, `contains` |
+| Strings | `minLength`, `maxLength` (in characters), `pattern` (a `u` regular expression) |
+| Numbers | `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` (numbers), `multipleOf` |
+| Annotations, not checked | `$schema`, `$id` (at the root), `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentMediaType`, `contentEncoding` |
+
+- Any other keyword (`if`, `dependentRequired`, OpenAPI's `nullable`, `items` as an array) is refused: a schema is never half-checked. `JSON_SCHEMA_KEYWORDS` holds the list.
+- A schema is at most 256 KiB as JSON and 32 levels deep. Input nested deeper than 64 levels is refused rather than walked; at most 20 issues are reported.
+- Defaults are not filled in: the handler gets the input as the model wrote it.
+
+`jsonSchema(schema, label?)` wraps a plain JSON Schema as a Standard Schema, for anywhere else polaris takes one.
 
 ## Structured output
 
