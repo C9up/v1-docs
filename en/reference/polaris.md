@@ -176,6 +176,7 @@ A reply passed back in the next request reaches its provider exactly as the prov
 | `stopSequences` | `string[]` | |
 | `effort` | `'low' \| 'medium' \| 'high' \| 'xhigh' \| 'max'` | How hard the model works, for providers that let you choose. |
 | `cache` | `boolean` | Cache the request's prefix, so the next request that starts the same way reads it at the cache price. See [Prompt caching](#prompt-caching). |
+| `server` | `ServerTools` | Tools the provider runs on its side: code execution, skills, MCP servers. Claude only; see [Server-side tools](#server-side-tools-code-execution-skills-mcp-servers). |
 | `providerOptions` | `{ [provider: string]: unknown }` | Fields polaris does not model, passed through by the driver that knows them, as the provider's API writes them. |
 
 | `ChatResponse` | Type | Description |
@@ -190,6 +191,7 @@ A reply passed back in the next request reaches its provider exactly as the prov
 | `usage` | `Usage` | Below. |
 | `usageUnknown` | `true` | The provider reported no token counts, left out the input or the output count, or reported counts that cannot be right (negative, fractional, not a number). `usage` holds 0 where it had nothing usable, the response has no `cost`, and a budget keeps the request's estimate rather than counting it as free. |
 | `cost` | `Cost` | What the request cost, when the config has a price for the model. |
+| `container` | `{ id: string; expiresAt?: string }` | The container the reply ran code in, while the provider keeps it. |
 
 | `StopReason` | Meaning |
 |---|---|
@@ -202,7 +204,7 @@ A reply passed back in the next request reaches its provider exactly as the prov
 | `content_filter` | The provider filtered the content. |
 | `other` | A reason polaris does not know yet. |
 
-`Usage` is `{ inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens }`. The three input counts never overlap: `inputTokens` are the tokens billed at the full input price, neither read from nor written to a cache. A count the provider does not report is 0.
+`Usage` is `{ inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens }`. The three input counts never overlap: `inputTokens` are the tokens billed at the full input price, neither read from nor written to a cache. A count the provider does not report is 0. `serverToolUse`, when the provider reports it, counts the calls to tools it ran itself, by tool: `{ codeExecutionRequests: 2 }`.
 
 `StreamEvent` is one of `{ type: 'text'; text }`, `{ type: 'reasoning'; text }`, `{ type: 'tool_call'; call: ToolCallPart }` (once its arguments are complete) and `{ type: 'done'; response: ChatResponse }`, which comes exactly once, last.
 
@@ -819,6 +821,7 @@ Claude, through the official SDK `@anthropic-ai/sdk`. Tools, structured output, 
 | `maxRetries` | `number` | `2` | Retries of a rate-limited, overloaded or failed request, following `retry-after`, all within the call's deadline. |
 | `fallbacks` | `'default' \| { model: string }[]` | none | When the model declines a request, run it again on a fallback model: `'default'` lets the API choose. Recommended on the current Opus, Sonnet and Fable models. |
 | `betas` | `string[]` | none | Further `anthropic-beta` flags sent with every request. |
+| `server` | `ServerTools` without `container` | none | Server-side tools every request gets; each key a request's `server` sets replaces this one's. |
 
 Fields polaris does not model go through `providerOptions.anthropic`, as the API writes them:
 
@@ -830,6 +833,83 @@ await polaris.chat({
 ```
 
 A structured output's schema is rewritten into what Claude accepts (every object closed, unsupported constraints moved into the description) with the SDK's own rewrite; polaris then checks the answer against the full schema. Claude's reasoning comes back as `reasoning` parts; blocks with no neutral equivalent come back as `provider` parts.
+
+### Server-side tools: code execution, skills, MCP servers
+
+Claude can run some tools on Anthropic's side: code in a sandboxed container,
+the skills loaded into it, and MCP servers it connects to over the internet.
+Ask for them with the request's `server`, or with the provider's `server`
+option for every request:
+
+```ts
+const result = await polaris.run({
+  messages: [{ role: 'user', content: "Put last month's invoices in a spreadsheet." }],
+  tools: [listInvoices],
+  server: {
+    skills: [{ source: 'anthropic', id: 'xlsx' }],
+    mcpServers: [
+      { name: 'crm', url: 'https://mcp.example.com/sse', authorizationToken: env.get('CRM_TOKEN'), tools: ['find_client'] },
+    ],
+  },
+})
+```
+
+| `server` | What it does |
+|---|---|
+| `codeExecution` | Let Claude run code in a container. Implied by `skills`. |
+| `skills` | `{ source: 'anthropic' \| 'custom'; id: string; version?: string }[]`, at most 20: Anthropic's skills (`xlsx`, `pptx`, `docx`, `pdf`) or one uploaded to your account (`skill_…`). Default version `latest`. They are loaded into the container and bring the code execution tool. |
+| `mcpServers` | `{ name: string; url: string; authorizationToken?: string; tools?: string[] }[]`: `https://` servers speaking Streamable HTTP or SSE, each name unique. `tools` keeps only those; default all. Turns on the `mcp-client-2025-11-20` beta. |
+| `container` | The id of a container to work in again (`response.container.id`), so its files are still there. |
+
+A key the request's `server` sets replaces the same key of the provider's;
+`container` is per request only. polaris runs none of these calls: they come
+back as `provider` parts with their results, `toolCalls` holds only your own
+tools' calls, and `run()` sends the server's blocks back to Claude unchanged.
+A long turn the API pauses (`stopReason: 'pause'`) resumes by itself in
+`run()`, in the same container: `run()` carries `response.container.id` from
+one step to the next. Files the code writes are Files API ids inside the
+result blocks; download them with the SDK's Files API.
+
+Tokens the skills and the MCP results read and write are in `usage`, priced as
+usual. The server's tool calls are counted in `usage.serverToolUse`
+(`{ codeExecutionRequests: 2 }`), as the API counts them, and added up over a
+run. The container's time is not: Anthropic bills code execution per container
+hour (1,550 free hours a month per organization, then $0.05 an hour, 5 minutes
+at least; free alongside the current web search and web fetch tools), and the
+response does not report it, so `cost` and budgets leave it out. The Console's
+usage page shows it.
+
+The MCP token goes to Anthropic, which calls the server with it; polaris keeps
+it out of errors and of the exchange log (`[redacted]`). Only Claude takes
+`server`: another provider refuses the request with `E_POLARIS_UNSUPPORTED`
+before sending it.
+
+#### Server-side or client-side
+
+polaris runs skills and MCP servers itself too ([Skills](#skills),
+[MCP servers](#mcp-servers)). The server-side form is the better one when:
+
+- the skill has to run code and you have no sandbox to give it: building a
+  spreadsheet, a deck or a PDF, analysing a file in Python. Anthropic's
+  document skills come ready-made;
+- the MCP server is public over HTTPS and you only need its tools: Claude
+  calls it within its turn, with no step and no history sent again per call,
+  and your process holds no connection.
+
+The client-side form is the better one when:
+
+- the tools touch your application: its database, its services, the user's
+  session, anything behind your network;
+- the MCP server runs over stdio or on a private network, or you need its
+  resources and prompts;
+- your code has to check, approve, log or limit each call (`onToolError`,
+  `maxToolCalls`, budgets per scope);
+- the data or the token must not leave your infrastructure;
+- the same code has to work with another provider;
+- you need what each call costs: a client tool costs its tokens only, a server
+  container costs time polaris cannot see.
+
+The two mix: your tools and the server's go in the same request.
 
 ### `providers.openaiCompatible(config)`
 
@@ -843,7 +923,7 @@ Any service that speaks OpenAI's chat completions API. No SDK.
 | `name` | `string` | `'openai-compatible'` | The provider's name in responses and in `providerOptions`. |
 | `embeddingModel` | `string` | none | Without it, the provider does not embed. |
 | `embeddingBatchSize` | `number` | `128` | Inputs per embedding request. |
-| `features` | `Partial<DriverFeatures>` | tools and structured output on, images off | What the model supports. polaris refuses a request asking for more before sending it. |
+| `features` | `Partial<DriverFeatures>` | tools and structured output on, images off | What the model supports. polaris refuses a request asking for more before sending it. `serverTools` stays off: the API has no server-side tools to send. |
 | `maxTokens` | `number` | `16000` | The output limit when a request sets none. |
 | `maxTokensField` | `'max_tokens' \| 'max_completion_tokens'` | `'max_tokens'` | The field the service reads: `max_completion_tokens` for Infomaniak. |
 | `streamUsage` | `boolean` | `true` | Ask a stream for its token usage; turn it off for a service that rejects the field. |
@@ -1028,7 +1108,7 @@ A driver is a plain object: a provider name, its features, `chat()`, and when th
 | `PolarisDriver` | Type | Description |
 |---|---|---|
 | `provider` | `string` | The provider's name, carried by every response. |
-| `features` | `DriverFeatures` | `{ tools: boolean; structuredOutput: boolean; images: boolean }`. |
+| `features` | `DriverFeatures` | `{ tools: boolean; structuredOutput: boolean; images: boolean; serverTools?: boolean }`. Without `serverTools`, a request with `server` is refused. |
 | `defaults` | `DriverDefaults` | `{ model?, embeddingModel?, maxTokens?, streamMaxTokens? }`: what a request uses when it sets none, so polaris can price it before sending it. |
 | `chat` | `(request: ChatRequest, call: DriverCall) => Promise<ChatResponse>` | Required. |
 | `stream` | `(request: ChatRequest, call: DriverCall) => AsyncIterable<StreamEvent>` | Optional; without it, `stream()` raises `E_POLARIS_UNSUPPORTED`. |

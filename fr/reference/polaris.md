@@ -176,6 +176,7 @@ Une réponse renvoyée dans la requête suivante atteint son fournisseur exactem
 | `stopSequences` | `string[]` | |
 | `effort` | `'low' \| 'medium' \| 'high' \| 'xhigh' \| 'max'` | L'effort du modèle, pour les fournisseurs qui laissent le choisir. |
 | `cache` | `boolean` | Met en cache le début de la requête, pour que la suivante qui commence de même le lise au prix du cache. Voir [Cache de prompt](#cache-de-prompt). |
+| `server` | `ServerTools` | Les outils que le fournisseur exécute de son côté : exécution de code, skills, serveurs MCP. Claude seulement ; voir [Outils côté serveur](#outils-cote-serveur-execution-de-code-skills-serveurs-mcp). |
 | `providerOptions` | `{ [provider: string]: unknown }` | Les champs que polaris ne modélise pas, transmis par le driver qui les connaît, tels que les écrit l'API du fournisseur. |
 
 | `ChatResponse` | Type | Description |
@@ -190,6 +191,7 @@ Une réponse renvoyée dans la requête suivante atteint son fournisseur exactem
 | `usage` | `Usage` | Ci-dessous. |
 | `usageUnknown` | `true` | Le fournisseur n'a donné aucun compte de tokens, a omis celui de l'entrée ou de la sortie, ou a donné des comptes impossibles (négatifs, fractionnaires, pas des nombres). `usage` vaut 0 là où rien n'était utilisable, la réponse n'a pas de `cost`, et un budget garde l'estimation de la requête au lieu de la compter comme gratuite. |
 | `cost` | `Cost` | Ce qu'a coûté la requête, quand la config a un prix pour le modèle. |
+| `container` | `{ id: string; expiresAt?: string }` | Le container où la réponse a exécuté du code, tant que le fournisseur le garde. |
 
 | `StopReason` | Sens |
 |---|---|
@@ -202,7 +204,7 @@ Une réponse renvoyée dans la requête suivante atteint son fournisseur exactem
 | `content_filter` | Le fournisseur a filtré le contenu. |
 | `other` | Une raison que polaris ne connaît pas encore. |
 
-`Usage` vaut `{ inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens }`. Les trois comptes d'entrée ne se recouvrent jamais : `inputTokens` sont les tokens facturés au plein prix d'entrée, ni lus ni écrits dans un cache. Un compte que le fournisseur ne donne pas vaut 0.
+`Usage` vaut `{ inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens }`. Les trois comptes d'entrée ne se recouvrent jamais : `inputTokens` sont les tokens facturés au plein prix d'entrée, ni lus ni écrits dans un cache. Un compte que le fournisseur ne donne pas vaut 0. `serverToolUse`, quand le fournisseur le donne, compte les appels aux outils qu'il a exécutés lui-même, par outil : `{ codeExecutionRequests: 2 }`.
 
 `StreamEvent` est l'un de `{ type: 'text'; text }`, `{ type: 'reasoning'; text }`, `{ type: 'tool_call'; call: ToolCallPart }` (une fois ses arguments complets) et `{ type: 'done'; response: ChatResponse }`, qui vient exactement une fois, en dernier.
 
@@ -819,6 +821,7 @@ Claude, par le SDK officiel `@anthropic-ai/sdk`. Outils, sortie structurée, ima
 | `maxRetries` | `number` | `2` | Nouvelles tentatives d'une requête limitée en débit, surchargée ou en échec, selon `retry-after`, toutes dans l'échéance de l'appel. |
 | `fallbacks` | `'default' \| { model: string }[]` | aucun | Quand le modèle décline une requête, la relancer sur un modèle de repli : `'default'` laisse l'API choisir. Conseillé sur les modèles Opus, Sonnet et Fable actuels. |
 | `betas` | `string[]` | aucun | D'autres drapeaux `anthropic-beta` envoyés avec chaque requête. |
+| `server` | `ServerTools` sans `container` | aucun | Les outils côté serveur de chaque requête ; chaque clé que fixe le `server` d'une requête remplace celle-ci. |
 
 Les champs que polaris ne modélise pas passent par `providerOptions.anthropic`, tels que l'API les écrit :
 
@@ -830,6 +833,54 @@ await polaris.chat({
 ```
 
 Le schéma d'une sortie structurée est réécrit en ce que Claude accepte (chaque objet fermé, les contraintes non prises en charge déplacées dans la description) par la réécriture du SDK lui-même ; polaris vérifie ensuite la réponse avec le schéma complet. Le raisonnement de Claude revient en parties `reasoning` ; les blocs sans équivalent neutre reviennent en parties `provider`.
+
+### Outils côté serveur : exécution de code, skills, serveurs MCP
+
+Claude peut exécuter certains outils chez Anthropic : du code dans un container isolé, les skills qui y sont chargés, et des serveurs MCP qu'il appelle par internet. Demandez-les avec le `server` de la requête, ou avec l'option `server` du fournisseur pour chaque requête :
+
+```ts
+const result = await polaris.run({
+  messages: [{ role: 'user', content: 'Mets les factures du mois passé dans un tableur.' }],
+  tools: [listInvoices],
+  server: {
+    skills: [{ source: 'anthropic', id: 'xlsx' }],
+    mcpServers: [
+      { name: 'crm', url: 'https://mcp.example.com/sse', authorizationToken: env.get('CRM_TOKEN'), tools: ['find_client'] },
+    ],
+  },
+})
+```
+
+| `server` | Ce qu'il fait |
+|---|---|
+| `codeExecution` | Laisse Claude exécuter du code dans un container. Implicite avec `skills`. |
+| `skills` | `{ source: 'anthropic' \| 'custom'; id: string; version?: string }[]`, 20 au plus : les skills d'Anthropic (`xlsx`, `pptx`, `docx`, `pdf`) ou un skill déposé sur votre compte (`skill_…`). Version par défaut `latest`. Ils sont chargés dans le container et amènent l'outil d'exécution de code. |
+| `mcpServers` | `{ name: string; url: string; authorizationToken?: string; tools?: string[] }[]` : des serveurs `https://` en Streamable HTTP ou SSE, chacun sous un nom unique. `tools` ne garde que ceux-là ; par défaut, tous. Active la beta `mcp-client-2025-11-20`. |
+| `container` | L'id d'un container où reprendre le travail (`response.container.id`), pour retrouver ses fichiers. |
+
+Une clé que fixe le `server` de la requête remplace la même clé de celui du fournisseur ; `container` ne se donne que par requête. polaris n'exécute aucun de ces appels : ils reviennent en parties `provider` avec leurs résultats, `toolCalls` ne contient que les appels à vos outils, et `run()` renvoie tels quels à Claude les blocs du serveur. Un long tour que l'API met en pause (`stopReason: 'pause'`) reprend seul dans `run()`, dans le même container : `run()` reporte `response.container.id` d'une étape à la suivante. Les fichiers écrits par le code sont des ids de la Files API, dans les blocs de résultat ; téléchargez-les avec la Files API du SDK.
+
+Les tokens que lisent et écrivent les skills et les résultats MCP sont dans `usage`, et chiffrés comme les autres. Les appels du serveur à ses outils sont comptés dans `usage.serverToolUse` (`{ codeExecutionRequests: 2 }`), comme l'API les compte, et additionnés sur une boucle. Le temps de container ne l'est pas : Anthropic facture l'exécution de code à l'heure de container (1 550 heures gratuites par mois et par organisation, puis 0,05 $ l'heure, 5 minutes au moins ; gratuite avec les outils actuels de recherche et de lecture web), et la réponse ne le donne pas : `cost` et les budgets ne le comptent pas. La page d'usage de la Console le montre.
+
+Le token MCP part chez Anthropic, qui appelle le serveur avec ; polaris le tient hors des erreurs et du journal des échanges (`[redacted]`). Seul Claude prend `server` : un autre fournisseur refuse la requête avec `E_POLARIS_UNSUPPORTED` avant de l'envoyer.
+
+#### Côté serveur ou côté client
+
+polaris exécute aussi lui-même des skills et des serveurs MCP ([Skills](#skills), [Serveurs MCP](#serveurs-mcp)). La forme côté serveur est la meilleure quand :
+
+- le skill doit exécuter du code et vous n'avez pas de bac à sable à lui donner : produire un tableur, une présentation ou un PDF, analyser un fichier en Python. Les skills de documents d'Anthropic sont prêts à l'emploi ;
+- le serveur MCP est public en HTTPS et vous n'avez besoin que de ses outils : Claude l'appelle pendant son tour, sans étape ni historique renvoyé à chaque appel, et votre processus ne tient aucune connexion.
+
+La forme côté client est la meilleure quand :
+
+- les outils touchent votre application : sa base de données, ses services, la session de l'utilisateur, tout ce qui est derrière votre réseau ;
+- le serveur MCP tourne en stdio ou sur un réseau privé, ou vous avez besoin de ses ressources et de ses prompts ;
+- votre code doit vérifier, approuver, journaliser ou limiter chaque appel (`onToolError`, `maxToolCalls`, budgets par périmètre) ;
+- les données ou le token ne doivent pas quitter votre infrastructure ;
+- le même code doit marcher avec un autre fournisseur ;
+- vous voulez savoir ce que coûte chaque appel : un outil client ne coûte que ses tokens, un container serveur coûte un temps que polaris ne voit pas.
+
+Les deux se combinent : vos outils et ceux du serveur vont dans la même requête.
 
 ### `providers.openaiCompatible(config)`
 
@@ -843,7 +894,7 @@ Tout service qui parle l'API chat completions d'OpenAI. Aucun SDK.
 | `name` | `string` | `'openai-compatible'` | Le nom du fournisseur dans les réponses et dans `providerOptions`. |
 | `embeddingModel` | `string` | aucun | Sans lui, le fournisseur ne fait pas d'embeddings. |
 | `embeddingBatchSize` | `number` | `128` | Entrées par requête d'embeddings. |
-| `features` | `Partial<DriverFeatures>` | outils et sortie structurée activés, images non | Ce que le modèle sait faire. polaris refuse avant l'envoi une requête qui demande plus. |
+| `features` | `Partial<DriverFeatures>` | outils et sortie structurée activés, images non | Ce que le modèle sait faire. polaris refuse avant l'envoi une requête qui demande plus. `serverTools` reste désactivé : l'API n'a pas d'outils côté serveur où les envoyer. |
 | `maxTokens` | `number` | `16000` | La limite de sortie quand une requête n'en fixe pas. |
 | `maxTokensField` | `'max_tokens' \| 'max_completion_tokens'` | `'max_tokens'` | Le champ que lit le service : `max_completion_tokens` pour Infomaniak. |
 | `streamUsage` | `boolean` | `true` | Demander à un flux son usage en tokens ; à désactiver pour un service qui refuse le champ. |
@@ -1028,7 +1079,7 @@ Un driver est un objet simple : un nom de fournisseur, ses capacités, `chat()`,
 | `PolarisDriver` | Type | Description |
 |---|---|---|
 | `provider` | `string` | Le nom du fournisseur, porté par chaque réponse. |
-| `features` | `DriverFeatures` | `{ tools: boolean; structuredOutput: boolean; images: boolean }`. |
+| `features` | `DriverFeatures` | `{ tools: boolean; structuredOutput: boolean; images: boolean; serverTools?: boolean }`. Sans `serverTools`, une requête avec `server` est refusée. |
 | `defaults` | `DriverDefaults` | `{ model?, embeddingModel?, maxTokens?, streamMaxTokens? }` : ce qu'utilise une requête qui n'en fixe pas, pour que polaris puisse la chiffrer avant de l'envoyer. |
 | `chat` | `(request: ChatRequest, call: DriverCall) => Promise<ChatResponse>` | Obligatoire. |
 | `stream` | `(request: ChatRequest, call: DriverCall) => AsyncIterable<StreamEvent>` | Facultatif ; sans lui, `stream()` lève `E_POLARIS_UNSUPPORTED`. |
