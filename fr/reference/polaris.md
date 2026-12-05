@@ -31,6 +31,7 @@ Le driver compatible OpenAI n'a besoin d'aucun SDK. polaris ne dépend d'aucune 
 | `@c9up/polaris/provider` | `PolarisProvider` (export par défaut). |
 | `@c9up/polaris/services/main` | Le gestionnaire de l'application (export par défaut), un `PolarisService`. S'en servir avant le démarrage du provider lève `E_POLARIS_NOT_BOOTED`. |
 | `@c9up/polaris/testing` | `FakeProvider`, le fournisseur qui répond d'après un script. |
+| `@c9up/polaris/mcp` | `connectMcp`, `McpClient`, `MCP_PROTOCOL_VERSIONS` et leurs types : les outils d'un [serveur MCP](#serveurs-mcp). |
 
 ## Exports
 
@@ -345,6 +346,86 @@ Le bon mode dépend du [cache de prompt](#cache-de-prompt). Les outils envoyés 
 |---|---|---|---|
 | Ajoutés au chargement (`tools` seul) | Grandissent à chaque ajout | Chaque chargement fait réécrire le préfixe à la requête suivante | Peu de chargements, ou des outils rarement utiles : un outil non chargé ne coûte rien |
 | Déclarés d'avance (`inactiveTools`) | Les mêmes de la première requête à la dernière | Le préfixe reste en cache toute la boucle | Longues boucles sur un ensemble d'outils connu, au prix de tous les envoyer dès le départ |
+
+## Serveurs MCP
+
+`@c9up/polaris/mcp` se connecte à un serveur [Model Context Protocol](https://modelcontextprotocol.io) et fait de ses outils des outils polaris. polaris parle lui-même le protocole : aucun SDK à installer, et le reste de polaris ne charge pas ce module.
+
+```ts
+import { connectMcp } from '@c9up/polaris/mcp'
+
+const github = await connectMcp({
+  name: 'github',
+  server: {
+    type: 'http',
+    url: 'https://mcp.example.com/mcp',
+    token: () => oauth.accessToken('github'),
+  },
+  allow: ['search_issues', 'get_issue'],
+  prefix: 'github_',
+})
+
+const files = await connectMcp({
+  name: 'files',
+  server: { type: 'stdio', command: 'node', args: ['./mcp/files.js'] },
+  allow: 'all',
+})
+
+try {
+  await polaris.run({ messages, tools: [...github.tools, ...files.tools] })
+} finally {
+  await Promise.all([github.close(), files.close()])
+}
+```
+
+| `connectMcp(options)` | Type | Description |
+|---|---|---|
+| `name` | `string` | Le nom du serveur dans les erreurs. |
+| `server` | `StdioServer \| HttpServer` | Comment le joindre (tableaux ci-dessous). |
+| `allow` | `string[] \| 'all'` | Obligatoire. Les outils que le modèle peut voir, sous les noms du serveur. |
+| `prefix` | `string` | Placé devant le nom de chaque outil (`github_`), pour distinguer deux serveurs. Lettres, chiffres, `_` et `-`. Le serveur est toujours appelé avec son propre nom. |
+| `timeout` | `number` | Millisecondes accordées à chaque requête, connexion comprise. 60 000 par défaut. |
+| `maxResultBytes` | `number` | Octets d'un résultat, tel que le modèle le lirait. Au-delà, le modèle reçoit une erreur d'outil. 256 Kio par défaut. |
+| `maxMessageBytes` | `number` | Octets d'un message du serveur. Au-delà, la connexion est coupée. 4 Mio par défaut. |
+| `signal` | `AbortSignal` | Annule la connexion. |
+| `onError` | `(error) => void` | Reçoit ce qui échoue en arrière-plan : la relecture d'une liste d'outils modifiée, le flux sur lequel un serveur HTTP envoie ses notifications. |
+
+| `StdioServer` | Type | Description |
+|---|---|---|
+| `type` | `'stdio'` | |
+| `command`, `args` | `string`, `string[]` | Le programme à lancer, sans shell. |
+| `env` | `Record<string, string>` | S'ajoute aux quelques variables dont le serveur hérite : `PATH`, `HOME`, `USER`, `SHELL`, `TERM`, `LOGNAME` (leurs équivalents sous Windows). L'environnement de l'application, et ses secrets, ne sont pas transmis. |
+| `cwd` | `string` | Le dossier de travail du serveur. |
+| `stderr` | `'inherit' \| 'ignore'` | Où va le stderr du serveur. `inherit` par défaut. |
+
+| `HttpServer` | Type | Description |
+|---|---|---|
+| `type` | `'http'` | |
+| `url` | `string \| URL` | Le point d'accès Streamable HTTP du serveur. |
+| `headers` | `Record<string, string>` | Envoyés avec chaque requête (`x-api-key`…). |
+| `token` | `() => string \| Promise<string>` | Un jeton d'accès OAuth, envoyé en `Authorization: Bearer`. Demandé une fois, puis de nouveau quand le serveur répond 401. |
+| `fetch` | `Transport` | Le `fetch` à utiliser. Le `fetch` global par défaut. |
+
+`connectMcp()` rend un `McpClient` :
+
+| `McpClient` | Description |
+|---|---|
+| `tools` | Les outils du serveur que le modèle peut appeler : autorisés, et utilisables par polaris. À passer à `run()`, `streamRun()` ou `chat()`. |
+| `skipped` | Les outils autorisés que le modèle ne voit pas, sous la forme `{ name, reason }` : un nom que le serveur n'offre pas, un nom hors de `[a-zA-Z0-9_-]`, un mot-clé de schéma que polaris ne vérifie pas, pas de schéma d'entrée. |
+| `server` | Ce que le serveur dit de lui-même : `name`, `version`, `instructions`, `protocolVersion`. Écrit par le serveur : contenu non fiable. |
+| `close()` | Termine la session. Pour un serveur stdio, polaris ferme son stdin, puis envoie `SIGTERM`, puis `SIGKILL`, à 2 s d'intervalle. |
+
+- polaris vérifie l'entrée d'un appel contre le schéma de l'outil, comme pour [un JSON Schema brut](#un-json-schema-brut), avant qu'elle n'atteigne le serveur.
+- Ce que le modèle lit d'un résultat : le texte tel quel, une ressource intégrée sous forme de texte. Une image ou un extrait audio devient une mention (`[image: image/png, about 2048 bytes, not shown]`), une ressource liée son URI. `structuredContent` est envoyé en JSON quand le résultat n'a pas d'autre contenu. Un résultat que le serveur marque `isError` devient une erreur d'outil, que le modèle lit.
+- Un appel qui dépasse `timeout`, ou dont la boucle est annulée, est aussi annulé chez le serveur (`notifications/cancelled`).
+- Quand le serveur annonce que sa liste d'outils a changé, polaris la relit et `tools` change. Une boucle qui appelle un des outils du serveur reçoit les nouveaux dès sa requête suivante, comme des [outils ajoutés en cours de boucle](#outils-ajoutes-en-cours-de-boucle). Un outil que le serveur a retiré répond par une erreur, sans atteindre le serveur.
+- En HTTP, l'identifiant de session donné par le serveur accompagne chaque requête ; les redirections sont refusées. Obtenir le jeton (le parcours OAuth, son renouvellement) revient à l'application : polaris ne fait que l'envoyer.
+- Les valeurs des en-têtes, les jetons, les valeurs d'`env` et le mot de passe de l'URL sont retirés des messages d'erreur.
+- polaris parle les versions 2024-11-05 à 2025-11-25 du protocole (`MCP_PROTOCOL_VERSIONS`), et n'utilise que les outils du serveur : ni ses ressources, ni ses prompts, ni le sampling. Une requête du serveur autre que `ping` reçoit « Method not found ».
+
+::: warning Contenu non fiable
+Tout ce qu'écrit un serveur MCP arrive au modèle : descriptions d'outils, schémas, résultats, instructions. Un résultat peut chercher à orienter le modèle. Ne vous connectez qu'à des serveurs de confiance, et n'autorisez que les outils nécessaires.
+:::
 
 ## Sortie structurée
 
@@ -815,6 +896,7 @@ Les erreurs levées pour une réponse du fournisseur finissent leur message par 
 | [`E_POLARIS_PROVIDER_REJECTED`](/fr/reference/errors#e-polaris-provider-rejected) | Le fournisseur a rejeté la requête elle-même (400, 404, 413, 422…), ou a répondu par une redirection, que polaris ne suit pas. |
 | [`E_POLARIS_PROVIDER_UNREACHABLE`](/fr/reference/errors#e-polaris-provider-unreachable) | Le fournisseur était injoignable (DNS, connexion, TLS), après les nouvelles tentatives. |
 | [`E_POLARIS_PROVIDER_FAILED`](/fr/reference/errors#e-polaris-provider-failed) | Une erreur du fournisseur mentionnait une clé envoyée par l'appel ; la clé est retirée du message. |
+| [`E_POLARIS_MCP`](/fr/reference/errors#e-polaris-mcp) | Un serveur MCP n'a pas pu être lancé ou joint, a refusé une requête, a enfreint le protocole ou a dépassé `timeout`. |
 | [`E_POLARIS_FAKE_NO_REPLY`](/fr/reference/errors#e-polaris-fake-no-reply) | On a demandé au faux fournisseur une réponse qu'on ne lui avait pas donnée. |
 | [`E_POLARIS_ASSERTION_FAILED`](/fr/reference/errors#e-polaris-assertion-failed) | Une assertion du faux fournisseur ne tient pas. |
 

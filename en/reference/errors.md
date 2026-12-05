@@ -1434,6 +1434,7 @@ Raised to the caller of `@c9up/polaris`. The errors for a provider's answer carr
 | <span id="e-polaris-provider-rejected"></span>`E_POLARIS_PROVIDER_REJECTED` | 502 | The provider rejected the request itself (400, 404, 413, 422…). |
 | <span id="e-polaris-provider-unreachable"></span>`E_POLARIS_PROVIDER_UNREACHABLE` | 502 | The provider could not be reached (DNS, connection, TLS), after the retries. |
 | <span id="e-polaris-provider-failed"></span>`E_POLARIS_PROVIDER_FAILED` | 500 | A provider call failed and its error mentioned a key the call sent (its own, the configured one, a credential header): the message has the key replaced, and the original error is not attached. |
+| <span id="e-polaris-mcp"></span>`E_POLARIS_MCP` | 502 | An MCP server could not be started or reached, refused a request, broke the protocol, sent a message over `maxMessageBytes` or ran past `timeout`. Header values, tokens and `env` values are taken out of the message. |
 | <span id="e-polaris-fake-no-reply"></span>`E_POLARIS_FAKE_NO_REPLY` | — | The test fake was asked for a reply it was not given. Script one with `reply()`, `replyJson()`, `callTool()` or `fail()`. |
 | <span id="e-polaris-assertion-failed"></span>`E_POLARIS_ASSERTION_FAILED` | — | `assertSent()`, `assertNotSent()` or `assertSentCount()` of the test fake does not hold. |
 
