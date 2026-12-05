@@ -1412,7 +1412,7 @@ Raised to the caller of `@c9up/polaris`. The errors for a provider's answer carr
 
 | Code | HTTP | Description |
 |------|------|-------------|
-| <span id="e-polaris-not-booted"></span>`E_POLARIS_NOT_BOOTED` | — | `@c9up/polaris/services/main` was used before `PolarisProvider` booted. Check that `@c9up/polaris/provider` is listed in `reamrc.ts`. |
+| <span id="e-polaris-not-booted"></span>`E_POLARIS_NOT_BOOTED` | — | `@c9up/polaris/services/main` or `@c9up/polaris/services/catalog` was used before `PolarisProvider` booted. Check that `@c9up/polaris/provider` is listed in `reamrc.ts`. |
 | <span id="e-polaris-missing-config"></span>`E_POLARIS_MISSING_CONFIG` | 500 | The application has no `polaris` config: add `config/polaris.ts` exporting `defineConfig({ default, providers })`. |
 | <span id="e-polaris-invalid-config"></span>`E_POLARIS_INVALID_CONFIG` | 500 | A config value or a call option is out of range: no provider, a `default` that is not declared, a `timeout` or `maxResponseBytes` that is not a positive integer, a price that is not a non-negative decimal string, a `budget` without `pricing`, a factory that does not build a driver. |
 | <span id="e-polaris-no-default-provider"></span>`E_POLARIS_NO_DEFAULT_PROVIDER` | 500 | `use()` was called without a name, and the config sets no `default`. |
@@ -1434,6 +1434,7 @@ Raised to the caller of `@c9up/polaris`. The errors for a provider's answer carr
 | <span id="e-polaris-provider-rejected"></span>`E_POLARIS_PROVIDER_REJECTED` | 502 | The provider rejected the request itself (400, 404, 413, 422…). |
 | <span id="e-polaris-provider-unreachable"></span>`E_POLARIS_PROVIDER_UNREACHABLE` | 502 | The provider could not be reached (DNS, connection, TLS), after the retries. |
 | <span id="e-polaris-provider-failed"></span>`E_POLARIS_PROVIDER_FAILED` | 500 | A provider call failed and its error mentioned a key the call sent (its own, the configured one, a credential header): the message has the key replaced, and the original error is not attached. |
+| <span id="e-polaris-invalid-catalog"></span>`E_POLARIS_INVALID_CATALOG` | 500 | The tool catalog cannot be used: a pattern of `catalog` is absolute or leaves the application, two tools or two skills share a name (the message names both files), a module failed to load or exports no tool, `polaris.json` is not a manifest, or a run asked for a name it does not list or that its module no longer exports. Run `ream polaris:index`. |
 | <span id="e-polaris-invalid-skill"></span>`E_POLARIS_INVALID_SKILL` | 500 | A skill folder cannot be used: it has no `SKILL.md`, its frontmatter lacks `name` or `description`, a value is out of bounds, a tool module failed to load or exports no tools, or another skill of the folder has its name. The message names the folder. |
 | <span id="e-polaris-mcp"></span>`E_POLARIS_MCP` | 502 | An MCP server could not be started or reached, refused a request, broke the protocol, sent a message over `maxMessageBytes` or ran past `timeout`. Header values, tokens and `env` values are taken out of the message. |
 | <span id="e-polaris-fake-no-reply"></span>`E_POLARIS_FAKE_NO_REPLY` | — | The test fake was asked for a reply it was not given. Script one with `reply()`, `replyJson()`, `callTool()` or `fail()`. |

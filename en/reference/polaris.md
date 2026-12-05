@@ -33,6 +33,9 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `@c9up/polaris/testing` | `FakeProvider`, the provider that answers from a script. |
 | `@c9up/polaris/mcp` | `connectMcp`, `McpClient`, `MCP_PROTOCOL_VERSIONS` and their types: the tools of an [MCP server](#mcp-servers). `mcpEndpoint`, `writeToolsManifest`, `loadTools`, `runWorker`, `startWorker`, `WORKER_PROTOCOL`, `MAX_WORKER_LINE` and their types: the application's tools [offered over MCP](#offering-your-tools-over-mcp). |
 | `@c9up/polaris/skills` | `readSkill`, `readSkills`, `defineSkill`, `useSkills`, `isSkill`, `SkillFileError`, `MAX_SKILLS`, `MAX_SKILL_FILES`, `MAX_SKILL_NAME`, `MAX_SKILL_DESCRIPTION`, `MAX_SKILL_BYTES` and their types: [skills](#skills). |
+| `@c9up/polaris/catalog` | `Catalog`, `indexCatalog`, `writeCatalog`, `DEFAULT_TOOL_PATTERNS`, `DEFAULT_SKILL_PATTERNS`, `DEFAULT_MANIFEST` and their types: [tools and skills in folders](#tools-and-skills-in-folders). |
+| `@c9up/polaris/services/catalog` | The application's catalog (default export), read from `polaris.json` by the provider. Using it before the provider booted raises `E_POLARIS_NOT_BOOTED`. |
+| `@c9up/polaris/commands` | `polaris:index`, `make:tool` and `make:skill`, for `commands` in `reamrc.ts`: [the commands](#the-commands). |
 
 ## Exports
 
@@ -605,6 +608,70 @@ await polaris.run({
 
 A folder that breaks a rule raises [`E_POLARIS_INVALID_SKILL`](/en/reference/errors#e-polaris-invalid-skill), which names it; `defineSkill()` and `useSkills()` raise `E_POLARIS_INVALID_REQUEST`.
 
+## Tools and skills in folders
+
+An application's tools and skills live in folders polaris finds by itself: `app/tools/` and `resources/skills/` by default, or wherever `catalog` in `config/polaris.ts` says, a module's own folders included.
+
+```ts
+const polarisConfig = defineConfig({
+  providers: { /* ... */ },
+  catalog: {
+    tools: ['app/tools', 'app/modules/*/tools', 'app/modules/*/http/*_tool.ts'],
+    skills: ['app/modules/*/skills'],
+  },
+})
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `tools` | `string[]` | `['app/tools']` | Glob patterns of tool folders or tool modules. A folder gives its tool modules (the rules of a [skill's `tools/`](#what-runs-and-what-does-not) apply); a file is one. A folder that holds other code as well, such as a module's `infrastructure/`, is named by its tool files: `app/modules/*/infrastructure/*_tool.ts`. |
+| `skills` | `string[]` | `['resources/skills']` | Glob patterns of skill folders. A folder that holds a `SKILL.md` is a skill, and so is each sub-folder of a matched folder that holds one. |
+| `manifest` | `string` | `'polaris.json'` | Where `ream polaris:index` writes the list and where the provider reads it. |
+
+`catalog: false` reads no manifest. A pattern is relative to the application's root: an absolute one or one with `..` is refused. Two tools, or two skills, under one name are refused, and the error names both files.
+
+### The manifest
+
+`ream polaris:index` imports each module once and writes every tool and skill, name, description and path, to `polaris.json`. Run it after adding or renaming one, and in the build; list the manifest in [`metaFiles`](/en/reference/ream) of `reamrc.ts` so the build copies it, and ship the skill folders with the application. At boot, `PolarisProvider` reads it (a manifest that does not exist is an empty catalog), binds it as `'polaris.catalog'` and publishes it to `@c9up/polaris/services/catalog`:
+
+```ts
+import catalog from '@c9up/polaris/services/catalog'
+import { useSkills } from '@c9up/polaris/skills'
+
+await polaris.run({
+  messages,
+  tools: await catalog.tools(['canton_rate', 'open_checklist']),
+})
+
+const skills = useSkills(await catalog.skills(['payroll']))
+```
+
+| Member | Description |
+|---|---|
+| `tools(names?)` | The tools named, in that order; without names, all of them. Imports only the modules that export them, once. In a built application, a module listed as `.ts` is imported from its `.js`. |
+| `skills(names?, options?)` | The skills named, read from their folders with [`readSkill()`](#skills) and its options. |
+| `toolList`, `skillList` | What the manifest lists, without importing anything. |
+| `Catalog.read(path)` | Read a manifest yourself, outside the provider. |
+
+A name the manifest does not list, or a module that no longer exports its tool, raises [`E_POLARIS_INVALID_CATALOG`](/en/reference/errors#e-polaris-invalid-catalog), which says to run `ream polaris:index`. `indexCatalog()` and `writeCatalog()` of `@c9up/polaris/catalog` do what the command does.
+
+### The commands
+
+Registered once in `reamrc.ts`, they do not start the application: they read `catalog` from `config/polaris.ts` on disk.
+
+```ts
+commands: [() => import('@c9up/polaris/commands')]
+```
+
+```sh
+ream polaris:index
+ream make:tool canton_rate                         # app/tools/canton_rate.ts
+ream make:tool open_checklist --module checklists  # app/modules/checklists/tools/open_checklist.ts
+ream make:skill payroll --module hr                # app/modules/hr/skills/payroll/SKILL.md
+```
+
+`make:tool` and `make:skill` write in the first pattern that fits: with `--module`, the first whose folder has a `*`, which the module replaces; without, the first with none. A file pattern such as `http/*_tool.ts` names the file. `--dry-run` shows the path and the content and writes nothing; `--force` overwrites a file that exists, which is otherwise left alone.
+
 ## Structured output
 
 `extract()` asks for one JSON value matching a schema, and returns it typed and validated.
@@ -1035,6 +1102,7 @@ declare module '@c9up/polaris/types' {
 | `budget` | `BudgetConfig` | none | See [Budgets](#budgets). Needs `pricing`. |
 | `log` | `ExchangeLog` | none | See [Exchange log](#exchange-log). |
 | `fetch` | `Transport` | the global `fetch` | What every call goes through. |
+| `catalog` | `CatalogConfig \| false` | `{}` | Where the tools and skills are found. See [Tools and skills in folders](#tools-and-skills-in-folders). |
 
 Every request is checked against what its provider supports before anything leaves the server: asking for tools, structured output, images, streaming or embeddings from a provider that cannot serve them raises `E_POLARIS_UNSUPPORTED` the same way on every provider.
 
@@ -1043,8 +1111,9 @@ Every request is checked against what its provider supports before anything leav
 | Token | Resolves to |
 |---|---|
 | `'polaris.manager'` | The application's `Polaris`, built from `config/polaris.ts`. |
+| `'polaris.catalog'` | The application's `Catalog`, read from `polaris.json` in `boot()`. Not bound with `catalog: false`. |
 
-`'polaris.manager'` is declared on `ContainerBindings`. The provider binds it in `register()` unless the application bound its own first, builds it in `boot()`, where a missing or invalid config fails the start, and publishes it to `@c9up/polaris/services/main`.
+`'polaris.manager'` and `'polaris.catalog'` are declared on `ContainerBindings`. The provider binds it in `register()` unless the application bound its own first, builds it in `boot()`, where a missing or invalid config fails the start, and publishes it to `@c9up/polaris/services/main`.
 
 ## Errors
 
@@ -1052,7 +1121,7 @@ The errors raised for a provider's answer end their message with the provider's 
 
 | Code | Raised when |
 |---|---|
-| [`E_POLARIS_NOT_BOOTED`](/en/reference/errors#e-polaris-not-booted) | `@c9up/polaris/services/main` was used before the provider booted. |
+| [`E_POLARIS_NOT_BOOTED`](/en/reference/errors#e-polaris-not-booted) | `@c9up/polaris/services/main` or `services/catalog` was used before the provider booted. |
 | [`E_POLARIS_MISSING_CONFIG`](/en/reference/errors#e-polaris-missing-config) | The application has no `polaris` config. |
 | [`E_POLARIS_INVALID_CONFIG`](/en/reference/errors#e-polaris-invalid-config) | A config value or a call option is out of range. |
 | [`E_POLARIS_NO_DEFAULT_PROVIDER`](/en/reference/errors#e-polaris-no-default-provider) | `use()` without a name, and the config sets no `default`. |
@@ -1074,6 +1143,7 @@ The errors raised for a provider's answer end their message with the provider's 
 | [`E_POLARIS_PROVIDER_REJECTED`](/en/reference/errors#e-polaris-provider-rejected) | The provider rejected the request itself (400, 404, 413, 422…), or answered with a redirect, which polaris does not follow. |
 | [`E_POLARIS_PROVIDER_UNREACHABLE`](/en/reference/errors#e-polaris-provider-unreachable) | The provider could not be reached (DNS, connection, TLS), after the retries. |
 | [`E_POLARIS_PROVIDER_FAILED`](/en/reference/errors#e-polaris-provider-failed) | A provider error mentioned a key the call sent; the key is taken out of the message. |
+| [`E_POLARIS_INVALID_CATALOG`](/en/reference/errors#e-polaris-invalid-catalog) | A catalog pattern leaves the application, two tools or skills share a name, a module exports no tool, `polaris.json` is not a manifest, or a run asks for a name it does not list. |
 | [`E_POLARIS_INVALID_SKILL`](/en/reference/errors#e-polaris-invalid-skill) | A skill folder has no `SKILL.md`, a frontmatter without `name` or `description`, a value out of bounds, or a tool module that exports no tools. |
 | [`E_POLARIS_MCP`](/en/reference/errors#e-polaris-mcp) | An MCP server could not be started or reached, refused a request, broke the protocol or ran past `timeout`. |
 | [`E_POLARIS_FAKE_NO_REPLY`](/en/reference/errors#e-polaris-fake-no-reply) | The test fake was asked for a reply it was not given. |
