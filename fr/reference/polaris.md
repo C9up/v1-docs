@@ -32,6 +32,7 @@ Le driver compatible OpenAI n'a besoin d'aucun SDK. polaris ne dépend d'aucune 
 | `@c9up/polaris/services/main` | Le gestionnaire de l'application (export par défaut), un `PolarisService`. S'en servir avant le démarrage du provider lève `E_POLARIS_NOT_BOOTED`. |
 | `@c9up/polaris/testing` | `FakeProvider`, le fournisseur qui répond d'après un script. |
 | `@c9up/polaris/mcp` | `connectMcp`, `McpClient`, `MCP_PROTOCOL_VERSIONS` et leurs types : les outils d'un [serveur MCP](#serveurs-mcp). `mcpEndpoint`, `writeToolsManifest`, `loadTools`, `runWorker`, `startWorker`, `WORKER_PROTOCOL`, `MAX_WORKER_LINE` et leurs types : les outils de l'application [offerts en MCP](#offrir-vos-outils-en-mcp). |
+| `@c9up/polaris/skills` | `readSkill`, `readSkills`, `defineSkill`, `useSkills`, `isSkill`, `SkillFileError`, `MAX_SKILLS`, `MAX_SKILL_FILES`, `MAX_SKILL_NAME`, `MAX_SKILL_DESCRIPTION`, `MAX_SKILL_BYTES` et leurs types : les [skills](#skills). |
 
 ## Exports
 
@@ -539,6 +540,71 @@ Le worker échange un objet JSON par ligne, dans les deux sens :
 - stdout ne porte que le protocole : ce que l'application y écrit (`console.log`) part sur stderr, avec les erreurs des outils et leurs stacks.
 - `runWorker({ tools, input, write })` sert le même protocole sur n'importe quel flux, pour héberger les outils ailleurs.
 
+## Skills
+
+`@c9up/polaris/skills` donne des skills à une boucle : des instructions que le modèle charge quand une tâche les demande, avec les fichiers auxquels elles renvoient et, si le skill en a besoin, ses propres outils. Seuls le nom et la description de chaque skill figurent dans le prompt système ; le reste ne coûte des tokens qu'une fois demandé par le modèle.
+
+Un skill est un dossier dont le `SKILL.md` commence par un frontmatter (`name`, `description`), suivi des instructions :
+
+```
+resources/skills/payroll/
+  SKILL.md              name, description, puis les instructions
+  reference/avs.md      un fichier que le modèle peut lire
+  scripts/compute.sh    du texte que le modèle peut lire : jamais exécuté
+  tools/rates.ts        un module d'outils : exporte des outils
+```
+
+```md
+---
+name: payroll
+description: Compute a Swiss payslip. Use it for any salary question.
+---
+# Payroll
+
+1. Ask for the canton.
+2. Read reference/avs.md, then call social_rate.
+```
+
+```ts
+import { readSkills, useSkills } from '@c9up/polaris/skills'
+
+const skills = useSkills(await readSkills('resources/skills'))
+
+await polaris.run({
+  system: `${prompt}\n\n${skills.system}`,
+  messages,
+  tools: [...tools, ...skills.tools],
+  inactiveTools: skills.inactiveTools,
+})
+```
+
+| Export | Rôle |
+|---|---|
+| `readSkill(dir, options?)` | Lit un dossier de skill. `importTools: false` n'importe aucun de ses modules d'outils ; `tools` ajoute au skill des outils de l'application (les `client.tools` d'un serveur MCP). |
+| `readSkills(dir, options?)` | Lit chaque sous-dossier de `dir` qui contient un `SKILL.md`. Deux skills du même nom sont refusés. |
+| `defineSkill({ name, description, instructions, tools?, files? })` | Déclare un skill dans le code ; `files` associe un chemin relatif à son texte. |
+| `useSkills(skills, { sendTools? })` | Rend `{ system, tools, inactiveTools, skills }` pour 1 à `MAX_SKILLS` (64) skills. |
+
+`useSkills()` donne deux outils à la boucle. `load_skill` rend les instructions d'un skill et la liste de ses fichiers, et fait entrer ses outils dès la requête suivante (au moyen de [`context.addTools()`](#outils-ajoutes-en-cours-de-boucle)). `read_skill_file` rend un des fichiers du skill. Un outil de skill appelé avant que son skill soit chargé reçoit une erreur que le modèle lit. Avec `sendTools: 'from-start'`, les outils des skills partent dès la première requête en `inactiveTools`, appelables une fois le skill chargé : les outils envoyés ne changent jamais, le préfixe du prompt reste donc en cache.
+
+### Ce qui s'exécute, et ce qui ne s'exécute pas
+
+- Les modules de `tools/` (`.js`, `.mjs`, `.ts`, `.mts`) sont importés dans le processus de l'application et s'exécutent comme son propre code. Chacun exporte un outil, une liste, ou une fonction (synchrone ou non) qui en rend une, en `default` ou en `tools`. Un fichier dont le nom commence par `_` ou `.`, un `.d.ts` et un test ne sont pas des modules d'outils : le code partagé va dans `tools/_shared.ts`. Passez `importTools: false` pour un skill que vous n'avez pas écrit.
+- Rien d'autre du dossier ne s'exécute. Un script est du texte que le modèle peut lire ; `allowed-tools` et toute autre clé du frontmatter sont ignorés.
+- Un serveur MCP est attaché par l'application, jamais par un `SKILL.md` : `readSkill(dir, { tools: github.tools })`.
+- `read_skill_file` ne lit que dans le dossier du skill : ni `..`, ni chemin absolu, ni lien symbolique qui en sort. Il lit du texte UTF-8 jusqu'à `MAX_SKILL_BYTES` (256 Kio). `load_skill` liste au plus `MAX_SKILL_FILES` (500) fichiers, sur 8 niveaux de dossiers, sans les fichiers cachés ni `node_modules`.
+
+### Limites
+
+| Valeur | Règle |
+|---|---|
+| `name` | 1 à 64 lettres minuscules, chiffres et tirets simples (`MAX_SKILL_NAME`). |
+| `description` | Non vide, au plus 1024 caractères (`MAX_SKILL_DESCRIPTION`). |
+| Instructions, un fichier | Non vides pour les instructions ; au plus 256 Kio chacun (`MAX_SKILL_BYTES`). |
+| Outils | Construits par `defineTool()`, un nom chacun dans un skill et entre les skills d'une boucle ; ni `load_skill` ni `read_skill_file`. |
+
+Un dossier qui enfreint une règle lève [`E_POLARIS_INVALID_SKILL`](/fr/reference/errors#e-polaris-invalid-skill), qui le nomme ; `defineSkill()` et `useSkills()` lèvent `E_POLARIS_INVALID_REQUEST`.
+
 ## Sortie structurée
 
 `extract()` demande une valeur JSON conforme à un schéma, et la rend typée et validée.
@@ -1008,6 +1074,7 @@ Les erreurs levées pour une réponse du fournisseur finissent leur message par 
 | [`E_POLARIS_PROVIDER_REJECTED`](/fr/reference/errors#e-polaris-provider-rejected) | Le fournisseur a rejeté la requête elle-même (400, 404, 413, 422…), ou a répondu par une redirection, que polaris ne suit pas. |
 | [`E_POLARIS_PROVIDER_UNREACHABLE`](/fr/reference/errors#e-polaris-provider-unreachable) | Le fournisseur était injoignable (DNS, connexion, TLS), après les nouvelles tentatives. |
 | [`E_POLARIS_PROVIDER_FAILED`](/fr/reference/errors#e-polaris-provider-failed) | Une erreur du fournisseur mentionnait une clé envoyée par l'appel ; la clé est retirée du message. |
+| [`E_POLARIS_INVALID_SKILL`](/fr/reference/errors#e-polaris-invalid-skill) | Un dossier de skill n'a pas de `SKILL.md`, a un frontmatter sans `name` ou `description`, une valeur hors limites, ou un module d'outils qui n'exporte aucun outil. |
 | [`E_POLARIS_MCP`](/fr/reference/errors#e-polaris-mcp) | Un serveur MCP n'a pas pu être lancé ou joint, a refusé une requête, a enfreint le protocole ou a dépassé `timeout`. |
 | [`E_POLARIS_FAKE_NO_REPLY`](/fr/reference/errors#e-polaris-fake-no-reply) | On a demandé au faux fournisseur une réponse qu'on ne lui avait pas donnée. |
 | [`E_POLARIS_ASSERTION_FAILED`](/fr/reference/errors#e-polaris-assertion-failed) | Une assertion du faux fournisseur ne tient pas. |

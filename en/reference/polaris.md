@@ -32,6 +32,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `@c9up/polaris/services/main` | The application's manager (default export), a `PolarisService`. Using it before the provider booted raises `E_POLARIS_NOT_BOOTED`. |
 | `@c9up/polaris/testing` | `FakeProvider`, the provider that answers from a script. |
 | `@c9up/polaris/mcp` | `connectMcp`, `McpClient`, `MCP_PROTOCOL_VERSIONS` and their types: the tools of an [MCP server](#mcp-servers). `mcpEndpoint`, `writeToolsManifest`, `loadTools`, `runWorker`, `startWorker`, `WORKER_PROTOCOL`, `MAX_WORKER_LINE` and their types: the application's tools [offered over MCP](#offering-your-tools-over-mcp). |
+| `@c9up/polaris/skills` | `readSkill`, `readSkills`, `defineSkill`, `useSkills`, `isSkill`, `SkillFileError`, `MAX_SKILLS`, `MAX_SKILL_FILES`, `MAX_SKILL_NAME`, `MAX_SKILL_DESCRIPTION`, `MAX_SKILL_BYTES` and their types: [skills](#skills). |
 
 ## Exports
 
@@ -539,6 +540,71 @@ The worker speaks one JSON object per line, both ways:
 - stdout carries only the protocol: what the application writes there (`console.log`) goes to stderr, with the tools' errors and their stacks.
 - `runWorker({ tools, input, write })` serves the same protocol on any stream, to host the tools elsewhere.
 
+## Skills
+
+`@c9up/polaris/skills` gives a run skills: instructions the model loads when a task calls for them, with the files they refer to and, when a skill needs them, its own tools. Only each skill's name and description sit in the system prompt; the rest costs tokens once the model asks for it.
+
+A skill is a folder whose `SKILL.md` starts with a frontmatter (`name`, `description`), followed by the instructions:
+
+```
+resources/skills/payroll/
+  SKILL.md              name, description, then the instructions
+  reference/avs.md      a file the model may read
+  scripts/compute.sh    text the model may read: never run
+  tools/rates.ts        a tool module: exports tools
+```
+
+```md
+---
+name: payroll
+description: Compute a Swiss payslip. Use it for any salary question.
+---
+# Payroll
+
+1. Ask for the canton.
+2. Read reference/avs.md, then call social_rate.
+```
+
+```ts
+import { readSkills, useSkills } from '@c9up/polaris/skills'
+
+const skills = useSkills(await readSkills('resources/skills'))
+
+await polaris.run({
+  system: `${prompt}\n\n${skills.system}`,
+  messages,
+  tools: [...tools, ...skills.tools],
+  inactiveTools: skills.inactiveTools,
+})
+```
+
+| Export | Role |
+|---|---|
+| `readSkill(dir, options?)` | Reads one skill folder. `importTools: false` imports none of its tool modules; `tools` adds the application's tools to the skill (an MCP server's `client.tools`). |
+| `readSkills(dir, options?)` | Reads each sub-folder of `dir` that holds a `SKILL.md`. Two skills under one name are refused. |
+| `defineSkill({ name, description, instructions, tools?, files? })` | Declares a skill in code; `files` maps a relative path to its text. |
+| `useSkills(skills, { sendTools? })` | Returns `{ system, tools, inactiveTools, skills }` for 1 to `MAX_SKILLS` (64) skills. |
+
+`useSkills()` gives the run two tools. `load_skill` returns a skill's instructions and the list of its files, and lets its tools in from the next request (through [`context.addTools()`](#tools-added-during-a-run)). `read_skill_file` returns one of the skill's files. A skill's tool called before its skill is loaded is answered with an error the model reads. With `sendTools: 'from-start'`, the skills' tools are sent from the first request as `inactiveTools`, callable once loaded: the tools sent never change, so the cached prompt prefix holds.
+
+### What runs and what does not
+
+- The modules of `tools/` (`.js`, `.mjs`, `.ts`, `.mts`) are imported in the application's process and run like its own code. Each exports a tool, a list, or a function (sync or async) that returns one, as `default` or `tools`. A file whose name starts with `_` or `.`, a `.d.ts` and a test are not tool modules: shared code goes in `tools/_shared.ts`. Pass `importTools: false` for a skill you did not write.
+- Nothing else in the folder runs. A script is text the model can read; `allowed-tools` and any other frontmatter key are ignored.
+- An MCP server is attached by the application, never by a `SKILL.md`: `readSkill(dir, { tools: github.tools })`.
+- `read_skill_file` reads within the skill's folder only: no `..`, no absolute path, no symbolic link leading out. It reads UTF-8 text up to `MAX_SKILL_BYTES` (256 KiB). `load_skill` lists at most `MAX_SKILL_FILES` (500) files, 8 folders deep, without hidden files and `node_modules`.
+
+### Limits
+
+| Value | Rule |
+|---|---|
+| `name` | 1 to 64 lower-case letters, digits and single hyphens (`MAX_SKILL_NAME`). |
+| `description` | Not empty, at most 1024 characters (`MAX_SKILL_DESCRIPTION`). |
+| Instructions, a file | Not empty for the instructions; at most 256 KiB each (`MAX_SKILL_BYTES`). |
+| Tools | Built by `defineTool()`, one name each within a skill and across the skills of a run; not `load_skill` nor `read_skill_file`. |
+
+A folder that breaks a rule raises [`E_POLARIS_INVALID_SKILL`](/en/reference/errors#e-polaris-invalid-skill), which names it; `defineSkill()` and `useSkills()` raise `E_POLARIS_INVALID_REQUEST`.
+
 ## Structured output
 
 `extract()` asks for one JSON value matching a schema, and returns it typed and validated.
@@ -1008,6 +1074,7 @@ The errors raised for a provider's answer end their message with the provider's 
 | [`E_POLARIS_PROVIDER_REJECTED`](/en/reference/errors#e-polaris-provider-rejected) | The provider rejected the request itself (400, 404, 413, 422…), or answered with a redirect, which polaris does not follow. |
 | [`E_POLARIS_PROVIDER_UNREACHABLE`](/en/reference/errors#e-polaris-provider-unreachable) | The provider could not be reached (DNS, connection, TLS), after the retries. |
 | [`E_POLARIS_PROVIDER_FAILED`](/en/reference/errors#e-polaris-provider-failed) | A provider error mentioned a key the call sent; the key is taken out of the message. |
+| [`E_POLARIS_INVALID_SKILL`](/en/reference/errors#e-polaris-invalid-skill) | A skill folder has no `SKILL.md`, a frontmatter without `name` or `description`, a value out of bounds, or a tool module that exports no tools. |
 | [`E_POLARIS_MCP`](/en/reference/errors#e-polaris-mcp) | An MCP server could not be started or reached, refused a request, broke the protocol or ran past `timeout`. |
 | [`E_POLARIS_FAKE_NO_REPLY`](/en/reference/errors#e-polaris-fake-no-reply) | The test fake was asked for a reply it was not given. |
 | [`E_POLARIS_ASSERTION_FAILED`](/en/reference/errors#e-polaris-assertion-failed) | An assertion of the test fake does not hold. |
