@@ -31,7 +31,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `@c9up/polaris/provider` | `PolarisProvider` (default export). |
 | `@c9up/polaris/services/main` | The application's manager (default export), a `PolarisService`. Using it before the provider booted raises `E_POLARIS_NOT_BOOTED`. |
 | `@c9up/polaris/testing` | `FakeProvider`, the provider that answers from a script. |
-| `@c9up/polaris/mcp` | `connectMcp`, `McpClient`, `MCP_PROTOCOL_VERSIONS` and their types: the tools of an [MCP server](#mcp-servers). |
+| `@c9up/polaris/mcp` | `connectMcp`, `McpClient`, `MCP_PROTOCOL_VERSIONS` and their types: the tools of an [MCP server](#mcp-servers). `mcpEndpoint`, `writeToolsManifest`, `loadTools`, `runWorker`, `startWorker`, `WORKER_PROTOCOL`, `MAX_WORKER_LINE` and their types: the application's tools [offered over MCP](#offering-your-tools-over-mcp). |
 
 ## Exports
 
@@ -426,6 +426,118 @@ try {
 ::: warning Untrusted content
 Everything an MCP server writes reaches the model: tool descriptions, schemas, results, instructions. A result can try to steer the model. Connect to servers you trust, and allow only the tools you need.
 :::
+
+## Offering your tools over MCP
+
+The same module serves the application's own tools to outside agents (Claude Code, an IDE, another service), in two ways: a route of the application, over Streamable HTTP, and a stdio server, through a manifest and a worker.
+
+Put the tools you offer in one module. Export them as `default` or `tools`: a list, or a function (sync or async) that returns one. A function is where the application boots what its tools need (a database pool, a container), once. The module is the list: offer only the tools an agent should have, and prefer tools that only read.
+
+```ts
+// app/mcp/tools.ts
+import { app } from '#start/app'
+
+export default async function tools() {
+  await app.boot()
+  const cantons = await app.container.make(CantonService)
+  return [cantonRate(cantons), cantonHolidays(cantons)]
+}
+```
+
+### A route of the application
+
+`mcpEndpoint(options)` answers one request at a time, with no session: each POST carries one JSON-RPC message (`initialize`, `ping`, `tools/list`, `tools/call`) and gets JSON back. Mount it behind the application's authentication.
+
+```ts
+import { mcpEndpoint } from '@c9up/polaris/mcp'
+import tools from '#app/mcp/tools'
+
+const mcp = mcpEndpoint({ tools: await tools(), name: 'cantons', version: '1.0.0' })
+
+router.post('/mcp', async ({ request, response }) => {
+  const answer = await mcp.handle({
+    method: request.method(),
+    header: (name) => request.header(name),
+    body: request.rawBuffer(),
+  })
+  response.status(answer.status)
+  for (const [name, value] of Object.entries(answer.headers)) response.header(name, value)
+  response.send(answer.body)
+}).use(middleware.auth())
+```
+
+| `mcpEndpoint(options)` | Type | Description |
+|---|---|---|
+| `tools` | `PolarisTool[]` | Required. The tools agents may list and call. Two tools with one name raise `E_POLARIS_INVALID_REQUEST`. |
+| `name`, `version` | `string` | What the server calls itself at `initialize`. Default `polaris`, `0.0.0`. |
+| `instructions` | `string` | Told to the agent at `initialize`: how to use the tools. |
+| `maxBodyBytes` | `number` | Bytes of a request body. A larger one is answered 413. Default 1 MiB. |
+| `timeout` | `number` | Milliseconds a tool may take. Default 60 000. |
+| `allowedOrigins` | `string[]` | The `Origin` values a request may carry. Default none. |
+| `onToolError` | `(error, { name, input }) => void` | Told of every failed call, with the error the agent does not see. |
+
+It returns an `McpEndpoint`:
+
+| `McpEndpoint` | Description |
+|---|---|
+| `handle(request)` | Answers `{ method, header(name), body, signal? }` (`body` a string or bytes) with `{ status, headers, body }`. Never rejects. |
+| `fetch(request)` | The same for a Fetch API `Request`, answered with a `Response`. Stops reading the body past `maxBodyBytes`. |
+
+| Request | Answer |
+|---|---|
+| A method other than POST | 405, with `Allow: POST`. |
+| An `Origin` that `allowedOrigins` does not list | 403. |
+| An `MCP-Protocol-Version` the endpoint does not speak | 400. |
+| A body that is not `application/json` | 415. |
+| A body over `maxBodyBytes` | 413. |
+| Invalid JSON, a batch, a message without `jsonrpc: "2.0"` | 400 (`-32700`, `-32600`). |
+| A notification or a response | 202, empty. |
+| `tools/call` of an unknown tool | 200, error `-32602`. |
+| Another method | 200, error `-32601`. |
+
+- **Authentication is the application's.** The endpoint checks no identity: every caller that reaches it can list and call every tool of the list.
+- A browser sends an `Origin`, agents do not: refusing unknown origins keeps a page from driving the tools with a logged-in user's cookies.
+- polaris checks the input against the tool's schema before running it.
+- A tool that fails answers the agent `The tool failed.` (or the message of a `ToolError`), as a result flagged `isError`: no stack trace, no error message that might hold a secret.
+- Past `timeout`, or when the client leaves (`signal`), the tool's run is cancelled and the agent told so.
+- No server-sent stream, no notification: an agent reads the tool list when it connects (`listChanged: false`).
+- The endpoint speaks the protocol versions 2024-11-05 to 2025-11-25, and answers `initialize` with the version the agent asked for, or the newest.
+
+### A stdio server: the manifest and the worker
+
+An agent that starts its MCP servers itself talks over stdio. The application writes a manifest, `tools.json`, at build time, with `writeToolsManifest({ module, output? })`:
+
+```ts
+import { writeToolsManifest } from '@c9up/polaris/mcp'
+
+await writeToolsManifest({ module: 'build/app/mcp/tools.js', output: 'build/tools.json' })
+```
+
+| `ToolsManifest` | Description |
+|---|---|
+| `version` | `1`, the manifest's format. |
+| `protocol` | `1`, the worker protocol (`WORKER_PROTOCOL`). |
+| `module` | The tools module, relative to the manifest. |
+| `worker` | The polaris worker, relative to the manifest. |
+| `tools` | The tools' definitions: `name`, `description`, `inputSchema`. |
+
+`output` defaults to `tools.json` beside the module. The server that reads the manifest, such as `ream mcp:serve`, answers `initialize` and `tools/list` from it, without starting Node, and starts the worker for the first call: `node <worker> <tools.json>`. The worker imports the module once and runs the calls until its stdin ends.
+
+The worker speaks one JSON object per line, both ways:
+
+| From | Line | Meaning |
+|---|---|---|
+| worker | `{"type":"ready","protocol":1}` | The tools are loaded. Always the first line. |
+| worker | `{"type":"failed","message":"..."}` | The module could not be loaded, or the manifest asks for another protocol. The worker exits with code 1. |
+| parent | `{"type":"call","id":1,"name":"canton_rate","input":{...}}` | Run a tool. `id` is a string or a number. |
+| parent | `{"type":"cancel","id":1}` | Cancel a running call. |
+| worker | `{"type":"result","id":1,"ok":true,"content":"..."}` | The call's answer. `ok: false` is a failure meant for the agent. |
+| worker | `{"type":"error","id":null,"message":"..."}` | A line the worker could not read, or a call it refused (an `id` already running). |
+
+- Calls run side by side. Each is answered once, cancelled or not.
+- An unknown tool, an input the schema refuses or a failing tool is a result with `ok: false`, never a crash. A line over 4 MiB (`MAX_WORKER_LINE`) is answered with an `error` and skipped.
+- stdout carries only the protocol: what the application writes there (`console.log`) goes to stderr, with the tools' errors and their stacks.
+- `runWorker({ tools, input, write })` serves the same protocol on any stream, to host the tools elsewhere.
 
 ## Structured output
 
