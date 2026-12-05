@@ -81,7 +81,7 @@ features:
       width: 72
       height: 72
     details: The same components on the phone, native and without React, with server-driven screens and signed over-the-air updates.
-    link: /en/guides/mobile/introduction
+    link: /en/mobile/
     linkText: Mobile
   - title: Testing
     icon:

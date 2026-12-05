@@ -284,7 +284,7 @@ Une valeur animée est un nombre qui s'anime là où l'hôte anime le mieux, li�
 `scroll-y=${value}` sur un conteneur défilant alimente `value` avec son
 décalage, si bien qu'un en-tête peut s'estomper quand une liste défile. Le même
 fichier de composant tourne dans le navigateur et sur un téléphone
-([orbit](/fr/guides/mobile/gestures-and-motion#animation)).
+([orbit](/fr/mobile/gestures-and-motion#animation)).
 
 - Dans le navigateur, chaque propriété liée est une Web Animation construite
   à partir de la courbe de la valeur : l'opacité et les propriétés

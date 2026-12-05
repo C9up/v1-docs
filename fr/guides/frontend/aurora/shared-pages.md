@@ -116,7 +116,7 @@ avec un avertissement.
 Hors du navigateur, `configureRelay({ stream, fetch })` donne à relay le flux
 d'événements et les requêtes de la plateforme : une app sur un téléphone n'a
 ni `EventSource` ni origine de page, et passe ceux que donne [la connexion au
-serveur d'orbit](/fr/guides/mobile/server-driven#comet-et-relay).
+serveur d'orbit](/fr/mobile/server-driven#comet-et-relay).
 
 ### La rendre depuis un contrôleur
 

@@ -45,10 +45,11 @@ Every package installs and works on its own: a ream application takes the ones i
 
 ## Mobile
 
-- **`@c9up/orbit`**: Aurora components as native views on a phone, laid out and diffed by a Rust host. Guide: [Introduction](/en/guides/mobile/introduction) · [Reference](/en/reference/orbit)
-- **`@c9up/orbit-clipboard`**: The system clipboard, with the same two calls in the browser and on a phone. Guide: [Device APIs](/en/guides/mobile/device-apis) · [Reference](/en/reference/orbit-clipboard)
-- **`@c9up/orbit-secure-store`**: Strings kept encrypted on the phone (Android Keystore), optionally behind a biometric check. Guide: [Device APIs](/en/guides/mobile/device-apis) · [Reference](/en/reference/orbit-secure-store)
-- **`@c9up/robledo`**: Over-the-air updates for a ream app's mobile build, signed by `ream android:publish`, served by the app, verified on the phone and rolled back when they never reach their first screen. Guide: [Over-the-air updates](/en/guides/mobile/building#over-the-air-updates) · [Reference](/en/reference/robledo)
+- **`@c9up/orbit`**: Aurora components as native views on a phone, laid out and diffed by a Rust host. Guide: [Introduction](/en/mobile/) · [Reference](/en/mobile/orbit/api)
+- **`@c9up/orbit-camera`**: Take a photo or pick pictures, then upload them, with the same calls in the browser and on a phone. Guide: [Device APIs](/en/mobile/device-apis) · [Reference](/en/mobile/orbit-camera/api)
+- **`@c9up/orbit-clipboard`**: The system clipboard, with the same two calls in the browser and on a phone. Guide: [Device APIs](/en/mobile/device-apis) · [Reference](/en/mobile/orbit-clipboard/api)
+- **`@c9up/orbit-secure-store`**: Strings kept encrypted on the phone (Android Keystore), optionally behind a biometric check. Guide: [Device APIs](/en/mobile/device-apis) · [Reference](/en/mobile/orbit-secure-store/api)
+- **`@c9up/robledo`**: Over-the-air updates for a ream app's mobile build, signed by `ream android:publish`, served by the app, verified on the phone and rolled back when they never reach their first screen. Guide: [Over-the-air updates](/en/mobile/building#over-the-air-updates) · [Reference](/en/reference/robledo)
 
 ## Services
 

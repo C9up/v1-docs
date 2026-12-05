@@ -58,7 +58,7 @@ Off the browser, the router runs on a host: `bootPage({ host, url, … })` takes
 a `PhotonHost` — the platform's current address, history, requests, full
 loads and events — and fetches the first page from `url` as a visit would,
 where there is no server-rendered document to read it from. orbit's
-[server-driven pages](/en/guides/mobile/server-driven#server-driven-pages) are such a host.
+[server-driven pages](/en/mobile/server-driven#server-driven-pages) are such a host.
 `@c9up/photon/client/core` is the router, `bootPage` and the routes helpers
 without `hydrate()` and its bundled adapters, for a bundler that follows every
 `import()` (Metro).

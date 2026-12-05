@@ -1,6 +1,6 @@
 # robledo
 
-`@c9up/robledo` : des mises à jour à distance pour le build mobile d'une app ream, signées par `ream android:publish`, servies par l'app, vérifiées sur le téléphone et annulées quand elles n'atteignent jamais leur premier écran. Guide : [Mises à jour à distance](/fr/guides/mobile/building#mises-a-jour-a-distance).
+`@c9up/robledo` : des mises à jour à distance pour le build mobile d'une app ream, signées par `ream android:publish`, servies par l'app, vérifiées sur le téléphone et annulées quand elles n'atteignent jamais leur premier écran. Guide : [Mises à jour à distance](/fr/mobile/building#mises-a-jour-a-distance).
 
 ## Installation
 
@@ -170,5 +170,5 @@ Le côté app lit `mobile.updates` (`url`, `publicKey`) dans `reamrc.ts` au mome
 
 ## Voir aussi
 
-- [Construire l'app](/fr/guides/mobile/building)
-- [orbit](/fr/reference/orbit)
+- [Construire l'app](/fr/mobile/building)
+- [orbit](/fr/mobile/orbit/)

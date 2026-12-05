@@ -12,8 +12,9 @@
 //   node scripts/check-package-links.mjs [dist directory] [packages directory]
 //   (defaults: .vitepress/dist and ../packages, i.e. run from ream-dev/docs)
 //
-// A package with neither a reference page (en/reference/<name>.md) nor a
-// section of its own (en/<name>/, as nebula) is not documented yet: it is not
+// A package with neither a reference page (en/reference/<name>.md), a section
+// of its own (en/<name>/, as nebula) nor a place in the mobile section
+// (en/mobile/<name>/, as orbit) is not documented yet: it is not
 // published, and its docs wait for its first release. It is
 // left out of both checks, and named in the output so it cannot be forgotten.
 //
@@ -72,7 +73,8 @@ const undocumented = []
 for (const pkg of readdirSync(packages)) {
   const root = join(packages, pkg)
   if (!statSync(root).isDirectory()) continue
-  if (!existsSync(join('en', 'reference', `${pkg}.md`)) && !existsSync(join('en', pkg))) {
+  const pages = [join('en', 'reference', `${pkg}.md`), join('en', pkg), join('en', 'mobile', pkg)]
+  if (!pages.some((page) => existsSync(page))) {
     undocumented.push(pkg)
     continue
   }

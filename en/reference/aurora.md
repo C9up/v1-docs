@@ -464,4 +464,4 @@ The host-free subset of `@c9up/aurora`: `html`, `isTemplateResult`, `component`,
 - [Live components](/en/guides/frontend/aurora/live)
 - [Shared pages](/en/guides/frontend/aurora/shared-pages)
 - [JSON-RPC clients](/en/guides/apis/json-rpc-clients)
-- [Gestures and motion](/en/guides/mobile/gestures-and-motion)
+- [Gestures and motion](/en/mobile/gestures-and-motion)

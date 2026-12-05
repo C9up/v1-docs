@@ -1,6 +1,6 @@
 # robledo
 
-`@c9up/robledo`: over-the-air updates for a ream app's mobile build, signed by `ream android:publish`, served by the app, verified on the phone and rolled back when they never reach their first screen. Guide: [Over-the-air updates](/en/guides/mobile/building#over-the-air-updates).
+`@c9up/robledo`: over-the-air updates for a ream app's mobile build, signed by `ream android:publish`, served by the app, verified on the phone and rolled back when they never reach their first screen. Guide: [Over-the-air updates](/en/mobile/building#over-the-air-updates).
 
 ## Installation
 
@@ -170,5 +170,5 @@ The app side reads `mobile.updates` (`url`, `publicKey`) in `reamrc.ts` at build
 
 ## See also
 
-- [Building the app](/en/guides/mobile/building)
-- [orbit](/en/reference/orbit)
+- [Building the app](/en/mobile/building)
+- [orbit](/en/mobile/orbit/)

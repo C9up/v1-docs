@@ -29,7 +29,7 @@ pnpm add -D tailwindcss @tailwindcss/cli @react-native-community/cli @react-nati
 ```
 
 The app is built by `ream android:*` from the `mobile` block of `reamrc.ts`
-— see [Mobile apps](/en/guides/mobile/building#mobile-apps) in the CLI reference.
+— see [Mobile apps](/en/mobile/building#mobile-apps) in the CLI reference.
 
 ## Wiring an app
 

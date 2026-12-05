@@ -1,27 +1,6 @@
-# orbit-secure-store
+# orbit-secure-store API reference
 
-`@c9up/orbit-secure-store`: strings kept encrypted on the phone (Android Keystore), optionally behind a biometric check. Guide: [Device APIs](/en/guides/mobile/device-apis).
-
-## Installation
-
-```bash
-pnpm add @c9up/orbit-secure-store
-```
-
-On a phone, React Native's autolinking adds the native module to an app built by `ream android:*`; there is nothing to wire.
-
-## Entry points
-
-| Import | Contents |
-|---|---|
-| `@c9up/orbit-secure-store` | The four store calls, their option types and the error class. The import resolves per platform: the `react-native` build (the condition and the `react-native` field) on a phone, the default build elsewhere. Both builds export the same names. |
-
-| Platform | Behaviour |
-|---|---|
-| Phone (Android) | Each value is AES-256-GCM ciphertext under a key that never leaves the Android Keystore, kept in the app's no-backup directory. A value set with `requireAuthentication` has its own key, unlocked only by a strong biometric check, each time; enrolling a new biometric invalidates it. Nothing logs a value. |
-| Browser, server | No secure store: `setItem`, `getItem` and `deleteItem` reject with `E_ORBIT_SECURE_STORE_UNAVAILABLE` (after the key check), and `biometricStatus()` answers `{ hardware: false, enrolled: false }`. |
-
-iOS is not supported yet.
+The exports and errors of `@c9up/orbit-secure-store`. Overview: [orbit-secure-store](/en/mobile/orbit-secure-store/).
 
 ## Exports
 
@@ -78,6 +57,6 @@ A cancelled biometric check has its own code, distinct from a failed one.
 
 ## See also
 
-- [Device APIs](/en/guides/mobile/device-apis)
-- [orbit](/en/reference/orbit): `connectServer` takes a `tokenStore` built on these calls.
-- [orbit-clipboard](/en/reference/orbit-clipboard)
+- [Device APIs](/en/mobile/device-apis)
+- [orbit](/en/mobile/orbit/): `connectServer` takes a `tokenStore` built on these calls.
+- [orbit-clipboard](/en/mobile/orbit-clipboard/)

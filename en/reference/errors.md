@@ -37,6 +37,7 @@ This guide covers every error code:
 - Neutrino Errors
 - Nova Errors
 - Orbit Errors
+- Orbit Camera Errors
 - Orbit Clipboard Errors
 - Orbit Secure Store Errors
 - Parsec Errors
@@ -1194,6 +1195,20 @@ Raised by `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-internal"></span>`E_ORBIT_INTERNAL` | 500 | An invariant inside orbit broke: a bug in orbit. |
 | <span id="e-orbit-tree-too-deep"></span>`E_ORBIT_TREE_TOO_DEEP` | 500 | The views nest more than 100 levels deep: the host lays the tree out on the JS thread's stack, so it refuses the commit before layout. What the commit carried is sent again with the next one. |
 | <span id="e-orbit-svg-value"></span>`E_ORBIT_SVG_VALUE` | 500 | A value of an `<svg>` the host cannot read (a `NaN` length, unreadable path data, `points` or `transform`). That shape is left out and the rest drawn; reported to `mount`'s `onError`, never thrown. |
+
+## Orbit Camera Errors
+
+Raised by `@c9up/orbit-camera`, the same in the browser and on a phone. A user who backs out is not an error.
+
+| Code | HTTP | Description |
+|------|------|-------------|
+| <span id="e-orbit-camera-unavailable"></span>`E_ORBIT_CAMERA_UNAVAILABLE` | 500 | No camera or picker here: the server, an app built without the module, a phone without a camera app. |
+| <span id="e-orbit-camera-permission-denied"></span>`E_ORBIT_CAMERA_PERMISSION_DENIED` | 500 | The app declares the `CAMERA` permission and the user refused it. |
+| <span id="e-orbit-camera-busy"></span>`E_ORBIT_CAMERA_BUSY` | 500 | On a phone: a camera or a picker is already open for an earlier call. |
+| <span id="e-orbit-camera-invalid-options"></span>`E_ORBIT_CAMERA_INVALID_OPTIONS` | 500 | An option out of range: `maxWidth`, `maxHeight`, `quality` or `limit`. |
+| <span id="e-orbit-camera-unreadable"></span>`E_ORBIT_CAMERA_UNREADABLE` | 500 | A picture the platform cannot decode (a format it does not read, a damaged file). |
+| <span id="e-orbit-camera-foreign-picture"></span>`E_ORBIT_CAMERA_FOREIGN_PICTURE` | 500 | `appendPicture` or `discardPicture` was given a picture this package did not write in this run, or one already discarded. |
+| <span id="e-orbit-camera-failed"></span>`E_ORBIT_CAMERA_FAILED` | 500 | Anything else the platform reported, a picture too large for memory included. |
 
 ## Orbit Clipboard Errors
 

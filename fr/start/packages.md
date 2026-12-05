@@ -45,10 +45,11 @@ Chaque paquet s'installe et fonctionne seul : une application ream prend ceux do
 
 ## Mobile
 
-- **`@c9up/orbit`** : Des composants aurora rendus en vues natives sur un téléphone, mis en page et comparés par un hôte Rust. Guide : [Introduction](/fr/guides/mobile/introduction) · [Référence](/fr/reference/orbit)
-- **`@c9up/orbit-clipboard`** : Le presse-papiers du système, avec les deux mêmes appels dans le navigateur et sur un téléphone. Guide : [API de l'appareil](/fr/guides/mobile/device-apis) · [Référence](/fr/reference/orbit-clipboard)
-- **`@c9up/orbit-secure-store`** : Des chaînes conservées chiffrées sur le téléphone (Keystore d'Android), éventuellement derrière une vérification biométrique. Guide : [API de l'appareil](/fr/guides/mobile/device-apis) · [Référence](/fr/reference/orbit-secure-store)
-- **`@c9up/robledo`** : Des mises à jour à distance pour le build mobile d'une app ream, signées par `ream android:publish`, servies par l'app, vérifiées sur le téléphone et annulées quand elles n'atteignent jamais leur premier écran. Guide : [Mises à jour à distance](/fr/guides/mobile/building#mises-a-jour-a-distance) · [Référence](/fr/reference/robledo)
+- **`@c9up/orbit`** : Des composants aurora rendus en vues natives sur un téléphone, mis en page et comparés par un hôte Rust. Guide : [Introduction](/fr/mobile/) · [Référence](/fr/mobile/orbit/api)
+- **`@c9up/orbit-camera`** : Prendre une photo ou choisir des images, puis les envoyer, avec les mêmes appels dans le navigateur et sur un téléphone. Guide : [API de l'appareil](/fr/mobile/device-apis) · [Référence](/fr/mobile/orbit-camera/api)
+- **`@c9up/orbit-clipboard`** : Le presse-papiers du système, avec les deux mêmes appels dans le navigateur et sur un téléphone. Guide : [API de l'appareil](/fr/mobile/device-apis) · [Référence](/fr/mobile/orbit-clipboard/api)
+- **`@c9up/orbit-secure-store`** : Des chaînes conservées chiffrées sur le téléphone (Keystore d'Android), éventuellement derrière une vérification biométrique. Guide : [API de l'appareil](/fr/mobile/device-apis) · [Référence](/fr/mobile/orbit-secure-store/api)
+- **`@c9up/robledo`** : Des mises à jour à distance pour le build mobile d'une app ream, signées par `ream android:publish`, servies par l'app, vérifiées sur le téléphone et annulées quand elles n'atteignent jamais leur premier écran. Guide : [Mises à jour à distance](/fr/mobile/building#mises-a-jour-a-distance) · [Référence](/fr/reference/robledo)
 
 ## Services
 

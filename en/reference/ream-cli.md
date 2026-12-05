@@ -215,7 +215,7 @@ ream android:build [--release] [--aab]
 
 Builds from the `mobile` block of `reamrc.ts`. `--release` signs with the app's keystore (a debug build otherwise); `--aab` builds an Android App Bundle for the Play Store and implies `--release`.
 
-With `mobile.updates` set, the build writes `assets/ream-updates.json` for `@c9up/robledo`: the update server, the public key, the native runtime, `embeddedCreatedAt` (the time of the build, in seconds: an update published before it is refused) and `appId` (`mobile.id`: an update for another app is refused). See [Over-the-air updates](/en/guides/mobile/building#over-the-air-updates).
+With `mobile.updates` set, the build writes `assets/ream-updates.json` for `@c9up/robledo`: the update server, the public key, the native runtime, `embeddedCreatedAt` (the time of the build, in seconds: an update published before it is refused) and `appId` (`mobile.id`: an update for another app is refused). See [Over-the-air updates](/en/mobile/building#over-the-air-updates).
 
 ### `ream android:run`
 
@@ -292,7 +292,7 @@ The drift gate compares `Cargo.toml` with npm. A higher version publishes under 
 - [Running and testing](/en/guides/command-line/running-and-testing)
 - [Generators](/en/guides/command-line/generators)
 - [Keys and integrations](/en/guides/command-line/keys)
-- [Building the app](/en/guides/mobile/building)
+- [Building the app](/en/mobile/building)
 - [ream](/en/reference/ream)
 - [ream-mcp](/en/reference/ream-mcp)
 - [helix-plugin-ream](/en/reference/helix-plugin-ream)

@@ -44,6 +44,44 @@ function nebulaSidebar(lang: 'en' | 'fr') {
   ]
 }
 
+// The mobile section: the guides, then one group per package (its overview and
+// its API reference). An orbit-<capability> package joins the list once it ships.
+const mobilePackages = ['orbit', 'orbit-camera', 'orbit-clipboard', 'orbit-secure-store'] as const
+
+function mobileSidebar(lang: 'en' | 'fr') {
+  const t = lang === 'en'
+    ? { guide: 'Guide', introduction: 'Introduction', styles: 'Styles and screens', server: 'Server-driven pages', gestures: 'Gestures and motion', device: 'Device APIs', building: 'Building the app', overview: 'Overview', api: 'API reference', updates: 'Over-the-air updates', updatesAnchor: 'over-the-air-updates' }
+    : { guide: 'Guide', introduction: 'Introduction', styles: 'Styles et écrans', server: 'Pages pilotées par le serveur', gestures: 'Gestes et mouvement', device: "API de l'appareil", building: "Construire l'app", overview: "Vue d'ensemble", api: "Référence de l'API", updates: 'Mises à jour à distance', updatesAnchor: 'mises-a-jour-a-distance' }
+  const base = `/${lang}/mobile`
+  return [
+    {
+      text: t.guide,
+      items: [
+        { text: t.introduction, link: `${base}/` },
+        { text: t.styles, link: `${base}/styles-and-screens` },
+        { text: t.server, link: `${base}/server-driven` },
+        { text: t.gestures, link: `${base}/gestures-and-motion` },
+        { text: t.device, link: `${base}/device-apis` },
+        { text: t.building, link: `${base}/building` },
+      ],
+    },
+    ...mobilePackages.map((name) => ({
+      text: name,
+      items: [
+        { text: t.overview, link: `${base}/${name}/` },
+        { text: t.api, link: `${base}/${name}/api` },
+      ],
+    })),
+    {
+      text: 'robledo',
+      items: [
+        { text: t.updates, link: `${base}/building#${t.updatesAnchor}` },
+        { text: t.api, link: `/${lang}/reference/robledo` },
+      ],
+    },
+  ]
+}
+
 export default defineConfig({
   title: 'Ream',
   description: 'Rust Engine, Agnostic Modules',
@@ -131,7 +169,7 @@ export default defineConfig({
       link: '/en/',
       themeConfig: {
         nav: nav_en,
-        sidebar: { ...sidebar_en, '/en/nebula/': nebulaSidebar('en') },
+        sidebar: { ...sidebar_en, '/en/nebula/': nebulaSidebar('en'), '/en/mobile/': mobileSidebar('en') },
       },
     },
     fr: {
@@ -158,7 +196,7 @@ export default defineConfig({
           link: '/fr/',
         },
         nav: nav_fr,
-        sidebar: { ...sidebar_fr, '/fr/nebula/': nebulaSidebar('fr') },
+        sidebar: { ...sidebar_fr, '/fr/nebula/': nebulaSidebar('fr'), '/fr/mobile/': mobileSidebar('fr') },
       },
     },
   },

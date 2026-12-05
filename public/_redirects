@@ -126,8 +126,8 @@
 /en/modules/neutrino.html /en/guides/digging-deeper/grpc 301
 /en/modules/nova /en/guides/digging-deeper/push/ 301
 /en/modules/nova.html /en/guides/digging-deeper/push/ 301
-/en/modules/orbit /en/guides/mobile/introduction 301
-/en/modules/orbit.html /en/guides/mobile/introduction 301
+/en/modules/orbit /en/mobile/ 301
+/en/modules/orbit.html /en/mobile/ 301
 /en/modules/parsec /en/guides/digging-deeper/metrics 301
 /en/modules/parsec.html /en/guides/digging-deeper/metrics 301
 /en/modules/photon /en/guides/frontend/photon/ 301
@@ -316,8 +316,8 @@
 /fr/modules/neutrino.html /fr/guides/digging-deeper/grpc 301
 /fr/modules/nova /fr/guides/digging-deeper/push/ 301
 /fr/modules/nova.html /fr/guides/digging-deeper/push/ 301
-/fr/modules/orbit /fr/guides/mobile/introduction 301
-/fr/modules/orbit.html /fr/guides/mobile/introduction 301
+/fr/modules/orbit /fr/mobile/ 301
+/fr/modules/orbit.html /fr/mobile/ 301
 /fr/modules/parsec /fr/guides/digging-deeper/metrics 301
 /fr/modules/parsec.html /fr/guides/digging-deeper/metrics 301
 /fr/modules/photon /fr/guides/frontend/photon/ 301
@@ -381,3 +381,42 @@
 /fr/ream/scheduling.html /fr/guides/digging-deeper/scheduling 301
 /fr/ream/security-ops /fr/guides/security/production 301
 /fr/ream/security-ops.html /fr/guides/security/production 301
+
+# The mobile pages moved to a section of their own (2026-12-05). An old
+# reference page leads to the package's API page, which kept its anchors.
+/en/guides/mobile/introduction /en/mobile/ 301
+/en/guides/mobile/introduction.html /en/mobile/ 301
+/en/guides/mobile/styles-and-screens /en/mobile/styles-and-screens 301
+/en/guides/mobile/styles-and-screens.html /en/mobile/styles-and-screens 301
+/en/guides/mobile/server-driven /en/mobile/server-driven 301
+/en/guides/mobile/server-driven.html /en/mobile/server-driven 301
+/en/guides/mobile/device-apis /en/mobile/device-apis 301
+/en/guides/mobile/device-apis.html /en/mobile/device-apis 301
+/en/guides/mobile/gestures-and-motion /en/mobile/gestures-and-motion 301
+/en/guides/mobile/gestures-and-motion.html /en/mobile/gestures-and-motion 301
+/en/guides/mobile/building /en/mobile/building 301
+/en/guides/mobile/building.html /en/mobile/building 301
+/en/reference/orbit /en/mobile/orbit/api 301
+/en/reference/orbit.html /en/mobile/orbit/api 301
+/en/reference/orbit-clipboard /en/mobile/orbit-clipboard/api 301
+/en/reference/orbit-clipboard.html /en/mobile/orbit-clipboard/api 301
+/en/reference/orbit-secure-store /en/mobile/orbit-secure-store/api 301
+/en/reference/orbit-secure-store.html /en/mobile/orbit-secure-store/api 301
+/fr/guides/mobile/introduction /fr/mobile/ 301
+/fr/guides/mobile/introduction.html /fr/mobile/ 301
+/fr/guides/mobile/styles-and-screens /fr/mobile/styles-and-screens 301
+/fr/guides/mobile/styles-and-screens.html /fr/mobile/styles-and-screens 301
+/fr/guides/mobile/server-driven /fr/mobile/server-driven 301
+/fr/guides/mobile/server-driven.html /fr/mobile/server-driven 301
+/fr/guides/mobile/device-apis /fr/mobile/device-apis 301
+/fr/guides/mobile/device-apis.html /fr/mobile/device-apis 301
+/fr/guides/mobile/gestures-and-motion /fr/mobile/gestures-and-motion 301
+/fr/guides/mobile/gestures-and-motion.html /fr/mobile/gestures-and-motion 301
+/fr/guides/mobile/building /fr/mobile/building 301
+/fr/guides/mobile/building.html /fr/mobile/building 301
+/fr/reference/orbit /fr/mobile/orbit/api 301
+/fr/reference/orbit.html /fr/mobile/orbit/api 301
+/fr/reference/orbit-clipboard /fr/mobile/orbit-clipboard/api 301
+/fr/reference/orbit-clipboard.html /fr/mobile/orbit-clipboard/api 301
+/fr/reference/orbit-secure-store /fr/mobile/orbit-secure-store/api 301
+/fr/reference/orbit-secure-store.html /fr/mobile/orbit-secure-store/api 301

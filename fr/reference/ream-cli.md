@@ -215,7 +215,7 @@ ream android:build [--release] [--aab]
 
 Construit à partir du bloc `mobile` de `reamrc.ts`. `--release` signe avec le keystore de l'app (une version de debug sinon) ; `--aab` construit un Android App Bundle pour le Play Store et implique `--release`.
 
-Quand `mobile.updates` est défini, le build écrit `assets/ream-updates.json` pour `@c9up/robledo` : le serveur de mises à jour, la clé publique, la version native, `embeddedCreatedAt` (l'heure du build, en secondes : une mise à jour publiée avant est refusée) et `appId` (`mobile.id` : une mise à jour pour une autre app est refusée). Voir [Mises à jour à distance](/fr/guides/mobile/building#mises-a-jour-a-distance).
+Quand `mobile.updates` est défini, le build écrit `assets/ream-updates.json` pour `@c9up/robledo` : le serveur de mises à jour, la clé publique, la version native, `embeddedCreatedAt` (l'heure du build, en secondes : une mise à jour publiée avant est refusée) et `appId` (`mobile.id` : une mise à jour pour une autre app est refusée). Voir [Mises à jour à distance](/fr/mobile/building#mises-a-jour-a-distance).
 
 ### `ream android:run`
 
@@ -292,7 +292,7 @@ Le contrôle de dérive compare `Cargo.toml` à npm. Une version supérieure est
 - [Lancer et tester](/fr/guides/command-line/running-and-testing)
 - [Générateurs](/fr/guides/command-line/generators)
 - [Clés et intégrations](/fr/guides/command-line/keys)
-- [Construire l'app](/fr/guides/mobile/building)
+- [Construire l'app](/fr/mobile/building)
 - [ream](/fr/reference/ream)
 - [ream-mcp](/fr/reference/ream-mcp)
 - [helix-plugin-ream](/fr/reference/helix-plugin-ream)

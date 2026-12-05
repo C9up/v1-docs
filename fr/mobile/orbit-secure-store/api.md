@@ -1,27 +1,6 @@
-# orbit-secure-store
+# Référence de l'API orbit-secure-store
 
-`@c9up/orbit-secure-store` : des chaînes conservées chiffrées sur le téléphone (Keystore d'Android), éventuellement derrière une vérification biométrique. Guide : [API de l'appareil](/fr/guides/mobile/device-apis).
-
-## Installation
-
-```bash
-pnpm add @c9up/orbit-secure-store
-```
-
-Sur un téléphone, l'autolinking de React Native ajoute le module natif à une app construite par `ream android:*` ; il n'y a rien à câbler.
-
-## Points d'entrée
-
-| Import | Contenu |
-|---|---|
-| `@c9up/orbit-secure-store` | Les quatre appels du magasin, leurs types d'options et la classe d'erreur. L'import se résout selon la plateforme : le build `react-native` (la condition et le champ `react-native`) sur un téléphone, le build par défaut ailleurs. Les deux builds exportent les mêmes noms. |
-
-| Plateforme | Comportement |
-|---|---|
-| Téléphone (Android) | Chaque valeur est un chiffré AES-256-GCM sous une clé qui ne quitte jamais le Keystore d'Android, rangé dans le répertoire sans sauvegarde de l'app. Une valeur posée avec `requireAuthentication` a sa propre clé, déverrouillée uniquement par une vérification biométrique forte, à chaque fois ; l'enrôlement d'une nouvelle biométrie l'invalide. Aucune valeur n'est journalisée. |
-| Navigateur, serveur | Pas de magasin sécurisé : `setItem`, `getItem` et `deleteItem` rejettent avec `E_ORBIT_SECURE_STORE_UNAVAILABLE` (après la vérification de la clé), et `biometricStatus()` répond `{ hardware: false, enrolled: false }`. |
-
-iOS n'est pas encore pris en charge.
+Les exports et les erreurs de `@c9up/orbit-secure-store`. Vue d'ensemble : [orbit-secure-store](/fr/mobile/orbit-secure-store/).
 
 ## Exports
 
@@ -78,6 +57,6 @@ Une vérification biométrique annulée a son propre code, distinct d'un échec.
 
 ## Voir aussi
 
-- [API de l'appareil](/fr/guides/mobile/device-apis)
-- [orbit](/fr/reference/orbit) : `connectServer` prend un `tokenStore` construit sur ces appels.
-- [orbit-clipboard](/fr/reference/orbit-clipboard)
+- [API de l'appareil](/fr/mobile/device-apis)
+- [orbit](/fr/mobile/orbit/) : `connectServer` prend un `tokenStore` construit sur ces appels.
+- [orbit-clipboard](/fr/mobile/orbit-clipboard/)

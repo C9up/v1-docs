@@ -81,7 +81,7 @@ features:
       width: 72
       height: 72
     details: Les mêmes composants sur le téléphone, en natif et sans React, avec écrans pilotés par le serveur et mises à jour à distance signées.
-    link: /fr/guides/mobile/introduction
+    link: /fr/mobile/
     linkText: Le mobile
   - title: Tests
     icon:

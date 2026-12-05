@@ -37,6 +37,7 @@ Ce guide couvre tous les codes d'erreur :
 - Erreurs Neutrino
 - Erreurs Nova
 - Erreurs Orbit
+- Erreurs Orbit Camera
 - Erreurs Orbit Clipboard
 - Erreurs Orbit Secure Store
 - Erreurs Parsec
@@ -1197,6 +1198,20 @@ Levées par `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-internal"></span>`E_ORBIT_INTERNAL` | 500 | Un invariant interne d'orbit a cédé : un bug d'orbit. |
 | <span id="e-orbit-tree-too-deep"></span>`E_ORBIT_TREE_TOO_DEEP` | 500 | Les vues s'imbriquent sur plus de 100 niveaux : l'hôte calcule la mise en page sur la pile du fil JS et refuse donc la transmission avant la mise en page. Ce qu'elle portait est renvoyé avec la suivante. |
 | <span id="e-orbit-svg-value"></span>`E_ORBIT_SVG_VALUE` | 500 | Une valeur d'un `<svg>` que l'hôte ne sait pas lire (une longueur `NaN`, des données de chemin, `points` ou `transform` illisibles). Cette forme est laissée de côté et le reste est dessiné ; passée à `onError` de `mount`, jamais levée. |
+
+## Erreurs Orbit Camera
+
+Levées par `@c9up/orbit-camera`, les mêmes dans le navigateur et sur un téléphone. Un utilisateur qui renonce n'est pas une erreur.
+
+| Code | HTTP | Description |
+|------|------|-------------|
+| <span id="e-orbit-camera-unavailable"></span>`E_ORBIT_CAMERA_UNAVAILABLE` | 500 | Ni appareil photo ni sélecteur ici : le serveur, une app construite sans le module, un téléphone sans app d'appareil photo. |
+| <span id="e-orbit-camera-permission-denied"></span>`E_ORBIT_CAMERA_PERMISSION_DENIED` | 500 | L'app déclare la permission `CAMERA` et l'utilisateur l'a refusée. |
+| <span id="e-orbit-camera-busy"></span>`E_ORBIT_CAMERA_BUSY` | 500 | Sur un téléphone : un appareil photo ou un sélecteur est déjà ouvert pour un appel précédent. |
+| <span id="e-orbit-camera-invalid-options"></span>`E_ORBIT_CAMERA_INVALID_OPTIONS` | 500 | Une option hors bornes : `maxWidth`, `maxHeight`, `quality` ou `limit`. |
+| <span id="e-orbit-camera-unreadable"></span>`E_ORBIT_CAMERA_UNREADABLE` | 500 | Une image que la plateforme ne sait pas décoder (un format qu'elle ne lit pas, un fichier abîmé). |
+| <span id="e-orbit-camera-foreign-picture"></span>`E_ORBIT_CAMERA_FOREIGN_PICTURE` | 500 | `appendPicture` ou `discardPicture` a reçu une image que ce paquet n'a pas écrite pendant cette exécution, ou une image déjà jetée. |
+| <span id="e-orbit-camera-failed"></span>`E_ORBIT_CAMERA_FAILED` | 500 | Tout autre échec signalé par la plateforme, y compris une image trop grande pour la mémoire. |
 
 ## Erreurs Orbit Clipboard
 

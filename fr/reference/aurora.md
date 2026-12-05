@@ -464,4 +464,4 @@ Le sous-ensemble sans hôte de `@c9up/aurora` : `html`, `isTemplateResult`, `com
 - [Composants live](/fr/guides/frontend/aurora/live)
 - [Pages partagées](/fr/guides/frontend/aurora/shared-pages)
 - [Clients JSON-RPC](/fr/guides/apis/json-rpc-clients)
-- [Gestes et mouvement](/fr/guides/mobile/gestures-and-motion)
+- [Gestes et mouvement](/fr/mobile/gestures-and-motion)

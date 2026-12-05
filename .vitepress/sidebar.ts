@@ -13,6 +13,11 @@ export const nav_en = [
     "activeMatch": "^/en/guides/"
   },
   {
+    "text": "Mobile",
+    "link": "/en/mobile/",
+    "activeMatch": "^/en/mobile/"
+  },
+  {
     "text": "Reference",
     "link": "/en/reference/errors",
     "activeMatch": "^/en/(reference|nebula)/"
@@ -573,36 +578,6 @@ export const sidebar_en = {
       ]
     },
     {
-      "text": "Mobile",
-      "collapsed": false,
-      "items": [
-        {
-          "text": "Introduction",
-          "link": "/en/guides/mobile/introduction"
-        },
-        {
-          "text": "Styles and screens",
-          "link": "/en/guides/mobile/styles-and-screens"
-        },
-        {
-          "text": "Server-driven pages",
-          "link": "/en/guides/mobile/server-driven"
-        },
-        {
-          "text": "Device APIs",
-          "link": "/en/guides/mobile/device-apis"
-        },
-        {
-          "text": "Gestures and motion",
-          "link": "/en/guides/mobile/gestures-and-motion"
-        },
-        {
-          "text": "Building the app",
-          "link": "/en/guides/mobile/building"
-        }
-      ]
-    },
-    {
       "text": "Core concepts",
       "collapsed": false,
       "items": [
@@ -1039,15 +1014,19 @@ export const sidebar_en = {
       "items": [
         {
           "text": "orbit",
-          "link": "/en/reference/orbit"
+          "link": "/en/mobile/orbit/"
+        },
+        {
+          "text": "orbit-camera",
+          "link": "/en/mobile/orbit-camera/"
         },
         {
           "text": "orbit-clipboard",
-          "link": "/en/reference/orbit-clipboard"
+          "link": "/en/mobile/orbit-clipboard/"
         },
         {
           "text": "orbit-secure-store",
-          "link": "/en/reference/orbit-secure-store"
+          "link": "/en/mobile/orbit-secure-store/"
         },
         {
           "text": "robledo",
@@ -1163,6 +1142,11 @@ export const nav_fr = [
     "text": "Guides",
     "link": "/fr/guides/basics/routing",
     "activeMatch": "^/fr/guides/"
+  },
+  {
+    "text": "Mobile",
+    "link": "/fr/mobile/",
+    "activeMatch": "^/fr/mobile/"
   },
   {
     "text": "Référence",
@@ -1725,36 +1709,6 @@ export const sidebar_fr = {
       ]
     },
     {
-      "text": "Mobile",
-      "collapsed": false,
-      "items": [
-        {
-          "text": "Introduction",
-          "link": "/fr/guides/mobile/introduction"
-        },
-        {
-          "text": "Styles et écrans",
-          "link": "/fr/guides/mobile/styles-and-screens"
-        },
-        {
-          "text": "Pages pilotées par le serveur",
-          "link": "/fr/guides/mobile/server-driven"
-        },
-        {
-          "text": "API de l’appareil",
-          "link": "/fr/guides/mobile/device-apis"
-        },
-        {
-          "text": "Gestes et mouvement",
-          "link": "/fr/guides/mobile/gestures-and-motion"
-        },
-        {
-          "text": "Construire l’app",
-          "link": "/fr/guides/mobile/building"
-        }
-      ]
-    },
-    {
       "text": "Concepts clés",
       "collapsed": false,
       "items": [
@@ -2191,15 +2145,19 @@ export const sidebar_fr = {
       "items": [
         {
           "text": "orbit",
-          "link": "/fr/reference/orbit"
+          "link": "/fr/mobile/orbit/"
+        },
+        {
+          "text": "orbit-camera",
+          "link": "/fr/mobile/orbit-camera/"
         },
         {
           "text": "orbit-clipboard",
-          "link": "/fr/reference/orbit-clipboard"
+          "link": "/fr/mobile/orbit-clipboard/"
         },
         {
           "text": "orbit-secure-store",
-          "link": "/fr/reference/orbit-secure-store"
+          "link": "/fr/mobile/orbit-secure-store/"
         },
         {
           "text": "robledo",

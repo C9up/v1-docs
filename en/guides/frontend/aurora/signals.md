@@ -278,7 +278,7 @@ A motion value is a number that animates where the host animates best, bound
 to an element with `motion=${{ opacity, translateX, translateY, scale, visible }}`;
 `scroll-y=${value}` on a scroll container feeds `value` from its scroll
 offset, so a header can fade as a list scrolls. The same component file runs in
-the browser and on a phone ([orbit](/en/guides/mobile/gestures-and-motion#motion)).
+the browser and on a phone ([orbit](/en/mobile/gestures-and-motion#motion)).
 
 - In the browser, each bound property is a Web Animation built from the
   value's curve: opacity and the `translate` / `scale` properties run on the
