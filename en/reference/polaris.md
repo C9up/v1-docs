@@ -45,6 +45,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `defineTool` | function | `defineTool<S extends StandardSchema>(spec: ToolSpec<S>): PolarisTool`, or `defineTool<I>(spec: JsonSchemaToolSpec<I>): PolarisTool` for a plain JSON Schema. See [Tools](#tools). |
 | `jsonSchema` | function | `jsonSchema<T>(schema: JsonSchema, label?: string): StandardSchema<T>`: a plain JSON Schema as a Standard Schema. See [A plain JSON Schema](#a-plain-json-schema). |
 | `JSON_SCHEMA_KEYWORDS` | const | `ReadonlySet<string>`: the keywords `jsonSchema` checks, and the annotations it accepts. |
+| `MAX_RUN_TOOLS` | const | `128`: the most tools one run holds, active and inactive. See [Tools added during a run](#tools-added-during-a-run). |
 | `ToolError` | class | An error whose message the model may read. |
 | `createResponse` | function | `createResponse(input: ResponseInput): ChatResponse`: builds a response, `text` and `toolCalls` derived from `content`, missing usage counts at 0. For drivers. |
 | `addUsage` | function | `addUsage(a: Usage, b: Usage): Usage`. |
@@ -65,7 +66,7 @@ The OpenAI-compatible driver needs no SDK. polaris itself depends on no validati
 | `RunRequest`, `RunResult`, `RunEvent` | type, interface | See [Tools](#tools) and [Streaming a tool run](#streaming-a-tool-run). |
 | `ExtractRequest`, `ExtractResult` | type, interface | See [Structured output](#structured-output). |
 | `SseSink`, `StreamToResult`, `StreamRunToResult`, `SseFailure`, `DoneEventData`, `RunDoneEventData`, `ToolResultEventData` | interface, type | See [Streaming to the browser](#streaming-to-the-browser) and [Streaming a tool run](#streaming-a-tool-run). |
-| `PolarisTool`, `ToolSpec`, `JsonSchemaToolSpec`, `ToolContext`, `ToolOutcome` | interface, type | See [Tools](#tools). |
+| `PolarisTool`, `ToolSpec`, `JsonSchemaToolSpec`, `ToolContext`, `ExecuteContext`, `ToolOutcome` | interface, type | See [Tools](#tools). |
 | `StandardSchema`, `SchemaOutput`, `SchemaResult`, `SchemaIssue` | interface, type | The slice of Standard Schema polaris uses, and the value a schema returns. |
 | `Pricing`, `ModelPrice`, `Cost` | interface | See [Cost](#cost). |
 | `BudgetConfig`, `BudgetStore`, `BudgetPeriod` | interface, type | See [Budgets](#budgets). |
@@ -237,9 +238,9 @@ const { response, messages, steps, usage } = await polaris.run(
 | `name` | `string` | 1 to 64 letters, digits, `_` or `-`; `E_POLARIS_INVALID_REQUEST` otherwise. |
 | `description` | `string` | Sent to the model. |
 | `schema` | `StandardSchema` | Describes an object. Its JSON Schema goes to the model; its validation runs on the model's input. |
-| `run` | `(input: SchemaOutput<S>, context: ToolContext) => unknown` | Runs once the input passed the schema. A string goes to the model as it is; anything else as JSON. `context` is `{ toolCallId, signal }`, `signal` aborted when the run is cancelled or out of time. |
+| `run` | `(input: SchemaOutput<S>, context: ToolContext) => unknown` | Runs once the input passed the schema. A string goes to the model as it is; anything else as JSON. `context` is `{ toolCallId, signal, addTools }`, `signal` aborted when the run is cancelled or out of time, `addTools` described in [Tools added during a run](#tools-added-during-a-run). |
 
-`defineTool()` returns a `PolarisTool`: `{ name, definition, execute(call, context): Promise<ToolOutcome> }`, where `execute` validates then runs, and never throws. `ToolOutcome` is `{ ok: true; content }` or `{ ok: false; content; error }`.
+`defineTool()` returns a `PolarisTool`: `{ name, definition, execute(call, context): Promise<ToolOutcome> }`, where `execute` validates then runs, and never throws. Its `context` is an `ExecuteContext`, a `ToolContext` whose `addTools` may be left out: called by hand, outside a run, the handler's `addTools` throws a `ToolError`. `ToolOutcome` is `{ ok: true; content }` or `{ ok: false; content; error }`.
 
 | `RunOptions` | Type | Default | Description |
 |---|---|---|---|
@@ -300,6 +301,50 @@ A tool takes `schema` or `inputSchema`, not both. The schema is checked when the
 - Defaults are not filled in: the handler gets the input as the model wrote it.
 
 `jsonSchema(schema, label?)` wraps a plain JSON Schema as a Standard Schema, for anywhere else polaris takes one.
+
+### Tools added during a run
+
+A tool can add tools to its run, so loading a skill or a server's tools does not mean declaring every tool upfront. The handler calls `context.addTools()`; the model can call the new tools from the run's next request:
+
+```ts
+const rate = defineTool({ name: 'canton_rate', /* ... */ })
+
+const loadTaxTools = defineTool({
+  name: 'load_tax_tools',
+  description: 'Make the tax tools available',
+  inputSchema: { type: 'object', properties: {} },
+  run: (_input, { addTools }) => {
+    addTools([rate])
+    return 'The tax tools are loaded.'
+  },
+})
+
+// Tools added when loaded: the request after the load sends `canton_rate`.
+await polaris.run({ messages, tools: [loadTaxTools] })
+
+// Declared upfront: `canton_rate` is sent from the first request, and callable once loaded.
+await polaris.run({ messages, tools: [loadTaxTools], inactiveTools: [rate], cache: true })
+```
+
+| `RunRequest` | Type | Description |
+|---|---|---|
+| `tools` | `PolarisTool[]` | The tools the model may call from the first request. |
+| `inactiveTools` | `PolarisTool[]` | Sent from the first request, but callable only once a tool of the run adds them. A call before then is answered with "The tool '…' is not available yet." |
+
+`RunRequest` takes every other field of `ChatRequest` as well.
+
+- The tools a turn adds join the run once the turn is answered: the other calls of that turn do not see them.
+- Adding a tool already in the run does nothing, so loading twice is harmless; adding an inactive tool makes it callable. Another tool under a name the run has is refused with a `ToolError`, which the model reads, and nothing of that batch is added.
+- A run holds at most `MAX_RUN_TOOLS` (128) tools, active and inactive: more when the run starts is `E_POLARIS_INVALID_REQUEST`, more added is a `ToolError`. Two tools of the request under the same name are `E_POLARIS_INVALID_REQUEST`.
+- `addTools` given something other than tools built by `defineTool()` throws `E_POLARIS_INVALID_REQUEST`: the model reads "The tool failed.", and `onToolError` gets the error.
+- `maxSteps`, `maxToolCalls` and budgets count added tools as the others. `streamRun()` and `streamRunTo()` add tools the same way.
+
+Which mode pays off depends on [prompt caching](#prompt-caching). The tools sent are the start of the cached prefix:
+
+| Mode | Tools sent | Cache | When it pays off |
+|---|---|---|---|
+| Added when loaded (`tools` only) | Grow as tools are added | Each load makes the next request write the prefix again | Few loads, or tools seldom needed: a tool not loaded costs nothing |
+| Declared upfront (`inactiveTools`) | The same from the first request to the last | The prefix stays cached through the run | Long runs over a known set of tools, at the price of sending them all from the start |
 
 ## Structured output
 
