@@ -26,6 +26,14 @@ scrolls above it included — and `pageX`, `pageY` in the screen's safe area. A
 pan's `start` gives where the finger came down, each `move` where it is now:
 enough to tell which part of a sprite is stroked.
 
+In the browser, and in a desktop window, aurora recognizes the same gestures
+from pointer events — touch, mouse (main button) and pen — with the same
+thresholds and payloads, in CSS pixels: one template and one handler serve
+both. `@click` stays the browser's click, a keyboard's included, and gets
+`locationX`, `locationY` too. An element listening to `@pan` gets
+`touch-action: none` (`pan-y` for `@swipe` alone), unless its style sets one,
+so the page does not scroll under the finger.
+
 ```ts
 const stroke = (e) => {
   if (e.phase === 'move') petAt(e.locationX / 384, e.locationY / 384)

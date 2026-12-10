@@ -29,6 +29,14 @@ sûre de l'écran. Le `start` d'un pan donne où le doigt s'est posé, chaque
 `move` où il est maintenant : de quoi savoir quelle partie d'un sprite est
 caressée.
 
+Dans le navigateur, et dans une fenêtre de bureau, aurora reconnaît les mêmes
+gestes à partir des pointer events — toucher, souris (bouton principal) et
+stylet — avec les mêmes seuils et les mêmes données, en pixels CSS : un même
+template et un même handler servent partout. `@click` reste le clic du
+navigateur, clavier compris, et reçoit lui aussi `locationX`, `locationY`. Un
+élément qui écoute `@pan` reçoit `touch-action: none` (`pan-y` pour `@swipe`
+seul), sauf si son style en fixe un : la page ne défile pas sous le doigt.
+
 ```ts
 const stroke = (e) => {
   if (e.phase === 'move') petAt(e.locationX / 384, e.locationY / 384)
