@@ -95,6 +95,8 @@ DatePicker({
 })
 ```
 
+To pick a time as well as a day, in a given time zone, use [DateTimePicker](/en/nebula/components/date-time-picker).
+
 ## API
 
 ### DatePicker

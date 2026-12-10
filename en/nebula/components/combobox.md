@@ -410,6 +410,8 @@ A long list of options, given as data, inside `ComboboxList`; only those in view
 | `ComboboxChipsInput.placeholder` | `Reactive<string \| undefined>` | — | Shown while the field is empty. |
 | `ComboboxChipsInput.id`, `label`, `labelledBy`, `describedBy` | `string`, `Reactive<string \| undefined>` | the root's | Name the field. |
 | `ComboboxChipsInput.invalid` | `Reactive<boolean>` | the root's | Sets `aria-invalid`. |
+| `ComboboxChipsInput.name` | `Reactive<string \| undefined>` | — | The text field's own `name`, so what is typed posts with the form. |
+| `ComboboxChipsInput.onKeyDown` | `(event: KeyboardEvent) => void` | — | Runs before the field's own keys; `event.preventDefault()` skips them (Backspace on the chips, the arrows, the popup). |
 
 ## Accessibility
 

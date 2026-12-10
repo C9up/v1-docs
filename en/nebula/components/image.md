@@ -188,6 +188,7 @@ To keep the default resolver and only move its route, `setImageEndpoint('/media/
 | `loading` | `Reactive<'lazy' \| 'eager' \| undefined>` | `'lazy'` (`'eager'` with `priority`) | Wins over `priority`. |
 | `decoding` | `Reactive<'async' \| 'sync' \| 'auto' \| undefined>` | `'async'` (`'sync'` with `priority`) | Wins over `priority`. |
 | `fetchPriority` | `Reactive<'high' \| 'low' \| 'auto' \| undefined>` | — (`'high'` with `priority`) | Wins over `priority`. |
+| `unoptimized` | `Reactive<boolean>` | `false` | Serves `src` as it is: no `srcset`, no `sizes`, no resolver. For a `data:` or `blob:` URL, which no resolver can resize. |
 | `class` | `Reactive<string>` | — | Merged after the layout, fit and position classes. |
 
 ### The resolver

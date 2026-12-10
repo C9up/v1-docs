@@ -207,7 +207,7 @@ Attachment({
 | `onRemove` | `() => void` | — | Shows a remove button, which calls it. |
 | `removeLabel` | `(name: string) => string` | `` `Remove ${name}` `` | The remove button's accessible name. |
 | `formatSize` | `(bytes: number) => string` | `formatBytes` | Writes the size. Use it to show the size in the page's language. |
-| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Where the file is in its life: a dashed border while idle, a shimmering name while it uploads or is processed, a red tint on error. Written to `data-state`. |
+| `state` | `Reactive<'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'>` | `'done'` | Where the file is in its life: a dashed border while idle, a shimmering name while it uploads or is processed, a red tint on error. Written to `data-state`. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | The tile beside the name, or above it. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
 

@@ -207,7 +207,7 @@ Attachment({
 | `onRemove` | `() => void` | — | Affiche un bouton de suppression, qui l'appelle. |
 | `removeLabel` | `(name: string) => string` | `` `Remove ${name}` `` | Le nom accessible du bouton de suppression. |
 | `formatSize` | `(bytes: number) => string` | `formatBytes` | Écrit la taille. Servez-vous-en pour afficher la taille dans la langue de la page. |
-| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Où en est le fichier : une bordure en tirets au repos, un nom qui scintille pendant l'envoi ou le traitement, une teinte rouge en cas d'erreur. Écrit dans `data-state`. |
+| `state` | `Reactive<'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'>` | `'done'` | Où en est le fichier : une bordure en tirets au repos, un nom qui scintille pendant l'envoi ou le traitement, une teinte rouge en cas d'erreur. Écrit dans `data-state`. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | La tuile à côté du nom, ou au-dessus. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 

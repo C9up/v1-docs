@@ -410,6 +410,8 @@ Une longue liste d'options, données en données, dans `ComboboxList` ; seules l
 | `ComboboxChipsInput.placeholder` | `Reactive<string \| undefined>` | — | Affiché tant que le champ est vide. |
 | `ComboboxChipsInput.id`, `label`, `labelledBy`, `describedBy` | `string`, `Reactive<string \| undefined>` | ceux de la racine | Nomment le champ. |
 | `ComboboxChipsInput.invalid` | `Reactive<boolean>` | celui de la racine | Pose `aria-invalid`. |
+| `ComboboxChipsInput.name` | `Reactive<string \| undefined>` | — | Le `name` du champ texte lui-même, pour que ce qui est tapé parte avec le formulaire. |
+| `ComboboxChipsInput.onKeyDown` | `(event: KeyboardEvent) => void` | — | S'exécute avant les touches du champ ; `event.preventDefault()` les saute (Retour arrière sur les puces, les flèches, la liste). |
 
 ## Accessibilité
 

@@ -188,6 +188,7 @@ Pour garder le résolveur par défaut et ne déplacer que sa route : `setImageEn
 | `loading` | `Reactive<'lazy' \| 'eager' \| undefined>` | `'lazy'` (`'eager'` avec `priority`) | L'emporte sur `priority`. |
 | `decoding` | `Reactive<'async' \| 'sync' \| 'auto' \| undefined>` | `'async'` (`'sync'` avec `priority`) | L'emporte sur `priority`. |
 | `fetchPriority` | `Reactive<'high' \| 'low' \| 'auto' \| undefined>` | — (`'high'` avec `priority`) | L'emporte sur `priority`. |
+| `unoptimized` | `Reactive<boolean>` | `false` | Sert `src` tel quel : sans `srcset`, sans `sizes`, sans résolveur. Pour une URL `data:` ou `blob:`, qu'aucun résolveur ne peut redimensionner. |
 | `class` | `Reactive<string>` | — | Fusionnée après les classes de disposition, de `fit` et de `position`. |
 
 ### Le résolveur

@@ -93,6 +93,7 @@ Un [Label](/fr/nebula/components/label) qui pointe vers l'`id` du slider le nomm
 | `class` | `Reactive<string>` | — | Fusionnée en dernier dans les classes de la racine : dimensionnez le slider ici. |
 | `onValueChange` | `(value: number, event: Event) => void` | — | Chaque mouvement du curseur, avec la valeur en nombre. |
 | `onValueCommit` | `(value: number, event: Event) => void` | — | Une fois le curseur relâché, ou déplacé au clavier (le `change` du champ). |
+| `valueText` | `(value: number) => string` | — | La valeur en mots, pour `aria-valuetext` (« teinte 210° » plutôt que « 210 »). |
 
 ### sliderClasses
 

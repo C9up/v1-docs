@@ -95,6 +95,8 @@ DatePicker({
 })
 ```
 
+Pour choisir une heure en plus du jour, dans un fuseau donné, utilisez le [DateTimePicker](/fr/nebula/components/date-time-picker).
+
 ## API
 
 ### DatePicker
