@@ -2,7 +2,7 @@
 
 `@c9up/nebula` ports the shadcn/ui set onto [Aurora](/en/guides/frontend/aurora/), organised as atomic design: the same markup, the same classes, the same behaviour, written for a runtime with no build step. The classes are those of shadcn's **radix-nova** style, the one its site shows.
 
-A hundred and four components across four layers, plus the headless behaviour layer that Radix provides to shadcn. Every component in shadcn's registry is here. Eighteen more are not in shadcn's registry, and twenty-one are shadcn's [AI Elements](#ai-elements-21), which shadcn ships as recipes and nebula as components: [the scope page](/en/nebula/scope#beyond-shadcn-s-registry) lists them.
+A hundred and eight components across four layers, plus the headless behaviour layer that Radix provides to shadcn. Every component in shadcn's registry is here. Twenty-two more are not in shadcn's registry, and twenty-one are shadcn's [AI Elements](#ai-elements-21), which shadcn ships as recipes and nebula as components: [the scope page](/en/nebula/scope#beyond-shadcn-s-registry) lists them.
 
 ## Two ways to use it
 
@@ -23,6 +23,7 @@ import { Button } from '#pages/atoms/Button.js'
 - [Owning the source](/en/nebula/owning-the-source) — `nebula:add`, `nebula:list`, `nebula:diff`.
 - [Composition and reactivity](/en/nebula/composition) — compound parts, `Parts` thunks, `Reactive<T>` props, no `asChild`.
 - [Languages and direction](/en/nebula/languages) — every built-in label as a prop, right-to-left placement.
+- [Virtualization](/en/nebula/virtualization) — long lists that build only what is in view, with the keyboard and the server rendering that go with them.
 - [What is narrower than shadcn](/en/nebula/scope) — the reimplementations, stated plainly, and the components shadcn's registry does not have.
 
 ## Atomic design
@@ -32,7 +33,7 @@ shadcn is a flat `ui/` directory. nebula sorts the same components into layers, 
 ```
 resources/pages/
 ├── lib/          cn, cva, icons, ids, reactive props
-├── primitives/   the headless layer — focus, dismissal, placement, presence
+├── primitives/   the headless layer — focus, dismissal, placement, presence, virtualization
 ├── atoms/        one element, composing nothing from nebula
 ├── molecules/    assembles atoms, or owns state across several elements
 ├── organisms/    portals, traps focus, floats, or coordinates molecules
@@ -43,7 +44,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 
 ## Components
 
-### Atoms (24)
+### Atoms (25)
 
 [AccessibleIcon](/en/nebula/components/accessible-icon) ·
 [AspectRatio](/en/nebula/components/aspect-ratio) ·
@@ -60,6 +61,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [NativeSelect](/en/nebula/components/native-select) ·
 [PasswordStrength](/en/nebula/components/password-strength) ·
 [Progress](/en/nebula/components/progress) ·
+[RefBadge](/en/nebula/components/ref-badge) ·
 [ScrollArea](/en/nebula/components/scroll-area) ·
 [Separator](/en/nebula/components/separator) ·
 [Skeleton](/en/nebula/components/skeleton) ·
@@ -70,7 +72,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Toggle](/en/nebula/components/toggle) ·
 [VisuallyHidden](/en/nebula/components/visually-hidden)
 
-### Molecules (29)
+### Molecules (30)
 
 [Accordion](/en/nebula/components/accordion) ·
 [Alert](/en/nebula/components/alert) ·
@@ -82,6 +84,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Card](/en/nebula/components/card) ·
 [CodeBlock](/en/nebula/components/code-block) ·
 [Collapsible](/en/nebula/components/collapsible) ·
+[CommitGraphCell](/en/nebula/components/commit-graph-cell) ·
 [Empty](/en/nebula/components/empty) ·
 [Field](/en/nebula/components/field) ·
 [InputGroup](/en/nebula/components/input-group) ·
@@ -102,7 +105,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Trace](/en/nebula/components/trace) ·
 [Typography](/en/nebula/components/typography)
 
-### Organisms (28)
+### Organisms (29)
 
 [Agenda](/en/nebula/components/agenda) ·
 [AlertDialog](/en/nebula/components/alert-dialog) ·
@@ -112,6 +115,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Combobox](/en/nebula/components/combobox) ·
 [Command](/en/nebula/components/command) ·
 [CommandDialog](/en/nebula/components/command-dialog) ·
+[CommitGraph](/en/nebula/components/commit-graph) ·
 [ContextMenu](/en/nebula/components/context-menu) ·
 [DataTable](/en/nebula/components/data-table) ·
 [DatePicker](/en/nebula/components/date-picker) ·

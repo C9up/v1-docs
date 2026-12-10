@@ -10,7 +10,7 @@ Les éléments s'enregistrent eux-mêmes en se construisant — leur libellé, s
 ream nebula:add select
 ```
 
-Organisme · `organisms/Select.ts` · aucune dépendance
+Organisme · `organisms/Select.ts` · `primitives/virtualList.ts`
 
 ## Utilisation
 
@@ -200,6 +200,40 @@ SelectContent({
 
 À l'ouverture du panneau, l'option choisie est amenée dans la zone visible.
 
+Chaque `SelectItem` est construit, puisqu'il s'enregistre auprès du select en se construisant : une liste de quelques centaines d'options en coûte quelques centaines à chaque ouverture du panneau. Au-delà d'une centaine, donnez les options en données à `SelectItems`, qui ne construit que celles qui sont visibles — il n'y a pas de seuil à franchir : une liste courte est construite en entier, puisqu'elle tient, et cinq mille options coûtent les mêmes quelques dizaines.
+
+<Demo name="select-items" :min-height="300" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { Select, SelectContent, SelectItems, SelectTrigger, SelectValue } from '@c9up/nebula'
+
+const zones = Intl.supportedValuesOf('timeZone').map((id) => ({
+  id,
+  city: (id.split('/').at(-1) ?? id).replaceAll('_', ' '),
+  region: id.split('/')[0],
+}))
+
+Select({
+  name: 'zone',
+  defaultValue: 'Europe/Zurich',
+  children: () => html`
+    ${SelectTrigger({ label: 'Fuseau horaire', children: SelectValue({ placeholder: 'Choisissez un fuseau' }) })}
+    ${SelectContent({ children: () =>
+      SelectItems({
+        items: zones,
+        value: (zone) => zone.id,
+        textValue: (zone) => zone.city,
+        group: (zone) => zone.region,
+      }) })}
+  `,
+})
+```
+
+Le select parcourt, cherche et choisit toujours toutes les options, construites ou non, et le déclencheur affiche le libellé de l'option choisie avant même la première ouverture du panneau. Les flèches, <kbd>Début</kbd>, <kbd>Fin</kbd> et la recherche à la frappe font défiler la liste jusqu'à l'option qu'ils atteignent, ce qui la construit. Le panneau s'ouvre sur l'option choisie : posée sur le déclencheur, ou amenée en vue avec `position: 'popper'`. `group` donne un libellé à chaque option, partagé par les options qui se suivent sous lui. Chaque option est mesurée une fois construite : une option sur deux lignes prend sa hauteur.
+
+`SelectItems` peut suivre des `SelectItem` dans le même `SelectContent` : le clavier passe des uns aux autres, dans l'ordre où ils sont écrits.
+
 ### Dans un formulaire
 
 Le select garde un input caché qui porte la valeur choisie ; avec un `name`, elle est envoyée comme n'importe quel champ. Dans un [Field](/fr/nebula/components/field), donnez au déclencheur les ids du champ — voir [nommer un Select](/fr/nebula/components/field#nommer-un-select).
@@ -262,6 +296,21 @@ Ne rend rien là où il est écrit : le select le déplace dans un portail à l'
 | `disabled` | `boolean` | `false` | Sauté par le clavier, ignore les clics. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'option. |
 
+### SelectItems
+
+Une longue liste d'options, données en données, dans `SelectContent` ; seules les options visibles sont construites. Générique : `SelectItems<T>`.
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `items` | `Reactive<readonly T[]>` | — | Obligatoire. Les options. Un accesseur ou un signal pour suivre une liste qui change. |
+| `value` | `(item: T) => string` | — | Obligatoire. La valeur de l'option, unique dans le select : ce qui est choisi et envoyé. |
+| `textValue` | `(item: T) => string` | la valeur | Ce que compare la recherche à la frappe, ce qu'affiche le déclencheur une fois l'option choisie et, sans `render`, ce qu'affiche l'option. |
+| `disabled` | `(item: T) => boolean` | — | Comme le `disabled` de `SelectItem`. |
+| `group` | `(item: T) => string \| undefined` | — | Le libellé sous lequel l'option se range. |
+| `render` | `(item: T) => Slot` | son `textValue` | Le contenu de l'option. |
+| `itemHeight` | `number` | `28` | La hauteur d'une option avant sa mesure, en pixels. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes du bloc qui contient les options. |
+
 ### SelectGroup, SelectLabel
 
 `SelectGroup` est une boîte `role="group"` autour d'éléments liés ; `SelectLabel` est le petit intitulé à l'intérieur. Tous deux prennent `children: Slot` et `class: Reactive<string>`.
@@ -281,12 +330,14 @@ Le déclencheur est un `<button role="combobox">` avec `aria-haspopup="listbox"`
 | Touche | Action |
 |---|---|
 | <kbd>Flèche bas</kbd>, <kbd>Entrée</kbd>, <kbd>Espace</kbd> | Sur le déclencheur fermé : ouvrir, en surlignant l'option choisie ou sinon la première non désactivée. |
-| <kbd>Flèche bas</kbd> / <kbd>Flèche haut</kbd> | Liste ouverte : surligner l'option non désactivée suivante / précédente. S'arrête aux deux bouts. |
+| <kbd>Flèche bas</kbd> / <kbd>Flèche haut</kbd> | Liste ouverte : surligner l'option non désactivée suivante / précédente, et faire défiler la liste jusqu'à elle. S'arrête aux deux bouts. |
 | <kbd>Début</kbd> / <kbd>Fin</kbd> | Liste ouverte : surligner la première / dernière option non désactivée. |
 | <kbd>Entrée</kbd>, <kbd>Espace</kbd> | Liste ouverte : choisir l'option en surbrillance et fermer. |
-| Un caractère | Liste ouverte : recherche à la frappe, qui surligne l'option non désactivée suivante dont le texte commence par les lettres tapées. Une pause d'une seconde relance une nouvelle recherche. |
+| Un caractère | Liste ouverte : recherche à la frappe, qui surligne l'option non désactivée suivante dont le texte commence par les lettres tapées. Une espace tapée en pleine recherche en fait partie, comme dans Radix. Une pause d'une seconde relance une nouvelle recherche. |
 | <kbd>Échap</kbd> | Liste ouverte : fermer sans choisir. |
 
 Un appui hors du panneau et du déclencheur le ferme aussi.
+
+Les options de `SelectItems` portent `aria-setsize`, le nombre de ses options, et `aria-posinset`, leur place parmi elles : un lecteur d'écran annonce « 12 sur 400 » alors que quelques dizaines existent. Ses libellés sont du texte, `role="presentation"`.
 
 Un texte est intégré : `SelectValue` affiche `'Select…'` jusqu'à ce que `placeholder` le remplace. Le déclencheur n'a pas de nom à lui — donnez-lui `label`, ou un `id` que vise un `FieldLabel` ; voir [langues](/fr/nebula/languages).

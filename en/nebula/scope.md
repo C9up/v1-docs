@@ -7,7 +7,7 @@ The components that shadcn builds by wrapping a third-party library are reimplem
 | Component | shadcn | nebula |
 |---|---|---|
 | [Chart](/en/nebula/components/chart) | Recharts, in full, with `ChartContainer`, `ChartTooltip`, `ChartLegend` and their contents | one `Chart` that takes `data` and `series`: line, area and bar over one categorical axis |
-| [DataTable](/en/nebula/components/data-table) | TanStack Table (column grouping, virtualisation, pinning, faceted filters, server-side) | sort, filter, page, select and hide columns, in memory |
+| [DataTable](/en/nebula/components/data-table) | TanStack Table (column grouping, pinning, faceted filters, server-side) | sort, filter, page, select and hide columns, in memory; without `pageSize`, only the rows in view are built |
 | [Carousel](/en/nebula/components/carousel) | embla, through `opts` (`loop`…) and `plugins` (autoplay is the `embla-carousel-autoplay` plugin), plus shadcn's own `setApi` and `useCarousel` | scroll-snap; several slides in view through `basis-*` classes, the arrows move one slide; no loop, no autoplay, no `useCarousel` |
 | [Command](/en/nebula/components/command) | cmdk, which scores items with a fuzzy match and moves the best ones up | a substring match on the text and the keywords; the items keep their order; `filter` replaces the match |
 | [Combobox](/en/nebula/components/combobox) | Base UI's Combobox | one value or several (chips), groups, a clear button, the input in the field or in the popup; no `ComboboxCollection`, no `useComboboxAnchor`, no type-ahead on a closed trigger |
@@ -37,10 +37,10 @@ One of shadcn's entries has no component on purpose. The radix-nova registry kee
 
 ## Beyond shadcn's registry
 
-These eighteen components are not components in shadcn's registry:
+These twenty-two components are not components in shadcn's registry:
 
 - Radix primitives that shadcn does not wrap: [AccessibleIcon](/en/nebula/components/accessible-icon), [VisuallyHidden](/en/nebula/components/visually-hidden) and [Toolbar](/en/nebula/components/toolbar).
 - Components that shadcn builds in its examples or exports from another file: [CommandDialog](/en/nebula/components/command-dialog) (exported by shadcn's `command`), [DataTable](/en/nebula/components/data-table), [DatePicker](/en/nebula/components/date-picker), [DateRangePicker](/en/nebula/components/date-range-picker) and [Typography](/en/nebula/components/typography).
-- nebula's own: [Agenda](/en/nebula/components/agenda), [Image](/en/nebula/components/image), [Picture](/en/nebula/components/picture), [PieceMap](/en/nebula/components/piece-map), [PasswordInput](/en/nebula/components/password-input), [PasswordStrength](/en/nebula/components/password-strength) and [Bento](/en/nebula/components/bento), a grid of tiles grounded in Magic UI's BentoGrid.
+- nebula's own: [Agenda](/en/nebula/components/agenda), [Image](/en/nebula/components/image), [Picture](/en/nebula/components/picture), [PieceMap](/en/nebula/components/piece-map), [PasswordInput](/en/nebula/components/password-input), [PasswordStrength](/en/nebula/components/password-strength), [Markdown](/en/nebula/components/markdown), [Bento](/en/nebula/components/bento), a grid of tiles grounded in Magic UI's BentoGrid, and [CommitGraph](/en/nebula/components/commit-graph), a commit history drawn as a graph, with its parts [CommitGraphCell](/en/nebula/components/commit-graph-cell) and [RefBadge](/en/nebula/components/ref-badge).
 - shadcn's [AI Elements](/en/nebula/#ai-elements-21) are recipes in shadcn's docs: each page composes existing components and the reader copies it. nebula makes the twenty-one of them components (twenty organisms and the Chat template), with part names and props after Vercel's AI Elements, where they come from.
 - The page templates: [AppShell](/en/nebula/components/app-shell), [AuthLayout](/en/nebula/components/auth-layout) and [SettingsLayout](/en/nebula/components/settings-layout).

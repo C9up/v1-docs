@@ -190,7 +190,9 @@ Le `<table>`, dans un `<div data-slot="table-container">` qui défile horizontal
 |---|---|---|---|
 | `children` | `Slot` | — | La légende, l'en-tête, le corps et le pied. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du `<table>`. |
-| `id` | `string` | — | Acceptée par `StyledProps`, non rendue. |
+| `containerClass` | `Reactive<string>` | — | Fusionnée dans les classes du `<div>` qui défile : `overflow-y-auto max-h-96` le fait aussi défiler vers le bas. |
+| `aria-rowcount` | `Reactive<number \| undefined>` | — | Le nombre de lignes du tableau entier, en-tête compris, quand seules certaines sont construites. |
+| `id` | `string` | — | Posée sur le `<table>`. |
 
 ### TableHeader, TableBody, TableFooter, TableCaption
 
@@ -204,6 +206,8 @@ Le `<table>`, dans un `<div data-slot="table-container">` qui défile horizontal
 | `selected` | `Reactive<boolean>` | `false` | Pose `data-state="selected"`, sur lequel s'appuie le style de la ligne. |
 | `onClick` | `(event: MouseEvent) => void` | — | Gestionnaire de clic sur le `<tr>`. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la ligne. |
+| `aria-rowindex` | `Reactive<number \| undefined>` | — | La place de la ligne dans le tableau entier, à partir de 1 pour l'en-tête, quand seules certaines lignes sont construites. |
+| `data-index` | `Reactive<number \| undefined>` | — | L'indice de la ligne dans une liste virtuelle, qui mesure les éléments qui le portent. |
 | `id` | `string` | — | Acceptée, non rendue. |
 
 ### TableHead

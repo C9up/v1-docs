@@ -4,6 +4,8 @@ The field the person types into to message the agent. A `<form>` around an [Inpu
 
 The form holds the text and the files, and its parts read them. So the send button is disabled while there is nothing to send, Enter sends, and the field and the files are cleared once the message is sent. When `onSubmit` throws or its promise rejects, they stay, so the person can try again.
 
+Before the page's script runs, or when it fails, the form is a classic one: it posts (`method`, default `post`) to `action`, with the text under the textarea's `name`, and the send button is not disabled for an empty field, since the server does not know the text: the server refuses an empty message itself. Once hydrated, `onSubmit` takes over.
+
 ```sh
 ream nebula:add prompt-input
 ```
@@ -122,6 +124,8 @@ The form, the hidden file input and the InputGroup.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `onSubmit` | `(message: PromptInputMessage, event: SubmitEvent) => void \| Promise<void>` | — | Called on send with `{ text, files }`. |
+| `method` | `'post' \| 'get'` | `'post'` | How the browser posts the form before the page is hydrated, or when its script fails. |
+| `action` | `string` | — | Where that post goes. Left out, the current page. |
 | `value` | `Reactive<string \| undefined>` | — | The text, controlled. |
 | `defaultValue` | `string` | `''` | The starting text. |
 | `onValueChange` | `(value: string) => void` | — | Told of every change of the text. |
@@ -188,7 +192,7 @@ The send button, round. While generating with `onStop`, the stop button.
 |---|---|---|---|
 | `status` | `Reactive<'ready' \| 'submitted' \| 'streaming' \| 'error' \| undefined>` | `'ready'` | Picks the icon and the button's job. |
 | `onStop` | `() => void` | — | Called instead of sending while generating. |
-| `disabled` | `Reactive<boolean>` | while there is neither text nor a file | Overrides the automatic state. |
+| `disabled` | `Reactive<boolean>` | while there is neither text nor a file, once hydrated | Overrides the automatic state. |
 | `label` | `string` | `'Send'` | The name while idle. |
 | `stopLabel` | `string` | `'Stop'` | The name while generating. |
 | `variant` | `ButtonVariants['variant']` | `'default'` | The button's variant. |

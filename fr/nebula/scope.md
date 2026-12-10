@@ -7,7 +7,7 @@ Les composants que shadcn construit en enveloppant une bibliothèque tierce sont
 | Composant | shadcn | nebula |
 |---|---|---|
 | [Chart](/fr/nebula/components/chart) | Recharts, en entier, avec `ChartContainer`, `ChartTooltip`, `ChartLegend` et leurs contenus | un seul `Chart` qui prend `data` et `series` : courbe, aire et barres sur un axe catégoriel |
-| [DataTable](/fr/nebula/components/data-table) | TanStack Table (groupes de colonnes, virtualisation, épinglage, filtres à facettes, côté serveur) | tri, filtre, pagination, sélection et colonnes masquables, en mémoire |
+| [DataTable](/fr/nebula/components/data-table) | TanStack Table (groupes de colonnes, épinglage, filtres à facettes, côté serveur) | tri, filtre, pagination, sélection et colonnes masquables, en mémoire ; sans `pageSize`, seules les lignes visibles sont construites |
 | [Carousel](/fr/nebula/components/carousel) | embla, par `opts` (`loop`…) et `plugins` (le défilement auto est le plugin `embla-carousel-autoplay`), plus les `setApi` et `useCarousel` propres à shadcn | scroll-snap ; plusieurs diapositives visibles avec les classes `basis-*`, les flèches avancent d'une diapositive ; ni boucle, ni défilement auto, ni `useCarousel` |
 | [Command](/fr/nebula/components/command) | cmdk, qui note les éléments par une correspondance approximative et remonte les meilleurs | une recherche de sous-chaîne dans le texte et les mots-clés ; les éléments gardent leur ordre ; `filter` remplace la recherche |
 | [Combobox](/fr/nebula/components/combobox) | le Combobox de Base UI | une valeur ou plusieurs (puces), des groupes, un bouton pour effacer, le champ dans la ligne ou dans la fenêtre ; ni `ComboboxCollection`, ni `useComboboxAnchor`, ni saisie rapide sur un déclencheur fermé |
@@ -37,10 +37,10 @@ Une entrée de shadcn n'a volontairement pas de composant. Le registre radix-nov
 
 ## Au-delà du registre de shadcn
 
-Ces dix-huit composants ne sont pas des composants du registre de shadcn :
+Ces vingt-deux composants ne sont pas des composants du registre de shadcn :
 
 - Des primitives Radix que shadcn n'enveloppe pas : [AccessibleIcon](/fr/nebula/components/accessible-icon), [VisuallyHidden](/fr/nebula/components/visually-hidden) et [Toolbar](/fr/nebula/components/toolbar).
 - Des composants que shadcn construit dans ses exemples ou exporte depuis un autre fichier : [CommandDialog](/fr/nebula/components/command-dialog) (exporté par le `command` de shadcn), [DataTable](/fr/nebula/components/data-table), [DatePicker](/fr/nebula/components/date-picker), [DateRangePicker](/fr/nebula/components/date-range-picker) et [Typography](/fr/nebula/components/typography).
-- Ceux de nebula : [Agenda](/fr/nebula/components/agenda), [Image](/fr/nebula/components/image), [Picture](/fr/nebula/components/picture), [PieceMap](/fr/nebula/components/piece-map), [PasswordInput](/fr/nebula/components/password-input), [PasswordStrength](/fr/nebula/components/password-strength) et [Bento](/fr/nebula/components/bento), une grille de tuiles fondée sur la BentoGrid de Magic UI.
+- Ceux de nebula : [Agenda](/fr/nebula/components/agenda), [Image](/fr/nebula/components/image), [Picture](/fr/nebula/components/picture), [PieceMap](/fr/nebula/components/piece-map), [PasswordInput](/fr/nebula/components/password-input), [PasswordStrength](/fr/nebula/components/password-strength), [Markdown](/fr/nebula/components/markdown), [Bento](/fr/nebula/components/bento), une grille de tuiles fondée sur la BentoGrid de Magic UI, et [CommitGraph](/fr/nebula/components/commit-graph), un historique de commits dessiné en graphe, avec ses parties [CommitGraphCell](/fr/nebula/components/commit-graph-cell) et [RefBadge](/fr/nebula/components/ref-badge).
 - Les [AI Elements](/fr/nebula/#ai-elements-21) de shadcn sont des recettes dans sa doc : chaque page assemble des composants existants, que le lecteur recopie. nebula en fait des composants, vingt et un (vingt organismes et le template Chat), avec les noms de parties et les props des AI Elements de Vercel, d'où ils viennent.
 - Les templates de page : [AppShell](/fr/nebula/components/app-shell), [AuthLayout](/fr/nebula/components/auth-layout) et [SettingsLayout](/fr/nebula/components/settings-layout).

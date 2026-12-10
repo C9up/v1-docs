@@ -10,7 +10,7 @@ The arrows never take focus out of the search field. The list is a `listbox` who
 ream nebula:add command
 ```
 
-Organism · `organisms/Command.ts` · no dependencies
+Organism · `organisms/Command.ts` · `primitives/virtualList.ts`
 
 ## Usage
 
@@ -150,6 +150,39 @@ Command({
 
 When the highlighted item unmounts, the highlight goes back to the first match. `CommandEmpty` shows again once every item has unmounted. An item rendered again under the same `value` runs its new `onSelect`.
 
+### Long lists
+
+<Demo name="command-items" :min-height="420" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { Command, CommandEmpty, CommandInput, CommandItems, CommandList, FileCodeIcon } from '@c9up/nebula'
+
+Command({
+  onSelect: (path) => openFile(path),
+  children: () => html`
+    ${CommandInput({ placeholder: 'Go to a file…' })}
+    ${CommandList({ children: () => html`
+      ${CommandEmpty({ children: 'No file found.' })}
+      ${CommandItems<ProjectFile>({
+        items: files, // 5,000
+        value: (file) => file.path,
+        textValue: (file) => file.name,
+        keywords: (file) => [file.folder],
+        group: (file) => `src/${file.folder}`,
+        render: (file) => html`${FileCodeIcon()}<span class="truncate">${file.name}</span>`,
+      })}
+    ` })}
+  `,
+})
+```
+
+Items written one by one with `CommandItem` are all built: each registers with the palette as it is built, so none can stay unbuilt. Past a few hundred options, give them as data to `CommandItems`, which builds only the ones in view — a dozen options are all built, since they all fit; five thousand cost the same dozen. `CommandList` is the box that scrolls (`max-h-72`).
+
+The palette still filters, counts and runs every option, built or not. The arrows, <kbd>Home</kbd> and <kbd>End</kbd> scroll the list to the option they highlight, which builds it; after each keystroke in the field, the list goes back to the first match. `group` gives each option a heading: options that follow one another under the same heading share it, and a heading with no match left is dropped. Each option is measured once built, so an option on two lines takes its height; `itemHeight` is only the guess for those not yet seen.
+
+`CommandItems` can follow `CommandItem`s and `CommandGroup`s in the same list: the arrows walk from one to the other, in the order they are written. Its options share the palette's `filter`, `loop` and `onSelect`.
+
 ## API
 
 ### Command
@@ -210,6 +243,25 @@ Shown only while the query matches nothing.
 | `onSelect` | `() => void` | — | Runs when the item is chosen. |
 | `class` | `Reactive<string>` | — | Merged into the item's classes. |
 
+### CommandItems
+
+A long list of options, given as data; only those in view are built. Generic: `CommandItems<T>`.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` | `Reactive<readonly T[]>` | — | Required. The options. An accessor or a signal to follow a list that changes. |
+| `value` | `(item: T) => string` | — | Required. The option's value, unique in the palette: what `Command`'s `onSelect` receives. |
+| `textValue` | `(item: T) => string` | the value | What the filter matches and, without `render`, what shows. |
+| `keywords` | `(item: T) => readonly string[]` | `[]` | Extra terms that match the option. |
+| `disabled` | `(item: T) => boolean` | — | As `CommandItem`'s `disabled`. |
+| `group` | `(item: T) => string \| undefined` | — | The heading the option sits under. |
+| `render` | `(item: T) => Slot` | its `textValue` | The option's content. |
+| `checked` | `(item: T) => boolean` | — | Shows the trailing check. Signals read there are followed. |
+| `onSelect` | `(item: T) => void` | — | Runs when the option is chosen, before `Command`'s `onSelect`. |
+| `itemHeight` | `number` | `32` | An option's height before it is measured, in pixels. |
+| `initialViewport` | `number` | `288` | The list's height assumed before it is measured, in pixels: it sets the options the server renders. |
+| `class` | `Reactive<string>` | — | Merged into the classes of the block that holds the options. |
+
 ### CommandSeparator
 
 | Prop | Type | Default | Description |
@@ -232,6 +284,8 @@ Shown only while the query matches nothing.
 ## Accessibility
 
 The field is `role="combobox"` with `aria-controls` pointing at the list and `aria-activedescendant` at the highlighted item. The field takes its name from `label` on `Command`, through a hidden `<label>`. The list is `role="listbox"`, named by its own `label`. Each item `role="option"` with `aria-selected="true"` on the highlighted one. A group is `role="group"`. Filtered-out items and empty groups are `hidden`, so they leave the accessibility tree too.
+
+The options of `CommandItems` carry `aria-setsize`, the number of its options the query keeps, and `aria-posinset`, their place among them: a screen reader announces "12 of 5,000" although a dozen exist. Its headings are text, `role="presentation"`, as `CommandGroup`'s.
 
 The keyboard never takes focus out of the field. Disabled items are skipped. Before the user moves, the first match is highlighted; every change to the query brings the highlight back to the first match, so Enter never runs an item the query has hidden. The pointer moving onto an item highlights it.
 

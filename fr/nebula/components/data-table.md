@@ -1,8 +1,8 @@
 # DataTable
 
-Un tableau avec tri, filtre, pagination et sélection de lignes, construit sur les parties de [Table](/fr/nebula/components/table). Il couvre les quatre fonctions pour lesquelles on se sert réellement d'un tableau de données, et rien d'autre : ni regroupement de colonnes, ni colonnes figées, ni virtualisation, ni filtres à facettes.
+Un tableau avec tri, filtre, pagination et sélection de lignes, construit sur les parties de [Table](/fr/nebula/components/table). Il couvre les quatre fonctions pour lesquelles on se sert réellement d'un tableau de données, et rien d'autre : ni regroupement de colonnes, ni colonnes figées, ni filtres à facettes. Sans `pageSize`, il ne construit que les lignes visibles : dix mille lignes défilent aussi légèrement que vingt.
 
-Tout se passe sur un tableau en mémoire : le tri compare des valeurs, le filtre parcourt les lignes, la pagination découpe. C'est la bonne réponse jusqu'à quelques milliers de lignes et la mauvaise au-delà, où le travail revient au serveur — alors plutôt que de se doter d'un mode à moitié serveur, le composant reste côté client. Une liste paginée par le serveur se compose à la main avec [Table](/fr/nebula/components/table) et [Pagination](/fr/nebula/components/pagination) ; voir [périmètre](/fr/nebula/scope).
+Tout se passe sur un tableau en mémoire : le tri compare des valeurs, le filtre parcourt les lignes, la pagination découpe. Cela tient des dizaines de milliers de lignes — le navigateur ne construit que celles qui sont visibles — mais chaque ligne doit être chargée, et au-delà le travail revient au serveur — alors plutôt que de se doter d'un mode à moitié serveur, le composant reste côté client. Une liste paginée par le serveur se compose à la main avec [Table](/fr/nebula/components/table) et [Pagination](/fr/nebula/components/pagination) ; voir [périmètre](/fr/nebula/scope).
 
 `DataTable` est une fonction générique, `DataTable<Row>(props)`, pour que `cell`, `sortValue` et `filterMatch` reçoivent votre propre type de ligne plutôt qu'un enregistrement d'inconnues.
 
@@ -151,7 +151,28 @@ DataTable<Member>({
 })
 ```
 
-Le champ de filtre apparaît quand `filterMatch` est fourni — c'est lui qui dit ce que le champ cherche. La requête lui arrive sans espaces autour et en minuscules, et une requête vide montre toutes les lignes. Taper ramène à la première page. `pageSize` ajoute la pagination sous le tableau ; sans lui, toutes les lignes s'affichent. Quand le filtre laisse moins de pages que celle où vous étiez, le tableau montre la dernière page plutôt qu'une page vide.
+Le champ de filtre apparaît quand `filterMatch` est fourni — c'est lui qui dit ce que le champ cherche. La requête lui arrive sans espaces autour et en minuscules, et une requête vide montre toutes les lignes. Taper ramène à la première page. `pageSize` ajoute la pagination sous le tableau ; sans lui, toutes les lignes sont là, dans une boîte qui défile — voir [beaucoup de lignes](#beaucoup-de-lignes). Quand le filtre laisse moins de pages que celle où vous étiez, le tableau montre la dernière page plutôt qu'une page vide.
+
+### Beaucoup de lignes
+
+<Demo name="data-table-virtual" :min-height="460" />
+
+```ts
+DataTable<Payment>({
+  columns,
+  rows: payments, // 10 000
+  rowKey: (payment) => payment.id,
+  selectable: true,
+  filterMatch: (payment, query) => payment.email.includes(query),
+  scrollClass: 'max-h-80',
+})
+```
+
+Sans `pageSize`, le tableau défile dans sa propre boîte, `max-h-96` sauf si `scrollClass` en décide autrement, sous un en-tête qui reste en place. Seules les lignes visibles sont construites, plus cinq de chaque côté ; deux lignes vides, au-dessus et en dessous, gardent la hauteur des autres, si bien que la barre de défilement a la longueur du tableau entier. Les lignes restent de vraies lignes de tableau : les colonnes s'alignent comme dans tout tableau, et le tri, le filtre et la sélection portent sur toutes les lignes, construites ou non.
+
+Chaque ligne est mesurée une fois construite : une ligne dont le texte passe à la ligne prend sa hauteur, et `rowHeight` n'est que l'estimation des lignes pas encore vues (`37`, une ligne de texte). Les colonnes prennent leur largeur sur les lignes visibles : donnez une largeur à une colonne dont le contenu varie (`class: 'w-32'`), sinon elle s'élargit et se resserre pendant le défilement.
+
+`virtual: false` construit toutes les lignes, dans un tableau qui grandit avec elles. C'est le choix pour un tableau court que la recherche du navigateur doit parcourir en entier : <kbd>Ctrl</kbd>+<kbd>F</kbd> ne trouve que les lignes construites.
 
 ### Sélectionner des lignes
 
@@ -178,7 +199,7 @@ html`
 `
 ```
 
-`selectable` ajoute une colonne de cases à cocher. La sélection est une liste de `rowKey`, conservée d'une page à l'autre, au tri et au filtre. La case d'en-tête n'agit que sur **la page visible** — sélectionner des lignes que l'utilisateur ne voit pas, et qu'il a peut-être écartées exprès par le filtre, est la façon dont une action groupée supprime plus que prévu. Elle prend l'état mixte quand une partie de la page est sélectionnée. Le tableau garde la sélection lui-même et la signale par `onSelectionChange` ; une clé reste sélectionnée quand sa ligne quitte `rows`.
+`selectable` ajoute une colonne de cases à cocher. La sélection est une liste de `rowKey`, conservée d'une page à l'autre, au tri et au filtre. La case d'en-tête n'agit que sur **la page visible** — sans `pageSize`, sur toutes les lignes que garde le filtre — sélectionner des lignes que l'utilisateur ne voit pas, et qu'il a peut-être écartées exprès par le filtre, est la façon dont une action groupée supprime plus que prévu. Elle prend l'état mixte quand une partie de la page est sélectionnée. Le tableau garde la sélection lui-même et la signale par `onSelectionChange` ; une clé reste sélectionnée quand sa ligne quitte `rows`.
 
 ### Des lignes qui changent
 
@@ -239,7 +260,11 @@ Une clé absente de `paginationLabels` garde son défaut anglais.
 | `columns` | `readonly Column<Row>[]` | — | Les colonnes, dans l'ordre. Lues une fois, à la construction. |
 | `rows` | `Reactive<readonly Row[]>` | — | Les lignes, ou un accesseur pour des lignes qui changent. |
 | `rowKey` | `(row: Row) => string` | — | Une identité stable par ligne — ce que contient la sélection, et ce qui garde l'élément d'une ligne d'un changement à l'autre. |
-| `pageSize` | `number` | — | Lignes par page. Omise : toutes les lignes, sans pagination. |
+| `pageSize` | `number` | — | Lignes par page. Omise : toutes les lignes, dans une boîte qui défile, sans pagination. |
+| `virtual` | `boolean` | `true` | Sans `pageSize`, ne construire que les lignes visibles. `false` construit toutes les lignes. Ignorée avec `pageSize`. |
+| `scrollClass` | `string` | `'max-h-96'` | Les classes de la boîte qui défile, en mode virtuel : sa hauteur. |
+| `rowHeight` | `number` | `37` | La hauteur d'une ligne avant sa mesure, en pixels, en mode virtuel. |
+| `initialViewport` | `number` | `384` | La hauteur de la boîte supposée avant sa mesure, en pixels : elle fixe les lignes que rend le serveur. |
 | `autoResetPage` | `boolean` | `true` | Revenir à la première page quand `rows` change. |
 | `filterPlaceholder` | `string` | `'Filter…'` | Le texte d'attente du champ de filtre. |
 | `filterLabel` | `string` | `filterPlaceholder`, sinon `'Filter…'` | Le nom accessible du champ de filtre. |
@@ -274,9 +299,11 @@ Un en-tête triable contient un bouton qui trie, et porte `aria-sort` — `none`
 
 | Touche | Action |
 |---|---|
-| <kbd>Tab</kbd> | Atteint le champ de filtre, le menu des colonnes, les boutons de tri, les cases à cocher et les boutons Précédent / Suivant. |
+| <kbd>Tab</kbd> | Atteint le champ de filtre, le menu des colonnes, les boutons de tri, les cases à cocher et les boutons Précédent / Suivant. Sans `pageSize`, il parcourt les lignes au-delà de celles construites : le navigateur fait défiler la ligne qui a le focus, et les suivantes se construisent. |
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> | Trie selon l'en-tête qui a le focus. |
 | <kbd>Espace</kbd> | Coche ou décoche la case qui a le focus. |
+
+Sans `pageSize`, le `<table>` porte `aria-rowcount`, le nombre de lignes du tableau entier avec son en-tête, et chaque ligne son `aria-rowindex` : un lecteur d'écran annonce « ligne 4 000 sur 10 001 » alors qu'une vingtaine de lignes existent. Une ligne qui sort loin de la vue est retirée de la page, avec le focus si elle l'avait.
 
 Les liens de la pagination numérotée n'ont pas de `href`, ce qui les sort de l'ordre de tabulation ; `pagination: 'simple'` pagine avec deux boutons que le clavier atteint. Un tableau paginé côté serveur se compose avec [Table](/fr/nebula/components/table) et [Pagination](/fr/nebula/components/pagination), avec un `href` sur chaque lien de page.
 

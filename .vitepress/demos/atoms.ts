@@ -38,6 +38,7 @@ import {
   Marker,
   NativeSelect,
   Progress,
+  RefBadge,
   ScrollArea,
   SearchIcon,
   Separator,
@@ -302,6 +303,16 @@ function progress(lang: Lang): TemplateResult {
   return Progress({ value, label: say(lang, 'Progress', 'Progression'), class: 'w-[60%]' })
 }
 
+function refBadge(lang: Lang): TemplateResult {
+  const head = say(lang, 'current', 'actuelle')
+  return html`<div class="flex flex-wrap items-center gap-2">
+    ${RefBadge({ name: 'main', head: true, headLabel: head })}
+    ${RefBadge({ name: 'feature/search' })}
+    ${RefBadge({ name: 'origin/main', kind: 'remote' })}
+    ${RefBadge({ name: 'v1.4.0', kind: 'tag' })}
+  </div>`
+}
+
 function scrollArea(lang: Lang): TemplateResult {
   const tags = Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`)
   return ScrollArea({
@@ -426,6 +437,7 @@ export const ATOMS: Record<string, Demo> = {
   marker,
   'native-select': nativeSelect,
   progress,
+  'ref-badge': refBadge,
   'scroll-area': scrollArea,
   separator,
   skeleton,

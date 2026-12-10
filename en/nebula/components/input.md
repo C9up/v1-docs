@@ -138,6 +138,8 @@ Input({ type: 'file', name: 'avatar' })
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `readonly` | `Reactive<boolean>` | `false` | Sets the native `readonly`. |
 | `required` | `Reactive<boolean>` | `false` | Sets the native `required`. |
+| `minlength` | `Reactive<number \| undefined>` | — | Sets the native `minlength`: the browser refuses a shorter text before a classic post. |
+| `maxlength` | `Reactive<number \| undefined>` | — | Sets the native `maxlength`: the field takes no more characters. |
 | `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid="true"`, which the border and the focus ring key off. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby`: the id of the help text or the error. |
 | `label` | `Reactive<string \| undefined>` | — | Sets `aria-label`, for a field no `<label>` names. |

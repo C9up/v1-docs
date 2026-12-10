@@ -5,11 +5,14 @@
 ```sh
 ream nebula:list                    # every available component
 ream nebula:list --layer organisms
+ream nebula:list --layer primitives  # the behaviours that install on their own
 ream nebula:add dialog data-table   # these two components, and the ones they depend on
 ream nebula:diff                    # which copies the package has changed since
 ream nebula:add button --force      # replace your copy, even an edited one
 ream nebula:add dialog --dry-run    # print what would be copied, write nothing
 ```
+
+**A primitive on its own.** Most primitives (`virtual-list`, `roving-focus`, `presence`, `focus-trap`…) are registry items too: `ream nebula:add virtual-list` copies the behaviour alone, for a component of your own. A component that uses a primitive still brings its file with it, as before.
 
 These commands come with the package itself: `configure()` registers them in `reamrc.commands`. They are not part of the `ream` binary, so a new nebula command does not wait for a new version of `ream`.
 
@@ -35,5 +38,6 @@ At the end, the report gives a `ream nebula:add --force …` command, ready to p
 - **Components, not files:** the command names components. A shared file, such as `lib/icons.ts` or `primitives/menu.ts`, is copied again with the component that uses it.
 - **Nothing of your work is overwritten:** a component is only suggested when none of the files it would copy is `edited`, `conflict` or `unknown`. This includes the files of the components it depends on.
 - **Other outdated files:** an `outdated` file that only belongs to components you edited is listed separately. Compare it by hand.
+- **Primitives are never suggested:** nothing tells a primitive you added on its own from the file a component brought. An `outdated` primitive no component of yours carries is listed separately; run `ream nebula:add <name> --force` for it.
 
 Run `ream nebula:diff` every time you update `@c9up/nebula`. An example of what happens otherwise: `primitives/presence.ts` received a fix that removes an overlay from the page even when its closing animation never ends. With an old copy of that file, a closed dialog can stay in the page as an invisible full-screen backdrop that blocks clicks. Eighteen components use that file, most of them overlays, and nothing in the symptom points at it.

@@ -98,6 +98,7 @@ Le paquet lui-même dépend de `@c9up/flare`, pour les erreurs que lèvent la CL
 | `class-variance-authority` | `lib/cva.ts`, réimplémenté, et il passe son résultat dans `cn` |
 | Radix UI | `primitives/` — piège à focus, couches renvoyables, focus itinérant, saisie au clavier, présence, portails |
 | Le placement de Radix (Floating UI) | `primitives/floating.ts` — décalage, retournement, glissement, flèche, hauteur disponible |
+| `@tanstack/react-virtual` | `primitives/virtualList.ts` — tailles fixes ou mesurées, ancrage, `scrollToIndex`, l'élément actif par index ([Virtualisation](/fr/nebula/virtualization)) |
 | `lucide-react` | `lib/icons.ts` — les icônes Lucide qu'utilisent les composants et leurs exemples, en ligne et exportées (`CheckIcon`, `XIcon`…) |
 | `cmdk` | `organisms/Command.ts` |
 | `sonner` | `organisms/Sonner.ts` |

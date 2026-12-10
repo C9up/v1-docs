@@ -15,6 +15,7 @@ import { ATOMS } from './atoms'
 import { MOLECULES } from './molecules'
 import { ORGANISMS } from './organisms'
 import { OVERLAYS } from './overlays'
+import { PRIMITIVES } from './primitives'
 import type { Demo } from './shared'
 import { TEMPLATES } from './templates'
 
@@ -25,6 +26,7 @@ const DEMOS: Record<string, Demo> = {
   ...MOLECULES,
   ...ORGANISMS,
   ...OVERLAYS,
+  ...PRIMITIVES,
   ...TEMPLATES,
   ...AI_CONVERSATION,
   ...AI_AGENT,

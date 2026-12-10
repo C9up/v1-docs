@@ -4,7 +4,7 @@ Une conversation qui suit son dernier message sans arracher le lecteur à sa lec
 
 - **Suivre la fin.** Avec `autoScroll`, la vue reste à la fin pendant que le texte arrive, mais seulement si le lecteur y est. Une molette, un glissé tactile ou une touche de défilement rend la vue au lecteur ; revenir à la fin la fait suivre de nouveau.
 - **Les tours ancrés.** Un élément marqué `scrollAnchor` — la question de l'utilisateur — défile en haut de la vue quand il est ajouté, en laissant voir 64 px du tour précédent, au lieu de sauter tout en bas. La réponse grandit ensuite en dessous. Une cale après les éléments fait la place tant que la réponse est courte.
-- **La première mesure.** Tant que la vue n'a pas pris sa première position (la fin, par défaut), la racine et la vue portent `data-pending-scroll`, qui masque la vue : le fil ne s'affiche jamais un instant en haut.
+- **La première mesure.** Tant que la vue n'a pas pris sa première position (la fin, par défaut), la racine et la vue portent `data-pending-scroll`, qui masque la vue : le fil ne s'affiche jamais un instant en haut. C'est le script qui le pose au montage de la vue, jamais le serveur : une page dont le script tarde, est bloqué ou échoue montre quand même la conversation.
 - **Les éléments ajoutés au-dessus.** Des tours plus anciens chargés en haut laissent la vue où elle était.
 - **Les bords.** `data-scrollable="start end"` dit de quel côté il reste à lire, et un `MessageScrollerButton` de ce côté devient actif.
 
@@ -110,6 +110,36 @@ scrollToMessage('turn-4', { align: 'start', behavior: 'smooth' })
 
 `scrollToMessage` trouve un élément par son `messageId` ; appelée avant que l'élément existe, elle l'attend. La visibilité n'est suivie que tant qu'un composant qui a appelé `useMessageScrollerVisibility` est monté.
 
+### Une longue conversation
+
+<Demo name="message-scroller-items" :min-height="600" />
+
+```ts
+MessageScrollerContent({
+  busy,
+  children: () =>
+    MessageScrollerItems<Turn>({
+      items: turns, // 10 000, du plus ancien au plus récent
+      messageId: (turn) => turn.id,
+      scrollAnchor: (turn) => turn.role === 'user',
+      textValue: (turn) => turn.text,
+      render: (turn) =>
+        html`${() =>
+          turn().role === 'user'
+            ? Message({ align: 'end', variant: 'secondary', children: turn().text })
+            : Message({ variant: 'ghost', children: turn().text })}`,
+    }),
+})
+```
+
+Au-delà de quelques centaines de tours, donnez la conversation sous forme de données à `MessageScrollerItems`, dans `MessageScrollerContent`. Seuls les tours visibles sont construits, plus trois de chaque côté ; deux blocs vides, au-dessus et en dessous, gardent la hauteur des autres, si bien que la barre de défilement a la longueur de toute la conversation. Chaque tour est mesuré une fois construit, et `estimateSize` (`160`) n'est que l'estimation pour les tours pas encore vus.
+
+Le défilement se comporte comme avec `MessageScrollerItem`, tour construit ou non : il s'ouvre à la fin (ou au début, ou sur le dernier tour ancré), suit une réponse qui grandit tant que le lecteur est en bas, fait défiler un nouveau tour ancré en haut en laissant voir le tour d'avant, et `scrollToMessage` atteint un tour loin de l'écran. Un lecteur qui est remonté garde le message qu'il lisait quand des messages arrivent en dessous ou quand des plus anciens se chargent au-dessus, y compris tout en haut de la liste.
+
+`render` reçoit des accesseurs, comme `each` les donne : un tour est construit une fois et suit son message quand il change, si bien qu'une réponse qui arrive se met à jour sur place. Changez `items` d'un bloc, par un nouveau tableau : ajoutez à la fin pour envoyer, au début pour charger l'historique, remplacez tout pour ouvrir une autre conversation.
+
+Le serveur envoie les tours du premier écran, les derniers quand le fil s'ouvre à la fin, sans aucun attribut `style`. <kbd>Ctrl</kbd>+<kbd>F</kbd> ne trouve que les tours construits : gardez `MessageScrollerItem` pour une conversation assez courte pour être cherchée en entier.
+
 ### La forme en un appel
 
 Hors d'un fournisseur, `MessageScroller` construit le sien : fournisseur (qui suit la fin), vue, contenu et bouton de fin, autour des tours que vous lui donnez.
@@ -174,6 +204,20 @@ MessageScroller({
 | `scrollAnchor` | `boolean` | `false` | Faire défiler l'élément en haut quand il est ajouté. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'élément. L'élément laisse le navigateur sauter la mise en page des tours loin de l'écran (`content-visibility: auto`). |
 
+### MessageScrollerItems
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `items` | `Reactive<readonly T[]>` | — | Les messages, du plus ancien au plus récent. |
+| `messageId` | `(item: T) => string` | — | L'identifiant de chaque message : la clé de sa ligne, et le nom sous lequel `scrollToMessage` et l'état de visibilité le connaissent. |
+| `render` | `(item: () => T, index: () => number) => Slot` | — | Construit le tour d'un message, une fois ; les accesseurs suivent le message quand il change. |
+| `scrollAnchor` | `(item: T) => boolean` | — | Faire défiler le message en haut quand il est ajouté — le tour de l'utilisateur. |
+| `textValue` | `(item: T) => string` | le texte de la ligne | Ce qui est lu quand le message est ajouté. Sans lui, un message ajouté loin de l'écran n'est pas lu. |
+| `estimateSize` | `number` | `160` | La hauteur d'un message tant qu'il n'est pas mesuré, en px. |
+| `overscan` | `number` | `3` | Messages construits au-delà de chaque bord de la vue. |
+| `itemClass` | `Reactive<string>` | — | Fusionnée dans les classes de la ligne de chaque message. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes du bloc. Le bloc reprend le `gap` du contenu. |
+
 ### MessageScrollerButton
 
 | Prop | Type | Défaut | Description |
@@ -198,6 +242,8 @@ MessageScroller({
 ## Accessibilité
 
 La vue est une `role="region"` focalisable, nommée par `label` : au clavier, vous la faites défiler avec les touches du navigateur ; ces touches, comme la molette ou un glissé tactile, rendent la vue au lecteur. Le contenu est `role="log"` avec `aria-relevant="additions"` : les lecteurs d'écran annoncent les nouveaux tours à leur arrivée.
+
+Avec `MessageScrollerItems`, les tours sont dans un bloc marqué `aria-live="off"` : la fenêtre les construit et les retire au fil du défilement, et cela ne doit pas être lu comme des messages qui arrivent. Un élément masqué à côté, toujours dans le fil, lit les messages ajoutés : leur `textValue`, ou le texte de leur ligne. Le premier remplissage, l'historique chargé au-dessus et une nouvelle conversation ne sont pas lus.
 
 Un bouton de défilement est un `<button>` natif avec un nom masqué. Tant qu'il ne reste rien à lire de son côté, il est `inert`, hors de l'ordre de tabulation, et s'efface. Un clic lui retire le focus et fait défiler.
 

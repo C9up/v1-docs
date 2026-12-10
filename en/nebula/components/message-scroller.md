@@ -4,7 +4,7 @@ A conversation that follows its newest message without yanking the reader. It is
 
 - **Following the end.** With `autoScroll`, the viewport stays at the end while text arrives, but only while the reader is there. A wheel, a touch move or a scrolling key hands the viewport to the reader; reaching the end again follows again.
 - **Anchored turns.** An item marked `scrollAnchor` — the user's own question — is scrolled to the top of the viewport when it is added, with a 64 px peek of the turn before it, instead of the view jumping to the bottom. The reply then grows under it. A spacer after the items makes the room while the reply is still short.
-- **The first measure.** Until the scroller has moved to its first position (the end, by default), the root and the viewport carry `data-pending-scroll`, which hides the viewport: the log never flashes at the top.
+- **The first measure.** Until the scroller has moved to its first position (the end, by default), the root and the viewport carry `data-pending-scroll`, which hides the viewport: the log never flashes at the top. The script sets it when the viewport mounts, never the server, so a page whose script is slow, blocked or broken still shows the conversation.
 - **Items added above.** Older turns loaded at the top keep the view where it was.
 - **The edges.** `data-scrollable="start end"` says which way there is more to read, and a `MessageScrollerButton` for that direction becomes active.
 
@@ -108,6 +108,36 @@ scrollToMessage('turn-4', { align: 'start', behavior: 'smooth' })
 
 `scrollToMessage` finds an item by its `messageId`; asked before the item exists, it waits for it. The visibility is watched only while a component that called `useMessageScrollerVisibility` is mounted.
 
+### A long conversation
+
+<Demo name="message-scroller-items" :min-height="600" />
+
+```ts
+MessageScrollerContent({
+  busy,
+  children: () =>
+    MessageScrollerItems<Turn>({
+      items: turns, // 10,000, oldest first
+      messageId: (turn) => turn.id,
+      scrollAnchor: (turn) => turn.role === 'user',
+      textValue: (turn) => turn.text,
+      render: (turn) =>
+        html`${() =>
+          turn().role === 'user'
+            ? Message({ align: 'end', variant: 'secondary', children: turn().text })
+            : Message({ variant: 'ghost', children: turn().text })}`,
+    }),
+})
+```
+
+Past a few hundred turns, give the conversation as data to `MessageScrollerItems`, inside `MessageScrollerContent`. Only the turns in view are built, plus three on each side; two empty blocks above and below hold the height of the others, so the scroll bar has the length of the whole conversation. Each turn is measured once built, and `estimateSize` (`160`) is only the guess for the turns not yet seen.
+
+The scroller works the same as with `MessageScrollerItem`, built or not: it opens at the end (or at the start, or on the last anchored turn), follows a reply that grows while the reader is at the end, scrolls a new anchored turn to the top with the turn before it peeking, and `scrollToMessage` reaches a turn far off screen. A reader who scrolled up keeps the message they were reading when messages arrive below or when older ones are loaded above, at the top of the list too.
+
+`render` gets accessors, as `each` gives them: a turn is built once and follows its message as it changes, so a reply that streams in updates in place. Change `items` as a whole, with a new array: append to send, prepend to load the history, replace to open another conversation.
+
+The server sends the turns of the first screen, the last ones when the log opens at the end, without any `style` attribute. <kbd>Ctrl</kbd>+<kbd>F</kbd> only finds the turns that are built: keep `MessageScrollerItem` for a conversation short enough to be searched whole.
+
 ### The one-call form
 
 Outside a provider, `MessageScroller` builds its own: provider (following the end), viewport, content and end button, around the turns you give it.
@@ -172,6 +202,20 @@ MessageScroller({
 | `scrollAnchor` | `boolean` | `false` | Scroll the item to the top when it is added. |
 | `class` | `Reactive<string>` | — | Merged into the item's classes. The item lets the browser skip the layout of turns far off screen (`content-visibility: auto`). |
 
+### MessageScrollerItems
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` | `Reactive<readonly T[]>` | — | The messages, oldest first. |
+| `messageId` | `(item: T) => string` | — | Each message's id: the key of its row, and the name `scrollToMessage` and the visibility state know it by. |
+| `render` | `(item: () => T, index: () => number) => Slot` | — | Builds a message's turn, once; the accessors follow the message as it changes. |
+| `scrollAnchor` | `(item: T) => boolean` | — | Scroll the message to the top when it is added — the user's own turn. |
+| `textValue` | `(item: T) => string` | the row's text | What is read out when the message is added. Without it, a message added far off screen is not read out. |
+| `estimateSize` | `number` | `160` | A message's height until it is measured, in px. |
+| `overscan` | `number` | `3` | Messages built beyond each edge of the viewport. |
+| `itemClass` | `Reactive<string>` | — | Merged into each message's row classes. |
+| `class` | `Reactive<string>` | — | Merged into the block's classes. The block takes the content's `gap`. |
+
 ### MessageScrollerButton
 
 | Prop | Type | Default | Description |
@@ -196,6 +240,8 @@ MessageScroller({
 ## Accessibility
 
 The viewport is a focusable `role="region"` named by `label`, so a keyboard user scrolls it with the browser's own keys; those keys, like a wheel or a touch move, hand the viewport to the reader. The content is `role="log"` with `aria-relevant="additions"`: screen readers announce new turns as they arrive.
+
+With `MessageScrollerItems`, the turns sit in a block marked `aria-live="off"`: the window builds and drops them as the reader scrolls, and that must not be read out as messages arriving. A hidden element next to it, still inside the log, reads out the messages that are added — their `textValue`, or the text of their row. The first fill, the history loaded above and a new conversation are not read out.
 
 A scroll button is a native `<button>` with a hidden name. While there is nothing more to read its way, it is `inert`, out of the tab order, and faded out. Clicking it blurs it and scrolls.
 

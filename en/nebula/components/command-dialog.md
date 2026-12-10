@@ -93,6 +93,8 @@ CommandDialog({
 
 The palette is built afresh each time it opens: the query starts empty, and a `pages` list that has changed since is the one shown.
 
+A palette of thousands of entries — every file of a project, every command of an editor — gives them to [`CommandItems`](/en/nebula/components/command#long-lists), which builds only those in view, in the dialog as in a page. Items written one by one with `CommandItem` are all built.
+
 ### Title and description
 
 `title` and `description` are read by a screen reader as the dialog opens. The title is visually hidden unless `showTitle`; the description always is.

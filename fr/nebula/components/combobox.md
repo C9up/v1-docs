@@ -8,7 +8,7 @@ Il suit le combobox de Base UI, sur lequel est construit celui de shadcn. Prenez
 ream nebula:add combobox
 ```
 
-Organisme · `organisms/Combobox.ts` · [input-group](/fr/nebula/components/input-group), [button](/fr/nebula/components/button)
+Organisme · `organisms/Combobox.ts` · [input-group](/fr/nebula/components/input-group), [button](/fr/nebula/components/button), `primitives/virtualList.ts`
 
 ## Utilisation
 
@@ -249,6 +249,46 @@ ComboboxInput({ triggerLabel: 'Ouvrir', clearLabel: 'Effacer', showClear: true }
 ComboboxChip({ value, removeLabel: 'Retirer', children: value })
 ```
 
+### Longues listes
+
+<Demo name="combobox-items" :min-height="380" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItems, ComboboxList } from '@c9up/nebula'
+
+const zones = Intl.supportedValuesOf('timeZone').map((id) => ({
+  id,
+  city: (id.split('/').at(-1) ?? id).replaceAll('_', ' '),
+  region: id.split('/')[0],
+}))
+
+Combobox({
+  label: 'Fuseau horaire',
+  defaultValue: 'Europe/Zurich',
+  children: () => html`
+    ${ComboboxInput({ placeholder: 'Choisissez un fuseau' })}
+    ${ComboboxContent({ children: () => html`
+      ${ComboboxEmpty({ children: 'Aucun fuseau trouvé.' })}
+      ${ComboboxList({ children: () =>
+        ComboboxItems({
+          items: zones,
+          value: (zone) => zone.id,
+          textValue: (zone) => zone.city,
+          keywords: (zone) => [zone.id, zone.region],
+          group: (zone) => zone.region,
+        }) })}
+    ` })}
+  `,
+})
+```
+
+Les éléments écrits un à un avec `ComboboxItem` sont tous construits, y compris ceux que la recherche masque : chacun s'enregistre auprès du combobox en se construisant. Au-delà d'une centaine, donnez les options en données à `ComboboxItems`, qui ne construit que celles qui sont visibles — une liste courte est construite en entier, puisqu'elle tient ; cinq mille options coûtent la même douzaine. `options` le fait pour vous au-delà de 100 entrées : cent ou moins sont construites en parties, comme avant.
+
+Le combobox filtre, parcourt et choisit toujours toutes les options, construites ou non, et le champ affiche le libellé de l'option choisie avant même la première ouverture. Les flèches font défiler la liste jusqu'à l'option qu'elles surlignent, ce qui la construit ; la fenêtre s'ouvre défilée jusqu'à l'option choisie ; chaque frappe dans le champ ramène la liste en haut. `group` donne un libellé à chaque option : les options qui se suivent sous le même libellé le partagent, et un libellé sans plus aucune correspondance disparaît. Chaque option est mesurée une fois construite : une option sur deux lignes prend sa hauteur.
+
+`ComboboxItems` peut suivre des `ComboboxItem` dans la même `ComboboxList` : les flèches passent des uns aux autres, dans l'ordre où ils sont écrits.
+
 ## API
 
 ### Combobox
@@ -256,7 +296,7 @@ ComboboxChip({ value, removeLabel: 'Retirer', children: value })
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | Les parties, dans un thunk. Absentes, `options` les construit. |
-| `options` | `readonly ComboboxOption[]` | — | Raccourci : les éléments. |
+| `options` | `readonly ComboboxOption[]` | — | Raccourci : les éléments. Au-delà de 100, seuls ceux qui sont visibles sont construits — voir [longues listes](#longues-listes). |
 | `multiple` | `boolean` | `false` | Garder une liste de valeurs. |
 | `value` | `Reactive<string \| undefined>` | — | Contrôle le choix (`Reactive<readonly string[]>` avec `multiple`). |
 | `defaultValue` | `string` | — | Le choix de départ quand `value` est absente (`readonly string[]` avec `multiple`). |
@@ -326,6 +366,23 @@ La fenêtre a la largeur du champ (ou des puces, ou du déclencheur) et s'ouvre 
 
 Chaque partie sauf `ComboboxValue` prend `class`, fusionnée dans ses classes.
 
+### ComboboxItems
+
+Une longue liste d'options, données en données, dans `ComboboxList` ; seules les options visibles sont construites. Générique : `ComboboxItems<T>`.
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `items` | `Reactive<readonly T[]>` | — | Obligatoire. Les options. Un accesseur ou un signal pour suivre une liste qui change. |
+| `value` | `(item: T) => string` | — | Obligatoire. La valeur de l'option, unique dans le combobox : ce qui est choisi et envoyé. |
+| `textValue` | `(item: T) => string` | la valeur | Ce que compare le filtre, ce qu'affiche le champ une fois l'option choisie et, sans `render`, ce qu'affiche l'option. |
+| `keywords` | `(item: T) => readonly string[]` | — | Des termes supplémentaires qui trouvent l'option. |
+| `disabled` | `(item: T) => boolean` | — | Comme le `disabled` de `ComboboxItem`. |
+| `group` | `(item: T) => string \| undefined` | — | Le libellé sous lequel l'option se range. |
+| `render` | `(item: T) => Slot` | son `textValue` | Le contenu de l'option. |
+| `itemHeight` | `number` | `28` | La hauteur d'une option avant sa mesure, en pixels. |
+| `initialViewport` | `number` | `252` | La hauteur de la liste supposée avant sa mesure, en pixels : le maximum que prend `ComboboxList`. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes du bloc qui contient les options. |
+
 ### ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator
 
 `ComboboxEmpty` affiche ses enfants quand la recherche ne trouve rien. `ComboboxGroup` prend ses enfants dans un thunk (`Parts`) et range des éléments sous un `ComboboxLabel` ; le groupe prend le nom de ce libellé. `ComboboxSeparator` trace un trait.
@@ -359,6 +416,8 @@ Chaque partie sauf `ComboboxValue` prend `class`, fusionnée dans ses classes.
 Le champ porte `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, et `aria-controls` qui désigne la `listbox` tant que la fenêtre est ouverte. L'`option` surlignée est annoncée par `aria-activedescendant` ; le focus ne quitte pas le champ. Les options choisies portent `aria-selected="true"` et une coche. `ComboboxEmpty` est une région live polie : « Aucun élément trouvé. » est lu quand il apparaît. Avec `multiple`, la liste porte `aria-multiselectable="true"`.
 
 Le chevron et le bouton d'effacement ont `tabindex="-1"` : ils servent au pointeur, et le clavier fait la même chose depuis le champ. Ils sont nommés `Open` et `Clear`. Avec le champ dans la fenêtre, c'est le déclencheur qui est le contrôle : `role="combobox"`, dans l'ordre de tabulation, il ouvre un `dialog`.
+
+Les options de `ComboboxItems` portent `aria-setsize`, le nombre de ses options que garde la recherche, et `aria-posinset`, leur place parmi elles : un lecteur d'écran annonce « 12 sur 400 » alors qu'une douzaine existent. Ses libellés sont du texte, `role="presentation"`.
 
 Un clic hors de la fenêtre, ou Tab hors du champ, la ferme. Le pointeur qui passe sur un élément le surligne.
 

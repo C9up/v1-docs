@@ -190,7 +190,9 @@ The `<table>`, inside a `<div data-slot="table-container">` that scrolls horizon
 |---|---|---|---|
 | `children` | `Slot` | — | The caption, header, body and footer. |
 | `class` | `Reactive<string>` | — | Merged into the `<table>`'s classes. |
-| `id` | `string` | — | Accepted by `StyledProps`, not rendered. |
+| `containerClass` | `Reactive<string>` | — | Merged into the scrolling `<div>`'s classes: `overflow-y-auto max-h-96` makes it scroll down as well. |
+| `aria-rowcount` | `Reactive<number \| undefined>` | — | The rows of the whole table, header included, when only some of them are built. |
+| `id` | `string` | — | Set on the `<table>`. |
 
 ### TableHeader, TableBody, TableFooter, TableCaption
 
@@ -204,6 +206,8 @@ The `<table>`, inside a `<div data-slot="table-container">` that scrolls horizon
 | `selected` | `Reactive<boolean>` | `false` | Sets `data-state="selected"`, which the row's styling keys off. |
 | `onClick` | `(event: MouseEvent) => void` | — | Click handler on the `<tr>`. |
 | `class` | `Reactive<string>` | — | Merged into the row's classes. |
+| `aria-rowindex` | `Reactive<number \| undefined>` | — | The row's place in the whole table, from 1 for the header, when only some rows are built. |
+| `data-index` | `Reactive<number \| undefined>` | — | The row's index in a virtual list, which measures the elements that carry it. |
 | `id` | `string` | — | Accepted, not rendered. |
 
 ### TableHead

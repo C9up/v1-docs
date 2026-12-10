@@ -93,6 +93,8 @@ CommandDialog({
 
 La palette est reconstruite à chaque ouverture : la recherche repart vide, et c'est la liste `pages` du moment qui s'affiche.
 
+Une palette de milliers d'entrées — tous les fichiers d'un projet, toutes les commandes d'un éditeur — les donne à [`CommandItems`](/fr/nebula/components/command#longues-listes), qui ne construit que celles qui sont visibles, dans la boîte de dialogue comme dans une page. Les éléments écrits un à un avec `CommandItem` sont tous construits.
+
 ### Titre et description
 
 `title` et `description` sont lus par un lecteur d'écran à l'ouverture. Le titre est masqué visuellement sauf avec `showTitle` ; la description l'est toujours.

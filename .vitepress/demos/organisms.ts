@@ -4,7 +4,7 @@
  * page are in overlays.ts.
  */
 
-import { each, form, html, signal, type TemplateResult } from '@c9up/aurora'
+import { component, each, form, html, memo, signal, type TemplateResult } from '@c9up/aurora'
 import {
   Agenda,
   Separator,
@@ -87,7 +87,10 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandItems,
+  FileCodeIcon,
   CommandList,
+  CommitGraph,
   CommandSeparator,
   CommandShortcut,
   DataTable,
@@ -103,6 +106,7 @@ import {
   EmptyHeader,
   EmptyTitle,
   Form,
+  Input,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -111,10 +115,13 @@ import {
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
+  MessageScrollerItems,
   MessageScrollerProvider,
   MessageScrollerViewport,
   MoreHorizontalIcon,
   type Question,
+  useMessageScroller,
+  useMessageScrollerVisibility,
   Questionnaire,
   Sidebar,
   SidebarContent,
@@ -141,6 +148,7 @@ import {
   inputGroupButtonVariants,
   toast,
 } from '@c9up/nebula'
+import { commitHistory, type DemoCommit } from './commits'
 import { type Demo, type Lang, say } from './shared'
 
 /** The locale a demo formats dates and numbers in. */
@@ -543,6 +551,161 @@ function command(lang: Lang): TemplateResult {
   })
 }
 
+interface ProjectFile {
+  path: string
+  folder: string
+  name: string
+}
+
+/** Five thousand files in five folders, the same on every load. */
+function projectFiles(count: number): ProjectFile[] {
+  const folders = ['components', 'lib', 'pages', 'stores', 'tests']
+  const first = ['account', 'billing', 'chart', 'dialog', 'editor', 'invoice', 'menu', 'order', 'search', 'upload']
+  const second = ['card', 'form', 'list', 'panel', 'table', 'view', 'utils', 'hooks']
+  return Array.from({ length: count }, (_, index) => {
+    const folder = folders[Math.floor((index * folders.length) / count)] ?? 'lib'
+    const name = `${first[index % first.length]}-${second[(index * 7) % second.length]}-${String(index).padStart(4, '0')}.ts`
+    return { path: `src/${folder}/${name}`, folder, name }
+  })
+}
+
+function commandItems(lang: Lang): TemplateResult {
+  const files = projectFiles(5000)
+  const opened = signal<string | undefined>(undefined)
+  return html`<div class="flex max-w-sm flex-col gap-3">
+    ${Command({
+      class: 'rounded-lg border',
+      onSelect: (path) => opened(path),
+      children: () => html`
+        ${CommandInput({ placeholder: say(lang, 'Go to a file…', 'Aller à un fichier…') })}
+        ${CommandList({
+          children: () => html`
+            ${CommandEmpty({ children: say(lang, 'No file found.', 'Aucun fichier.') })}
+            ${CommandItems<ProjectFile>({
+              items: files,
+              value: (file) => file.path,
+              textValue: (file) => file.name,
+              keywords: (file) => [file.folder],
+              group: (file) => `src/${file.folder}`,
+              render: (file) => html`${FileCodeIcon()}<span class="truncate">${file.name}</span>`,
+            })}
+          `,
+        })}
+      `,
+    })}
+    <p class="text-sm text-muted-foreground">${() =>
+      opened() === undefined
+        ? say(lang, '5,000 files. Only those in view are built.', '5 000 fichiers. Seuls ceux qui sont visibles sont construits.')
+        : say(lang, `Opened ${opened()}`, `Ouvert : ${opened()}`)}</p>
+  </div>`
+}
+
+/** Ten thousand payments, the same on every load. */
+function manyPayments(count: number): Payment[] {
+  const names = ['ada', 'grace', 'alan', 'edsger', 'barbara', 'donald', 'margaret', 'ken', 'radia', 'linus']
+  const hosts = ['example.com', 'mail.ch', 'post.io', 'acme.org']
+  const statuses: Payment['status'][] = ['success', 'success', 'processing', 'pending', 'failed']
+  return Array.from({ length: count }, (_, index) => ({
+    id: `pay_${String(index + 1).padStart(5, '0')}`,
+    amount: ((index * 7919) % 100_000) / 100 + 5,
+    status: statuses[(index * 31) % statuses.length] ?? 'success',
+    email: `${names[index % names.length]}.${index % 97}@${hosts[(index * 13) % hosts.length]}`,
+  }))
+}
+
+function dataTableVirtual(lang: Lang): TemplateResult {
+  const rows = manyPayments(10_000)
+  const money = new Intl.NumberFormat(localeOf(lang), { style: 'currency', currency: 'USD' })
+  const count = new Intl.NumberFormat(localeOf(lang))
+  return DataTable<Payment>({
+    class: 'w-full',
+    columns: [
+      { key: 'id', header: 'ID', class: 'w-32 font-mono text-xs text-muted-foreground', sortable: false },
+      {
+        key: 'status',
+        header: say(lang, 'Status', 'Statut'),
+        class: 'w-28',
+        cell: (payment) => html`<span class="capitalize">${lang === 'fr' ? STATUS_FR[payment.status] : payment.status}</span>`,
+      },
+      { key: 'email', header: 'Email', cell: (payment) => html`<span class="lowercase">${payment.email}</span>` },
+      {
+        key: 'amount',
+        header: say(lang, 'Amount', 'Montant'),
+        class: 'w-32 text-right',
+        cell: (payment) => html`<span class="font-medium">${money.format(payment.amount)}</span>`,
+      },
+    ],
+    rows,
+    rowKey: (payment) => payment.id,
+    selectable: true,
+    selectAllLabel: say(lang, 'Select all', 'Tout sélectionner'),
+    selectRowLabel: (payment) => say(lang, `Select ${payment.id}`, `Sélectionner ${payment.id}`),
+    selectionSummary: (selected, total) =>
+      say(
+        lang,
+        `${count.format(selected)} of ${count.format(total)} row(s) selected.`,
+        `${count.format(selected)} sur ${count.format(total)} ligne(s) sélectionnée(s).`,
+      ),
+    filterPlaceholder: say(lang, 'Filter emails...', 'Filtrer les e-mails...'),
+    filterMatch: (payment, query) => payment.email.includes(query),
+    emptyMessage: say(lang, 'No results.', 'Aucun résultat.'),
+    scrollClass: 'max-h-80',
+    initialViewport: 320,
+  })
+}
+
+function commitGraph(lang: Lang): TemplateResult {
+  const commits = commitHistory(50_000)
+  const count = new Intl.NumberFormat(localeOf(lang))
+  const day = new Intl.DateTimeFormat(localeOf(lang), { day: 'numeric', month: 'short', year: 'numeric' })
+  const query = signal('')
+  const selected = signal<string | undefined>(commits[0]?.id)
+  const matches = (commit: DemoCommit, text: string): boolean =>
+    commit.summary.toLowerCase().includes(text) || commit.id.startsWith(text)
+  // The footer's count: the graph filters with the same test.
+  const shown = memo(() => {
+    const text = query().trim().toLowerCase()
+    return text === '' ? commits.length : commits.filter((commit) => matches(commit, text)).length
+  })
+  const picked = memo(() => commits.find((commit) => commit.id === selected()))
+  return html`<div class="flex w-full flex-col gap-3">
+    ${Input({
+      type: 'search',
+      placeholder: say(lang, 'Search a message or a hash...', 'Chercher un message ou un hash...'),
+      label: say(lang, 'Search the commits', 'Chercher dans les commits'),
+      onInput: (value) => query(value),
+    })}
+    ${CommitGraph<DemoCommit>({
+      rows: commits,
+      commit: (row) => row,
+      refs: (row) => row.refs,
+      columns: [
+        { key: 'summary', header: 'Message' },
+        { key: 'author', header: say(lang, 'Author', 'Auteur'), class: 'hidden w-28 text-muted-foreground sm:block' },
+        { key: 'date', header: 'Date', class: 'hidden w-28 text-muted-foreground md:block', cell: (row) => day.format(row.date) },
+        { key: 'id', header: 'Hash', class: 'w-16 font-mono text-xs text-muted-foreground', cell: (row) => row.id.slice(0, 7) },
+      ],
+      selected,
+      onSelect: (row) => selected(row.id),
+      filter: query,
+      filterMatch: matches,
+      footer: html`${() =>
+        say(lang, `${count.format(shown())} of ${count.format(commits.length)} commits`, `${count.format(shown())} commits sur ${count.format(commits.length)}`)}`,
+      label: say(lang, 'History of main', 'Historique de main'),
+      mergeLabel: say(lang, 'merge', 'fusion'),
+      headLabel: say(lang, 'current', 'actuelle'),
+      emptyMessage: say(lang, 'No commit matches.', 'Aucun commit ne correspond.'),
+      class: 'h-80',
+    })}
+    <p class="text-sm text-muted-foreground">${() => {
+      const commit = picked()
+      return commit === undefined
+        ? say(lang, 'No commit selected.', 'Aucun commit choisi.')
+        : html`<span class="font-mono">${commit.id.slice(0, 7)}</span> ${commit.summary}`
+    }}</p>
+  </div>`
+}
+
 function formDemo(lang: Lang): TemplateResult {
   const signedIn = signal<string | undefined>(undefined)
   const login = form({
@@ -633,6 +796,150 @@ function chatScript(lang: Lang): readonly ChatTurn[] {
     role: index % 2 === 0 ? 'user' : 'assistant',
     text: say(lang, en, fr),
   }))
+}
+
+/** What the long conversation is made of, so the turns have their own heights. */
+const LONG_CHAT_QUESTIONS: readonly (readonly [string, string])[] = [
+  ['Can you check the build on the release branch?', 'Tu peux vérifier le build de la branche de release ?'],
+  ['How does the migration handle the old column?', 'Comment la migration traite-t-elle l’ancienne colonne ?'],
+  ['Is the cache ready after the deploy?', 'Le cache est-il prêt après le déploiement ?'],
+]
+const LONG_CHAT_ANSWERS: readonly (readonly [string, string])[] = [
+  ['The build passes; two tests are skipped on purpose.', 'Le build passe ; deux tests sont sautés exprès.'],
+  ['The migration renames the column and copies the data in batches of a thousand rows.', 'La migration renomme la colonne et copie les données par lots de mille lignes.'],
+  ['Each batch commits on its own, so a failure halfway leaves the table readable.', 'Chaque lot est validé seul : un échec à mi-chemin laisse la table lisible.'],
+  ['The cache is warmed after the deploy, which takes about forty seconds on the largest region.', 'Le cache est réchauffé après le déploiement, ce qui prend une quarantaine de secondes dans la plus grande région.'],
+]
+
+/** `n` modulo `m`, never negative: the history's turns have negative numbers. */
+const wrap = (n: number, m: number): number => ((n % m) + m) % m
+
+interface LongTurn {
+  id: string
+  n: number
+  role: 'user' | 'assistant'
+  text: string
+}
+
+function longTurn(n: number, lang: Lang): LongTurn {
+  const user = wrap(n, 2) === 0
+  const pick = (pool: readonly (readonly [string, string])[], at: number): string => {
+    const [en, fr] = pool[wrap(at, pool.length)] ?? ['', '']
+    return say(lang, en, fr)
+  }
+  // Replies of one to four sentences, picked from the number: the same on every render.
+  const text = user
+    ? pick(LONG_CHAT_QUESTIONS, n / 2)
+    : Array.from({ length: 1 + wrap(n * 7, 4) }, (_, at) => pick(LONG_CHAT_ANSWERS, n + at)).join(' ')
+  return { id: `t${n}`, n, role: user ? 'user' : 'assistant', text }
+}
+
+function messageScrollerItems(lang: Lang): TemplateResult {
+  const count = new Intl.NumberFormat(localeOf(lang))
+  // Turns numbered from -20,000 to -1: the last 10,000 are there, the others are history to load.
+  const FIRST = -20_000
+  const turns = signal<readonly LongTurn[]>(Array.from({ length: 10_000 }, (_, at) => longTurn(at - 10_000, lang)))
+  const next = signal(0)
+  const busy = signal(false)
+  const timers = new Set<ReturnType<typeof setTimeout>>()
+  const later = (ms: number, run: () => void): void => {
+    const timer = setTimeout(() => {
+      timers.delete(timer)
+      run()
+    }, ms)
+    timers.add(timer)
+  }
+  const loadEarlier = (): void => {
+    const oldest = turns()[0]?.n ?? 0
+    const from = Math.max(FIRST, oldest - 1000)
+    if (from === oldest) return
+    turns([...Array.from({ length: oldest - from }, (_, at) => longTurn(from + at, lang)), ...turns()])
+  }
+  const send = (): void => {
+    if (busy()) return
+    busy(true)
+    const question = longTurn(next(), lang)
+    const reply = longTurn(next() + 1, lang)
+    next(next() + 2)
+    turns([...turns(), question])
+    later(600, () => {
+      const words = reply.text.split(/(?<=\s)/u)
+      let shown = 0
+      turns([...turns(), { ...reply, text: '' }])
+      const tick = (): void => {
+        shown += 1
+        turns(turns().map((turn) => (turn.id === reply.id ? { ...turn, text: words.slice(0, shown).join('') } : turn)))
+        if (shown < words.length) later(40, tick)
+        else busy(false)
+      }
+      later(40, tick)
+    })
+  }
+  // Inside the provider, for its commands and what is on screen.
+  const Toolbar = component(() => {
+    const commands = useMessageScroller()
+    const seen = useMessageScrollerVisibility()
+    const reading = memo(() => {
+      const id = seen().visibleMessageIds[0]
+      return id === undefined ? '' : say(lang, `reading #${id.slice(1)}`, `lecture : n° ${id.slice(1)}`)
+    })
+    return html`<div class="flex flex-wrap items-center gap-2 border-b p-3">
+      ${Button({
+        variant: 'outline',
+        size: 'sm',
+        disabled: () => turns()[0]?.n === FIRST,
+        onClick: loadEarlier,
+        children: say(lang, 'Load 1,000 earlier', 'Charger 1 000 plus anciens'),
+      })}
+      ${Button({
+        variant: 'outline',
+        size: 'sm',
+        onClick: () => {
+          const first = turns()[0]
+          if (first !== undefined) commands.scrollToMessage(first.id, { align: 'start' })
+        },
+        children: say(lang, 'Go to the first', 'Aller au premier'),
+      })}
+      <span class="ms-auto text-xs text-muted-foreground tabular-nums">${() => `${count.format(turns().length)} messages`} · ${reading}</span>
+    </div>`
+  })
+  return MessageScrollerProvider({
+    autoScroll: true,
+    children: () => html`${Card({
+      class: 'mx-auto h-140 w-full max-w-md gap-0 py-0',
+      children: html`
+        ${Toolbar({})}
+        <div class="min-h-0 flex-1">${MessageScroller({
+          children: html`
+            ${MessageScrollerViewport({
+              label: say(lang, 'Messages', 'Messages'),
+              children: MessageScrollerContent({
+                busy,
+                class: 'p-4',
+                children: () =>
+                  MessageScrollerItems<LongTurn>({
+                    items: turns,
+                    messageId: (turn) => turn.id,
+                    scrollAnchor: (turn) => turn.role === 'user',
+                    textValue: (turn) => turn.text,
+                    render: (turn) =>
+                      html`${() =>
+                        turn().role === 'user'
+                          ? Message({ align: 'end', variant: 'secondary', children: turn().text })
+                          : Message({ variant: 'ghost', children: turn().text })}`,
+                  }),
+              }),
+            })}
+            ${MessageScrollerButton({ label: say(lang, 'Scroll to end', 'Aller à la fin') })}
+          `,
+        })}</div>
+        <div class="flex items-center gap-2 border-t p-3">
+          <span class="flex-1 truncate text-sm text-muted-foreground">${() => longTurn(next(), lang).text}</span>
+          ${Button({ size: 'sm', disabled: busy, onClick: send, children: say(lang, 'Send', 'Envoyer') })}
+        </div>
+      `,
+    })}`,
+  })
 }
 
 function messageScroller(lang: Lang): TemplateResult {
@@ -1223,9 +1530,13 @@ export const ORGANISMS: Record<string, Demo> = {
   'carousel-api': carouselApi,
   chart,
   command,
+  'command-items': commandItems,
+  'commit-graph': commitGraph,
   'data-table': dataTable,
+  'data-table-virtual': dataTableVirtual,
   form: formDemo,
   'message-scroller': messageScroller,
+  'message-scroller-items': messageScrollerItems,
   questionnaire,
   sidebar,
   sonner,

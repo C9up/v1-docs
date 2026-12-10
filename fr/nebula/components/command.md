@@ -10,7 +10,7 @@ Les flèches ne font jamais sortir le focus du champ de recherche. La liste est 
 ream nebula:add command
 ```
 
-Organisme · `organisms/Command.ts` · aucune dépendance
+Organisme · `organisms/Command.ts` · `primitives/virtualList.ts`
 
 ## Utilisation
 
@@ -150,6 +150,39 @@ Command({
 
 Quand l'élément surligné est démonté, le surlignage revient à la première correspondance. `CommandEmpty` réapparaît dès que tous les éléments sont démontés. Un élément rendu de nouveau sous la même `value` exécute son nouveau `onSelect`.
 
+### Longues listes
+
+<Demo name="command-items" :min-height="420" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { Command, CommandEmpty, CommandInput, CommandItems, CommandList, FileCodeIcon } from '@c9up/nebula'
+
+Command({
+  onSelect: (path) => openFile(path),
+  children: () => html`
+    ${CommandInput({ placeholder: 'Aller à un fichier…' })}
+    ${CommandList({ children: () => html`
+      ${CommandEmpty({ children: 'Aucun fichier.' })}
+      ${CommandItems<ProjectFile>({
+        items: files, // 5 000
+        value: (file) => file.path,
+        textValue: (file) => file.name,
+        keywords: (file) => [file.folder],
+        group: (file) => `src/${file.folder}`,
+        render: (file) => html`${FileCodeIcon()}<span class="truncate">${file.name}</span>`,
+      })}
+    ` })}
+  `,
+})
+```
+
+Les éléments écrits un à un avec `CommandItem` sont tous construits : chacun s'enregistre auprès de la palette en se construisant, aucun ne peut donc rester non construit. Au-delà de quelques centaines d'options, donnez-les en données à `CommandItems`, qui ne construit que les options visibles — une douzaine d'options sont toutes construites, puisqu'elles tiennent toutes ; cinq mille coûtent la même douzaine. `CommandList` est la boîte qui défile (`max-h-72`).
+
+La palette filtre, compte et exécute toujours toutes les options, construites ou non. Les flèches, <kbd>Home</kbd> et <kbd>End</kbd> font défiler la liste jusqu'à l'option qu'elles surlignent, ce qui la construit ; après chaque frappe dans le champ, la liste revient à la première correspondance. `group` donne un titre à chaque option : les options qui se suivent sous le même titre le partagent, et un titre sans plus aucune correspondance disparaît. Chaque option est mesurée une fois construite : une option sur deux lignes prend sa hauteur, et `itemHeight` n'est que l'estimation de celles pas encore vues.
+
+`CommandItems` peut suivre des `CommandItem` et des `CommandGroup` dans la même liste : les flèches passent des uns aux autres, dans l'ordre où ils sont écrits. Ses options partagent le `filter`, le `loop` et le `onSelect` de la palette.
+
 ## API
 
 ### Command
@@ -210,6 +243,25 @@ Affiché seulement tant que la recherche ne trouve rien.
 | `onSelect` | `() => void` | — | S'exécute quand l'élément est choisi. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de l'élément. |
 
+### CommandItems
+
+Une longue liste d'options, données en données ; seules les options visibles sont construites. Générique : `CommandItems<T>`.
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `items` | `Reactive<readonly T[]>` | — | Requise. Les options. Un accesseur ou un signal pour suivre une liste qui change. |
+| `value` | `(item: T) => string` | — | Requise. La valeur de l'option, unique dans la palette : ce que reçoit le `onSelect` de `Command`. |
+| `textValue` | `(item: T) => string` | la valeur | Ce que compare le filtre et, sans `render`, ce qui s'affiche. |
+| `keywords` | `(item: T) => readonly string[]` | `[]` | Des termes supplémentaires qui trouvent l'option. |
+| `disabled` | `(item: T) => boolean` | — | Comme le `disabled` de `CommandItem`. |
+| `group` | `(item: T) => string \| undefined` | — | Le titre sous lequel l'option se range. |
+| `render` | `(item: T) => Slot` | son `textValue` | Le contenu de l'option. |
+| `checked` | `(item: T) => boolean` | — | Affiche la coche finale. Les signaux lus là sont suivis. |
+| `onSelect` | `(item: T) => void` | — | S'exécute quand l'option est choisie, avant le `onSelect` de `Command`. |
+| `itemHeight` | `number` | `32` | La hauteur d'une option avant sa mesure, en pixels. |
+| `initialViewport` | `number` | `288` | La hauteur de la liste supposée avant sa mesure, en pixels : elle fixe les options que rend le serveur. |
+| `class` | `Reactive<string>` | — | Fusionnée dans les classes du bloc qui contient les options. |
+
 ### CommandSeparator
 
 | Prop | Type | Défaut | Description |
@@ -232,6 +284,8 @@ Affiché seulement tant que la recherche ne trouve rien.
 ## Accessibilité
 
 Le champ est `role="combobox"`, avec `aria-controls` qui pointe vers la liste et `aria-activedescendant` vers l'élément surligné. Le champ prend son nom du `label` de `Command`, par un `<label>` masqué. La liste est `role="listbox"`, nommée par son propre `label`. Chaque élément `role="option"`, avec `aria-selected="true"` sur celui qui est surligné. Un groupe est `role="group"`. Les éléments filtrés et les groupes vides sont `hidden` : ils quittent aussi l'arbre d'accessibilité.
+
+Les options de `CommandItems` portent `aria-setsize`, le nombre de ses options que garde la recherche, et `aria-posinset`, leur place parmi elles : un lecteur d'écran annonce « 12 sur 5 000 » alors qu'une douzaine existent. Ses titres sont du texte, `role="presentation"`, comme ceux de `CommandGroup`.
 
 Le clavier ne fait jamais sortir le focus du champ. Les éléments désactivés sont sautés. Avant que l'utilisateur ne bouge, la première correspondance est surlignée ; chaque modification de la recherche ramène le surlignage sur la première correspondance, si bien qu'Entrée n'exécute jamais un élément que la recherche a masqué. Le pointeur qui passe sur un élément le surligne.
 

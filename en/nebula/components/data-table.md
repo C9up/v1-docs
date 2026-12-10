@@ -1,8 +1,8 @@
 # DataTable
 
-A table with sorting, filtering, paging and row selection, built on the [Table](/en/nebula/components/table) parts. It covers the four features data tables are actually used for, and nothing else: no column grouping, pinning, virtualisation or faceted filters.
+A table with sorting, filtering, paging and row selection, built on the [Table](/en/nebula/components/table) parts. It covers the four features data tables are actually used for, and nothing else: no column grouping, pinning or faceted filters. Without `pageSize`, it builds only the rows in view, so ten thousand rows scroll as lightly as twenty.
 
-Everything happens on an in-memory array: sorting compares values, the filter scans rows, paging slices. That is the right answer up to a few thousand rows and the wrong one beyond, where the work belongs on the server — so rather than growing a half-server-side mode, the component stays client-side. A server-paged list is a [Table](/en/nebula/components/table) and a [Pagination](/en/nebula/components/pagination) composed by hand; see [scope](/en/nebula/scope).
+Everything happens on an in-memory array: sorting compares values, the filter scans rows, paging slices. That holds tens of thousands of rows — the browser builds only those in view — but every row still has to be loaded, and beyond that the work belongs on the server — so rather than growing a half-server-side mode, the component stays client-side. A server-paged list is a [Table](/en/nebula/components/table) and a [Pagination](/en/nebula/components/pagination) composed by hand; see [scope](/en/nebula/scope).
 
 `DataTable` is a generic function, `DataTable<Row>(props)`, so `cell`, `sortValue` and `filterMatch` receive your own row type rather than a record of unknowns.
 
@@ -145,7 +145,28 @@ DataTable<Member>({
 })
 ```
 
-The filter box appears when `filterMatch` is given — it says what the box searches. The query reaches it trimmed and lowercased, and an empty query shows every row. Typing returns to the first page. `pageSize` adds the pager under the table; without it every row shows. When the filter leaves fewer pages than the one you were on, the table shows the last page rather than an empty one.
+The filter box appears when `filterMatch` is given — it says what the box searches. The query reaches it trimmed and lowercased, and an empty query shows every row. Typing returns to the first page. `pageSize` adds the pager under the table; without it every row is there, in a box that scrolls — see [many rows](#many-rows). When the filter leaves fewer pages than the one you were on, the table shows the last page rather than an empty one.
+
+### Many rows
+
+<Demo name="data-table-virtual" :min-height="460" />
+
+```ts
+DataTable<Payment>({
+  columns,
+  rows: payments, // 10,000
+  rowKey: (payment) => payment.id,
+  selectable: true,
+  filterMatch: (payment, query) => payment.email.includes(query),
+  scrollClass: 'max-h-80',
+})
+```
+
+Without `pageSize`, the table scrolls inside its own box, `max-h-96` unless `scrollClass` says otherwise, under a header that stays in place. Only the rows in view are built, plus five on each side; two empty rows above and below hold the height of the others, so the scroll bar has the length of the whole table. The rows stay real table rows: the columns line up as in any table, and sorting, the filter and the selection work on every row, built or not.
+
+Each row is measured once built: a row that wraps onto two lines takes its height, and `rowHeight` is only the guess for the rows not yet seen (`37`, a row of text). The columns size themselves on the rows in view, so give a width to a column whose content varies (`class: 'w-32'`), or it widens and narrows as you scroll.
+
+`virtual: false` builds every row, in a table that grows with them. Use it for a short table that the browser's find-in-page must search whole: <kbd>Ctrl</kbd>+<kbd>F</kbd> only finds the rows that are built.
 
 ### Selecting rows
 
@@ -172,7 +193,7 @@ html`
 `
 ```
 
-`selectable` adds a checkbox column. The selection is a list of `rowKey`s, kept across pages, sorting and the filter. The header checkbox acts on the **visible page only** — selecting rows the user cannot see, and may have filtered away on purpose, is how a bulk action deletes more than was meant. It shows the mixed state when part of the page is selected. The table holds the selection itself and reports it through `onSelectionChange`; a key stays selected when its row leaves `rows`.
+`selectable` adds a checkbox column. The selection is a list of `rowKey`s, kept across pages, sorting and the filter. The header checkbox acts on the **visible page only** — without `pageSize`, every row the filter keeps — selecting rows the user cannot see, and may have filtered away on purpose, is how a bulk action deletes more than was meant. It shows the mixed state when part of the page is selected. The table holds the selection itself and reports it through `onSelectionChange`; a key stays selected when its row leaves `rows`.
 
 ### Rows that change
 
@@ -233,7 +254,11 @@ A key left out of `paginationLabels` keeps its English default.
 | `columns` | `readonly Column<Row>[]` | — | The columns, in order. Read once, at setup. |
 | `rows` | `Reactive<readonly Row[]>` | — | The rows, or an accessor for rows that change. |
 | `rowKey` | `(row: Row) => string` | — | A stable identity per row — what the selection holds, and what keeps a row's element across changes. |
-| `pageSize` | `number` | — | Rows per page. Omit to show every row and no pager. |
+| `pageSize` | `number` | — | Rows per page. Omit to show every row, in a box that scrolls, and no pager. |
+| `virtual` | `boolean` | `true` | Without `pageSize`, build only the rows in view. `false` builds every row. Ignored with `pageSize`. |
+| `scrollClass` | `string` | `'max-h-96'` | The classes of the box that scrolls, when virtual: its height. |
+| `rowHeight` | `number` | `37` | A row's height before it is measured, in pixels, when virtual. |
+| `initialViewport` | `number` | `384` | The box's height assumed before it is measured, in pixels: it sets the rows the server renders. |
 | `autoResetPage` | `boolean` | `true` | Return to the first page when `rows` changes. |
 | `filterPlaceholder` | `string` | `'Filter…'` | The filter box's placeholder. |
 | `filterLabel` | `string` | `filterPlaceholder`, else `'Filter…'` | The filter box's accessible name. |
@@ -268,9 +293,11 @@ A sortable header holds a button that sorts, and carries `aria-sort` — `none`,
 
 | Key | Action |
 |---|---|
-| <kbd>Tab</kbd> | Reaches the filter box, the columns menu, the sort buttons, the checkboxes and the Previous / Next buttons. |
+| <kbd>Tab</kbd> | Reaches the filter box, the columns menu, the sort buttons, the checkboxes and the Previous / Next buttons. Without `pageSize`, it walks the rows past the ones built: the browser scrolls the focused row into view, and the rows after it are built. |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Sorts by the focused header. |
 | <kbd>Space</kbd> | Toggles the focused checkbox. |
+
+Without `pageSize`, the `<table>` carries `aria-rowcount`, the rows of the whole table with its header, and each row its `aria-rowindex`: a screen reader announces "row 4,000 of 10,001" although twenty rows exist. A row scrolled far out of view is taken out of the page, with the focus if it held it.
 
 The numbered pager's links carry no `href`, which leaves them out of the tab order; `pagination: 'simple'` pages with two buttons the keyboard reaches. A server-paged table is composed from [Table](/en/nebula/components/table) and [Pagination](/en/nebula/components/pagination), with an `href` on each page link.
 

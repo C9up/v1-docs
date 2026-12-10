@@ -138,6 +138,8 @@ Input({ type: 'file', name: 'avatar' })
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `readonly` | `Reactive<boolean>` | `false` | Pose le `readonly` natif. |
 | `required` | `Reactive<boolean>` | `false` | Pose le `required` natif. |
+| `minlength` | `Reactive<number \| undefined>` | — | Pose le `minlength` natif : le navigateur refuse un texte plus court avant un envoi classique. |
+| `maxlength` | `Reactive<number \| undefined>` | — | Pose le `maxlength` natif : le champ n'accepte pas plus de caractères. |
 | `invalid` | `Reactive<boolean>` | — | Pose `aria-invalid="true"`, sur lequel se règlent la bordure et l'anneau de focus. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Pose `aria-describedby` : l'id du texte d'aide ou de l'erreur. |
 | `label` | `Reactive<string \| undefined>` | — | Pose `aria-label`, pour un champ qu'aucun `<label>` ne nomme. |

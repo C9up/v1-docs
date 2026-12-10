@@ -4,6 +4,8 @@ Le champ où la personne écrit son message à l'agent. Un `<form>` autour d'un 
 
 Le formulaire garde le texte et les fichiers, et ses parties les lisent. Le bouton d'envoi est donc désactivé tant qu'il n'y a rien à envoyer, Entrée envoie, et le champ et les fichiers sont vidés une fois le message envoyé. Si `onSubmit` lève une erreur ou si sa promesse échoue, ils restent : la personne peut réessayer.
 
+Avant que le script de la page ne tourne, ou s'il échoue, le formulaire est un formulaire classique : il envoie (`method`, `post` par défaut) vers `action`, le texte sous le `name` du champ, et le bouton d'envoi n'est pas désactivé pour un champ vide, puisque le serveur ne connaît pas le texte : c'est lui qui refuse un message vide. Une fois la page hydratée, `onSubmit` prend le relais.
+
 ```sh
 ream nebula:add prompt-input
 ```
@@ -122,6 +124,8 @@ Le formulaire, le champ de fichier masqué et l'InputGroup.
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
 | `onSubmit` | `(message: PromptInputMessage, event: SubmitEvent) => void \| Promise<void>` | — | Appelé à l'envoi avec `{ text, files }`. |
+| `method` | `'post' \| 'get'` | `'post'` | Comment le navigateur envoie le formulaire avant l'hydratation de la page, ou quand son script échoue. |
+| `action` | `string` | — | Où va cet envoi. Sans elle, la page courante. |
 | `value` | `Reactive<string \| undefined>` | — | Le texte, contrôlé. |
 | `defaultValue` | `string` | `''` | Le texte de départ. |
 | `onValueChange` | `(value: string) => void` | — | Prévenu à chaque changement du texte. |
@@ -188,7 +192,7 @@ Le bouton d'envoi, rond. Pendant la génération, avec `onStop`, le bouton d'arr
 |---|---|---|---|
 | `status` | `Reactive<'ready' \| 'submitted' \| 'streaming' \| 'error' \| undefined>` | `'ready'` | Choisit l'icône et le rôle du bouton. |
 | `onStop` | `() => void` | — | Appelé au lieu d'envoyer pendant la génération. |
-| `disabled` | `Reactive<boolean>` | sans texte ni fichier | Remplace l'état automatique. |
+| `disabled` | `Reactive<boolean>` | sans texte ni fichier, une fois la page hydratée | Remplace l'état automatique. |
 | `label` | `string` | `'Send'` | Le nom au repos. |
 | `stopLabel` | `string` | `'Stop'` | Le nom pendant la génération. |
 | `variant` | `ButtonVariants['variant']` | `'default'` | La variante du bouton. |

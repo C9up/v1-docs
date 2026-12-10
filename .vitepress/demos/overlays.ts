@@ -20,6 +20,11 @@ import {
   CalendarIcon,
   Chart,
   Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItems,
+  ComboboxList,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -110,6 +115,7 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
+  SelectItems,
   SelectLabel,
   SelectTrigger,
   SelectValue,
@@ -255,6 +261,87 @@ function combobox(lang: Lang): TemplateResult {
     placeholder: say(lang, 'Select a framework', 'Choisissez un framework'),
     emptyMessage: say(lang, 'No items found.', 'Aucun élément trouvé.'),
   })
+}
+
+interface TimeZone {
+  id: string
+  city: string
+  region: string
+}
+
+/** Every time zone the browser knows, a few hundred: the list builds only those in view. */
+function timeZones(): TimeZone[] {
+  return Intl.supportedValuesOf('timeZone').map((id) => {
+    const parts = id.split('/')
+    return {
+      id,
+      city: (parts.at(-1) ?? id).replaceAll('_', ' '),
+      region: parts.length > 1 ? (parts[0] ?? '') : 'Etc',
+    }
+  })
+}
+
+function comboboxItems(lang: Lang): TemplateResult {
+  const zones = timeZones()
+  const chosen = signal<string | undefined>('Europe/Zurich')
+  return html`<div class="flex max-w-xs flex-col gap-3">
+    ${Combobox({
+      value: chosen,
+      onValueChange: (zone: string | undefined) => chosen(zone),
+      label: say(lang, 'Time zone', 'Fuseau horaire'),
+      children: () => html`
+        ${ComboboxInput({ placeholder: say(lang, 'Pick a time zone', 'Choisissez un fuseau'), showClear: true })}
+        ${ComboboxContent({
+          children: () => html`
+            ${ComboboxEmpty({ children: say(lang, 'No time zone found.', 'Aucun fuseau trouvé.') })}
+            ${ComboboxList({
+              children: () =>
+                ComboboxItems<TimeZone>({
+                  items: zones,
+                  value: (zone) => zone.id,
+                  textValue: (zone) => zone.city,
+                  keywords: (zone) => [zone.id, zone.region],
+                  group: (zone) => zone.region,
+                  render: (zone) =>
+                    html`<span class="truncate">${zone.city}</span> <span class="ml-auto text-xs text-muted-foreground">${zone.id}</span>`,
+                }),
+            })}
+          `,
+        })}
+      `,
+    })}
+    <p class="text-sm text-muted-foreground">${() =>
+      chosen() === undefined ? say(lang, 'No time zone chosen.', 'Aucun fuseau choisi.') : chosen()}</p>
+  </div>`
+}
+
+function selectItems(lang: Lang): TemplateResult {
+  const zones = timeZones()
+  const chosen = signal<string | undefined>('Europe/Zurich')
+  return html`<div class="flex flex-col items-start gap-3">
+    ${Select({
+      value: chosen,
+      onValueChange: (zone: string) => chosen(zone),
+      children: () => html`
+        ${SelectTrigger({
+          class: 'w-64',
+          label: say(lang, 'Time zone', 'Fuseau horaire'),
+          children: SelectValue({ placeholder: say(lang, 'Pick a time zone', 'Choisissez un fuseau') }),
+        })}
+        ${SelectContent({
+          children: () =>
+            SelectItems<TimeZone>({
+              items: zones,
+              value: (zone) => zone.id,
+              textValue: (zone) => zone.city,
+              group: (zone) => zone.region,
+            }),
+        })}
+      `,
+    })}
+    <p class="text-sm text-muted-foreground">${() =>
+      say(lang, `${zones.length} time zones — `, `${zones.length} fuseaux — `) + (chosen() ?? '')}</p>
+  </div>`
 }
 
 function commandDialog(lang: Lang): TemplateResult {
@@ -929,8 +1016,10 @@ function tooltip(lang: Lang): TemplateResult {
 export const OVERLAYS: Record<string, Demo> = {
   dialog,
   select,
+  'select-items': selectItems,
   'alert-dialog': alertDialog,
   combobox,
+  'combobox-items': comboboxItems,
   'command-dialog': commandDialog,
   'context-menu': contextMenu,
   'date-picker': datePicker,

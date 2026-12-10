@@ -8,7 +8,7 @@ It follows Base UI's combobox, which is what shadcn's combobox is built on. Use 
 ream nebula:add combobox
 ```
 
-Organism · `organisms/Combobox.ts` · [input-group](/en/nebula/components/input-group), [button](/en/nebula/components/button)
+Organism · `organisms/Combobox.ts` · [input-group](/en/nebula/components/input-group), [button](/en/nebula/components/button), `primitives/virtualList.ts`
 
 ## Usage
 
@@ -249,6 +249,46 @@ ComboboxInput({ triggerLabel: 'Open', clearLabel: 'Clear', showClear: true })
 ComboboxChip({ value, removeLabel: 'Remove', children: value })
 ```
 
+### Long lists
+
+<Demo name="combobox-items" :min-height="380" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItems, ComboboxList } from '@c9up/nebula'
+
+const zones = Intl.supportedValuesOf('timeZone').map((id) => ({
+  id,
+  city: (id.split('/').at(-1) ?? id).replaceAll('_', ' '),
+  region: id.split('/')[0],
+}))
+
+Combobox({
+  label: 'Time zone',
+  defaultValue: 'Europe/Zurich',
+  children: () => html`
+    ${ComboboxInput({ placeholder: 'Pick a time zone' })}
+    ${ComboboxContent({ children: () => html`
+      ${ComboboxEmpty({ children: 'No time zone found.' })}
+      ${ComboboxList({ children: () =>
+        ComboboxItems({
+          items: zones,
+          value: (zone) => zone.id,
+          textValue: (zone) => zone.city,
+          keywords: (zone) => [zone.id, zone.region],
+          group: (zone) => zone.region,
+        }) })}
+    ` })}
+  `,
+})
+```
+
+Items written one by one with `ComboboxItem` are all built, the ones the query hides included: each registers with the combobox as it is built. Past a hundred or so, give the options as data to `ComboboxItems`, which builds only the ones in view — a short list is all built, since it all fits; five thousand options cost the same dozen. `options` does it for you past 100 entries: a hundred or fewer are built as parts, as before.
+
+The combobox still filters, walks and picks every option, built or not, and the field shows the chosen one's label before the popup ever opened. The arrows scroll the list to the option they highlight, which builds it; the popup opens scrolled to the chosen option; each keystroke in the field starts the list again from its top. `group` gives each option a label: options that follow one another under the same label share it, and a label with no match left is dropped. Each option is measured once built, so an option on two lines takes its height.
+
+`ComboboxItems` can follow `ComboboxItem`s in the same `ComboboxList`: the arrows walk from one to the other, in the order they are written.
+
 ## API
 
 ### Combobox
@@ -256,7 +296,7 @@ ComboboxChip({ value, removeLabel: 'Remove', children: value })
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `Parts` | — | The parts, in a thunk. Left out, `options` builds them. |
-| `options` | `readonly ComboboxOption[]` | — | Shorthand: the items. |
+| `options` | `readonly ComboboxOption[]` | — | Shorthand: the items. Past 100, only those in view are built — see [long lists](#long-lists). |
 | `multiple` | `boolean` | `false` | Keep a list of values. |
 | `value` | `Reactive<string \| undefined>` | — | Controls the choice (`Reactive<readonly string[]>` with `multiple`). |
 | `defaultValue` | `string` | — | The starting choice when `value` is absent (`readonly string[]` with `multiple`). |
@@ -326,6 +366,23 @@ The popup is as wide as the field (or the chips, or the trigger) and opens under
 
 Every part except `ComboboxValue` takes `class`, merged into its classes.
 
+### ComboboxItems
+
+A long list of options, given as data, inside `ComboboxList`; only those in view are built. Generic: `ComboboxItems<T>`.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` | `Reactive<readonly T[]>` | — | Required. The options. An accessor or a signal to follow a list that changes. |
+| `value` | `(item: T) => string` | — | Required. The option's value, unique in the combobox: what is chosen and posted. |
+| `textValue` | `(item: T) => string` | the value | What the filter matches, the field shows once chosen and, without `render`, the option shows. |
+| `keywords` | `(item: T) => readonly string[]` | — | Extra terms that match the option. |
+| `disabled` | `(item: T) => boolean` | — | As `ComboboxItem`'s `disabled`. |
+| `group` | `(item: T) => string \| undefined` | — | The label the option sits under. |
+| `render` | `(item: T) => Slot` | its `textValue` | The option's content. |
+| `itemHeight` | `number` | `28` | An option's height before it is measured, in pixels. |
+| `initialViewport` | `number` | `252` | The list's height assumed before it is measured, in pixels: the most `ComboboxList` grows to. |
+| `class` | `Reactive<string>` | — | Merged into the classes of the block that holds the options. |
+
 ### ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator
 
 `ComboboxEmpty` shows its children when the query matches nothing. `ComboboxGroup` takes its children in a thunk (`Parts`) and holds items under a `ComboboxLabel`; the group is named after that label. `ComboboxSeparator` draws a line.
@@ -359,6 +416,8 @@ Every part except `ComboboxValue` takes `class`, merged into its classes.
 The input has `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, and `aria-controls` pointing at the `listbox` while the popup is open. The highlighted `option` is announced through `aria-activedescendant`; focus does not leave the input. Chosen options have `aria-selected="true"` and a check mark. `ComboboxEmpty` is a polite live region, so "No items found." is read out when it appears. With `multiple`, the list has `aria-multiselectable="true"`.
 
 The chevron and the clear button have `tabindex="-1"`: they are for the pointer, and the keyboard does the same from the field. They are labelled `Open` and `Clear`. With the input inside the popup, the trigger is the control instead: `role="combobox"`, in the tab order, opening a `dialog`.
+
+The options of `ComboboxItems` carry `aria-setsize`, the number of its options the query keeps, and `aria-posinset`, their place among them: a screen reader announces "12 of 400" although a dozen exist. Its labels are text, `role="presentation"`.
 
 A click outside the popup, or Tab out of the field, closes it. The pointer moving over an item highlights it.
 

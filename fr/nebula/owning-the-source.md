@@ -5,11 +5,14 @@
 ```sh
 ream nebula:list                    # tous les composants disponibles
 ream nebula:list --layer organisms
+ream nebula:list --layer primitives  # les comportements qui s'installent seuls
 ream nebula:add dialog data-table   # ces deux composants, et ceux dont ils dépendent
 ream nebula:diff                    # les copies que le paquet a modifiées depuis
 ream nebula:add button --force      # remplace votre copie, même modifiée
 ream nebula:add dialog --dry-run    # affiche ce qui serait copié, n'écrit rien
 ```
+
+**Une primitive seule.** La plupart des primitives (`virtual-list`, `roving-focus`, `presence`, `focus-trap`…) sont aussi des éléments du registre : `ream nebula:add virtual-list` copie le comportement seul, pour un composant à vous. Un composant qui utilise une primitive apporte toujours son fichier avec lui, comme avant.
 
 Ces commandes viennent du paquet lui-même : `configure()` les enregistre dans `reamrc.commands`. Elles ne font pas partie du binaire `ream`, donc une nouvelle commande nebula n'attend pas une nouvelle version de `ream`.
 
@@ -35,5 +38,6 @@ Une fois copié, un fichier ne reçoit plus les correctifs du paquet. Mettre à 
 - **Des composants, pas des fichiers :** la commande nomme des composants. Un fichier partagé, comme `lib/icons.ts` ou `primitives/menu.ts`, est recopié avec le composant qui s'en sert.
 - **Rien de votre travail n'est écrasé :** un composant n'est proposé que si aucun des fichiers qu'il recopierait n'est `edited`, `conflict` ou `unknown`. Cela compte aussi les fichiers des composants dont il dépend.
 - **Les autres fichiers en retard :** un fichier `outdated` qui n'appartient qu'à des composants que vous avez modifiés est listé à part. Comparez-le à la main.
+- **Les primitives ne sont jamais proposées :** rien ne distingue une primitive ajoutée seule du fichier apporté par un composant. Une primitive `outdated` qu'aucun de vos composants ne porte est listée à part ; lancez `ream nebula:add <nom> --force` pour elle.
 
 Lancez `ream nebula:diff` à chaque mise à jour de `@c9up/nebula`. Un exemple de ce qui arrive sinon : `primitives/presence.ts` a reçu un correctif. Il retire un overlay de la page même si son animation de fermeture ne se termine jamais. Avec une copie ancienne de ce fichier, un dialogue fermé peut rester dans la page sous la forme d'un fond invisible qui couvre tout l'écran et bloque les clics. Dix-huit composants utilisent ce fichier, des overlays pour la plupart, et rien dans le symptôme ne le désigne.

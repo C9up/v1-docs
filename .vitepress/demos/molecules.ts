@@ -72,6 +72,10 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
   Collapsible,
+  CommitGraphCell,
+  DataTable,
+  laneCount,
+  layoutCommits,
   CollapsibleContent,
   CollapsibleTrigger,
   DownloadIcon,
@@ -194,6 +198,7 @@ import {
   WrapTextIcon,
   XIcon,
 } from '@c9up/nebula'
+import { commitHistory, type DemoCommit } from './commits'
 import { type Demo, type Lang, say } from './shared'
 
 /** Pictures from the docs' own public folder, so a demo needs no network. */
@@ -615,6 +620,40 @@ export async function POST(request: Request) {
       })}
     `,
   })}</div>`
+}
+
+function commitGraphCell(lang: Lang): TemplateResult {
+  // Ten commits around the first merge: a branch leaves main and comes back.
+  const history = commitHistory(400)
+  const merge = Math.max(0, history.findIndex((commit) => commit.parents.length > 1))
+  const commits = history.slice(merge, merge + 10)
+  // Laid out once, on the whole list: a row's lanes depend on the rows above.
+  const layout = layoutCommits(commits)
+  const lanes = Math.max(...layout.map(laneCount))
+  const rowOf = new Map(commits.map((commit, index) => [commit.id, layout[index]]))
+  return DataTable<DemoCommit>({
+    class: 'w-full',
+    rows: commits,
+    rowKey: (commit) => commit.id,
+    columns: [
+      {
+        key: 'graph',
+        header: html`<span class="sr-only">${say(lang, 'Graph', 'Graphe')}</span>`,
+        // No vertical padding: the lanes run from one row into the next.
+        class: 'w-0 py-0',
+        sortable: false,
+        cell: (commit) =>
+          CommitGraphCell({
+            row: rowOf.get(commit.id) ?? { lane: 0, before: [], after: [] },
+            parents: commit.parents,
+            lanes,
+            rowHeight: 36,
+          }),
+      },
+      { key: 'summary', header: 'Message', class: 'max-w-64 truncate', sortable: false },
+      { key: 'id', header: 'Hash', class: 'font-mono text-xs text-muted-foreground', sortable: false, cell: (commit) => commit.id.slice(0, 7) },
+    ],
+  })
 }
 
 function collapsible(lang: Lang): TemplateResult {
@@ -1697,6 +1736,7 @@ export const MOLECULES: Record<string, Demo> = {
   card,
   'code-block': codeBlock,
   collapsible,
+  'commit-graph-cell': commitGraphCell,
   empty,
   field,
   'input-group': inputGroup,
