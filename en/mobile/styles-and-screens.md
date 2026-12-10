@@ -95,6 +95,18 @@ UI thread at the size it is shown, and `object-*` sets its fit. An address
 written in the template that orbit will not load (`http:`, `data:`, `//host/…`)
 throws. One that comes from data, such as a user's avatar, shows nothing for
 that image and goes to `mount`'s `onError`; the rest of the screen is shown.
+A bare path, such as `sprites/koala.png`, is an `asset:` file: the app ships
+it from the folder `mobile.assets` names ([Building the app](/en/mobile/building)).
+
+Pixel art scaled up stays sharp with `[image-rendering:pixelated]` (Tailwind has
+no utility for it): every source pixel is drawn as a block of one colour, still,
+moved by `motion` or clipped by `overflow-hidden`, on the phone as in the
+browser. `crisp-edges` is drawn the same way. Without it, a scaled image is
+smoothed.
+
+```ts
+html`<img src="sprites/koala.png" class="size-96 [image-rendering:pixelated]" />`
+```
 
 `<svg>` becomes a vector view. orbit-host reads the drawing — path data with
 every command, `rect` (rounded), `circle`, `ellipse`, `line`, `polyline`,

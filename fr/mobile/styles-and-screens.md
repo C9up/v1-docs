@@ -100,6 +100,19 @@ règle son ajustement. Une adresse écrite dans le template qu'orbit ne charge
 pas (`http:`, `data:`, `//hote/…`) lève une erreur. Une adresse venue des
 données, comme l'avatar d'un utilisateur, n'affiche rien pour cette image et va
 à `onError` de `mount` ; le reste de l'écran s'affiche.
+Un chemin nu, comme `sprites/koala.png`, est un fichier `asset:` : l'app le
+livre depuis le dossier que nomme `mobile.assets` ([Construire
+l'app](/fr/mobile/building)).
+
+Le pixel art agrandi reste net avec `[image-rendering:pixelated]` (Tailwind n'a
+pas d'utilitaire pour cela) : chaque pixel source est dessiné comme un bloc
+d'une seule couleur, immobile, déplacé par `motion` ou rogné par
+`overflow-hidden`, sur le téléphone comme dans le navigateur. `crisp-edges` est
+dessiné de la même façon. Sans la classe, une image agrandie est lissée.
+
+```ts
+html`<img src="sprites/koala.png" class="size-96 [image-rendering:pixelated]" />`
+```
 
 `<svg>` devient une vue vectorielle. orbit-host lit le dessin — données de
 chemin avec toutes leurs commandes, `rect` (arrondi), `circle`, `ellipse`,

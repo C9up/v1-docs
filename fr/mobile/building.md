@@ -19,6 +19,7 @@ export default defineConfig({
     build: 12,                   // versionCode, augmenté à chaque envoi au store
     icon: 'resources/icon.png',  // facultatif, un PNG
     css: 'mobile/app.css',       // facultatif, l'entrée Tailwind (voir plus bas)
+    assets: 'assets',            // facultatif, les fichiers livrés dans l'APK (voir plus bas)
     android: {
       permissions: ['CAMERA'],   // android.permission.CAMERA ; un nom pointé est gardé tel quel
       abis: ['arm64-v8a', 'x86_64'],
@@ -84,6 +85,23 @@ variantes changées en conditions (`data-*`, `aria-*`, `disabled`, `dark`,
 une mise à jour à distance emporte la sienne. Sans Tailwind installé, le build
 le signale et aucune classe ne style rien. `ream css:compile <css> [-o table.json]`
 compile une feuille à la main.
+
+Les fichiers propres à l'app — sprites, sons — vont dans le dossier que nomme
+`mobile.assets`, à l'intérieur de l'app. Chaque lancement le copie dans les
+assets de l'APK, sous-dossiers compris, et retire de l'APK ce que le dossier
+n'a plus. Un fichier se trouve ensuite par son chemin dans le dossier :
+`<img src="sprites/koala.png">` affiche `assets/sprites/koala.png`, et
+`play('sounds/purr.ogg')` de `@c9up/orbit-audio` joue `assets/sounds/purr.ogg`.
+Nommez-les pour Android :
+
+- un fichier ou un dossier dont le nom commence par `.` est laissé de côté ;
+- un dossier dont le nom commence par `_` est refusé, car Android le laisserait
+  hors de l'APK ;
+- `ream-updates.json` à la racine appartient à ream (voir plus bas) : un
+  fichier de ce nom est refusé.
+
+Une mise à jour à distance n'emporte que le bundle JS : un nouveau fichier du
+dossier arrive sur les téléphones avec le prochain build publié en boutique.
 
 `react-native`, `@react-native-community/cli`, `@react-native/metro-config` et
 `@babel/runtime` (la ligne 7.x que veut le preset Babel de React Native) sont

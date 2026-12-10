@@ -19,6 +19,7 @@ export default defineConfig({
     build: 12,                   // versionCode, raised for each store upload
     icon: 'resources/icon.png',  // optional, a PNG
     css: 'mobile/app.css',       // optional, the Tailwind entry (see below)
+    assets: 'assets',            // optional, files shipped in the APK (see below)
     android: {
       permissions: ['CAMERA'],   // android.permission.CAMERA; a dotted name is kept
       abis: ['arm64-v8a', 'x86_64'],
@@ -83,6 +84,22 @@ turned into conditions (`data-*`, `aria-*`, `disabled`, `dark`, `group-*`,
 over-the-air update carries its own. Without Tailwind installed, the build
 says so and no class styles anything. `ream css:compile <css> [-o table.json]`
 compiles a stylesheet by hand.
+
+The app's own files — sprites, sounds — go in the folder `mobile.assets` names,
+inside the app. Each run copies it into the APK's assets, keeping its
+sub-folders, and removes from the APK what the folder no longer has. A file is
+then found by its path in the folder: `<img src="sprites/koala.png">` shows
+`assets/sprites/koala.png`, and `play('sounds/purr.ogg')` of
+`@c9up/orbit-audio` plays `assets/sounds/purr.ogg`. Name them for Android:
+
+- a file or folder whose name starts with `.` is left out;
+- a folder whose name starts with `_` is refused, since Android would leave it
+  out of the APK;
+- `ream-updates.json` at the top is ream's own (see below): a file of that
+  name is refused.
+
+An over-the-air update carries the JS bundle only: a new file in the folder
+reaches phones with the next store build.
 
 `react-native`, `@react-native-community/cli`, `@react-native/metro-config`
 and `@babel/runtime` (the 7.x line React Native's Babel preset wants) are the
