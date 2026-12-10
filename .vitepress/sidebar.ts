@@ -1017,12 +1017,20 @@ export const sidebar_en = {
           "link": "/en/mobile/orbit/"
         },
         {
+          "text": "orbit-audio",
+          "link": "/en/mobile/orbit-audio/"
+        },
+        {
           "text": "orbit-camera",
           "link": "/en/mobile/orbit-camera/"
         },
         {
           "text": "orbit-clipboard",
           "link": "/en/mobile/orbit-clipboard/"
+        },
+        {
+          "text": "orbit-journal",
+          "link": "/en/mobile/orbit-journal/"
         },
         {
           "text": "orbit-secure-store",
@@ -2148,12 +2156,20 @@ export const sidebar_fr = {
           "link": "/fr/mobile/orbit/"
         },
         {
+          "text": "orbit-audio",
+          "link": "/fr/mobile/orbit-audio/"
+        },
+        {
           "text": "orbit-camera",
           "link": "/fr/mobile/orbit-camera/"
         },
         {
           "text": "orbit-clipboard",
           "link": "/fr/mobile/orbit-clipboard/"
+        },
+        {
+          "text": "orbit-journal",
+          "link": "/fr/mobile/orbit-journal/"
         },
         {
           "text": "orbit-secure-store",

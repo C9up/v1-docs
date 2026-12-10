@@ -37,8 +37,10 @@ Ce guide couvre tous les codes d'erreur :
 - Erreurs Neutrino
 - Erreurs Nova
 - Erreurs Orbit
+- Erreurs Orbit Audio
 - Erreurs Orbit Camera
 - Erreurs Orbit Clipboard
+- Erreurs Orbit Journal
 - Erreurs Orbit Secure Store
 - Erreurs Parsec
 - Erreurs Photon
@@ -1199,6 +1201,18 @@ Levées par `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-tree-too-deep"></span>`E_ORBIT_TREE_TOO_DEEP` | 500 | Les vues s'imbriquent sur plus de 100 niveaux : l'hôte calcule la mise en page sur la pile du fil JS et refuse donc la transmission avant la mise en page. Ce qu'elle portait est renvoyé avec la suivante. |
 | <span id="e-orbit-svg-value"></span>`E_ORBIT_SVG_VALUE` | 500 | Une valeur d'un `<svg>` que l'hôte ne sait pas lire (une longueur `NaN`, des données de chemin, `points` ou `transform` illisibles). Cette forme est laissée de côté et le reste est dessiné ; passée à `onError` de `mount`, jamais levée. |
 
+## Erreurs Orbit Audio
+
+Levées par `@c9up/orbit-audio`, les mêmes dans le navigateur et sur un téléphone.
+
+| Code | HTTP | Description |
+|------|------|-------------|
+| <span id="e-orbit-audio-unavailable"></span>`E_ORBIT_AUDIO_UNAVAILABLE` | 500 | Pas de son à jouer : le serveur, un navigateur sans Web Audio, une app construite sans le module. |
+| <span id="e-orbit-audio-not-found"></span>`E_ORBIT_AUDIO_NOT_FOUND` | 500 | Aucun fichier de ce nom dans les assets de l'app ni à la racine du site, ou un nom qui n'est pas un chemin sous les assets. |
+| <span id="e-orbit-audio-undecodable"></span>`E_ORBIT_AUDIO_UNDECODABLE` | 500 | Le fichier est là, mais la plateforme ne sait pas le décoder. |
+| <span id="e-orbit-audio-invalid-option"></span>`E_ORBIT_AUDIO_INVALID_OPTION` | 500 | Un `rate` hors de 0,5–2 ou un `volume` hors de 0–1. |
+| <span id="e-orbit-audio-failed"></span>`E_ORBIT_AUDIO_FAILED` | 500 | La plateforme a échoué pour une autre raison : aucun flux lancé, une erreur de lecture. |
+
 ## Erreurs Orbit Camera
 
 Levées par `@c9up/orbit-camera`, les mêmes dans le navigateur et sur un téléphone. Un utilisateur qui renonce n'est pas une erreur.
@@ -1221,6 +1235,18 @@ Levées par `@c9up/orbit-clipboard`, les mêmes dans le navigateur et sur un té
 |------|------|-------------|
 | <span id="e-orbit-clipboard-unavailable"></span>`E_ORBIT_CLIPBOARD_UNAVAILABLE` | 500 | Aucun presse-papiers accessible : le serveur, une page non sécurisée, ou une app construite sans le module natif. |
 | <span id="e-orbit-clipboard-denied"></span>`E_ORBIT_CLIPBOARD_DENIED` | 500 | La plateforme a refusé : pas de permission, ou la page ou l'app n'avait pas le focus. |
+
+## Erreurs Orbit Journal
+
+Levées par `@c9up/orbit-journal`, les mêmes dans le navigateur et sur un téléphone.
+
+| Code | HTTP | Description |
+|------|------|-------------|
+| <span id="e-orbit-journal-unavailable"></span>`E_ORBIT_JOURNAL_UNAVAILABLE` | 500 | Pas de stockage à atteindre : le serveur, un navigateur sans IndexedDB, une app construite sans le module. |
+| <span id="e-orbit-journal-invalid-name"></span>`E_ORBIT_JOURNAL_INVALID_NAME` | 500 | Un nom de journal qui ne compte pas de 1 à 64 lettres, chiffres, `.`, `_` ou `-`, ou qui ne commence pas par une lettre ou un chiffre. |
+| <span id="e-orbit-journal-invalid-record"></span>`E_ORBIT_JOURNAL_INVALID_RECORD` | 500 | Un enregistrement que JSON ne sait pas écrire : `undefined`, une fonction, un `bigint`, une référence circulaire. |
+| <span id="e-orbit-journal-full"></span>`E_ORBIT_JOURNAL_FULL` | 500 | Le disque de l'appareil, ou le quota du site, est plein. |
+| <span id="e-orbit-journal-failed"></span>`E_ORBIT_JOURNAL_FAILED` | 500 | La lecture ou l'écriture d'un journal a échoué pour une autre raison : une erreur d'entrée-sortie, une base fermée. |
 
 ## Erreurs Orbit Secure Store
 

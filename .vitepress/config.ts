@@ -46,7 +46,7 @@ function nebulaSidebar(lang: 'en' | 'fr') {
 
 // The mobile section: the guides, then one group per package (its overview and
 // its API reference). An orbit-<capability> package joins the list once it ships.
-const mobilePackages = ['orbit', 'orbit-camera', 'orbit-clipboard', 'orbit-secure-store'] as const
+const mobilePackages = ['orbit', 'orbit-audio', 'orbit-camera', 'orbit-clipboard', 'orbit-journal', 'orbit-secure-store'] as const
 
 function mobileSidebar(lang: 'en' | 'fr') {
   const t = lang === 'en'

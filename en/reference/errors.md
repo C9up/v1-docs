@@ -37,8 +37,10 @@ This guide covers every error code:
 - Neutrino Errors
 - Nova Errors
 - Orbit Errors
+- Orbit Audio Errors
 - Orbit Camera Errors
 - Orbit Clipboard Errors
+- Orbit Journal Errors
 - Orbit Secure Store Errors
 - Parsec Errors
 - Photon Errors
@@ -1196,6 +1198,18 @@ Raised by `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-tree-too-deep"></span>`E_ORBIT_TREE_TOO_DEEP` | 500 | The views nest more than 100 levels deep: the host lays the tree out on the JS thread's stack, so it refuses the commit before layout. What the commit carried is sent again with the next one. |
 | <span id="e-orbit-svg-value"></span>`E_ORBIT_SVG_VALUE` | 500 | A value of an `<svg>` the host cannot read (a `NaN` length, unreadable path data, `points` or `transform`). That shape is left out and the rest drawn; reported to `mount`'s `onError`, never thrown. |
 
+## Orbit Audio Errors
+
+Raised by `@c9up/orbit-audio`, the same in the browser and on a phone.
+
+| Code | HTTP | Description |
+|------|------|-------------|
+| <span id="e-orbit-audio-unavailable"></span>`E_ORBIT_AUDIO_UNAVAILABLE` | 500 | No sound to play: the server, a browser without Web Audio, an app built without the module. |
+| <span id="e-orbit-audio-not-found"></span>`E_ORBIT_AUDIO_NOT_FOUND` | 500 | No file of that name in the app's assets or at the site's root, or a name that is not a path under the assets. |
+| <span id="e-orbit-audio-undecodable"></span>`E_ORBIT_AUDIO_UNDECODABLE` | 500 | The file is there but is not a sound the platform decodes. |
+| <span id="e-orbit-audio-invalid-option"></span>`E_ORBIT_AUDIO_INVALID_OPTION` | 500 | A `rate` outside 0.5–2 or a `volume` outside 0–1. |
+| <span id="e-orbit-audio-failed"></span>`E_ORBIT_AUDIO_FAILED` | 500 | The platform failed for another reason: no stream started, a read error. |
+
 ## Orbit Camera Errors
 
 Raised by `@c9up/orbit-camera`, the same in the browser and on a phone. A user who backs out is not an error.
@@ -1218,6 +1232,18 @@ Raised by `@c9up/orbit-clipboard`, the same in the browser and on a phone.
 |------|------|-------------|
 | <span id="e-orbit-clipboard-unavailable"></span>`E_ORBIT_CLIPBOARD_UNAVAILABLE` | 500 | No clipboard to reach: the server, an insecure page, or an app built without the native module. |
 | <span id="e-orbit-clipboard-denied"></span>`E_ORBIT_CLIPBOARD_DENIED` | 500 | The platform refused: no permission, or the page or app was not in focus. |
+
+## Orbit Journal Errors
+
+Raised by `@c9up/orbit-journal`, the same in the browser and on a phone.
+
+| Code | HTTP | Description |
+|------|------|-------------|
+| <span id="e-orbit-journal-unavailable"></span>`E_ORBIT_JOURNAL_UNAVAILABLE` | 500 | No storage to reach: the server, a browser without IndexedDB, an app built without the module. |
+| <span id="e-orbit-journal-invalid-name"></span>`E_ORBIT_JOURNAL_INVALID_NAME` | 500 | A log name that is not 1 to 64 letters, digits, `.`, `_` or `-`, starting with a letter or a digit. |
+| <span id="e-orbit-journal-invalid-record"></span>`E_ORBIT_JOURNAL_INVALID_RECORD` | 500 | A record JSON cannot write: `undefined`, a function, a `bigint`, a cycle. |
+| <span id="e-orbit-journal-full"></span>`E_ORBIT_JOURNAL_FULL` | 500 | The device's disk, or the site's quota, has no room left. |
+| <span id="e-orbit-journal-failed"></span>`E_ORBIT_JOURNAL_FAILED` | 500 | Reading or writing a log failed for another reason: an I/O error, a closed database. |
 
 ## Orbit Secure Store Errors
 
