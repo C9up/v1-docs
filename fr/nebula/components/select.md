@@ -230,7 +230,7 @@ Select({
 })
 ```
 
-Le select parcourt, cherche et choisit toujours toutes les options, construites ou non, et le déclencheur affiche le libellé de l'option choisie avant même la première ouverture du panneau. Les flèches, <kbd>Début</kbd>, <kbd>Fin</kbd> et la recherche à la frappe font défiler la liste jusqu'à l'option qu'ils atteignent, ce qui la construit. Le panneau s'ouvre sur l'option choisie : posée sur le déclencheur, ou amenée en vue avec `position: 'popper'`. `group` donne un libellé à chaque option, partagé par les options qui se suivent sous lui. Chaque option est mesurée une fois construite : une option sur deux lignes prend sa hauteur.
+Le select parcourt, cherche et choisit toujours toutes les options, construites ou non, et le déclencheur affiche le libellé de l'option choisie avant même la première ouverture du panneau. Les flèches, <kbd>Début</kbd>, <kbd>Fin</kbd> et la recherche à la frappe font défiler la liste jusqu'à l'option qu'ils atteignent, ce qui la construit. Le panneau s'ouvre sur l'option choisie : posée sur le déclencheur, ou amenée en vue avec `position: 'popper'`. `group` donne un libellé à chaque option, partagé par les options qui se suivent sous lui. Un libellé reste en haut de la liste pendant que ses options défilent dessous, et le suivant le pousse. Chaque option est mesurée une fois construite : une option sur deux lignes prend sa hauteur.
 
 `SelectItems` peut suivre des `SelectItem` dans le même `SelectContent` : le clavier passe des uns aux autres, dans l'ordre où ils sont écrits.
 

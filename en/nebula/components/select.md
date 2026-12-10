@@ -231,7 +231,7 @@ Select({
 })
 ```
 
-The select still walks, seeks and picks every option, built or not, and the trigger shows the chosen one's label before the panel ever opened. The arrows, <kbd>Home</kbd>, <kbd>End</kbd> and type-ahead scroll the list to the option they reach, which builds it. The panel opens on the chosen option: laid on the trigger, or scrolled to with `position: 'popper'`. `group` gives each option a label, shared by the options that follow one another under it. Each option is measured once built, so an option on two lines takes its height.
+The select still walks, seeks and picks every option, built or not, and the trigger shows the chosen one's label before the panel ever opened. The arrows, <kbd>Home</kbd>, <kbd>End</kbd> and type-ahead scroll the list to the option they reach, which builds it. The panel opens on the chosen option: laid on the trigger, or scrolled to with `position: 'popper'`. `group` gives each option a label, shared by the options that follow one another under it. A label stays at the top of the list while its options scroll under it, and the next one pushes it out. Each option is measured once built, so an option on two lines takes its height.
 
 `SelectItems` can follow `SelectItem`s in the same `SelectContent`: the keyboard walks from one to the other, in the order they are written.
 
