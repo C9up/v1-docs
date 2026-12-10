@@ -22,6 +22,20 @@ reçoit le résultat dès qu'il peut.
   dp/s) au `start`, à chaque `move`, puis `end` ou `cancel`.
 - `@swipe` : un relâchement plus rapide que 500 dp/s, `{ direction, vx, vy }`.
 
+Chaque événement dit aussi où est le doigt, en dp : `locationX`, `locationY`
+dans la vue qui écoute — ses translations, valeurs animées comprises, et les
+défilements au-dessus d'elle pris en compte — et `pageX`, `pageY` dans la zone
+sûre de l'écran. Le `start` d'un pan donne où le doigt s'est posé, chaque
+`move` où il est maintenant : de quoi savoir quelle partie d'un sprite est
+caressée.
+
+```ts
+const stroke = (e) => {
+  if (e.phase === 'move') petAt(e.locationX / 384, e.locationY / 384)
+}
+html`<img src="sprites/koala.png" class="h-[384px] w-[384px]" @pan=${stroke} />`
+```
+
 ## Animation
 
 Une `MotionValue` — celle d'aurora, la même dans le navigateur (voir

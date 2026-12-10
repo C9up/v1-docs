@@ -20,6 +20,19 @@ when it can.
   (dp, dp/s) on `start`, each `move`, and `end` or `cancel`.
 - `@swipe`: a release faster than 500 dp/s, `{ direction, vx, vy }`.
 
+Every event also says where the finger is, in dp: `locationX`, `locationY` in
+the view that listens — its translations, motion values among them, and the
+scrolls above it included — and `pageX`, `pageY` in the screen's safe area. A
+pan's `start` gives where the finger came down, each `move` where it is now:
+enough to tell which part of a sprite is stroked.
+
+```ts
+const stroke = (e) => {
+  if (e.phase === 'move') petAt(e.locationX / 384, e.locationY / 384)
+}
+html`<img src="sprites/koala.png" class="h-[384px] w-[384px]" @pan=${stroke} />`
+```
+
 ## Motion
 
 A `MotionValue` — aurora's, the same in the browser (see
