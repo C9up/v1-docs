@@ -108,6 +108,26 @@ smoothed.
 html`<img src="sprites/koala.png" class="size-96 [image-rendering:pixelated]" />`
 ```
 
+A sprite cut from an atlas is one `<img>` with `object-view-box`: `xywh(x y w
+h)` or `inset(top right bottom left)`, in the image's own pixels, shows that
+rectangle as if it were the whole image, and `object-*` fits it to the box.
+Every sprite cut from the same file shares one decoded copy of it, and showing
+another rectangle only draws again: change the class to animate a sprite.
+Chromium draws `object-view-box` too.
+
+```ts
+html`<img
+  src="sprites/atlas.png"
+  class="size-16 [image-rendering:pixelated] [object-view-box:xywh(16px_0_16px_16px)]"
+/>`
+```
+
+The other way, the whole atlas placed in an `overflow-hidden` box
+(`absolute max-w-none` and negative `left` / `top`), costs the same: on a Pixel 7
+emulator, 20 sprites of one atlas, each moved by its own `motion` values, take
+about 0.3 ms of UI thread and 0.5 ms of render thread per frame either way, and
+hold 60 Hz. `object-view-box` needs one view instead of two and no offsets.
+
 `<svg>` becomes a vector view. orbit-host reads the drawing — path data with
 every command, `rect` (rounded), `circle`, `ellipse`, `line`, `polyline`,
 `polygon`, `g`, `transform`, `fill` / `stroke` and their opacities — and the

@@ -114,6 +114,28 @@ dessiné de la même façon. Sans la classe, une image agrandie est lissée.
 html`<img src="sprites/koala.png" class="size-96 [image-rendering:pixelated]" />`
 ```
 
+Un sprite découpé dans un atlas est une seule `<img>` avec `object-view-box` :
+`xywh(x y l h)` ou `inset(haut droite bas gauche)`, dans les pixels de l'image,
+montre ce rectangle comme s'il était l'image entière, et `object-*` l'ajuste à
+la boîte. Tous les sprites découpés dans le même fichier partagent une seule
+copie décodée, et montrer un autre rectangle ne fait que redessiner : changer la
+classe suffit pour animer un sprite. Chromium dessine `object-view-box` lui
+aussi.
+
+```ts
+html`<img
+  src="sprites/atlas.png"
+  class="size-16 [image-rendering:pixelated] [object-view-box:xywh(16px_0_16px_16px)]"
+/>`
+```
+
+L'autre façon, l'atlas entier placé dans une boîte `overflow-hidden` (`absolute
+max-w-none` et `left` / `top` négatifs), coûte autant : sur un émulateur Pixel 7,
+20 sprites d'un même atlas, chacun déplacé par ses propres valeurs `motion`,
+prennent environ 0,3 ms du thread UI et 0,5 ms du thread de rendu par frame
+dans les deux cas, et tiennent 60 Hz. `object-view-box` demande une vue au lieu
+de deux, et aucun décalage.
+
 `<svg>` devient une vue vectorielle. orbit-host lit le dessin — données de
 chemin avec toutes leurs commandes, `rect` (arrondi), `circle`, `ellipse`,
 `line`, `polyline`, `polygon`, `g`, `transform`, `fill` / `stroke` et leurs
