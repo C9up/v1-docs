@@ -1136,6 +1136,15 @@ export const sidebar_en = {
           "link": "/en/nebula/"
         }
       ]
+    },
+    {
+      "text": "Paid packages",
+      "items": [
+        {
+          "text": "argus",
+          "link": "/en/reference/argus"
+        }
+      ]
     }
   ]
 }
@@ -2273,6 +2282,15 @@ export const sidebar_fr = {
         {
           "text": "nebula",
           "link": "/fr/nebula/"
+        }
+      ]
+    },
+    {
+      "text": "Paquets payants",
+      "items": [
+        {
+          "text": "argus",
+          "link": "/fr/reference/argus"
         }
       ]
     }
