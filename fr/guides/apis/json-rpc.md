@@ -67,9 +67,11 @@ Les noms qui commencent par `rpc.` sont réservés au protocole par JSON-RPC 2.0
 en enregistrer un lève `E_RPC_RESERVED_METHOD_NAME`, et un nom vide lève
 `E_RPC_INVALID_METHOD_NAME`.
 
-En production, une panne interne (un handler ou un validateur qui lève autre
-chose qu'une erreur JSON-RPC, un validateur non enregistré) reçoit
-`-32603 Internal error` sans son message.
+Hors développement et test, une panne interne (un handler ou un validateur qui
+lève autre chose qu'une erreur JSON-RPC, un validateur non enregistré) reçoit
+`-32603 Internal error` sans son message. Cela couvre la production, un serveur
+de staging et un `NODE_ENV` absent : seul un `NODE_ENV` qui vaut `development`
+ou `test` envoie le message à l'appelant.
 
 Le serveur garde ce que l'appelant ne voit pas : chacune de ces pannes est
 journalisée par `ctx.logger`, donc avec l'identifiant de corrélation de la

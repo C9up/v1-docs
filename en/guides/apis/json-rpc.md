@@ -65,9 +65,11 @@ Names starting with `rpc.` are reserved by JSON-RPC 2.0 for the protocol:
 registering one throws `E_RPC_RESERVED_METHOD_NAME`, and an empty name throws
 `E_RPC_INVALID_METHOD_NAME`.
 
-In production, an internal failure (a handler or a validator that throws
-something other than a JSON-RPC error, a validator that is not registered) is
-answered `-32603 Internal error` without its message.
+Outside development and test, an internal failure (a handler or a validator
+that throws something other than a JSON-RPC error, a validator that is not
+registered) is answered `-32603 Internal error` without its message. That
+covers production, a staging box and an unset `NODE_ENV`: only a `NODE_ENV` of
+`development` or `test` sends the message to the caller.
 
 The server keeps what the caller does not see: every such failure is logged
 through `ctx.logger`, so with the request's correlation id, with its message,
