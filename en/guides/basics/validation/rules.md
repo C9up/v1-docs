@@ -284,7 +284,9 @@ spelling nobody meant to send.
 
 `rules.number()` refuses an empty or blank string rather than reading it as
 `0` — an untouched text input must not become a quantity of zero. Use
-`.optional()` for a field that may be left out.
+`.optional()` for a field that may be left out. It refuses `true`, `false` and
+an array too, which VineJS reads as `1`, `0` and the item: a checked box is not
+a quantity.
 
 `rules.number()` and `rules.boolean()` coerce the text a form or a query
 string carries (`"32"` → `32`, the lists above → a boolean).
@@ -293,8 +295,8 @@ anything that is not already a number or a boolean — the choice for a JSON API
 where `"1"` is a client bug.
 
 `rune.convertEmptyStringsToNull = true` reads every blank string (`""`, or
-spaces only) as `null` before the rules run, for every schema in the process. An empty input then counts as
-absent: `.optional()` accepts it, a required field refuses it as missing, and a
+spaces only) as `null` before the rules run, for every schema in the process.
+An empty input then counts as absent: `.optional()` accepts it, a required field refuses it as missing, and a
 string rule never sees `""`. It is off by default; turn it on once, at boot,
 not per request.
 
@@ -362,7 +364,10 @@ Three kinds of method change a value, at three different moments:
 | `.trim()`, `.escape()`, `.toLowerCase()`, `.toUpperCase()`, `.toCamelCase()`, `.normalizeEmail()`, `.normalizeUrl()` | After the type rule, before the other rules | A value of the right type |
 | `.transform(fn)` | Last, once the whole payload is valid | The validated value |
 
-The built-in ones run before the rules, so the rules judge their result:
+The built-in ones run before the rules, wherever they are written in the
+chain, so the rules judge their result. VineJS runs each where it sits instead
+(`minLength(3).trim()` there accepts `'  ab  '`); rune's order means a
+validated value always satisfies its own rules.
 
 ```typescript
 const s = schema({

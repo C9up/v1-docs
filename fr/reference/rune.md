@@ -88,16 +88,16 @@ Types (aussi dans `@c9up/rune/types`) :
 |---|---|---|
 | `string` | `string(): RuleChain<string>` | Une chaîne |
 | `number` | `number(options?: { strict?: boolean }): RuleChain<number>` | Un nombre ; une chaîne numérique est acceptée sauf `strict` |
-| `boolean` | `boolean(options?: { strict?: boolean }): RuleChain<boolean>` | Un booléen ; `'true'`, `'false'`, `'on'`, `'off'`, `'1'`, `'0'`, `1` et `0` sont acceptés sauf `strict` |
-| `date` | `date(options?: { formats?: DateFormat[] }): RuleChain<Date>` | Une date |
+| `boolean` | `boolean(options?: { strict?: boolean }): RuleChain<boolean>` | Un booléen ; `'true'`, `'false'`, `'on'`, `'1'`, `'0'`, `1` et `0` sont acceptés sauf `strict` |
+| `date` | `date(options?: { formats?: DateFormat[] }): RuleChain<Date>` | Une date ; `YYYY-MM-DD` ou `YYYY-MM-DD HH:mm:ss` sauf autre `formats` |
 | `accepted` | `accepted(): RuleChain<true>` | Une case cochée |
 | `any` | `any(): RuleChain<unknown>` | N'importe quelle valeur |
-| `literal` | `literal(value: string \| number \| boolean): RuleChain<V>` | Exactement `value` |
+| `literal` | `literal(value: string \| number \| boolean): RuleChain<V>` | Exactement `value` ; `'1'` vaut `1` et `'on'` vaut `true`, lus comme les lisent `number()` et `boolean()` |
 | `enum` | `enum(values \| ((field) => values) \| nativeEnum): RuleChain` | L'une des valeurs |
 | `object` | `object(shape: Record<string, RuleChain>): RuleChain<Infer<Sh>>` | Un objet de cette forme |
 | `array` | `array(item?: RuleChain): RuleChain<T[]>` | Un tableau |
 | `record` | `record(valueChain: RuleChain): RuleChain<Record<string, T>>` | Un objet aux clés libres |
-| `tuple` | `tuple(items: readonly RuleChain[]): RuleChain` | Un tableau de longueur fixe |
+| `tuple` | `tuple(items: readonly RuleChain[]): RuleChain` | Un tableau avec un schéma par position ; les éléments en trop sont retirés, ou gardés avec `allowUnknownProperties()` |
 | `union` | `union(branches: readonly UnionBranch[]): RuleChain` ; `union.if(predicate, chain)`, `union.else(chain)` | La première branche dont le prédicat est vrai, sinon la branche `union.else`, sinon la valeur est refusée (`union`) |
 | `unionOfTypes` | `unionOfTypes(chains: readonly RuleChain[]): RuleChain` | La branche dont le type correspond |
 | `optional` | `optional(): RuleChain<undefined>` | Absent seulement |
@@ -128,6 +128,16 @@ Chaque méthode renvoie la chaîne sur laquelle vous l'appelez, sauf `optional`,
 `requiredWhen`, `requiredIfExists` et `requiredIfMissing` rendent le champ requis tant que leur condition tient, même sur une chaîne `optional()` ou `nullable()`, et `null` compte alors comme absent. Quand aucune condition ne tient, le champ peut manquer. `requiredIfExists` et `requiredIfMissing` prennent un champ ou une liste (tous), les formes `Any` une liste (un seul suffit), et `requiredWhen` un champ, un opérateur et une valeur, ou un rappel `(field) => boolean`.
 
 Un nom d'autre champ avec un point (`'address.country'`) se lit depuis la racine des données, un nom simple dans l'objet du champ. Les conditions ci-dessus, `sameAs`, `notSameAs` et les comparaisons de dates avec un autre champ (`afterField`…) le lisent ainsi. `confirmed` ne lit que son propre objet, comme en amont.
+
+### Où rune diffère de VineJS
+
+rune suit VineJS 4.4.0. Il en diffère exprès à ces endroits :
+
+- **Les transformations intégrées passent avant toutes les règles.** VineJS exécute `trim()`, `toLowerCase()` et consorts là où ils sont dans la chaîne : `minLength(3).trim()` y accepte `' ab '` et rend `'ab'`. rune les exécute toutes d'abord, où qu'elles soient écrites : les règles jugent toujours la valeur que reçoit le handler.
+- **`number()` ne convertit qu'une chaîne.** VineJS lit `true` comme `1`, `false` et `[]` comme `0`, et `''` comme `0`. rune les refuse : une case cochée ou un champ laissé intact n'est pas une quantité. `literal()` lit un nombre ou un booléen de la même façon.
+- **`jwt()` veut un en-tête et un contenu.** VineJS accepte `'..'` ; la signature peut rester vide.
+- **`ipAddress()` et `url()` refusent un identifiant de zone IPv6** (`fe80::1%eth0`), qui n'a de sens que sur la machine qui l'a écrit.
+- **Les membres hérités ne sont jamais lus.** Un champ nommé `constructor` ou `toString` est absent tant que les données ne l'ont pas comme clé propre.
 
 ### `ValidationSchema`
 
@@ -236,6 +246,10 @@ Chacune est une classe d'`errors`, une `Exception` de flare : lisez `error.code`
 - `decimal()` refuse désormais un nombre que JavaScript écrit avec un exposant (`1e-7`, `1e21`).
 - Avec `convertEmptyStringsToNull` activé, une chaîne d'espaces se lit désormais aussi comme `null`, comme en amont : un champ requis refuse `"   "` comme manquant.
 - `decimal(n)` veut désormais exactement `n` décimales, comme en amont : `decimal(2)` refuse `1.5` et `3`, qu'il acceptait. Écrivez `decimal([0, 2])` pour « au plus deux ».
+- `date()` lit désormais `YYYY-MM-DD` et `YYYY-MM-DD HH:mm:ss` par défaut, comme en amont, au lieu de l'ISO 8601 : `'2024-01-01T10:00:00Z'` est refusé. Écrivez `date({ formats: ['iso8601'] })` pour garder l'ancien comportement.
+- `tuple()` accepte désormais un tableau avec des éléments en trop, comme en amont, et les retire de la sortie ; `allowUnknownProperties()` les garde. Une position manquante est signalée par sa propre chaîne (`required` sur `pair.1`), et non plus par `tuple`.
+- `literal(1)` accepte désormais `'1'` et `literal(true)` accepte `'on'`, comme en amont, et la sortie est le littéral.
+- Le JSON Schema d'un `boolean()` non strict ne liste plus `'off'`, que la règle refuse.
 - Sur une chaîne `number()` ou `boolean()`, `sameAs()`, `notSameAs()` et `confirmed()` convertissent désormais l'autre champ avant de comparer : `"7"` et `7` sont la même valeur. `distinct()` fait de même pour les éléments de `array(number())`, et `distinct('id')` tient `"7"` et `7` pour une seule valeur.
 
 ## Voir aussi

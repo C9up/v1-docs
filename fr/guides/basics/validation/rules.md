@@ -280,7 +280,9 @@ accepter en silence une écriture que personne n'a voulu envoyer.
 
 `rules.number()` refuse une chaîne vide ou blanche au lieu de la lire comme
 `0` — un champ texte laissé intact ne doit pas devenir une quantité de zéro.
-Utilisez `.optional()` pour un champ qui peut être omis.
+Utilisez `.optional()` pour un champ qui peut être omis. Il refuse aussi `true`,
+`false` et un tableau, que VineJS lit comme `1`, `0` et l'élément : une case
+cochée n'est pas une quantité.
 
 `rules.number()` et `rules.boolean()` convertissent le texte que porte un
 formulaire ou une query string (`"32"` → `32`, les listes ci-dessus → un
@@ -289,8 +291,8 @@ refusent tout ce qui n'est pas déjà un nombre ou un booléen — le choix d'un
 JSON où `"1"` est un bug du client.
 
 `rune.convertEmptyStringsToNull = true` lit chaque chaîne vide (`""`, ou
-seulement des espaces) comme `null` avant l'exécution des règles, pour tous les schémas du processus. Un champ vide
-compte alors comme absent : `.optional()` l'accepte, un champ requis le refuse
+seulement des espaces) comme `null` avant l'exécution des règles, pour tous les
+schémas du processus. Un champ vide compte alors comme absent : `.optional()` l'accepte, un champ requis le refuse
 comme manquant, et une règle string ne voit jamais `""`. C'est désactivé par
 défaut ; activez-le une fois, au démarrage, pas par requête.
 
@@ -361,8 +363,10 @@ Trois sortes de méthodes modifient une valeur, à trois moments différents :
 | `.trim()`, `.escape()`, `.toLowerCase()`, `.toUpperCase()`, `.toCamelCase()`, `.normalizeEmail()`, `.normalizeUrl()` | Après la règle de type, avant les autres règles | Une valeur du bon type |
 | `.transform(fn)` | En dernier, une fois toute la charge valide | La valeur validée |
 
-Les méthodes intégrées s'exécutent avant les règles : les règles jugent donc
-leur résultat.
+Les méthodes intégrées s'exécutent avant les règles, où qu'elles soient écrites
+dans la chaîne : les règles jugent donc leur résultat. VineJS exécute chacune
+là où elle se trouve (`minLength(3).trim()` y accepte `'  ab  '`) ; l'ordre de
+rune garantit qu'une valeur validée respecte toujours ses propres règles.
 
 ```typescript
 const s = schema({
