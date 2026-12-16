@@ -1008,6 +1008,8 @@ Read by the native server. Timeouts are in milliseconds; `0` disables a bound.
 |---|---|---|
 | `lock` | none: every instance runs every task | `locks.memory()` or `locks.redis({ connection })`. |
 | `defaultLockTtlMs` | `60000` | How long a lease lasts. |
+| `errorReporter` | the app's logger at `error`, stderr without one | `(error, { taskName }) => void`: receives every task failure instead of the logger. |
+| `eventSink` | none | `{ emit(event) }`: receives the `schedule.task.*` events. |
 
 ### Static files
 

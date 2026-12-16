@@ -156,6 +156,20 @@ et s'exécute même sur une instance qui aurait sauté le tick.
 
 ## Observer
 
-Le planificateur émet `schedule.task.started`, `schedule.task.completed`,
-`schedule.task.failed` et `schedule.task.skipped`. `getStats()` suit le nombre
+Une tâche qui lève une erreur est écrite dans le logger de l'application, au
+niveau `error`, avec le nom de la tâche et l'erreur — ou sur stderr quand aucun
+logger n'est lié. Le planificateur passe au tick suivant dans les deux cas.
+
+`config/scheduler.ts` peut envoyer les échecs et les événements ailleurs :
+
+```ts
+export default defineConfig({
+  // Remplace le logger : le reporter prend l'échec en charge.
+  errorReporter: (error, { taskName }) => sentry.captureException(error, { tags: { taskName } }),
+  // Reçoit schedule.task.started / completed / failed / skipped.
+  eventSink: { emit: (event) => metrics.record(event) },
+})
+```
+
+Sans `eventSink`, aucun événement n'est émis. `getStats()` suit le nombre
 d'exécutions et les durées par tâche, qu'un sink soit branché ou non.

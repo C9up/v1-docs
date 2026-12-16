@@ -1008,6 +1008,8 @@ Lu par le serveur natif. Les délais sont en millisecondes ; `0` désactive une 
 |---|---|---|
 | `lock` | aucun : chaque instance exécute chaque tâche | `locks.memory()` ou `locks.redis({ connection })`. |
 | `defaultLockTtlMs` | `60000` | La durée d'un bail. |
+| `errorReporter` | le logger de l'application au niveau `error`, stderr sans logger | `(error, { taskName }) => void` : reçoit chaque échec de tâche à la place du logger. |
+| `eventSink` | aucun | `{ emit(event) }` : reçoit les événements `schedule.task.*`. |
 
 ### Fichiers statiques
 

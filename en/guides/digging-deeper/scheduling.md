@@ -151,6 +151,20 @@ even on an instance that would have skipped the tick.
 
 ## Observing
 
-The scheduler emits `schedule.task.started`, `schedule.task.completed`,
-`schedule.task.failed` and `schedule.task.skipped`. `getStats()` tracks run
-counts and durations per task whether or not a sink is wired.
+A task that throws is written to the application's logger at `error`, with
+the task name and the error — or to stderr when no logger is bound. The
+scheduler goes on to the next tick either way.
+
+`config/scheduler.ts` can send failures and events elsewhere:
+
+```ts
+export default defineConfig({
+  // Replaces the logger: the reporter owns the failure.
+  errorReporter: (error, { taskName }) => sentry.captureException(error, { tags: { taskName } }),
+  // Receives schedule.task.started / completed / failed / skipped.
+  eventSink: { emit: (event) => metrics.record(event) },
+})
+```
+
+Without an `eventSink` no event is emitted. `getStats()` tracks run counts and
+durations per task whether or not a sink is wired.
