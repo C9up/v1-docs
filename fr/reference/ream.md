@@ -410,7 +410,7 @@ new Container(options?: ContainerOptions)
 | `session` | `Session \| undefined` | Fixé par `SessionMiddleware`. |
 | `events` | `Emitter \| undefined` | Quand `EventsProvider` est enregistré. |
 | `logger` | `ContextLogger` | Le logger de la requête. |
-| `locale` | `string` | Depuis `Accept-Language`. |
+| `locale` | `string` | Depuis `Accept-Language` : la sous-étiquette principale de la langue au q le plus haut (l'ordre de l'en-tête départage). Une langue refusée (`q=0`), `*` et une sous-étiquette qui n'a pas 2 à 8 lettres sont ignorées ; `en` s'il ne reste rien. |
 | `store` | `Map<string, unknown>` | Des valeurs par requête pour les middlewares. |
 | `containerResolver` | `ContainerResolver \| undefined` | Le résolveur de la requête. |
 | `inspect` | `inspect(): string` | Un résumé sur une ligne. |
