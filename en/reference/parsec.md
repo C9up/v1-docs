@@ -253,7 +253,8 @@ Put the middleware first. A middleware placed before it runs outside the trace.
 What you get for each request:
 
 - one SERVER span, named `GET /users/:id` once the route is matched, or `GET` when no route matches;
-- the attributes `http.request.method`, `url.path` (without the query string), `http.route`, `ream.route.name`, `http.response.status_code`, and `http.connection_type: 'sse'` for server-sent events;
+- the method as the OpenTelemetry HTTP conventions bound it: `http.request.method` is one of the nine standard methods, upper-cased, or `_OTHER`, and the span of an `_OTHER` method is named `HTTP` (`HTTP /users/:id`). The client's spelling, when it differs, goes to `http.request.method_original`, cut at 64 characters. A client cannot choose span names;
+- the attributes `url.path` (without the query string), `http.route`, `ream.route.name`, `http.response.status_code`, and `http.connection_type: 'sse'` for server-sent events;
 - the user from `ctx.auth.user` (`user.id`, `user.email`, `user.roles`), or from your `userContext.resolver`;
 - the caller's trace continued from the `traceparent` header;
 - an error the exception handler reports, recorded on the span. A 5xx sets the ERROR status. A 4xx is recorded but keeps the status unset: it is the client's error.

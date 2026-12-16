@@ -253,7 +253,8 @@ Placez le middleware en premier. Un middleware placé avant lui s'exécute hors 
 Ce que vous obtenez pour chaque requête :
 
 - un span SERVER, nommé `GET /users/:id` une fois la route trouvée, ou `GET` quand aucune route ne correspond ;
-- les attributs `http.request.method`, `url.path` (sans la query string), `http.route`, `ream.route.name`, `http.response.status_code`, et `http.connection_type: 'sse'` pour les server-sent events ;
+- la méthode bornée comme le veulent les conventions HTTP d'OpenTelemetry : `http.request.method` vaut l'une des neuf méthodes standard, en majuscules, ou `_OTHER`, et le span d'une méthode `_OTHER` s'appelle `HTTP` (`HTTP /users/:id`). L'écriture du client, quand elle diffère, va dans `http.request.method_original`, coupée à 64 caractères. Un client ne peut pas choisir le nom des spans ;
+- les attributs `url.path` (sans la query string), `http.route`, `ream.route.name`, `http.response.status_code`, et `http.connection_type: 'sse'` pour les server-sent events ;
 - l'utilisateur de `ctx.auth.user` (`user.id`, `user.email`, `user.roles`), ou celui de votre `userContext.resolver` ;
 - la trace de l'appelant, reprise depuis l'en-tête `traceparent` ;
 - une erreur signalée par le gestionnaire d'exceptions, enregistrée sur le span. Une 5xx pose le statut ERROR. Une 4xx est enregistrée mais laisse le statut vide : c'est une erreur du client.
