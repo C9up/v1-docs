@@ -91,6 +91,8 @@ ream configure @c9up/relay
 
 L'uid de connexion est attribué par le serveur et envoyé au client dans la première trame `connected` ; un abonnement doit venir de l'utilisateur (et de la session) qui a ouvert le flux. Un id utilisateur nombre ou bigint est le même utilisateur que son texte décimal, sur cette instance comme à travers le bus ; une requête authentifiée dont l'utilisateur n'a pas d'id utilisable ne possède aucun flux et est refusée avec `403 E_RELAY_NOT_OWNER`. Le nom d'un canal est le nom d'événement SSE de ses trames : les caractères de contrôle, `connected`, `error` et `$$relay/ping` sont refusés, de même qu'un nom de plus de 256 caractères.
 
+Un flux garde un nombre borné de trames (256) pour un client qui ne lit pas. Quand il ne peut plus en prendre une de plus, relay le termine, écrit un avertissement sur stderr et émet `disconnect` ; l'`EventSource` du navigateur se reconnecte, et le client rattrape ce qu'il a pu manquer. Une connexion de hub en Server-Sent Events est terminée de la même façon. Transmit, en amont, garde tout en mémoire sans limite.
+
 ```ts
 interface RelayLifecycleEvents {
   connect: { uid: string; context: RelayContext }
@@ -253,6 +255,7 @@ Le pub/sub de Redis ignore le `keyPrefix` et le numéro de base de la connexion.
 
 ## Migration
 
+- Un client dont le flux ne peut plus prendre une trame (il a cessé de lire et 256 trames attendent) est maintenant déconnecté, avec un avertissement ; il restait abonné et perdait des événements sans rien en savoir. Rattrapez à la reconnexion.
 - Une requête authentifiée dont l'utilisateur n'a pas d'id utilisable (aucun, ou ni chaîne, ni nombre, ni bigint) est maintenant refusée avec `403 E_RELAY_NOT_OWNER` au subscribe et à l'unsubscribe ; avant, elle passait pour anonyme. Un subscribe qui arrive sur une autre instance pour un utilisateur à id numérique atteint maintenant le flux ; avant, il répondait 204 et était perdu.
 - `useGuards()` sur un hub est maintenant une exigence pour se connecter, et plus seulement pour invoquer. Un client que les guards refusent reçoit `401` ou `403` sur `<path>/negotiate`, sur le flux et à la poignée de main WebSocket ; avant, il se connectait, déclenchait `onConnect` et recevait tous les broadcasts. Pour un hub que tout le monde peut écouter et que seuls certains peuvent appeler : retirez `useGuards()` et vérifiez `ctx.auth` dans les méthodes à protéger.
 - Une invocation que les guards refusent ferme maintenant la connexion, après l'événement `error` et la Completion d'erreur. Un rôle accordé après l'ouverture de la connexion ne prend plus effet en cours de connexion : le client se reconnecte.

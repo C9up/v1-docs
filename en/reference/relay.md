@@ -91,6 +91,8 @@ ream configure @c9up/relay
 
 The connection uid is issued by the server and sent to the client in the first `connected` frame; a subscribe must come from the user (and session) that opened the stream. A number or bigint user id is the same user as its decimal text, on this instance and across the bus; an authenticated request whose user has no usable id owns no stream and is refused with `403 E_RELAY_NOT_OWNER`. A channel name is the SSE event name of its frames: control characters, `connected`, `error` and `$$relay/ping` are refused, and so is a name over 256 characters.
 
+A stream holds a bounded number of frames (256) for a client that does not read. When it cannot take one more, relay ends it, writes a warning to stderr and emits `disconnect`; the browser's `EventSource` reconnects, and the client resyncs what it may have missed. A hub connection over Server-Sent Events is ended the same way. Upstream Transmit buffers without bound instead.
+
 ```ts
 interface RelayLifecycleEvents {
   connect: { uid: string; context: RelayContext }
@@ -253,6 +255,7 @@ Redis pub/sub ignores the connection's `keyPrefix` and database number. Applicat
 
 ## Migration
 
+- A client whose stream cannot take a frame (it stopped reading and 256 frames are waiting) is now disconnected, with a warning; it used to stay subscribed and lose events silently. Resync on reconnection.
 - An authenticated request whose user has no usable id (none, or not a string, number or bigint) is now refused with `403 E_RELAY_NOT_OWNER` on subscribe and unsubscribe; it used to pass as anonymous. A subscribe that lands on another instance for a user with a numeric id now reaches the stream; it used to answer 204 and be dropped.
 - `useGuards()` on a hub is now a requirement to connect, not only to invoke. A client the guards refuse gets `401` or `403` at `<path>/negotiate`, at the stream and at the WebSocket handshake; it used to connect, run `onConnect` and receive every broadcast. A hub that anyone may listen to and only some may call: remove `useGuards()` and check `ctx.auth` in the methods to protect.
 - An invocation the guards refuse now closes the connection, after the `error` event and the error Completion. A role granted after the connection opened no longer starts working mid-connection: the client reconnects.
