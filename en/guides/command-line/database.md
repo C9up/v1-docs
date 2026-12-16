@@ -2,6 +2,7 @@
 
 This guide covers the database commands:
 
+- In production
 - Every store, not just the relational one
 - Writing a runner for your own store
 
@@ -12,7 +13,18 @@ ream migrate                # Run pending migrations, for every registered store
 ream migrate:rollback       # Rollback the last batch
 ream migrate:status         # Show what has run and what has not
 ream migrate --only eon     # Just one store
+ream migrate --force        # In production, without the prompt
 ```
+
+### In production
+
+`ream migrate` asks before it runs in production (`NODE_ENV=production`), as
+Lucid's `migration:run` does: a forward migration can drop or rewrite data as
+surely as a rollback. `--force` skips the question.
+
+When the question cannot be shown — no terminal, as in a deploy script — the
+answer is "no". Unlike Lucid, a refusal exits with code 1, so a pipeline that
+forgot `--force` stops instead of carrying on with an old schema.
 
 ### Every store, not just the relational one
 

@@ -84,7 +84,7 @@ Commands an app gets from ream, run through `ream <name>`:
 | `make:controller`, `make:service`, `make:entity`, `make:validator`, `make:module` | Generate a class under `app/<module>/`; `make:module` writes entity, controller and validator. |
 | `make:provider`, `make:command`, `make:middleware`, `make:event`, `make:listener` | Generate a provider, a command, a middleware, an event or a listener. |
 | `eject` | Copies a `make:` stub into `stubs/` to edit it. |
-| `migrate` | Runs pending migrations for every registered migration source. |
+| `migrate` | Runs pending migrations for every registered migration source. In production, asks first unless `--force`. |
 | `migrate:rollback` | Rolls back the last batch for every source. |
 | `migrate:status` | Shows applied and pending migrations for every source. |
 | `schedule:list` | Lists every scheduled task, its next run and its stats. |

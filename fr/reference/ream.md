@@ -84,7 +84,7 @@ Les commandes qu'une app reçoit de ream, lancées par `ream <name>` :
 | `make:controller`, `make:service`, `make:entity`, `make:validator`, `make:module` | Génèrent une classe sous `app/<module>/` ; `make:module` écrit l'entité, le contrôleur et le validateur. |
 | `make:provider`, `make:command`, `make:middleware`, `make:event`, `make:listener` | Génèrent un provider, une commande, un middleware, un événement ou un listener. |
 | `eject` | Copie un stub `make:` dans `stubs/` pour le modifier. |
-| `migrate` | Exécute les migrations en attente de chaque source de migrations enregistrée. |
+| `migrate` | Exécute les migrations en attente de chaque source de migrations enregistrée. En production, demande confirmation sauf avec `--force`. |
 | `migrate:rollback` | Annule le dernier lot de chaque source. |
 | `migrate:status` | Affiche les migrations appliquées et en attente de chaque source. |
 | `schedule:list` | Liste chaque tâche planifiée, sa prochaine exécution et ses statistiques. |
