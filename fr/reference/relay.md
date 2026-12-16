@@ -165,7 +165,7 @@ transports.redis(options: { connection: RelayPubSubResolver | string; owned?: bo
 new RedisRelayTransport(client: RelayPubSubResolver, ownsConnection?: boolean)
 ```
 
-`connection` prend un client, une fonction qui en renvoie un, ou le nom d'une connexion `@c9up/quasar`. `owned: true` ferme le client à l'arrêt ; relay ne ferme jamais une connexion quasar nommée.
+`connection` prend un client, une fonction qui en renvoie un, ou le nom d'une connexion `@c9up/quasar`. `owned: true` ferme le client à l'arrêt ; relay ne ferme jamais une connexion quasar nommée. Un client renvoyé par une fonction ou par un nom de connexion qui se termine pour de bon (sa stratégie de reconnexion a abandonné) est remplacé : tant que relay écoute le bus, il vérifie le client chaque seconde et, une fois celui-ci terminé, s'abonne de nouveau au canal du bus sur le client que la fonction ou le nom renvoie alors, si bien qu'une instance qui ne publie jamais entend de nouveau les autres. Un client passé directement est gardé quel que soit son état.
 
 ### `@c9up/relay/testing`
 

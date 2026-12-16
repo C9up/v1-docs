@@ -165,7 +165,7 @@ transports.redis(options: { connection: RelayPubSubResolver | string; owned?: bo
 new RedisRelayTransport(client: RelayPubSubResolver, ownsConnection?: boolean)
 ```
 
-`connection` takes a client, a function answering one, or the name of a `@c9up/quasar` connection. `owned: true` closes the client at shutdown; a named quasar connection is never closed by relay.
+`connection` takes a client, a function answering one, or the name of a `@c9up/quasar` connection. `owned: true` closes the client at shutdown; a named quasar connection is never closed by relay. A client answered by a function or a connection name that ends for good (its retry strategy gave up) is replaced: while relay listens on the bus it checks the client every second and, once it has ended, subscribes the bus channel again on the client the function or the name now answers, so an instance that never publishes hears the others again. A client handed in directly is kept whatever its state.
 
 ### `@c9up/relay/testing`
 
