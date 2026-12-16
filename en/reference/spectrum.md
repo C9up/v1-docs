@@ -114,6 +114,8 @@ pnpm add @c9up/spectrum
 | `maxFiles` | `number` | `5` | Files kept, the live one included |
 | `maxBufferBytes` | `number` | 16 MiB | Bytes held while the disk catches up; past it, lines are dropped and a `warn` line counts them |
 
+Several processes may write the same `path` (a cluster, PM2). Rotation follows the file's real size, and one process rotates at a time through a `<path>.lock` file next to the log; a process whose file was rotated by another one reopens the new file. A lock older than 10 seconds, left by a process that died while rotating, is taken over. With several writers a generation can end a little past `maxSizeBytes`, by at most what each writer had already decided to append.
+
 ### `@c9up/spectrum/provider`
 
 | Export | Kind | Description |

@@ -114,6 +114,8 @@ pnpm add @c9up/spectrum
 | `maxFiles` | `number` | `5` | Fichiers conservés, le fichier courant compris |
 | `maxBufferBytes` | `number` | 16 Mio | Octets retenus pendant que le disque rattrape ; au-delà, les lignes sont abandonnées et une ligne `warn` les compte |
 
+Plusieurs processus peuvent écrire le même `path` (un cluster, PM2). La rotation suit la taille réelle du fichier, et un seul processus fait tourner à la fois, grâce à un fichier `<path>.lock` à côté du journal ; un processus dont le fichier a été tourné par un autre rouvre le nouveau fichier. Un verrou de plus de 10 secondes, laissé par un processus mort pendant une rotation, est repris. Avec plusieurs écrivains, une génération peut finir un peu au-delà de `maxSizeBytes`, d'au plus ce que chaque écrivain avait déjà décidé d'ajouter.
+
 ### `@c9up/spectrum/provider`
 
 | Export | Nature | Description |
