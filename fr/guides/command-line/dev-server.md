@@ -216,8 +216,12 @@ le navigateur se recharge d'elle-même.
 Rien à installer, aucune option à passer : `ream dev` lance toujours le serveur
 avec le loader de ream, `@c9up/ream/hot`, qui relève le graphe des imports
 pendant que l'application se charge et surveille `app/`, `bin/`, `config/`,
-`start/`, `database/`, `providers/` et `commands/`. Ce qu'il a le droit
-d'échanger, c'est à vous de le déclarer, dans `package.json` :
+`start/`, `database/`, `providers/` et `commands/`, ainsi que le dossier que
+nomme chaque glob de frontière — `./resources/pages/*.js` ajoute
+`resources/pages`, jamais tout `resources/` (voir les
+[pages aurora](/fr/guides/frontend/aurora/shared-pages#live-reload-en-dev-hmr)).
+Ce qu'il a le droit d'échanger, c'est à vous de le déclarer, dans
+`package.json` :
 
 ```json
 {

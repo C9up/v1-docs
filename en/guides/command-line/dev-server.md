@@ -208,8 +208,10 @@ your browser reloads on its own.
 There is nothing to install and no flag to pass: `ream dev` always starts the
 server with ream's own loader, `@c9up/ream/hot`, which records the import graph
 as the application loads and watches `app/`, `bin/`, `config/`, `start/`,
-`database/`, `providers/` and `commands/`. What it is allowed to swap is yours
-to declare, in `package.json`:
+`database/`, `providers/` and `commands/`, plus the folder each boundary glob
+names — `./resources/pages/*.js` adds `resources/pages`, never the whole of
+`resources/` (see [aurora pages](/en/guides/frontend/aurora/shared-pages#dev-live-reload-hmr)).
+What it is allowed to swap is yours to declare, in `package.json`:
 
 ```json
 {

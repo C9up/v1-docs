@@ -188,37 +188,22 @@ Parce que **le même module doit se charger dans Node ET dans le navigateur**, s
 
 Le comportement de développement — rechargement des pages, assets de page servis `no-cache`, avertissements de dev — n'est actif que si l'environnement le dit : `ream dev` (`REAM_DEV=true`), ou un `NODE_ENV` qui vaut `development`, `dev`, `develop`, `test` ou `testing` (casse indifférente). Un `NODE_ENV` absent, `production`, `prod`, `staging` ou toute autre valeur tourne en production : l'arbre des pages n'est pas parcouru à chaque rendu et les assets de page gardent leur durée de cache.
 
-Les pages sont importées dynamiquement à chaque requête, donc aurora bust en dev le **module de page** par mtime — éditer directement `resources/pages/Foo.js` est visible à la requête suivante sans restart. Mais les imports **transitifs** d'une page (les composants, layouts et services qu'elle tire des sous-dossiers de `resources/pages/**`) résolvent vers des URLs stables que le loader ESM de Node garde en cache pour toute la vie du process. Éditez l'un d'eux et le HTML SSR reste périmé (avec un warning d'hydratation) jusqu'au redémarrage.
+Sous `ream dev`, une page **et tout ce qu'elle importe** sont relus à la requête suivante, sans redémarrage et sans rien installer. Les pages sont importées à chaque requête, et en développement aurora donne à chacune un jeton `?v=` — le mtime le plus récent de l'arbre des pages — et marque de la même façon les modules qu'une page tire de cet arbre. Éditez `resources/pages/Foo.js`, ou un composant, un layout ou un service qu'elle importe depuis un sous-dossier, et la requête suivante rend le nouveau code.
 
-La forme la plus vicieuse de ce piège, c'est un export présent sur le disque mais absent du module chargé. Ajoutez une fonction à `services/portfolio.js`, utilisez-la depuis une page, et la requête échoue sur :
-
-```
-The requested module './services/portfolio.js' does not provide an export named 'amountParts'
-```
-
-L'export est pourtant bien dans le fichier. La page a été relue ; le module qu'elle importe, non. Si votre suite e2e passe sur le même code — elle démarre un process neuf à chaque exécution — c'est la confirmation. Redémarrez, ou câblez hot-hook ci-dessous.
-
-[`hot-hook`](https://github.com/Julien-R44/hot-hook) comble ce manque — un loader-hook Node qui suit le graphe ESM et invalide **tout le sous-arbre** d'une boundary au changement. Câblez-le dans votre app ; aurora n'a besoin d'aucune modif (son `import()` calculé est déjà compatible graph-aware, et son bust `?v=` de dev coexiste avec le versioning propre de hot-hook) :
-
-```bash
-pnpm add -D hot-hook @hot-hook/runner
-```
+Déclarez les pages comme frontières de rechargement à chaud, et le loader de ream les suit aussi :
 
 ```jsonc
 // package.json
 {
-  "scripts": {
-    "dev": "hot-runner --node-args=--import=tsx --node-args=--import=hot-hook/register bin/server.ts"
-  },
   "hotHook": {
     "boundaries": ["./resources/pages/*.js"]
   }
 }
 ```
 
-Désormais, éditer une page **ou** n'importe quel composant/layout/service qu'elle importe recharge le SSR à chaud, sans restart. Les éditions hors de l'arbre des pages (`app/`, `config/`, `start/`, `providers/`) déclenchent un restart complet via `hot-runner`, exactement comme avant.
+`ream dev` surveille alors aussi `resources/pages` — le dossier que nomme la glob, jamais tout `resources/` —, affiche `invalidated resources/pages/…` à la sauvegarde, et échange le fichier modifié en passant par la page. Cela atteint ce que le jeton d'aurora n'atteint pas : du code serveur (un contrôleur, un service) qui importe un module de l'arbre des pages est échangé avec lui. Un fichier de ce dossier qui n'est pas un module, une feuille de style par exemple, n'échange ni ne redémarre rien. Les changements ailleurs (`app/`, `config/`, `start/`, …) suivent les [règles habituelles](/fr/guides/command-line/dev-server#remplacement-de-module-a-chaud).
 
-> **Visez les `boundaries` sur les _entrées_ de page uniquement** — `./resources/pages/*.js` (enfants directs), **pas** `**/*.js`. hot-hook exige que tout fichier matché par `boundaries` soit importé dynamiquement ; un composant importé statiquement mais qui matche la glob est marqué « wrongly imported » et force un restart complet. Gardez les pages en enfants directs de `resources/pages/` et les composants dans des sous-dossiers (`atoms/`, `molecules/`, …) — ils deviennent hot-reloadables en tant que dépendances en aval d'une page boundary.
+> **Visez les `boundaries` sur les _entrées_ de page uniquement** — `./resources/pages/*.js` (enfants directs), **pas** `**/*.js`. Une frontière est l'endroit où le loader s'arrête, et seulement pour un module qui l'importe avec `import()`, comme aurora le fait d'une page. Gardez les pages en enfants directs de `resources/pages/` et les composants dans des sous-dossiers (`atoms/`, `molecules/`, …) : un composant est importé statiquement par sa page, et il se recharge comme import de la frontière qu'est la page. Pris par `**`, il serait une frontière importée statiquement, que le loader traverse de toute façon et que `throwWhenBoundariesAreNotDynamicallyImported` refuse.
 
 ### Servir un autre paquet au navigateur
 
