@@ -135,6 +135,7 @@ Reasoning({ isStreaming, duration: () => message.metadata.reasoningSeconds, chil
 |---|---|---|---|
 | `children` | `Reactive<string>` | — | La réflexion, au fil du flux, en Markdown. Rien n'est dessiné tant qu'elle est vide. |
 | `plain` | `boolean` | `false` | Affiche le texte tel qu'il est écrit, avec ses retours à la ligne (`whitespace-pre-wrap`), au lieu du Markdown. |
+| `allowedImagePrefixes`, `allowedLinkPrefixes`, `defaultOrigin` | | | Passés au [Markdown](/fr/nebula/components/markdown) : de quelles URL la réflexion peut charger des images et vers lesquelles elle peut faire des liens. |
 | `class` | `Reactive<string>` | — | Sur la boîte en retrait. |
 
 ### useReasoning

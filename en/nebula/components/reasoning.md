@@ -143,6 +143,7 @@ ReasoningTrigger({
 |---|---|---|---|
 | `children` | `Reactive<string>` | — | The reasoning, as it streams, in Markdown. Nothing is drawn while it is empty. |
 | `plain` | `boolean` | `false` | Shows the text as written, line breaks kept (`whitespace-pre-wrap`), instead of as Markdown. |
+| `allowedImagePrefixes`, `allowedLinkPrefixes`, `defaultOrigin` | | | Handed to the [Markdown](/en/nebula/components/markdown): which URLs the reasoning may load images from and link to. |
 | `class` | `Reactive<string>` | — | On the indented box. |
 
 ### useReasoning
