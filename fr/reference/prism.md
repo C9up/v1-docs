@@ -253,7 +253,7 @@ Dessine dans un document PDFKit qui appartient à l'appelant ; PDFKit n'est pas 
 | `serve.cacheDir` | `string` | | Conserve les variantes rendues sur disque. |
 | `serve.memoryCacheBytes` | `number` | 32 Mio | Sans `cacheDir`, la taille du cache en mémoire ; 0 le désactive. |
 | `serve.maxCacheBytes` | `number` | 1 Gio | Avec `cacheDir`, la taille maximale du cache. Au-delà, les variantes des sources qui n'existent plus partent d'abord, puis les plus anciennes, jusqu'à neuf dixièmes de la limite ; 0 la désactive. Une source qu'une requête trouve absente perd ses variantes tout de suite. |
-| `serve.maxAge` | `number` | un an | `max-age`, en secondes. |
+| `serve.maxAge` | `number` | une heure | `max-age`, en secondes. Les réponses ne sont jamais `immutable` : l'URL ne porte aucune version, et une copie périmée est revalidée par l'`ETag`. |
 | `serve.cacheControl` | `'public' \| 'private' \| false` | `'public'` | Qui peut garder une réponse. `'private'` pour une route derrière une authentification ; `false` n'envoie pas de `Cache-Control`, pour un middleware qui pose le sien. Un refus dit toujours `no-store`. |
 | `serve.concurrency` | `number` | `2` | Le nombre de rendus simultanés ; gardez-le sous `UV_THREADPOOL_SIZE`. |
 | `serve.queueLimit` | `number` | `64` | Le nombre de rendus autorisés à attendre ; au-delà, 503 avec `Retry-After`. |

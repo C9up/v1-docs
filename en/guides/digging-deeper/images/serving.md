@@ -33,7 +33,7 @@ A request names a source, a width, and optionally a format and a quality:
 
 `src` is a path under the roots. One leading slash is accepted, so the path a page already uses for a public file works as is: `src=/photos/hero.jpg` and `src=photos/hero.jpg` name the same file. Never two — `//host/a.png` is a protocol-relative URL and is refused as one.
 
-The answer is resized, re-encoded, tagged with an `ETag` and marked `immutable` for a year. The tag covers the source's size and modification time, so replacing a file on disk invalidates every variant of it without anyone clearing a cache — which matters, because the URL carries no version and nothing else could.
+The answer is resized, re-encoded, tagged with an `ETag` and kept fresh for an hour (`serve.maxAge`). It is not marked `immutable`: the URL carries no version, so a file replaced on disk is served on the same URL. The tag covers the source's size and modification time: once a browser's copy is stale, it revalidates it, gets a `304` without any render when the file has not changed, and the new variant when it has, without anyone clearing a cache.
 
 ### Nothing is mounted unless you ask
 

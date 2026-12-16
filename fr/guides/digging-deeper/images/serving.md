@@ -33,7 +33,7 @@ Une requête nomme une source, une largeur, et éventuellement un format et une 
 
 `src` est un chemin sous les racines. Une barre oblique initiale est acceptée, si bien que le chemin qu'une page utilise déjà pour un fichier public fonctionne tel quel : `src=/photos/hero.jpg` et `src=photos/hero.jpg` désignent le même fichier. Jamais deux — `//hote/a.png` est une URL relative au protocole, et refusée comme telle.
 
-La réponse est redimensionnée, réencodée, marquée d'un `ETag` et déclarée `immutable` pour un an. Le tag couvre la taille et la date de modification de la source : remplacer un fichier sur le disque invalide donc toutes ses variantes sans que personne ne vide de cache — ce qui compte, puisque l'URL ne porte aucune version et que rien d'autre ne le ferait.
+La réponse est redimensionnée, réencodée, marquée d'un `ETag` et gardée fraîche une heure (`serve.maxAge`). Elle n'est pas déclarée `immutable` : l'URL ne porte aucune version, donc un fichier remplacé sur le disque est servi à la même URL. Le tag couvre la taille et la date de modification de la source : quand la copie d'un navigateur n'est plus fraîche, il la revalide, reçoit un `304` sans aucun rendu si le fichier n'a pas changé, et la nouvelle variante s'il a changé, sans que personne ne vide de cache.
 
 ### Rien n'est monté sans le demander
 

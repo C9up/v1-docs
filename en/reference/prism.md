@@ -253,7 +253,7 @@ Draws into a PDFKit document the caller owns; PDFKit is not a dependency. The co
 | `serve.cacheDir` | `string` | | Keeps rendered variants on disk. |
 | `serve.memoryCacheBytes` | `number` | 32 MiB | Without `cacheDir`, the in-memory cache size; 0 turns it off. |
 | `serve.maxCacheBytes` | `number` | 1 GiB | With `cacheDir`, its size bound. Past it, the variants of sources that no longer exist go first, then the oldest written, down to nine tenths of it; 0 turns it off. A source a request finds missing loses its variants at once. |
-| `serve.maxAge` | `number` | one year | `max-age`, in seconds. |
+| `serve.maxAge` | `number` | one hour | `max-age`, in seconds. Answers are never `immutable`: the URL carries no version, and a stale copy is revalidated against the `ETag`. |
 | `serve.cacheControl` | `'public' \| 'private' \| false` | `'public'` | Who may store an answer. `'private'` for a route behind authentication; `false` sends no `Cache-Control`, for a middleware that sets its own. Refusals always say `no-store`. |
 | `serve.concurrency` | `number` | `2` | Renders run at once; keep it below `UV_THREADPOOL_SIZE`. |
 | `serve.queueLimit` | `number` | `64` | Renders allowed to wait; past it, 503 with `Retry-After`. |
