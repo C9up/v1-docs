@@ -204,6 +204,7 @@ result.errors[0]?.rule   // 'isEven'
 | [`E_RUNE_NO_HOST_RESOLVER`](/en/reference/errors#e-rune-no-host-resolver) | `activeUrl()` ran with no host resolver bound |
 | [`E_RUNE_UNSUPPORTED_LOCALE`](/en/reference/errors#e-rune-unsupported-locale) | `mobile()` has no numbering plan for the locale |
 | [`E_RUNE_UNSUPPORTED_COUNTRY`](/en/reference/errors#e-rune-unsupported-country) | `postalCode()`, `passport()` or `vat()` has no pattern for the country |
+| [`E_RUNE_UNSUPPORTED_CARD_PROVIDER`](/en/reference/errors#e-rune-unsupported-card-provider) | `creditCard({ provider })` has no pattern for the issuer |
 | [`E_RUNE_CONFLICTING_URL_OPTIONS`](/en/reference/errors#e-rune-conflicting-url-options) | `normalizeUrl()` was given both `forceHttp` and `forceHttps` |
 | [`E_RUNE_UNSUPPORTED_JSON_SCHEMA_TARGET`](/en/reference/errors#e-rune-unsupported-json-schema-target) | A JSON Schema target rune does not emit |
 | [`E_RUNE_NO_OUTPUT_SCHEMA`](/en/reference/errors#e-rune-no-output-schema) | The output shape cannot be described: a transform may produce anything |
@@ -231,6 +232,7 @@ Each one is a class of `errors`, a flare `Exception`: read `error.code`, or test
 - `requiredWhen(field, '<' | '>' | '<=' | '>=', n)` now compares a numeric string as a number: the field becomes required for `"17" < 18`, as it already was for `17`.
 - `requiredWhen()`, `requiredIfExists()` and `requiredIfMissing()` now apply on an `optional()` or `nullable()` chain: while the condition holds, the field is required, and `null` counts as missing. Such a chain used to skip them.
 - An other-field name with a dot (`'address.country'`) in `requiredWhen()`, `requiredIfExists()`, `requiredIfMissing()`, `sameAs()`, `notSameAs()` and the date comparisons with another field is now read from the root of the payload, no longer as one key named `address.country`.
+- `uuid()` now refuses a UUID whose version is not 1 to 8 or whose variant is not the RFC one; the nil and max UUIDs still pass. `hexCode()` now refuses a colour without its `#`. `creditCard()` now refuses a number that matches no issuer, and applies `provider`, which it ignored. `iban()` now refuses an unknown country and a length wrong for the country, and accepts hyphens between the groups. `coordinates()` now refuses an exponent, a hexadecimal number, an empty part and an unpaired parenthesis.
 - `decimal()` now refuses a number that JavaScript prints with an exponent (`1e-7`, `1e21`).
 - On a `number()` or `boolean()` chain, `sameAs()`, `notSameAs()` and `confirmed()` now coerce the other field before comparing: `"7"` and `7` are the same value. `distinct()` does the same for the items of `array(number())`, and `distinct('id')` holds `"7"` and `7` as one value.
 

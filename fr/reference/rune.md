@@ -204,6 +204,7 @@ result.errors[0]?.rule   // 'isEven'
 | [`E_RUNE_NO_HOST_RESOLVER`](/fr/reference/errors#e-rune-no-host-resolver) | `activeUrl()` a tourné sans résolveur d'hôte lié |
 | [`E_RUNE_UNSUPPORTED_LOCALE`](/fr/reference/errors#e-rune-unsupported-locale) | `mobile()` n'a pas de plan de numérotation pour la locale |
 | [`E_RUNE_UNSUPPORTED_COUNTRY`](/fr/reference/errors#e-rune-unsupported-country) | `postalCode()`, `passport()` ou `vat()` n'a pas de motif pour le pays |
+| [`E_RUNE_UNSUPPORTED_CARD_PROVIDER`](/fr/reference/errors#e-rune-unsupported-card-provider) | `creditCard({ provider })` n'a pas de motif pour cet émetteur |
 | [`E_RUNE_CONFLICTING_URL_OPTIONS`](/fr/reference/errors#e-rune-conflicting-url-options) | `normalizeUrl()` a reçu à la fois `forceHttp` et `forceHttps` |
 | [`E_RUNE_UNSUPPORTED_JSON_SCHEMA_TARGET`](/fr/reference/errors#e-rune-unsupported-json-schema-target) | Une cible JSON Schema que rune n'émet pas |
 | [`E_RUNE_NO_OUTPUT_SCHEMA`](/fr/reference/errors#e-rune-no-output-schema) | La forme de sortie ne peut être décrite : une transformation peut produire n'importe quoi |
@@ -231,6 +232,7 @@ Chacune est une classe d'`errors`, une `Exception` de flare : lisez `error.code`
 - `requiredWhen(field, '<' | '>' | '<=' | '>=', n)` compare désormais une chaîne numérique comme un nombre : le champ devient requis pour `"17" < 18`, comme il l'était déjà pour `17`.
 - `requiredWhen()`, `requiredIfExists()` et `requiredIfMissing()` s'appliquent désormais sur une chaîne `optional()` ou `nullable()` : tant que la condition tient, le champ est requis, et `null` compte comme absent. Une telle chaîne les ignorait.
 - Un nom d'autre champ avec un point (`'address.country'`) dans `requiredWhen()`, `requiredIfExists()`, `requiredIfMissing()`, `sameAs()`, `notSameAs()` et les comparaisons de dates avec un autre champ se lit désormais depuis la racine des données, et non plus comme une seule clé nommée `address.country`.
+- `uuid()` refuse désormais un UUID dont la version n'est pas de 1 à 8 ou dont la variante n'est pas celle de la RFC ; les UUID nil et max passent toujours. `hexCode()` refuse désormais une couleur sans son `#`. `creditCard()` refuse désormais un numéro qui ne correspond à aucun émetteur, et applique `provider`, qu'il ignorait. `iban()` refuse désormais un pays inconnu et une longueur fausse pour le pays, et accepte des tirets entre les groupes. `coordinates()` refuse désormais un exposant, un nombre hexadécimal, une partie vide et une parenthèse sans sa paire.
 - `decimal()` refuse désormais un nombre que JavaScript écrit avec un exposant (`1e-7`, `1e21`).
 - Sur une chaîne `number()` ou `boolean()`, `sameAs()`, `notSameAs()` et `confirmed()` convertissent désormais l'autre champ avant de comparer : `"7"` et `7` sont la même valeur. `distinct()` fait de même pour les éléments de `array(number())`, et `distinct('id')` tient `"7"` et `7` pour une seule valeur.
 

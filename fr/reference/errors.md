@@ -1697,6 +1697,7 @@ Rune normalise ses codes : un code qui commence déjà par `E_` est gardé, tout
 | <span id="e-rune-no-host-resolver"></span>`E_RUNE_NO_HOST_RESOLVER` | 500 | `activeUrl()` exige un résolveur d'hôte. |
 | <span id="e-rune-unsupported-locale"></span>`E_RUNE_UNSUPPORTED_LOCALE` | 500 | `mobile()` n'a pas de plan de numérotation pour la locale. |
 | <span id="e-rune-unsupported-country"></span>`E_RUNE_UNSUPPORTED_COUNTRY` | 500 | Une règle propre à un pays (`postalCode()`…) n'a pas de motif pour ce pays. |
+| <span id="e-rune-unsupported-card-provider"></span>`E_RUNE_UNSUPPORTED_CARD_PROVIDER` | 500 | `creditCard({ provider })` n'a pas de motif pour cet émetteur. |
 | <span id="e-rune-unsupported-json-schema-target"></span>`E_RUNE_UNSUPPORTED_JSON_SCHEMA_TARGET` | 500 | Une cible JSON Schema que rune n'émet pas. |
 | <span id="e-rune-no-output-schema"></span>`E_RUNE_NO_OUTPUT_SCHEMA` | 500 | La sortie d'un validateur ne peut pas être décrite en JSON Schema : une transformation peut produire n'importe quoi. |
 | <span id="e-rune-napi-required"></span>`E_RUNE_NAPI_REQUIRED` | 500 | Le moteur de validation Rust est absent ou ne se charge pas ; le message nomme le paquet de plateforme à installer. |

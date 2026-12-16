@@ -35,7 +35,23 @@ rules.string()
 ```
 
 `uuid()` accepte une version, ou une liste : `uuid({ version: [4, 7] })`. Sans
-précision, toutes les versions passent.
+précision, toute version de 1 à 8 passe, avec la variante RFC, ainsi que les
+UUID nil et max.
+
+Les autres règles de format vérifient ce que vérifie validator.js. `hexCode()`
+exige le `#` initial. `creditCard()` exige le motif d'un émetteur connu et la
+somme de Luhn ; `creditCard({ provider: ['visa', 'mastercard'] })`, ou un rappel
+qui renvoie ces options, restreint les émetteurs, et un émetteur que rune ne
+connaît pas lève `E_RUNE_UNSUPPORTED_CARD_PROVIDER`. `iban()` vérifie la
+longueur et la forme propres au pays avant la somme de contrôle, et refuse un
+pays absent de sa liste. `coordinates()` prend `"lat,long"` en décimal, avec une
+`(` seulement si sa `)` suit.
+
+Deux d'entre elles sont plus strictes que validator.js, à dessein. Un numéro
+Mastercard compte 16 chiffres : le motif de validator.js oublie un groupe et
+accepte toute longueur après un préfixe `51` à `55`. Et `coordinates()` refuse
+du texte après la paire (`"1,2,3"`), là où validator.js lit les deux premières
+parties et ignore le reste.
 
 `url()` prend les options de `isURL` de validator.js, sous leurs noms et avec
 les mêmes valeurs par défaut : `protocols` (`['http', 'https', 'ftp']`),

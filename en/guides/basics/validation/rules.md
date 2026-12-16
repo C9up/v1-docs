@@ -36,7 +36,22 @@ rules.string()
 ```
 
 `uuid()` takes a version, or a list of them: `uuid({ version: [4, 7] })`.
-Without one, any version passes.
+Without one, any version from 1 to 8 passes, with the RFC variant, and so do
+the nil and max UUIDs.
+
+The other format rules check what validator.js checks. `hexCode()` wants the
+leading `#`. `creditCard()` wants the pattern of a known issuer and the Luhn
+checksum; `creditCard({ provider: ['visa', 'mastercard'] })`, or a callback
+that returns those options, narrows the issuers, and an issuer rune does not
+know raises `E_RUNE_UNSUPPORTED_CARD_PROVIDER`. `iban()` checks the length and
+layout of the country before the checksum, and refuses a country it does not
+list. `coordinates()` takes `"lat,long"` in decimal, with a `(` only together
+with its `)`.
+
+Two of them are stricter than validator.js, on purpose. A Mastercard number is
+16 digits: validator.js's pattern lacks a group and takes any length after a
+`51`-`55` prefix. And `coordinates()` refuses text after the pair (`"1,2,3"`),
+where validator.js reads the first two parts and ignores the rest.
 
 `url()` takes the options of validator.js's `isURL` under their own names, with
 the same defaults: `protocols` (`['http', 'https', 'ftp']`), `require_protocol`
