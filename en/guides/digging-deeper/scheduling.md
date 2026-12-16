@@ -130,14 +130,23 @@ export default defineConfig({
 })
 ```
 
-A lease expires on its own after `defaultLockTtlMs` (one minute by default).
-That expiry is what recovers the lock from a crash: an instance that dies
-holding it never releases, and the name frees itself.
+A lease lasts `defaultLockTtlMs` (one minute by default), and the instance
+running the task renews it every half of that while the task runs: a task can
+take as long as it needs, and no other instance starts it meanwhile. The
+expiry is what recovers the lock from a crash: an instance that dies holding
+it stops renewing, and the name frees itself within one `defaultLockTtlMs`.
 
-Set it above the longest a task can legitimately run. If a task outlives its
-lease, another instance acquires the name and starts running alongside it —
-the first one's release is then a no-op, because the lock verifies the lease
-is still its own before dropping it.
+A renewal can fail — Redis unreachable for longer than half a lease, or a
+process frozen past its lease. The lease is then gone, and another instance may
+start the task alongside the running one: the scheduler reports
+`E_SCHEDULE_LOCK_LOST` to the error reporter. The running task is not stopped.
+Its release at the end is then a no-op on Redis, because the lock checks the
+lease is still its own before dropping it.
+
+A custom `LockBackend` renews through an optional
+`extend(name, ttlMs): Promise<boolean>`, which answers `false` when the lease
+is no longer its own. Without it the lease is fixed: set `defaultLockTtlMs`
+above the longest a task can run.
 
 ## From the command line
 

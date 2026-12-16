@@ -330,12 +330,13 @@ Levées pendant l'assemblage, la configuration et le démarrage de l'application
 | <span id="e-schedule-method-not-found"></span>`E_SCHEDULE_METHOD_NOT_FOUND` | 500 | Une méthode planifiée n'est pas appelable sur l'instance résolue par le conteneur. |
 | <span id="e-schedule-invalid-callback"></span>`E_SCHEDULE_INVALID_CALLBACK` | 500 | `Scheduler.register()` a reçu autre chose qu'une fonction. |
 | <span id="e-schedule-invalid-task-name"></span>`E_SCHEDULE_INVALID_TASK_NAME` | 500 | `Scheduler.register()` a reçu un nom de tâche vide. |
-| <span id="e-schedule-invalid-lock-backend"></span>`E_SCHEDULE_INVALID_LOCK_BACKEND` | 500 | `lockBackend` n'implémente pas `acquire(name, ttlMs)` et `release(name)`. |
+| <span id="e-schedule-invalid-lock-backend"></span>`E_SCHEDULE_INVALID_LOCK_BACKEND` | 500 | `lockBackend` n'implémente pas `acquire(name, ttlMs)` et `release(name)`, ou son `extend` n'est pas une fonction. |
 | <span id="e-schedule-invalid-lock-ttl"></span>`E_SCHEDULE_INVALID_LOCK_TTL` | 500 | `defaultLockTtlMs` n'est pas un nombre fini et positif. |
 | <span id="e-schedule-invalid-event-sink"></span>`E_SCHEDULE_INVALID_EVENT_SINK` | 500 | `eventSink` n'implémente pas `emit(event)`. |
 | <span id="e-schedule-invalid-error-reporter"></span>`E_SCHEDULE_INVALID_ERROR_REPORTER` | 500 | `errorReporter` n'est pas une fonction. |
 | <span id="e-schedule-task-unknown"></span>`E_SCHEDULE_TASK_UNKNOWN` | 500 | `runTaskNow()` a nommé une tâche non enregistrée. |
 | <span id="e-schedule-task-timeout"></span>`E_SCHEDULE_TASK_TIMEOUT` | 500 | Une tâche n'a pas fini dans son `timeoutMs` ; elle continue en arrière-plan. |
+| <span id="e-schedule-lock-lost"></span>`E_SCHEDULE_LOCK_LOST` | 500 | Le bail d'une tâche en cours n'a pas pu être renouvelé ; une autre instance peut l'exécuter aussi. |
 | <span id="e-schedule-provider-already-registered"></span>`E_SCHEDULE_PROVIDER_ALREADY_REGISTERED` | 500 | Le provider du scheduler a été enregistré deux fois sur le même conteneur. |
 | <span id="e-scheduler-native-error"></span>`E_SCHEDULER_NATIVE_ERROR` | 500 | Un appel au scheduler natif a échoué. |
 | <span id="e-schedule-quasar-missing"></span>`E_SCHEDULE_QUASAR_MISSING` | 500 | Le verrou du planificateur nomme une connexion quasar et `@c9up/quasar` n'est pas installé. |

@@ -328,12 +328,13 @@ Raised while the application is assembled, configured and started.
 | <span id="e-schedule-method-not-found"></span>`E_SCHEDULE_METHOD_NOT_FOUND` | 500 | A scheduled method is not callable on the instance the container resolved. |
 | <span id="e-schedule-invalid-callback"></span>`E_SCHEDULE_INVALID_CALLBACK` | 500 | `Scheduler.register()` was given something other than a function. |
 | <span id="e-schedule-invalid-task-name"></span>`E_SCHEDULE_INVALID_TASK_NAME` | 500 | `Scheduler.register()` was given an empty task name. |
-| <span id="e-schedule-invalid-lock-backend"></span>`E_SCHEDULE_INVALID_LOCK_BACKEND` | 500 | `lockBackend` does not implement `acquire(name, ttlMs)` and `release(name)`. |
+| <span id="e-schedule-invalid-lock-backend"></span>`E_SCHEDULE_INVALID_LOCK_BACKEND` | 500 | `lockBackend` does not implement `acquire(name, ttlMs)` and `release(name)`, or its `extend` is not a function. |
 | <span id="e-schedule-invalid-lock-ttl"></span>`E_SCHEDULE_INVALID_LOCK_TTL` | 500 | `defaultLockTtlMs` is not a finite positive number. |
 | <span id="e-schedule-invalid-event-sink"></span>`E_SCHEDULE_INVALID_EVENT_SINK` | 500 | `eventSink` does not implement `emit(event)`. |
 | <span id="e-schedule-invalid-error-reporter"></span>`E_SCHEDULE_INVALID_ERROR_REPORTER` | 500 | `errorReporter` is not a function. |
 | <span id="e-schedule-task-unknown"></span>`E_SCHEDULE_TASK_UNKNOWN` | 500 | `runTaskNow()` named a task that is not registered. |
 | <span id="e-schedule-task-timeout"></span>`E_SCHEDULE_TASK_TIMEOUT` | 500 | A task did not complete within its `timeoutMs`; it keeps running in the background. |
+| <span id="e-schedule-lock-lost"></span>`E_SCHEDULE_LOCK_LOST` | 500 | A running task's lease could not be renewed; another instance may run it too. |
 | <span id="e-schedule-provider-already-registered"></span>`E_SCHEDULE_PROVIDER_ALREADY_REGISTERED` | 500 | The scheduler provider was registered twice on the same container. |
 | <span id="e-scheduler-native-error"></span>`E_SCHEDULER_NATIVE_ERROR` | 500 | A call into the native scheduler failed. |
 | <span id="e-schedule-quasar-missing"></span>`E_SCHEDULE_QUASAR_MISSING` | 500 | The scheduler lock names a quasar connection and `@c9up/quasar` is not installed. |

@@ -1007,7 +1007,7 @@ Lu par le serveur natif. Les délais sont en millisecondes ; `0` désactive une 
 | Option | Défaut | Description |
 |---|---|---|
 | `lock` | aucun : chaque instance exécute chaque tâche | `locks.memory()` ou `locks.redis({ connection })`. |
-| `defaultLockTtlMs` | `60000` | La durée d'un bail. |
+| `defaultLockTtlMs` | `60000` | La durée d'un bail ; renouvelé toutes les demi-durées tant que la tâche tourne. |
 | `errorReporter` | le logger de l'application au niveau `error`, stderr sans logger | `(error, { taskName }) => void` : reçoit chaque échec de tâche à la place du logger. |
 | `eventSink` | aucun | `{ emit(event) }` : reçoit les événements `schedule.task.*`. |
 
@@ -1283,12 +1283,13 @@ Chaque code renvoie à sa ligne dans l'[index des erreurs](/fr/reference/errors)
 | [`E_SCHEDULE_METHOD_NOT_FOUND`](/fr/reference/errors#e-schedule-method-not-found) | Une méthode planifiée n'est pas appelable sur l'instance résolue par le conteneur. |
 | [`E_SCHEDULE_INVALID_CALLBACK`](/fr/reference/errors#e-schedule-invalid-callback) | `Scheduler.register()` a reçu autre chose qu'une fonction. |
 | [`E_SCHEDULE_INVALID_TASK_NAME`](/fr/reference/errors#e-schedule-invalid-task-name) | `Scheduler.register()` a reçu un nom de tâche vide. |
-| [`E_SCHEDULE_INVALID_LOCK_BACKEND`](/fr/reference/errors#e-schedule-invalid-lock-backend) | `lockBackend` n'implémente pas `acquire(name, ttlMs)` et `release(name)`. |
+| [`E_SCHEDULE_INVALID_LOCK_BACKEND`](/fr/reference/errors#e-schedule-invalid-lock-backend) | `lockBackend` n'implémente pas `acquire(name, ttlMs)` et `release(name)`, ou son `extend` n'est pas une fonction. |
 | [`E_SCHEDULE_INVALID_LOCK_TTL`](/fr/reference/errors#e-schedule-invalid-lock-ttl) | `defaultLockTtlMs` n'est pas un nombre fini et positif. |
 | [`E_SCHEDULE_INVALID_EVENT_SINK`](/fr/reference/errors#e-schedule-invalid-event-sink) | `eventSink` n'implémente pas `emit(event)`. |
 | [`E_SCHEDULE_INVALID_ERROR_REPORTER`](/fr/reference/errors#e-schedule-invalid-error-reporter) | `errorReporter` n'est pas une fonction. |
 | [`E_SCHEDULE_TASK_UNKNOWN`](/fr/reference/errors#e-schedule-task-unknown) | `runTaskNow()` a nommé une tâche non enregistrée. |
 | [`E_SCHEDULE_TASK_TIMEOUT`](/fr/reference/errors#e-schedule-task-timeout) | Une tâche n'a pas fini dans son `timeoutMs` ; elle continue en arrière-plan. |
+| [`E_SCHEDULE_LOCK_LOST`](/fr/reference/errors#e-schedule-lock-lost) | Le bail d'une tâche en cours n'a pas pu être renouvelé ; une autre instance peut l'exécuter aussi. |
 | [`E_SCHEDULE_PROVIDER_ALREADY_REGISTERED`](/fr/reference/errors#e-schedule-provider-already-registered) | Le provider du scheduler a été enregistré deux fois sur le même conteneur. |
 | [`E_SCHEDULER_NATIVE_ERROR`](/fr/reference/errors#e-scheduler-native-error) | Un appel au scheduler natif a échoué. |
 | [`E_NATIVE_CALLBACK_FAILED`](/fr/reference/errors#e-native-callback-failed) | Un callback JavaScript que le binding natif n'a pas pu garder : napi a refusé de l'envelopper. Le statut de napi est dans le message. |

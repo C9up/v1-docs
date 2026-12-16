@@ -1007,7 +1007,7 @@ Read by the native server. Timeouts are in milliseconds; `0` disables a bound.
 | Option | Default | Description |
 |---|---|---|
 | `lock` | none: every instance runs every task | `locks.memory()` or `locks.redis({ connection })`. |
-| `defaultLockTtlMs` | `60000` | How long a lease lasts. |
+| `defaultLockTtlMs` | `60000` | How long a lease lasts; renewed every half of it while the task runs. |
 | `errorReporter` | the app's logger at `error`, stderr without one | `(error, { taskName }) => void`: receives every task failure instead of the logger. |
 | `eventSink` | none | `{ emit(event) }`: receives the `schedule.task.*` events. |
 
@@ -1283,12 +1283,13 @@ Each code links to its row in the [error index](/en/reference/errors).
 | [`E_SCHEDULE_METHOD_NOT_FOUND`](/en/reference/errors#e-schedule-method-not-found) | A scheduled method is not callable on the instance the container resolved. |
 | [`E_SCHEDULE_INVALID_CALLBACK`](/en/reference/errors#e-schedule-invalid-callback) | `Scheduler.register()` was given something other than a function. |
 | [`E_SCHEDULE_INVALID_TASK_NAME`](/en/reference/errors#e-schedule-invalid-task-name) | `Scheduler.register()` was given an empty task name. |
-| [`E_SCHEDULE_INVALID_LOCK_BACKEND`](/en/reference/errors#e-schedule-invalid-lock-backend) | `lockBackend` does not implement `acquire(name, ttlMs)` and `release(name)`. |
+| [`E_SCHEDULE_INVALID_LOCK_BACKEND`](/en/reference/errors#e-schedule-invalid-lock-backend) | `lockBackend` does not implement `acquire(name, ttlMs)` and `release(name)`, or its `extend` is not a function. |
 | [`E_SCHEDULE_INVALID_LOCK_TTL`](/en/reference/errors#e-schedule-invalid-lock-ttl) | `defaultLockTtlMs` is not a finite positive number. |
 | [`E_SCHEDULE_INVALID_EVENT_SINK`](/en/reference/errors#e-schedule-invalid-event-sink) | `eventSink` does not implement `emit(event)`. |
 | [`E_SCHEDULE_INVALID_ERROR_REPORTER`](/en/reference/errors#e-schedule-invalid-error-reporter) | `errorReporter` is not a function. |
 | [`E_SCHEDULE_TASK_UNKNOWN`](/en/reference/errors#e-schedule-task-unknown) | `runTaskNow()` named a task that is not registered. |
 | [`E_SCHEDULE_TASK_TIMEOUT`](/en/reference/errors#e-schedule-task-timeout) | A task did not complete within its `timeoutMs`; it keeps running in the background. |
+| [`E_SCHEDULE_LOCK_LOST`](/en/reference/errors#e-schedule-lock-lost) | A running task's lease could not be renewed; another instance may run it too. |
 | [`E_SCHEDULE_PROVIDER_ALREADY_REGISTERED`](/en/reference/errors#e-schedule-provider-already-registered) | The scheduler provider was registered twice on the same container. |
 | [`E_SCHEDULER_NATIVE_ERROR`](/en/reference/errors#e-scheduler-native-error) | A call into the native scheduler failed. |
 | [`E_NATIVE_CALLBACK_FAILED`](/en/reference/errors#e-native-callback-failed) | A JavaScript callback the native binding could not hold: napi refused to wrap it. napi's own status is in the message. |

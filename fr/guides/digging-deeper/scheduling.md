@@ -135,14 +135,24 @@ export default defineConfig({
 })
 ```
 
-Un bail expire tout seul après `defaultLockTtlMs` (une minute par défaut).
-Cette expiration est ce qui récupère le verrou après un crash : une instance
-qui meurt en le tenant ne relâche jamais, et le nom se libère de lui-même.
+Un bail dure `defaultLockTtlMs` (une minute par défaut), et l'instance qui
+exécute la tâche le renouvelle toutes les demi-durées tant que la tâche tourne :
+une tâche peut prendre le temps qu'il lui faut, aucune autre instance ne la
+démarre entre-temps. L'expiration est ce qui récupère le verrou après un crash :
+une instance qui meurt en le tenant cesse de le renouveler, et le nom se libère
+de lui-même en moins d'un `defaultLockTtlMs`.
 
-Réglez-le au-dessus de la durée maximale légitime d'une tâche. Si une tâche
-dépasse son bail, une autre instance acquiert le nom et démarre en parallèle —
-le relâchement de la première ne fait alors rien, car le verrou vérifie que le
-bail lui appartient toujours avant de le supprimer.
+Un renouvellement peut échouer — Redis injoignable plus d'une demi-durée de
+bail, ou un processus figé au-delà de son bail. Le bail est alors perdu, et une
+autre instance peut démarrer la tâche en parallèle de celle qui tourne : le
+planificateur signale `E_SCHEDULE_LOCK_LOST` au reporter d'erreurs. La tâche en
+cours n'est pas arrêtée. Son relâchement à la fin ne fait alors rien sur Redis,
+car le verrou vérifie que le bail lui appartient toujours avant de le supprimer.
+
+Un `LockBackend` maison renouvelle par un `extend(name, ttlMs): Promise<boolean>`
+facultatif, qui répond `false` quand le bail n'est plus le sien. Sans lui, le
+bail est fixe : réglez `defaultLockTtlMs` au-dessus de la durée maximale d'une
+tâche.
 
 ## En ligne de commande
 
