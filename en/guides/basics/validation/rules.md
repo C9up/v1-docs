@@ -292,8 +292,8 @@ string carries (`"32"` → `32`, the lists above → a boolean).
 anything that is not already a number or a boolean — the choice for a JSON API
 where `"1"` is a client bug.
 
-`rune.convertEmptyStringsToNull = true` reads every `""` as `null` before the
-rules run, for every schema in the process. An empty input then counts as
+`rune.convertEmptyStringsToNull = true` reads every blank string (`""`, or
+spaces only) as `null` before the rules run, for every schema in the process. An empty input then counts as
 absent: `.optional()` accepts it, a required field refuses it as missing, and a
 string rule never sees `""`. It is off by default; turn it on once, at boot,
 not per request.

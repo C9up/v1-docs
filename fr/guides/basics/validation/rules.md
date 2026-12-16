@@ -288,8 +288,8 @@ booléen). `rules.number({ strict: true })` et `rules.boolean({ strict: true })`
 refusent tout ce qui n'est pas déjà un nombre ou un booléen — le choix d'une API
 JSON où `"1"` est un bug du client.
 
-`rune.convertEmptyStringsToNull = true` lit chaque `""` comme `null` avant
-l'exécution des règles, pour tous les schémas du processus. Un champ vide
+`rune.convertEmptyStringsToNull = true` lit chaque chaîne vide (`""`, ou
+seulement des espaces) comme `null` avant l'exécution des règles, pour tous les schémas du processus. Un champ vide
 compte alors comme absent : `.optional()` l'accepte, un champ requis le refuse
 comme manquant, et une règle string ne voit jamais `""`. C'est désactivé par
 défaut ; activez-le une fois, au démarrage, pas par requête.
