@@ -199,6 +199,10 @@ new RedisRelayTransport(client: RelayPubSubResolver, ownsConnection?: boolean)
 | `transportChannel` | `string` | `'relay::broadcast'` | Bus channel, when `transport` is given as a bare driver; `transport.channel` wins. |
 | `pingInterval` | `number \| string \| false` | `false` | Keep-alive frames, in milliseconds or a duration (`'30s'`). The configure stub writes `30_000`. |
 
+::: warning One channel per application
+Redis pub/sub ignores the connection's `keyPrefix` and database number. Applications that share one Redis server and keep the default channel receive each other's broadcasts, hub sends and relayed subscribes. Give each one its own: `transport: { driver: transports.redis({ connection: 'main' }), channel: 'my-app::relay' }`. Upstream Transmit has the same default (`transmit::broadcast`).
+:::
+
 ## Container bindings
 
 | Token | Resolves to |

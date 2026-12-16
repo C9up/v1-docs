@@ -199,6 +199,10 @@ new RedisRelayTransport(client: RelayPubSubResolver, ownsConnection?: boolean)
 | `transportChannel` | `string` | `'relay::broadcast'` | Canal du bus, quand `transport` est donné comme driver nu ; `transport.channel` l'emporte. |
 | `pingInterval` | `number \| string \| false` | `false` | Trames de maintien, en millisecondes ou en durée (`'30s'`). Le stub de configure écrit `30_000`. |
 
+::: warning Un canal par application
+Le pub/sub de Redis ignore le `keyPrefix` et le numéro de base de la connexion. Des applications qui partagent un même serveur Redis et gardent le canal par défaut reçoivent les broadcasts, les envois de hub et les abonnements relayés les unes des autres. Donnez à chacune le sien : `transport: { driver: transports.redis({ connection: 'main' }), channel: 'mon-app::relay' }`. Transmit, en amont, a le même défaut (`transmit::broadcast`).
+:::
+
 ## Liaisons du conteneur
 
 | Jeton | Résout vers |
