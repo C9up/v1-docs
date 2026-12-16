@@ -14,13 +14,16 @@ ream migrate:rollback       # Rollback the last batch
 ream migrate:status         # Show what has run and what has not
 ream migrate --only eon     # Just one store
 ream migrate --force        # In production, without the prompt
+ream migrate:rollback --only atlas --batch 0   # Everything after batch 0
 ```
 
 ### In production
 
-`ream migrate` asks before it runs in production (`NODE_ENV=production`), as
-Lucid's `migration:run` does: a forward migration can drop or rewrite data as
-surely as a rollback. `--force` skips the question.
+`ream migrate` and `ream migrate:rollback` ask before they run in production
+(`NODE_ENV=production`), as Lucid's `migration:run` and `migration:rollback`
+do: a forward migration can drop or rewrite data as surely as a rollback.
+`--force` skips the question. A rollback the operator agreed to reaches the
+runner as `{ force: true }`, which atlas's production guard waits for.
 
 When the question cannot be shown — no terminal, as in a deploy script — the
 answer is "no". Unlike Lucid, a refusal exits with code 1, so a pipeline that
@@ -51,7 +54,11 @@ A data package registers its runner from its provider, under the app's
 
 Sources run **sequentially**, not in parallel: two stores sharing a database
 server would contend on locks, and interleaved output makes a failure
-impossible to attribute.
+impossible to attribute. `migrate:rollback` walks them in the reverse order.
+
+`--batch N` rolls back every migration applied after batch N (`0` rolls back
+everything). Each store numbers its own batches, so with several stores
+registered `--batch` needs `--only`.
 
 ### Writing a runner for your own store
 
@@ -60,7 +67,7 @@ Three methods are required — the three the commands call:
 ```ts
 interface MigrationRunnerContract {
   migrate(): Promise<string[]>              // names applied, in order
-  rollback(): Promise<string[]>             // names rolled back
+  rollback(options?: { batch?: number; force?: boolean }): Promise<string[]>  // names rolled back
   status(): Promise<MigrationStatusNode[]>  // { name, status, batch? }
 
   reset?(): Promise<string[]>               // the rest are optional

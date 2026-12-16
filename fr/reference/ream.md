@@ -85,7 +85,7 @@ Les commandes qu'une app reçoit de ream, lancées par `ream <name>` :
 | `make:provider`, `make:command`, `make:middleware`, `make:event`, `make:listener` | Génèrent un provider, une commande, un middleware, un événement ou un listener. |
 | `eject` | Copie un stub `make:` dans `stubs/` pour le modifier. |
 | `migrate` | Exécute les migrations en attente de chaque source de migrations enregistrée. En production, demande confirmation sauf avec `--force`. |
-| `migrate:rollback` | Annule le dernier lot de chaque source. |
+| `migrate:rollback` | Annule le dernier lot de chaque source, dans l'ordre inverse. Accepte `--batch` (avec `--only`) et, en production, demande confirmation sauf avec `--force`. |
 | `migrate:status` | Affiche les migrations appliquées et en attente de chaque source. |
 | `schedule:list` | Liste chaque tâche planifiée, sa prochaine exécution et ses statistiques. |
 | `schedule:run` | Exécute une tâche planifiée une fois, tout de suite, sans tenir compte de son verrou. |

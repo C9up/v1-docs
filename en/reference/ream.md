@@ -85,7 +85,7 @@ Commands an app gets from ream, run through `ream <name>`:
 | `make:provider`, `make:command`, `make:middleware`, `make:event`, `make:listener` | Generate a provider, a command, a middleware, an event or a listener. |
 | `eject` | Copies a `make:` stub into `stubs/` to edit it. |
 | `migrate` | Runs pending migrations for every registered migration source. In production, asks first unless `--force`. |
-| `migrate:rollback` | Rolls back the last batch for every source. |
+| `migrate:rollback` | Rolls back the last batch for every source, in reverse order. Takes `--batch` (with `--only`) and, in production, asks first unless `--force`. |
 | `migrate:status` | Shows applied and pending migrations for every source. |
 | `schedule:list` | Lists every scheduled task, its next run and its stats. |
 | `schedule:run` | Runs a scheduled task once, now, bypassing its lock. |

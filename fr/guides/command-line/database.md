@@ -14,14 +14,17 @@ ream migrate:rollback       # Annule le dernier batch
 ream migrate:status         # Montre ce qui a tourné et ce qui reste
 ream migrate --only eon     # Un seul store
 ream migrate --force        # En production, sans la question
+ream migrate:rollback --only atlas --batch 0   # Tout ce qui suit le batch 0
 ```
 
 ### En production
 
-`ream migrate` demande confirmation avant de tourner en production
-(`NODE_ENV=production`), comme `migration:run` de Lucid : une migration en avant
-peut supprimer ou réécrire des données aussi sûrement qu'un rollback. `--force`
-saute la question.
+`ream migrate` et `ream migrate:rollback` demandent confirmation avant de
+tourner en production (`NODE_ENV=production`), comme `migration:run` et
+`migration:rollback` de Lucid : une migration en avant peut supprimer ou
+réécrire des données aussi sûrement qu'un rollback. `--force` saute la
+question. Un rollback accepté arrive au runner avec `{ force: true }`, ce
+qu'attend le garde-fou de production d'atlas.
 
 Quand la question ne peut pas s'afficher — pas de terminal, comme dans un
 script de déploiement — la réponse est « non ». Contrairement à Lucid, un refus
@@ -53,7 +56,12 @@ Un paquet de données enregistre son runner depuis son provider, sous la liaison
 
 Les sources tournent **séquentiellement**, pas en parallèle : deux stores
 partageant un serveur se disputeraient les verrous, et une sortie entrelacée
-rend un échec impossible à attribuer.
+rend un échec impossible à attribuer. `migrate:rollback` les parcourt dans
+l'ordre inverse.
+
+`--batch N` annule toutes les migrations appliquées après le batch N (`0` annule
+tout). Chaque store numérote ses propres batches : avec plusieurs stores
+enregistrés, `--batch` demande `--only`.
 
 ### Écrire un runner pour son propre store
 
@@ -62,7 +70,7 @@ Trois méthodes sont requises — les trois qu'appellent les commandes :
 ```ts
 interface MigrationRunnerContract {
   migrate(): Promise<string[]>              // noms appliqués, dans l'ordre
-  rollback(): Promise<string[]>             // noms annulés
+  rollback(options?: { batch?: number; force?: boolean }): Promise<string[]>  // noms annulés
   status(): Promise<MigrationStatusNode[]>  // { name, status, batch? }
 
   reset?(): Promise<string[]>               // le reste est optionnel
