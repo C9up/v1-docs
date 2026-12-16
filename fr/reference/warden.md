@@ -156,9 +156,12 @@ Authentification multifacteur :
 | `OtpProvider` | classe | `new OtpProvider(config: OtpConfig)` : `start(recipient)` envoie un code via un canal de livraison, `verify(challengeId, recipient, code)` le vérifie pour ce destinataire seulement |
 | `MemoryOtpChallengeStore` | classe | `OtpChallengeStore` en mémoire (10 000 défis en attente au plus) |
 | `OtpConfig`, `OtpChallenge`, `OtpChallengeStore`, `OtpDeliveryChannel`, `OtpStartResult`, `OtpVerification`, `OtpFailureReason` | interface / type | Options et contrats des codes à usage unique |
-| `WebauthnProvider` | classe | `new WebauthnProvider(config: WebauthnConfig)` : `startRegistration`, `finishRegistration`, `startAuthentication`, `finishAuthentication` |
+| `WebauthnProvider` | classe | `new WebauthnProvider(config: WebauthnConfig)` : `startRegistration(user)`, `finishRegistration(state, userId, response): Promise<WebauthnRegistrationResult>`, `startAuthentication(userId?)`, `finishAuthentication(state, response): Promise<WebauthnAuthenticationResult>`. Voir [Passkeys](#passkeys-webauthn) |
 | `MemoryWebauthnChallengeStore`, `MemoryWebauthnCredentialStore` | classe | Stockages en mémoire des cérémonies et des passkeys (cérémonies de 5 minutes) |
 | `WebauthnConfig`, `WebauthnUser`, `StoredPasskey`, `WebauthnChallengeStore`, `WebauthnCredentialStore`, `RegistrationOptionsJSON`, `RegistrationResponseJSON`, `AuthenticationOptionsJSON`, `AuthenticationResponseJSON` | interface | Options des passkeys, enregistrements et JSON du navigateur |
+| `WebauthnCeremony` | type | Ce que garde une cérémonie en cours : `{ kind: 'registration'; challenge; userId; userHandle }` ou `{ kind: 'authentication'; challenge; userId? }` |
+| `WebauthnVerification` | interface | `{ userVerified: boolean; credentialDeviceType: 'singleDevice' \| 'multiDevice'; credentialBackedUp: boolean }`, lu dans les données de l'authentificateur |
+| `WebauthnRegistrationResult`, `WebauthnAuthenticationResult` | interface | `{ verified: boolean }` et, en cas de succès, les champs de `WebauthnVerification` ; le résultat d'authentification porte aussi `userId` |
 
 Limitation et stockages :
 
@@ -386,6 +389,57 @@ WHERE family_id = :family_id AND hash = :presented_hash
 
 Sur Redis, un script Lua qui compare le hachage et écrit dans le même appel. Un `find` suivi d'une écriture séparée n'est pas une consommation : deux requêtes avec le même jeton lisent le même hachage et écrivent toutes les deux. Un driver sans `consume()` ou sans `revokeFamily()` est refusé avec `E_WARDEN_REFRESH_STORE_CONTRACT`.
 
+## Vérification des JWT
+
+Le moteur natif vérifie `exp`, `nbf` et la signature de chaque jeton. `nbf`, s'il est présent, est un nombre de secondes et peut avoir une partie décimale (NumericDate de la RFC 7519) : un jeton dont le `nbf` est encore dans le futur est refusé, et un `nbf` qui n'est pas un nombre est refusé avec `Invalid nbf claim`. Un jeton dont l'en-tête porte `crit` est refusé avec `Unsupported critical header extension` : le moteur ne comprend aucune extension d'en-tête, et la RFC 7515 impose de rejeter une extension critique que l'on ne comprend pas.
+
+## Passkeys (WebAuthn)
+
+`WebauthnProvider` mène les deux cérémonies WebAuthn : l'enregistrement (`startRegistration`, puis `finishRegistration`) et l'authentification (`startAuthentication`, puis `finishAuthentication`). Chaque `start` renvoie les `options` pour le navigateur et un `state` ; gardez le `state` côté serveur jusqu'à l'appel de `finish`.
+
+| Clé de `WebauthnConfig` | Défaut | Rôle |
+|---|---|---|
+| `rpName` | obligatoire | Nom affiché à l'utilisateur |
+| `rpID` | obligatoire | Votre domaine enregistrable (`fluveo.ch`) |
+| `origin` | obligatoire | L'origine ou les origines où la cérémonie peut se dérouler (`https://fluveo.ch`) |
+| `topOrigin` | aucune | Les sites de premier niveau autorisés à intégrer votre connexion dans un cadre |
+| `userVerification` | `'preferred'` | `'required'`, `'preferred'` ou `'discouraged'` ; une connexion sans nom d'utilisateur l'exige quoi qu'il vaille |
+| `timeout` | `60000` | Délai de la cérémonie, en ms |
+| `supportedAlgorithms` | ES256, RS256, EdDSA | Algorithmes COSE proposés, dans l'ordre |
+| `challengeStore`, `credentialStore` | en mémoire | Où vivent les cérémonies en cours et les passkeys |
+
+**Un state ne termine que la cérémonie qui l'a créé.** La cérémonie est enregistrée avec son `kind`. `finishRegistration` n'accepte qu'un state d'enregistrement ouvert pour le même `userId` ; `finishAuthentication` n'accepte qu'un state d'authentification. Tout le reste répond `{ verified: false }`.
+
+**Vérification de l'utilisateur.** `startAuthentication()` sans utilisateur est une connexion sans nom d'utilisateur : la passkey est toute la connexion, donc les options demandent `userVerification: 'required'` et une assertion sans le drapeau UV (un simple toucher, sans code PIN ni biométrie) est refusée. Avec un utilisateur (une passkey en second facteur), le `userVerification` configuré s'applique. Un `finish` réussi renvoie ce que disent les données de l'authentificateur :
+
+```ts
+const result = await webauthn.finishAuthentication(state, response)
+if (result.verified) {
+  result.userId               // le propriétaire de la passkey
+  result.userVerified         // true quand un code PIN ou la biométrie a été vérifié
+  result.credentialDeviceType // 'multiDevice' quand la passkey peut être synchronisée
+  result.credentialBackedUp   // true quand elle est sauvegardée en ce moment
+}
+```
+
+Ces champs sont absents quand `verified` vaut `false`. Un identifiant qui se dit sauvegardé sans pouvoir l'être (drapeau BS sans BE) est refusé.
+
+**Cadres.** Le navigateur marque une cérémonie menée dans un cadre qu'un autre site intègre avec `crossOrigin: true` et le `topOrigin` de ce site. Une telle réponse est refusée sauf si son `topOrigin` figure dans `topOrigin` ; une réponse de même origine qui porte un `topOrigin`, ou un `crossOrigin` qui n'est pas un booléen, est refusée aussi. N'y listez que les sites où vous intégrez votre propre connexion.
+
+**Lecture stricte.** Une réponse est refusée (`{ verified: false }`) quand son `id` n'est pas son `rawId` ou que son `type` n'est pas `'public-key'`, quand les données de l'authentificateur ont des octets en trop ou un identifiant de plus de 1023 octets, ou quand le format d'attestation n'est pas l'un de `none`, `packed`, `tpm`, `android-key`, `android-safetynet`, `fido-u2f` et `apple`, ou vaut `none` avec une déclaration. Les déclarations d'attestation ne sont pas vérifiées : la confiance se fait à l'enregistrement.
+
+**User handle.** `options.user.id` n'est pas votre identifiant d'utilisateur : c'est 32 octets aléatoires (en base64url), car l'authentificateur le garde et le donne à quiconque tient l'appareil. `finishRegistration` l'enregistre dans `StoredPasskey.userHandle`, et l'enregistrement suivant sur le même compte le réutilise : une nouvelle passkey remplace l'ancienne sur le même authentificateur au lieu d'en ajouter une deuxième. Les passkeys enregistrées avant n'ont pas de `userHandle`.
+
+### Écrire les stockages
+
+| Stockage | Ce qu'il doit faire |
+|---|---|
+| `WebauthnChallengeStore.save(state, ceremony)` | Garder tout l'objet `WebauthnCeremony` : `kind`, `challenge`, `userId`, et `userHandle` pour un enregistrement |
+| `WebauthnChallengeStore.take(state)` | Rendre cet objet et le supprimer en une seule opération ; `null` une fois sa durée de vie passée |
+| `WebauthnCredentialStore.save(passkey)` | Insérer, jamais remplacer : lever `E_WARDEN_WEBAUTHN_CREDENTIAL_EXISTS` quand l'identifiant est pris. Garder `userHandle` |
+| `WebauthnCredentialStore.findById`, `findByUser` | Rendre les passkeys avec tous les champs enregistrés, `userHandle` compris |
+| `WebauthnCredentialStore.advanceCounter(id, expected, next)` | Écrire `next` seulement si le compteur vaut encore `expected` et que `next >= expected`, en une seule opération, et dire s'il l'a fait |
+
 ## Configuration
 
 `config/auth.ts`, lu sous la clé `auth`. Le provider lève `E_WARDEN_NO_AUTH_CONFIG` sans aucune garde.
@@ -530,6 +584,14 @@ Chacune est une classe du namespace `errors` et une `Exception` de `@c9up/flare`
 - Une aptitude, une action de politique ou un hook `before` / `after` qui rend autre chose qu'un booléen ou une `AuthorizationResponse` n'accorde plus l'accès quand la valeur est vraie : une aptitude ou une action refuse, et un hook est ignoré. Rendez un vrai booléen (`return user.isAdmin === true`).
 - `@Guard()`, `@Role()` et `@Permission()` sans nom (ou avec seulement des noms vides, comme une liste lue dans la configuration et qui est vide) lèvent désormais `E_WARDEN_EMPTY_GATE_REQUIREMENT` au chargement de la classe ; avant, ils n'ajoutaient aucune exigence et laissaient l'action publique sous le middleware de Warden. Nommez-en au moins un, ou retirez le décorateur.
 - `OtpProvider.verify()` prend désormais le destinataire : `verify(challengeId, recipient, code)`, avec l'adresse passée à `start()` pour cette connexion. Un challenge ouvert pour un autre destinataire répond `not_found`. Un appel avec seulement l'identifiant et le code lève `E_WARDEN_INVALID_CONFIG`.
+
+- Un `WebauthnChallengeStore` personnalisé doit enregistrer et rendre tout le `WebauthnCeremony` (désormais exporté), avec son nouveau `kind` (`'registration'` ou `'authentication'`) et, pour un enregistrement, son `userHandle`. Une cérémonie sans `kind` est refusée : les cérémonies en cours pendant la mise à jour échouent et l'utilisateur recommence.
+- `finishRegistration()` renvoie `WebauthnRegistrationResult` et `finishAuthentication()` renvoie `WebauthnAuthenticationResult` : le même `verified` (et `userId`), plus `userVerified`, `credentialDeviceType` et `credentialBackedUp` en cas de succès.
+- `StoredPasskey` gagne `userHandle?: string`, et `options.user.id` vaut désormais 32 octets aléatoires au lieu des octets UTF-8 de votre identifiant d'utilisateur. Un `WebauthnCredentialStore` personnalisé doit l'enregistrer et le rendre (ajoutez une colonne qui accepte `null`). Les passkeys enregistrées avant continuent de marcher ; si votre code lisait le `userHandle` d'une assertion comme identifiant d'utilisateur, utilisez `result.userId` à la place.
+- Une connexion sans nom d'utilisateur (`startAuthentication()` sans utilisateur) exige désormais la vérification de l'utilisateur : une clé de sécurité sans code PIN peut encore servir de second facteur, mais ne connecte plus seule.
+- Une réponse faite par le navigateur dans un cadre d'un autre site (`crossOrigin: true`) est refusée, sauf si vous listez ce site dans la nouvelle option `topOrigin`.
+- Des réponses WebAuthn mal formées qui passaient (octets en trop, identifiant de plus de 1023 octets, `id` différent de `rawId`, format d'attestation inconnu, `none` avec une déclaration) répondent désormais `{ verified: false }`.
+- La vérification des JWT refuse un jeton dont le `nbf` n'est pas un nombre ou dont l'en-tête porte `crit`, et refuse un `nbf` décimal dans le futur qu'elle ignorait.
 
 ## Voir aussi
 

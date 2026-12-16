@@ -193,6 +193,43 @@ c'est ainsi qu'un flot verrouille un vrai utilisateur dehors ; refuser fait
 porter l'échec à celui qui inonde. Limitez le débit de l'endpoint qui émet les
 codes, ou utilisez un store persistant avec un TTL sur la ligne.
 
+#### Passkeys
+
+Le `state` d'une cérémonie ne termine que la cérémonie qui l'a créé : un state
+d'enregistrement est refusé par `finishRegistration` pour un autre utilisateur,
+et par `finishAuthentication` dans tous les cas. Gardez-le côté serveur entre
+les deux requêtes, comme un challenge OTP.
+
+```typescript
+// Second facteur : l'utilisateur est connu, le `userVerification` de la config s'applique
+const auth = await webauthn.startAuthentication(user.id)
+// Connexion sans nom d'utilisateur : pas d'utilisateur, donc code PIN ou biométrie exigé
+const login = await webauthn.startAuthentication()
+// … cérémonie navigateur … puis :
+const result = await webauthn.finishAuthentication(login.state, browserResponse)
+if (result.verified) {
+  result.userId       // à qui est la passkey
+  result.userVerified // un code PIN ou la biométrie a été vérifié, pas seulement un toucher
+}
+```
+
+Avec une passkey en second facteur, `userVerification` reste `'preferred'` par
+défaut : vérifiez `result.userVerified` là où vous en avez besoin, ou réglez
+`userVerification: 'required'`. Le résultat dit aussi si la passkey peut être
+synchronisée (`credentialDeviceType: 'multiDevice'`) et si elle est sauvegardée
+(`credentialBackedUp`).
+
+Une connexion menée dans un cadre d'un autre site est refusée. Si vous intégrez
+votre propre connexion dans une page d'un autre de vos sites, listez ce site :
+`new WebauthnProvider({ ..., topOrigin: 'https://shop.fluveo.ch' })`.
+
+Le user handle que `startRegistration` donne à l'authentificateur est
+aléatoire, ce n'est pas votre identifiant d'utilisateur, et il est enregistré
+dans `StoredPasskey.userHandle` : un stockage de passkeys à vous le garde, et un
+stockage de challenges à vous garde tout l'objet de la cérémonie, `kind` et
+`userHandle` compris. Voir [Passkeys](/fr/reference/warden#passkeys-webauthn)
+dans la référence.
+
 > **Persistance.** Les stores par défaut sont en mémoire — facteurs et passkeys sont perdus au redémarrage. En production, implémentez `MfaFactorStore` / `WebauthnCredentialStore` au-dessus de votre base de données (Atlas) et les stores de challenge au-dessus d'un cache rapide (KeyDB).
 
 ---

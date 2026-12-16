@@ -187,6 +187,42 @@ room by dropping someone else's pending challenge is how a flood locks a real
 user out; refusing puts the failure on whoever is flooding. Rate-limit the
 endpoint that mints codes, or use a persistent store with a TTL on the row.
 
+#### Passkeys
+
+A ceremony's `state` finishes only the ceremony that made it: a registration
+state is refused by `finishRegistration` for another user, and by
+`finishAuthentication` altogether. Keep it on the server between the two
+requests, as for an OTP challenge.
+
+```typescript
+// Second factor: the user is known, `userVerification` from the config applies
+const auth = await webauthn.startAuthentication(user.id)
+// Usernameless sign-in: no user, so a PIN or biometric is required
+const login = await webauthn.startAuthentication()
+// … browser ceremony … then:
+const result = await webauthn.finishAuthentication(login.state, browserResponse)
+if (result.verified) {
+  result.userId       // whose passkey it is
+  result.userVerified // a PIN or biometric was checked, not only a touch
+}
+```
+
+With a passkey as second factor, `userVerification` stays `'preferred'` by
+default: check `result.userVerified` where you need it, or set
+`userVerification: 'required'`. The result also says whether the passkey can be
+synced (`credentialDeviceType: 'multiDevice'`) and is backed up
+(`credentialBackedUp`).
+
+A sign-in that runs in a frame of another site is refused. If you embed your
+own sign-in in a page of another of your sites, list that site:
+`new WebauthnProvider({ ..., topOrigin: 'https://shop.fluveo.ch' })`.
+
+The user handle that `startRegistration` gives the authenticator is random, not
+your user id, and is saved as `StoredPasskey.userHandle`: a credential store of
+your own keeps it, and a challenge store of your own keeps the whole ceremony
+object, `kind` and `userHandle` included. See
+[Passkeys](/en/reference/warden#passkeys-webauthn) in the reference.
+
 > **Persistence.** The default stores are in-memory — factors and passkeys are lost on restart. In production, implement `MfaFactorStore` / `WebauthnCredentialStore` over your database (Atlas) and the challenge stores over a fast cache (KeyDB).
 
 ---
