@@ -234,6 +234,7 @@ Each one is a class of `errors`, a flare `Exception`: read `error.code`, or test
 - An other-field name with a dot (`'address.country'`) in `requiredWhen()`, `requiredIfExists()`, `requiredIfMissing()`, `sameAs()`, `notSameAs()` and the date comparisons with another field is now read from the root of the payload, no longer as one key named `address.country`.
 - `uuid()` now refuses a UUID whose version is not 1 to 8 or whose variant is not the RFC one; the nil and max UUIDs still pass. `hexCode()` now refuses a colour without its `#`. `creditCard()` now refuses a number that matches no issuer, and applies `provider`, which it ignored. `iban()` now refuses an unknown country and a length wrong for the country, and accepts hyphens between the groups. `coordinates()` now refuses an exponent, a hexadecimal number, an empty part and an unpaired parenthesis.
 - `decimal()` now refuses a number that JavaScript prints with an exponent (`1e-7`, `1e21`).
+- `decimal(n)` now wants exactly `n` decimal places, as upstream: `decimal(2)` refuses `1.5` and `3`, which it used to accept. Write `decimal([0, 2])` for "at most two".
 - On a `number()` or `boolean()` chain, `sameAs()`, `notSameAs()` and `confirmed()` now coerce the other field before comparing: `"7"` and `7` are the same value. `distinct()` does the same for the items of `array(number())`, and `distinct('id')` holds `"7"` and `7` as one value.
 
 ## See also

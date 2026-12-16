@@ -234,6 +234,7 @@ Chacune est une classe d'`errors`, une `Exception` de flare : lisez `error.code`
 - Un nom d'autre champ avec un point (`'address.country'`) dans `requiredWhen()`, `requiredIfExists()`, `requiredIfMissing()`, `sameAs()`, `notSameAs()` et les comparaisons de dates avec un autre champ se lit désormais depuis la racine des données, et non plus comme une seule clé nommée `address.country`.
 - `uuid()` refuse désormais un UUID dont la version n'est pas de 1 à 8 ou dont la variante n'est pas celle de la RFC ; les UUID nil et max passent toujours. `hexCode()` refuse désormais une couleur sans son `#`. `creditCard()` refuse désormais un numéro qui ne correspond à aucun émetteur, et applique `provider`, qu'il ignorait. `iban()` refuse désormais un pays inconnu et une longueur fausse pour le pays, et accepte des tirets entre les groupes. `coordinates()` refuse désormais un exposant, un nombre hexadécimal, une partie vide et une parenthèse sans sa paire.
 - `decimal()` refuse désormais un nombre que JavaScript écrit avec un exposant (`1e-7`, `1e21`).
+- `decimal(n)` veut désormais exactement `n` décimales, comme en amont : `decimal(2)` refuse `1.5` et `3`, qu'il acceptait. Écrivez `decimal([0, 2])` pour « au plus deux ».
 - Sur une chaîne `number()` ou `boolean()`, `sameAs()`, `notSameAs()` et `confirmed()` convertissent désormais l'autre champ avant de comparer : `"7"` et `7` sont la même valeur. `distinct()` fait de même pour les éléments de `array(number())`, et `distinct('id')` tient `"7"` et `7` pour une seule valeur.
 
 ## Voir aussi
