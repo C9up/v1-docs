@@ -15,7 +15,7 @@ export default {
   version: '1.0.0',
   // docsPath: '/docs',      // Swagger UI (défaut)
   // specPath: '/api-docs',  // spec JSON brute (défaut)
-  // enabled: true,          // défaut : actif, sauf en production
+  // enabled: true,          // défaut : actif en development et test seulement
   // guards: ['web'],        // qui peut la lire
   // middleware: ['admin'],  // middleware nommés, ou fonctions
 }
@@ -43,9 +43,10 @@ demande, la classe et la méthode du contrôleur derrière, et le schéma champ 
 champ de chaque corps validé. Ne le servez pas à tout le monde, sauf si votre
 API est publique.
 
-- **Production.** Les deux routes ne sont pas montées quand `NODE_ENV` vaut
-  `production`. Mettez `enabled: true` pour les servir quand même, et
-  protégez-les.
+- **Hors development et test.** Par défaut, les deux routes ne sont montées
+  que si `NODE_ENV` vaut `development` ou `test`. En production, en staging ou
+  sans `NODE_ENV`, elles ne le sont pas. Mettez `enabled: true` pour les servir
+  quand même, et protégez-les.
 - **Guards et middleware.** `/api-docs` et `/docs` sont des routes ordinaires.
   Vos middleware serveur (`start/kernel.ts`) passent avant elles, comme pour
   toute route. `guards` pose `.guard(...)` sur les deux routes ; `middleware`

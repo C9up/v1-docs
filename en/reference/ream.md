@@ -791,7 +791,7 @@ locks.redis(options: { connection: string | LockRedisResolver; prefix?: string }
 | Provider | Options |
 |---|---|
 | `GraphQLProvider` (default) | `GraphQLProviderOptions`: `engine` to inject. |
-| `OpenApiProvider` (default) | `OpenApiDocsConfig`: `enabled` (default: on except in production), `guards`, `middleware` (names or functions), `specPath` (default `/api-docs`), `docsPath` (Swagger UI, default `/docs`), `title` (default `'API'`), `version` (default `'1.0.0'`). `OpenApiProviderOptions`: `generator` to inject. |
+| `OpenApiProvider` (default) | `OpenApiDocsConfig`: `enabled` (default: on in `development` and `test` only), `guards`, `middleware` (names or functions), `specPath` (default `/api-docs`), `docsPath` (Swagger UI, default `/docs`), `title` (default `'API'`), `version` (default `'1.0.0'`). `OpenApiProviderOptions`: `generator` to inject. |
 | `StaticProvider` (default) | `StaticProviderOptions`: `middleware` to inject. |
 
 ### `@c9up/ream/health`
@@ -1390,6 +1390,8 @@ Each one is a class of `errors`, a flare `Exception`: read `error.code`, or test
 - A cookie `path` or `domain` outside the cookie grammar (a `;`, a control character, a non-ASCII character, a domain that is not a host name) now throws `E_RESPONSE_INVALID_COOKIE`; a CR or LF there threw `E_RESPONSE_INVALID_HEADER` before.
 - `redirect().toIntended()` and `redirect().back()` judge a relative URL by how a browser parses it: `/<TAB>/host`, `/<LF>/host` and `/\host` now fall back instead of leaving the site.
 - A request handler that throws or rejects ends its request with `E_EVENTS_HANDLER_FAILED` (message `Request handler for '<name>' failed: <message>`). Before, a synchronous throw ended the process and a rejection left the requester waiting for `E_EVENTS_TIMEOUT`; with `FakeBus`, `request()` rejected with the handler's own error. Catch `errors.E_EVENTS_HANDLER_FAILED` where you awaited the handler's error or the timeout. A `FakeBus` request handler receives a third argument, `fail(message)`.
+- `OpenApiProvider` is on by default only when `NODE_ENV` is `development` or `test`. Before, it was on everywhere but `production`, so a staging box or a deploy with no `NODE_ENV` published the route inventory. Set `enabled: true` in `config/openapi.ts` to serve the docs elsewhere.
+- `ream migrate` and `ream migrate:rollback` ask before running in production; `--force` skips the question, and a refusal (or no terminal to ask on) exits 1. Add `--force` to a deploy script that migrates. `migrate:rollback` undoes the stores in reverse order and takes `--batch` with `--only`.
 - `OpenApiProvider` is off in production: set `enabled: true` in `config/openapi.ts` to serve the docs there, with `guards` or `middleware` to protect them. `/api-docs` and `/docs` are now routes, not a server middleware: your server middleware runs before them, and an application route on the same path and method now stops the boot with `E_DUPLICATE_ROUTE` (move the docs with `specPath` / `docsPath`).
 - `session.flashValidationErrors()` no longer flashes `password`, `password_confirmation`, `passwordConfirmation`, `_csrf` and `_method` back: a form redisplayed after a validation failure gets those fields empty.
 - `HealthCheck` (the root-export class) reports a check that throws as `Health check failed` instead of the thrown message, and a timeout as `Health check timed out after <ms>ms` without the check's name (it is in `name`). The thrown error goes to the new `onError` option, stderr by default: pass `onError` to send it to your logger.

@@ -15,7 +15,7 @@ export default {
   version: '1.0.0',
   // docsPath: '/docs',      // Swagger UI (default)
   // specPath: '/api-docs',  // raw JSON spec (default)
-  // enabled: true,          // default: on, except in production
+  // enabled: true,          // default: on in development and test only
   // guards: ['web'],        // who may read it
   // middleware: ['admin'],  // named middleware, or functions
 }
@@ -41,8 +41,10 @@ admin ones included, the guards each one needs, the controller class and method
 behind it, and the field-by-field schema of every validated body. Do not serve
 it to everybody unless your API is public.
 
-- **Production.** The two routes are not mounted when `NODE_ENV` is
-  `production`. Set `enabled: true` to serve them there, and protect them.
+- **Outside development and test.** The two routes are mounted by default
+  only when `NODE_ENV` is `development` or `test`. In production, staging, or
+  with no `NODE_ENV` at all, they are not. Set `enabled: true` to serve them
+  there, and protect them.
 - **Guards and middleware.** `/api-docs` and `/docs` are ordinary routes. Your
   server middleware (`start/kernel.ts`) runs before them, like for any route.
   `guards` puts `.guard(...)` on both routes; `middleware` adds named
