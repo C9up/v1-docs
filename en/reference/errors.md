@@ -1340,7 +1340,7 @@ The thrown error's `context` carries `{ manifestPath }`, and `cause` the read or
 **Cause.** The SSR module loaded successfully, but its `render(pageData)` call threw or returned a non-string value. Common causes: a component throws during render, a `useEffect`-equivalent runs server-side and accesses `window`, or the SSR entry returns `undefined`.
 
 **Fix.**
-1. Read `error.cause` (or the `hint`) — it carries the original error message from the SSR module.
+1. Read `error.cause` in the server logs — it is the original error the SSR module threw. `help` stays a fixed hint and never repeats that error, so its text (hosts, users, file paths) cannot reach a client through a JSON error body.
 2. Audit the page component for browser-only globals (`window`, `document`, `localStorage`) accessed at module top level or in render.
 3. Confirm the SSR entry's `render()` export returns a string (React: `renderToString(...)`; Vue: `renderToString(...)` from `@vue/server-renderer`; Svelte: `<App />.render(...).html`).
 

@@ -1343,7 +1343,7 @@ L'erreur levée porte `context: { manifestPath }`, et `cause` l'erreur de lectur
 **Cause.** Le module SSR s'est bien chargé, mais son appel `render(pageData)` a levé ou retourné une valeur non-string. Causes courantes : un composant lève pendant le render, un équivalent `useEffect` tourne côté serveur et accède à `window`, ou le SSR retourne `undefined`.
 
 **Fix.**
-1. Lisez `error.cause` (ou le `hint`) — il porte le message d'erreur original du module SSR.
+1. Lisez `error.cause` dans les logs du serveur — c'est l'erreur originale levée par le module SSR. `help` reste une indication fixe et ne reprend jamais cette erreur, pour que son texte (hôtes, utilisateurs, chemins de fichiers) ne parvienne pas à un client par un corps d'erreur JSON.
 2. Auditez le composant page pour des globaux navigateur (`window`, `document`, `localStorage`) accédés au niveau module ou dans le render.
 3. Confirmez que l'export `render()` du SSR retourne bien une string (React : `renderToString(...)` ; Vue : `renderToString(...)` de `@vue/server-renderer` ; Svelte : `<App />.render(...).html`).
 
