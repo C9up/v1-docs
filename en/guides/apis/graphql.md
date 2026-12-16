@@ -13,6 +13,10 @@ This guide covers the GraphQL endpoint:
 points at a `.graphql` schema. When set, it builds a `GraphQLEngine`, gives it the
 container for resolver DI, and mounts `GET` (playground) + `POST` (queries).
 
+The playground is served by default only when `NODE_ENV` is `development`.
+Anywhere else (production, staging, test, or no `NODE_ENV` at all) a `GET` is
+answered `405` unless the config sets `playground: true`.
+
 A `POST` must be sent as `application/json`: any other Content-Type, or none, is
 answered `415` (`{ errors: [{ message: 'Unsupported Media Type' }] }`) before the
 body is read. A form post or a `text/plain` body is a request any page can send

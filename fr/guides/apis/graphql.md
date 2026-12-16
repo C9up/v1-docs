@@ -14,6 +14,10 @@ ne pointe pas vers un schéma `.graphql`. Quand il est défini, il construit un
 `GraphQLEngine`, lui donne le container pour la DI des resolvers, et monte `GET`
 (playground) + `POST` (requêtes).
 
+Le playground n'est servi par défaut que si `NODE_ENV` vaut `development`.
+Ailleurs (production, staging, test, ou pas de `NODE_ENV` du tout), un `GET`
+reçoit `405`, sauf si la config pose `playground: true`.
+
 Un `POST` doit être envoyé en `application/json` : tout autre Content-Type, ou
 son absence, reçoit `415` (`{ errors: [{ message: 'Unsupported Media Type' }] }`)
 avant que le corps ne soit lu. Un formulaire ou un corps `text/plain` est une
