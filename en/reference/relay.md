@@ -40,7 +40,7 @@ ream configure @c9up/relay
 | `errors` | namespace | The package's errors, one class per code, see [Errors](#errors) |
 | `RelayConfig` | interface | See [Configuration](#configuration). |
 | `RelayContext` | interface | What an authorizer receives: `auth?`, `session?`, `request?`, `bouncer?`. |
-| `RelayAuth` | interface | `{ isAuthenticated: boolean; user?: { id: string; [key: string]: unknown }; roles?: string[]; permissions?: string[] }`. |
+| `RelayAuth` | interface | `{ isAuthenticated: boolean; user?: { id: string \| number \| bigint; [key: string]: unknown }; roles?: string[]; permissions?: string[] }`. |
 | `ChannelAuthorizer` | type | `(ctx: RelayContext, params: TParams) => Promise<boolean> \| boolean`. |
 | `RelayTransport` | interface | A bus: `publish(channel, message)`, `subscribe(channel, handler)`, optional `unsubscribe(channel, handler?)` and `disconnect()`. |
 | `RelayTransportFactory` | type | `() => RelayTransport`. |
@@ -89,7 +89,7 @@ ream configure @c9up/relay
 | `whenTransportReady` | `whenTransportReady(): Promise<void>` | Resolves once this instance listens to the bus; rejects if it never did. |
 | `shutdown` | `shutdown(): Promise<void>` | Stops the keep-alive, ends every stream (hubs included) and leaves the bus. |
 
-The connection uid is issued by the server and sent to the client in the first `connected` frame; a subscribe must come from the user (and session) that opened the stream. A channel name is the SSE event name of its frames: control characters, `connected`, `error` and `$$relay/ping` are refused, and so is a name over 256 characters.
+The connection uid is issued by the server and sent to the client in the first `connected` frame; a subscribe must come from the user (and session) that opened the stream. A number or bigint user id is the same user as its decimal text, on this instance and across the bus; an authenticated request whose user has no usable id owns no stream and is refused with `403 E_RELAY_NOT_OWNER`. A channel name is the SSE event name of its frames: control characters, `connected`, `error` and `$$relay/ping` are refused, and so is a name over 256 characters.
 
 ```ts
 interface RelayLifecycleEvents {
@@ -249,6 +249,7 @@ new RedisRelayTransport(client: RelayPubSubResolver, ownsConnection?: boolean)
 
 ## Migration
 
+- An authenticated request whose user has no usable id (none, or not a string, number or bigint) is now refused with `403 E_RELAY_NOT_OWNER` on subscribe and unsubscribe; it used to pass as anonymous. A subscribe that lands on another instance for a user with a numeric id now reaches the stream; it used to answer 204 and be dropped.
 - `useGuards()` on a hub is now a requirement to connect, not only to invoke. A client the guards refuse gets `401` or `403` at `<path>/negotiate`, at the stream and at the WebSocket handshake; it used to connect, run `onConnect` and receive every broadcast. A hub that anyone may listen to and only some may call: remove `useGuards()` and check `ctx.auth` in the methods to protect.
 - An invocation the guards refuse now closes the connection, after the `error` event and the error Completion. A role granted after the connection opened no longer starts working mid-connection: the client reconnects.
 - A hub's `permissions` guard now asks `ctx.auth.hasAllPermissions()` when the auth layer has it (Warden's rights resolver) instead of reading the permission list of the user payload, and an access token must allow each permission too. Grant the permission in the rights store, and give the token the ability.

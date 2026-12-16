@@ -40,7 +40,7 @@ ream configure @c9up/relay
 | `errors` | namespace | Les erreurs du paquet, une classe par code, voir [Erreurs](#erreurs) |
 | `RelayConfig` | interface | Voir [Configuration](#configuration). |
 | `RelayContext` | interface | Ce que reçoit une autorisation : `auth?`, `session?`, `request?`, `bouncer?`. |
-| `RelayAuth` | interface | `{ isAuthenticated: boolean; user?: { id: string; [key: string]: unknown }; roles?: string[]; permissions?: string[] }`. |
+| `RelayAuth` | interface | `{ isAuthenticated: boolean; user?: { id: string \| number \| bigint; [key: string]: unknown }; roles?: string[]; permissions?: string[] }`. |
 | `ChannelAuthorizer` | type | `(ctx: RelayContext, params: TParams) => Promise<boolean> \| boolean`. |
 | `RelayTransport` | interface | Un bus : `publish(channel, message)`, `subscribe(channel, handler)`, `unsubscribe(channel, handler?)` et `disconnect()` en option. |
 | `RelayTransportFactory` | type | `() => RelayTransport`. |
@@ -89,7 +89,7 @@ ream configure @c9up/relay
 | `whenTransportReady` | `whenTransportReady(): Promise<void>` | Se résout quand cette instance écoute le bus ; rejette si elle n'y est jamais parvenue. |
 | `shutdown` | `shutdown(): Promise<void>` | Arrête le maintien, ferme tous les flux (hubs compris) et quitte le bus. |
 
-L'uid de connexion est attribué par le serveur et envoyé au client dans la première trame `connected` ; un abonnement doit venir de l'utilisateur (et de la session) qui a ouvert le flux. Le nom d'un canal est le nom d'événement SSE de ses trames : les caractères de contrôle, `connected`, `error` et `$$relay/ping` sont refusés, de même qu'un nom de plus de 256 caractères.
+L'uid de connexion est attribué par le serveur et envoyé au client dans la première trame `connected` ; un abonnement doit venir de l'utilisateur (et de la session) qui a ouvert le flux. Un id utilisateur nombre ou bigint est le même utilisateur que son texte décimal, sur cette instance comme à travers le bus ; une requête authentifiée dont l'utilisateur n'a pas d'id utilisable ne possède aucun flux et est refusée avec `403 E_RELAY_NOT_OWNER`. Le nom d'un canal est le nom d'événement SSE de ses trames : les caractères de contrôle, `connected`, `error` et `$$relay/ping` sont refusés, de même qu'un nom de plus de 256 caractères.
 
 ```ts
 interface RelayLifecycleEvents {
@@ -249,6 +249,7 @@ new RedisRelayTransport(client: RelayPubSubResolver, ownsConnection?: boolean)
 
 ## Migration
 
+- Une requête authentifiée dont l'utilisateur n'a pas d'id utilisable (aucun, ou ni chaîne, ni nombre, ni bigint) est maintenant refusée avec `403 E_RELAY_NOT_OWNER` au subscribe et à l'unsubscribe ; avant, elle passait pour anonyme. Un subscribe qui arrive sur une autre instance pour un utilisateur à id numérique atteint maintenant le flux ; avant, il répondait 204 et était perdu.
 - `useGuards()` sur un hub est maintenant une exigence pour se connecter, et plus seulement pour invoquer. Un client que les guards refusent reçoit `401` ou `403` sur `<path>/negotiate`, sur le flux et à la poignée de main WebSocket ; avant, il se connectait, déclenchait `onConnect` et recevait tous les broadcasts. Pour un hub que tout le monde peut écouter et que seuls certains peuvent appeler : retirez `useGuards()` et vérifiez `ctx.auth` dans les méthodes à protéger.
 - Une invocation que les guards refusent ferme maintenant la connexion, après l'événement `error` et la Completion d'erreur. Un rôle accordé après l'ouverture de la connexion ne prend plus effet en cours de connexion : le client se reconnecte.
 - Le guard `permissions` d'un hub interroge maintenant `ctx.auth.hasAllPermissions()` quand la couche d'authentification l'expose (le résolveur de droits de Warden) au lieu de lire la liste de permissions de l'utilisateur, et un jeton d'accès doit aussi autoriser chaque permission. Accordez la permission dans le magasin de droits, et donnez la capacité au jeton.
