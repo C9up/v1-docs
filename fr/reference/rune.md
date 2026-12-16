@@ -125,6 +125,8 @@ Chaque méthode renvoie la chaîne sur laquelle vous l'appelez, sauf `optional`,
 | Règles personnalisées | `use(rule: CompiledRule)`, `useAsync(rule: AsyncCompiledRule)`, `custom(name: string, validate: (value: unknown) => boolean, message?: string)` |
 | Messages et schéma | `message(text)`, `meta(object)`, `clone` |
 
+`requiredWhen`, `requiredIfExists` et `requiredIfMissing` rendent le champ requis tant que leur condition tient, même sur une chaîne `optional()` ou `nullable()`, et `null` compte alors comme absent. Quand aucune condition ne tient, le champ peut manquer.
+
 ### `ValidationSchema`
 
 | Membre | Signature | Description |
@@ -225,6 +227,7 @@ Chacune est une classe d'`errors`, une `Exception` de flare : lisez `error.code`
 - Une `union` construite avec `union.if()` refuse désormais une valeur quand aucun prédicat n'est vrai et qu'il n'y a pas de branche `union.else` ; elle n'essaie plus les branches dont le prédicat était faux. Un `group` sans branche correspondante refuse désormais l'objet avec `unionGroup`. Ajoutez une branche `union.else(chain)` ou `group.else(shape)`, ou un `.otherwise(callback)`, pour accepter les autres cas.
 - Les éléments d'un tableau, les valeurs d'un record, les positions d'un tuple et les propriétés d'un objet ne sont plus validés quand le conteneur échoue à l'une de ses propres règles : les erreurs ne listent alors que la règle du conteneur. Appelez `.bail(false)` sur le conteneur pour les valider quand même.
 - `requiredWhen(field, '<' | '>' | '<=' | '>=', n)` compare désormais une chaîne numérique comme un nombre : le champ devient requis pour `"17" < 18`, comme il l'était déjà pour `17`.
+- `requiredWhen()`, `requiredIfExists()` et `requiredIfMissing()` s'appliquent désormais sur une chaîne `optional()` ou `nullable()` : tant que la condition tient, le champ est requis, et `null` compte comme absent. Une telle chaîne les ignorait.
 - `decimal()` refuse désormais un nombre que JavaScript écrit avec un exposant (`1e-7`, `1e21`).
 - Sur une chaîne `number()` ou `boolean()`, `sameAs()`, `notSameAs()` et `confirmed()` convertissent désormais l'autre champ avant de comparer : `"7"` et `7` sont la même valeur. `distinct()` fait de même pour les éléments de `array(number())`, et `distinct('id')` tient `"7"` et `7` pour une seule valeur.
 
