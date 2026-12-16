@@ -113,7 +113,7 @@ Chaque méthode renvoie la chaîne sur laquelle vous l'appelez, sauf `optional`,
 
 | Groupe | Méthodes |
 |---|---|
-| Présence | `optional`, `nullable`, `nullish`, `requiredWhen`, `requiredIfExists`, `requiredIfMissing`, `bail` |
+| Présence | `optional`, `nullable`, `nullish`, `requiredWhen`, `requiredIfExists`, `requiredIfAnyExists`, `requiredIfMissing`, `requiredIfAnyMissing`, `bail` |
 | Chaînes | `minLength`, `maxLength`, `fixedLength`, `min`, `max`, `regex`, `email`, `url`, `activeUrl`, `alpha`, `alphaNumeric`, `ascii`, `hexCode`, `uuid`, `ulid`, `jwt`, `ipAddress`, `creditCard`, `iban`, `coordinates`, `passport`, `postalCode`, `mobile`, `vat`, `startsWith`, `endsWith`, `sameAs`, `notSameAs`, `confirmed`, `in`, `notIn` |
 | Nombres | `min`, `max`, `range`, `positive`, `negative`, `nonNegative`, `nonPositive`, `decimal`, `withoutDecimals` |
 | Dates | `equals`, `after`, `before`, `afterOrEqual`, `beforeOrEqual`, `afterField`, `beforeField`, `afterOrSameAs`, `beforeOrSameAs`, `weekday`, `weekend` |
@@ -125,7 +125,9 @@ Chaque méthode renvoie la chaîne sur laquelle vous l'appelez, sauf `optional`,
 | Règles personnalisées | `use(rule: CompiledRule)`, `useAsync(rule: AsyncCompiledRule)`, `custom(name: string, validate: (value: unknown) => boolean, message?: string)` |
 | Messages et schéma | `message(text)`, `meta(object)`, `clone` |
 
-`requiredWhen`, `requiredIfExists` et `requiredIfMissing` rendent le champ requis tant que leur condition tient, même sur une chaîne `optional()` ou `nullable()`, et `null` compte alors comme absent. Quand aucune condition ne tient, le champ peut manquer.
+`requiredWhen`, `requiredIfExists` et `requiredIfMissing` rendent le champ requis tant que leur condition tient, même sur une chaîne `optional()` ou `nullable()`, et `null` compte alors comme absent. Quand aucune condition ne tient, le champ peut manquer. `requiredIfExists` et `requiredIfMissing` prennent un champ ou une liste (tous), les formes `Any` une liste (un seul suffit), et `requiredWhen` un champ, un opérateur et une valeur, ou un rappel `(field) => boolean`.
+
+Un nom d'autre champ avec un point (`'address.country'`) se lit depuis la racine des données, un nom simple dans l'objet du champ. Les conditions ci-dessus, `sameAs`, `notSameAs` et les comparaisons de dates avec un autre champ (`afterField`…) le lisent ainsi. `confirmed` ne lit que son propre objet, comme en amont.
 
 ### `ValidationSchema`
 
@@ -228,6 +230,7 @@ Chacune est une classe d'`errors`, une `Exception` de flare : lisez `error.code`
 - Les éléments d'un tableau, les valeurs d'un record, les positions d'un tuple et les propriétés d'un objet ne sont plus validés quand le conteneur échoue à l'une de ses propres règles : les erreurs ne listent alors que la règle du conteneur. Appelez `.bail(false)` sur le conteneur pour les valider quand même.
 - `requiredWhen(field, '<' | '>' | '<=' | '>=', n)` compare désormais une chaîne numérique comme un nombre : le champ devient requis pour `"17" < 18`, comme il l'était déjà pour `17`.
 - `requiredWhen()`, `requiredIfExists()` et `requiredIfMissing()` s'appliquent désormais sur une chaîne `optional()` ou `nullable()` : tant que la condition tient, le champ est requis, et `null` compte comme absent. Une telle chaîne les ignorait.
+- Un nom d'autre champ avec un point (`'address.country'`) dans `requiredWhen()`, `requiredIfExists()`, `requiredIfMissing()`, `sameAs()`, `notSameAs()` et les comparaisons de dates avec un autre champ se lit désormais depuis la racine des données, et non plus comme une seule clé nommée `address.country`.
 - `decimal()` refuse désormais un nombre que JavaScript écrit avec un exposant (`1e-7`, `1e21`).
 - Sur une chaîne `number()` ou `boolean()`, `sameAs()`, `notSameAs()` et `confirmed()` convertissent désormais l'autre champ avant de comparer : `"7"` et `7` sont la même valeur. `distinct()` fait de même pour les éléments de `array(number())`, et `distinct('id')` tient `"7"` et `7` pour une seule valeur.
 

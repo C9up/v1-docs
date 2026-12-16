@@ -113,7 +113,7 @@ Every method returns the chain it is called on, except `optional`, `nullable`, `
 
 | Group | Methods |
 |---|---|
-| Presence | `optional`, `nullable`, `nullish`, `requiredWhen`, `requiredIfExists`, `requiredIfMissing`, `bail` |
+| Presence | `optional`, `nullable`, `nullish`, `requiredWhen`, `requiredIfExists`, `requiredIfAnyExists`, `requiredIfMissing`, `requiredIfAnyMissing`, `bail` |
 | Strings | `minLength`, `maxLength`, `fixedLength`, `min`, `max`, `regex`, `email`, `url`, `activeUrl`, `alpha`, `alphaNumeric`, `ascii`, `hexCode`, `uuid`, `ulid`, `jwt`, `ipAddress`, `creditCard`, `iban`, `coordinates`, `passport`, `postalCode`, `mobile`, `vat`, `startsWith`, `endsWith`, `sameAs`, `notSameAs`, `confirmed`, `in`, `notIn` |
 | Numbers | `min`, `max`, `range`, `positive`, `negative`, `nonNegative`, `nonPositive`, `decimal`, `withoutDecimals` |
 | Dates | `equals`, `after`, `before`, `afterOrEqual`, `beforeOrEqual`, `afterField`, `beforeField`, `afterOrSameAs`, `beforeOrSameAs`, `weekday`, `weekend` |
@@ -125,7 +125,9 @@ Every method returns the chain it is called on, except `optional`, `nullable`, `
 | Custom rules | `use(rule: CompiledRule)`, `useAsync(rule: AsyncCompiledRule)`, `custom(name: string, validate: (value: unknown) => boolean, message?: string)` |
 | Messages and schema | `message(text)`, `meta(object)`, `clone` |
 
-`requiredWhen`, `requiredIfExists` and `requiredIfMissing` make the field required while their condition holds, even on an `optional()` or `nullable()` chain, and `null` then counts as missing. When no condition holds, the field may be absent.
+`requiredWhen`, `requiredIfExists` and `requiredIfMissing` make the field required while their condition holds, even on an `optional()` or `nullable()` chain, and `null` then counts as missing. When no condition holds, the field may be absent. `requiredIfExists` and `requiredIfMissing` take one field or a list (all of them), the `Any` forms a list (one of them is enough), and `requiredWhen` takes a field, an operator and a value, or a callback `(field) => boolean`.
+
+An other-field name with a dot (`'address.country'`) is read from the root of the payload, a plain name from the field's own object. The conditions above, `sameAs`, `notSameAs` and the date comparisons with another field (`afterField`…) read it that way. `confirmed` reads its own object only, as upstream does.
 
 ### `ValidationSchema`
 
@@ -228,6 +230,7 @@ Each one is a class of `errors`, a flare `Exception`: read `error.code`, or test
 - The items of an array, the values of a record, the positions of a tuple and the properties of an object are no longer validated when the container fails one of its own rules: the errors then list the container's rule only. Call `.bail(false)` on the container to validate them anyway.
 - `requiredWhen(field, '<' | '>' | '<=' | '>=', n)` now compares a numeric string as a number: the field becomes required for `"17" < 18`, as it already was for `17`.
 - `requiredWhen()`, `requiredIfExists()` and `requiredIfMissing()` now apply on an `optional()` or `nullable()` chain: while the condition holds, the field is required, and `null` counts as missing. Such a chain used to skip them.
+- An other-field name with a dot (`'address.country'`) in `requiredWhen()`, `requiredIfExists()`, `requiredIfMissing()`, `sameAs()`, `notSameAs()` and the date comparisons with another field is now read from the root of the payload, no longer as one key named `address.country`.
 - `decimal()` now refuses a number that JavaScript prints with an exponent (`1e-7`, `1e21`).
 - On a `number()` or `boolean()` chain, `sameAs()`, `notSameAs()` and `confirmed()` now coerce the other field before comparing: `"7"` and `7` are the same value. `distinct()` does the same for the items of `array(number())`, and `distinct('id')` holds `"7"` and `7` as one value.
 
