@@ -159,7 +159,7 @@ Authentification multifacteur :
 | `WebauthnProvider` | classe | `new WebauthnProvider(config: WebauthnConfig)` : `startRegistration(user)`, `finishRegistration(state, userId, response): Promise<WebauthnRegistrationResult>`, `startAuthentication(userId?)`, `finishAuthentication(state, response): Promise<WebauthnAuthenticationResult>`. Voir [Passkeys](#passkeys-webauthn) |
 | `MemoryWebauthnChallengeStore`, `MemoryWebauthnCredentialStore` | classe | Stockages en mémoire des cérémonies et des passkeys (cérémonies de 5 minutes) |
 | `WebauthnConfig`, `WebauthnUser`, `StoredPasskey`, `WebauthnChallengeStore`, `WebauthnCredentialStore`, `RegistrationOptionsJSON`, `RegistrationResponseJSON`, `AuthenticationOptionsJSON`, `AuthenticationResponseJSON` | interface | Options des passkeys, enregistrements et JSON du navigateur |
-| `WebauthnCeremony` | type | Ce que garde une cérémonie en cours : `{ kind: 'registration'; challenge; userId; userHandle }` ou `{ kind: 'authentication'; challenge; userId? }` |
+| `WebauthnCeremony` | type | Ce que garde une cérémonie en cours : `{ kind: 'registration'; challenge; userId }` ou `{ kind: 'authentication'; challenge; userId? }` |
 | `WebauthnVerification` | interface | `{ userVerified: boolean; credentialDeviceType: 'singleDevice' \| 'multiDevice'; credentialBackedUp: boolean }`, lu dans les données de l'authentificateur |
 | `WebauthnRegistrationResult`, `WebauthnAuthenticationResult` | interface | `{ verified: boolean }` et, en cas de succès, les champs de `WebauthnVerification` ; le résultat d'authentification porte aussi `userId` |
 
@@ -428,17 +428,18 @@ Ces champs sont absents quand `verified` vaut `false`. Un identifiant qui se dit
 
 **Lecture stricte.** Une réponse est refusée (`{ verified: false }`) quand son `id` n'est pas son `rawId` ou que son `type` n'est pas `'public-key'`, quand les données de l'authentificateur ont des octets en trop ou un identifiant de plus de 1023 octets, ou quand le format d'attestation n'est pas l'un de `none`, `packed`, `tpm`, `android-key`, `android-safetynet`, `fido-u2f` et `apple`, ou vaut `none` avec une déclaration. Les déclarations d'attestation ne sont pas vérifiées : la confiance se fait à l'enregistrement.
 
-**User handle.** `options.user.id` n'est pas votre identifiant d'utilisateur : c'est 32 octets aléatoires (en base64url), car l'authentificateur le garde et le donne à quiconque tient l'appareil. `finishRegistration` l'enregistre dans `StoredPasskey.userHandle`, et l'enregistrement suivant sur le même compte le réutilise : une nouvelle passkey remplace l'ancienne sur le même authentificateur au lieu d'en ajouter une deuxième. Les passkeys enregistrées avant n'ont pas de `userHandle`.
+**User handle.** `options.user.id` n'est pas votre identifiant d'utilisateur : c'est 32 octets aléatoires (en base64url), car l'authentificateur le garde et le donne à quiconque tient l'appareil. Il appartient au compte : le premier `startRegistration` d'un compte le fixe par `WebauthnCredentialStore.claimUserHandle`, et chaque cérémonie suivante de ce compte reçoit la même valeur, même deux lancées en même temps dans deux onglets ou sur deux serveurs qui partagent le stockage. Une nouvelle passkey remplace donc l'ancienne sur le même authentificateur au lieu d'en ajouter une deuxième.
 
 ### Écrire les stockages
 
 | Stockage | Ce qu'il doit faire |
 |---|---|
-| `WebauthnChallengeStore.save(state, ceremony)` | Garder tout l'objet `WebauthnCeremony` : `kind`, `challenge`, `userId`, et `userHandle` pour un enregistrement |
+| `WebauthnChallengeStore.save(state, ceremony)` | Garder tout l'objet `WebauthnCeremony` : `kind`, `challenge`, `userId` |
 | `WebauthnChallengeStore.take(state)` | Rendre cet objet et le supprimer en une seule opération ; `null` une fois sa durée de vie passée |
-| `WebauthnCredentialStore.save(passkey)` | Insérer, jamais remplacer : lever `E_WARDEN_WEBAUTHN_CREDENTIAL_EXISTS` quand l'identifiant est pris. Garder `userHandle` |
-| `WebauthnCredentialStore.findById`, `findByUser` | Rendre les passkeys avec tous les champs enregistrés, `userHandle` compris |
+| `WebauthnCredentialStore.save(passkey)` | Insérer, jamais remplacer : lever `E_WARDEN_WEBAUTHN_CREDENTIAL_EXISTS` quand l'identifiant est pris |
+| `WebauthnCredentialStore.findById`, `findByUser` | Rendre les passkeys avec tous les champs enregistrés |
 | `WebauthnCredentialStore.advanceCounter(id, expected, next)` | Écrire `next` seulement si le compteur vaut encore `expected` et que `next >= expected`, en une seule opération, et dire s'il l'a fait |
+| `WebauthnCredentialStore.claimUserHandle(userId, candidate)` | Rendre le user handle du compte, et s'il n'en a pas, enregistrer `candidate` et le rendre, en une seule opération : le premier qui écrit gagne et les autres reçoivent sa valeur. SQL : `INSERT ... ON CONFLICT (user_id) DO NOTHING`, puis `SELECT` ; Redis : `SET key candidate NX`, puis `GET`. `WebauthnProvider` refuse à sa construction un stockage sans cette méthode (`E_WARDEN_INVALID_CONFIG`) |
 
 ## Configuration
 
@@ -585,9 +586,9 @@ Chacune est une classe du namespace `errors` et une `Exception` de `@c9up/flare`
 - `@Guard()`, `@Role()` et `@Permission()` sans nom (ou avec seulement des noms vides, comme une liste lue dans la configuration et qui est vide) lèvent désormais `E_WARDEN_EMPTY_GATE_REQUIREMENT` au chargement de la classe ; avant, ils n'ajoutaient aucune exigence et laissaient l'action publique sous le middleware de Warden. Nommez-en au moins un, ou retirez le décorateur.
 - `OtpProvider.verify()` prend désormais le destinataire : `verify(challengeId, recipient, code)`, avec l'adresse passée à `start()` pour cette connexion. Un challenge ouvert pour un autre destinataire répond `not_found`. Un appel avec seulement l'identifiant et le code lève `E_WARDEN_INVALID_CONFIG`.
 
-- Un `WebauthnChallengeStore` personnalisé doit enregistrer et rendre tout le `WebauthnCeremony` (désormais exporté), avec son nouveau `kind` (`'registration'` ou `'authentication'`) et, pour un enregistrement, son `userHandle`. Une cérémonie sans `kind` est refusée : les cérémonies en cours pendant la mise à jour échouent et l'utilisateur recommence.
+- Un `WebauthnChallengeStore` personnalisé doit enregistrer et rendre tout le `WebauthnCeremony` (désormais exporté), avec son nouveau `kind` (`'registration'` ou `'authentication'`). Une cérémonie sans `kind` est refusée : les cérémonies en cours pendant la mise à jour échouent et l'utilisateur recommence.
 - `finishRegistration()` renvoie `WebauthnRegistrationResult` et `finishAuthentication()` renvoie `WebauthnAuthenticationResult` : le même `verified` (et `userId`), plus `userVerified`, `credentialDeviceType` et `credentialBackedUp` en cas de succès.
-- `StoredPasskey` gagne `userHandle?: string`, et `options.user.id` vaut désormais 32 octets aléatoires au lieu des octets UTF-8 de votre identifiant d'utilisateur. Un `WebauthnCredentialStore` personnalisé doit l'enregistrer et le rendre (ajoutez une colonne qui accepte `null`). Les passkeys enregistrées avant continuent de marcher ; si votre code lisait le `userHandle` d'une assertion comme identifiant d'utilisateur, utilisez `result.userId` à la place.
+- `options.user.id` vaut désormais 32 octets aléatoires gardés par compte au lieu des octets UTF-8 de votre identifiant d'utilisateur. Un `WebauthnCredentialStore` personnalisé doit implémenter la nouvelle méthode `claimUserHandle(userId, candidate)` (par exemple une table avec `user_id` en clé primaire et une colonne `handle`) ; `new WebauthnProvider()` lève `E_WARDEN_INVALID_CONFIG` avec un stockage qui ne l'a pas. Les passkeys enregistrées avant continuent de marcher ; si votre code lisait le `userHandle` d'une assertion comme identifiant d'utilisateur, utilisez `result.userId` à la place.
 - Une connexion sans nom d'utilisateur (`startAuthentication()` sans utilisateur) exige désormais la vérification de l'utilisateur : une clé de sécurité sans code PIN peut encore servir de second facteur, mais ne connecte plus seule.
 - Une réponse faite par le navigateur dans un cadre d'un autre site (`crossOrigin: true`) est refusée, sauf si vous listez ce site dans la nouvelle option `topOrigin`.
 - Des réponses WebAuthn mal formées qui passaient (octets en trop, identifiant de plus de 1023 octets, `id` différent de `rawId`, format d'attestation inconnu, `none` avec une déclaration) répondent désormais `{ verified: false }`.

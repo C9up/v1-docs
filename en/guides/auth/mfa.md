@@ -218,9 +218,10 @@ own sign-in in a page of another of your sites, list that site:
 `new WebauthnProvider({ ..., topOrigin: 'https://shop.fluveo.ch' })`.
 
 The user handle that `startRegistration` gives the authenticator is random, not
-your user id, and is saved as `StoredPasskey.userHandle`: a credential store of
-your own keeps it, and a challenge store of your own keeps the whole ceremony
-object, `kind` and `userHandle` included. See
+your user id, and is fixed once per account: a credential store of your own
+implements `claimUserHandle(userId, candidate)`, which keeps the first value
+and returns it to every later call, and a challenge store of your own keeps the
+whole ceremony object, `kind` included. See
 [Passkeys](/en/reference/warden#passkeys-webauthn) in the reference.
 
 > **Persistence.** The default stores are in-memory — factors and passkeys are lost on restart. In production, implement `MfaFactorStore` / `WebauthnCredentialStore` over your database (Atlas) and the challenge stores over a fast cache (KeyDB).

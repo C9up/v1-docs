@@ -224,10 +224,11 @@ votre propre connexion dans une page d'un autre de vos sites, listez ce site :
 `new WebauthnProvider({ ..., topOrigin: 'https://shop.fluveo.ch' })`.
 
 Le user handle que `startRegistration` donne à l'authentificateur est
-aléatoire, ce n'est pas votre identifiant d'utilisateur, et il est enregistré
-dans `StoredPasskey.userHandle` : un stockage de passkeys à vous le garde, et un
-stockage de challenges à vous garde tout l'objet de la cérémonie, `kind` et
-`userHandle` compris. Voir [Passkeys](/fr/reference/warden#passkeys-webauthn)
+aléatoire, ce n'est pas votre identifiant d'utilisateur, et il est fixé une
+fois par compte : un stockage de passkeys à vous implémente
+`claimUserHandle(userId, candidate)`, qui garde la première valeur et la rend à
+chaque appel suivant, et un stockage de challenges à vous garde tout l'objet de
+la cérémonie, `kind` compris. Voir [Passkeys](/fr/reference/warden#passkeys-webauthn)
 dans la référence.
 
 > **Persistance.** Les stores par défaut sont en mémoire — facteurs et passkeys sont perdus au redémarrage. En production, implémentez `MfaFactorStore` / `WebauthnCredentialStore` au-dessus de votre base de données (Atlas) et les stores de challenge au-dessus d'un cache rapide (KeyDB).

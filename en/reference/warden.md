@@ -159,7 +159,7 @@ Multi-factor authentication:
 | `WebauthnProvider` | class | `new WebauthnProvider(config: WebauthnConfig)`: `startRegistration(user)`, `finishRegistration(state, userId, response): Promise<WebauthnRegistrationResult>`, `startAuthentication(userId?)`, `finishAuthentication(state, response): Promise<WebauthnAuthenticationResult>`. See [Passkeys](#passkeys-webauthn) |
 | `MemoryWebauthnChallengeStore`, `MemoryWebauthnCredentialStore` | class | In-memory ceremony and passkey stores (5-minute ceremonies) |
 | `WebauthnConfig`, `WebauthnUser`, `StoredPasskey`, `WebauthnChallengeStore`, `WebauthnCredentialStore`, `RegistrationOptionsJSON`, `RegistrationResponseJSON`, `AuthenticationOptionsJSON`, `AuthenticationResponseJSON` | interface | Passkey options, records and browser JSON |
-| `WebauthnCeremony` | type | What a pending ceremony holds: `{ kind: 'registration'; challenge; userId; userHandle }` or `{ kind: 'authentication'; challenge; userId? }` |
+| `WebauthnCeremony` | type | What a pending ceremony holds: `{ kind: 'registration'; challenge; userId }` or `{ kind: 'authentication'; challenge; userId? }` |
 | `WebauthnVerification` | interface | `{ userVerified: boolean; credentialDeviceType: 'singleDevice' \| 'multiDevice'; credentialBackedUp: boolean }`, read from the authenticator data |
 | `WebauthnRegistrationResult`, `WebauthnAuthenticationResult` | interface | `{ verified: boolean }` plus, on success, the `WebauthnVerification` fields; the authentication result also carries `userId` |
 
@@ -427,17 +427,18 @@ These fields are absent when `verified` is `false`. A credential that says it is
 
 **Strict parsing.** A response is refused (`{ verified: false }`) when its `id` is not its `rawId` or its `type` is not `'public-key'`, when the authenticator data has bytes left over or a credential id over 1023 bytes, or when the attestation format is not one of `none`, `packed`, `tpm`, `android-key`, `android-safetynet`, `fido-u2f` and `apple`, or is `none` with a statement. Attestation statements are not verified: trust is on registration.
 
-**User handle.** `options.user.id` is not your user id: it is 32 random bytes (base64url), because the authenticator keeps it and gives it to anyone who holds the device. `finishRegistration` saves it as `StoredPasskey.userHandle`, and the next registration on the same account reuses it, so a new passkey replaces the old one on the same authenticator instead of adding a second one. Passkeys registered before have no `userHandle`.
+**User handle.** `options.user.id` is not your user id: it is 32 random bytes (base64url), because the authenticator keeps it and gives it to anyone who holds the device. It belongs to the account: the first `startRegistration` of an account fixes it through `WebauthnCredentialStore.claimUserHandle`, and every later ceremony of that account gets the same value, even two started at once in two tabs or on two servers sharing the store. A new passkey therefore replaces the old one on the same authenticator instead of adding a second one.
 
 ### Writing the stores
 
 | Store | What it must do |
 |---|---|
-| `WebauthnChallengeStore.save(state, ceremony)` | Keep the whole `WebauthnCeremony` object: `kind`, `challenge`, `userId`, and `userHandle` for a registration |
+| `WebauthnChallengeStore.save(state, ceremony)` | Keep the whole `WebauthnCeremony` object: `kind`, `challenge`, `userId` |
 | `WebauthnChallengeStore.take(state)` | Return that object and remove it in one step; `null` once its TTL has passed |
-| `WebauthnCredentialStore.save(passkey)` | Insert, never upsert: throw `E_WARDEN_WEBAUTHN_CREDENTIAL_EXISTS` when the id is taken. Keep `userHandle` |
-| `WebauthnCredentialStore.findById`, `findByUser` | Return the passkeys with every field they were saved with, `userHandle` included |
+| `WebauthnCredentialStore.save(passkey)` | Insert, never upsert: throw `E_WARDEN_WEBAUTHN_CREDENTIAL_EXISTS` when the id is taken |
+| `WebauthnCredentialStore.findById`, `findByUser` | Return the passkeys with every field they were saved with |
 | `WebauthnCredentialStore.advanceCounter(id, expected, next)` | Write `next` only if the counter is still `expected` and `next >= expected`, in one step, and answer whether it did |
+| `WebauthnCredentialStore.claimUserHandle(userId, candidate)` | Return the account's user handle, and if it has none, save `candidate` and return it, in one step: whoever writes first wins and the others get the winner's value. SQL: `INSERT ... ON CONFLICT (user_id) DO NOTHING`, then `SELECT`; Redis: `SET key candidate NX`, then `GET`. `WebauthnProvider` refuses a store without this method when it is built (`E_WARDEN_INVALID_CONFIG`) |
 
 ## Configuration
 
@@ -584,9 +585,9 @@ Each one is a class of the `errors` namespace and a `@c9up/flare` `Exception`, w
 - `@Guard()`, `@Role()` and `@Permission()` with no name (or only empty names, such as a list read from configuration that is empty) now throw `E_WARDEN_EMPTY_GATE_REQUIREMENT` when the class loads, where they used to add no requirement and leave the action public under Warden's middleware. Name at least one, or remove the decorator.
 - `OtpProvider.verify()` now takes the recipient: `verify(challengeId, recipient, code)`, with the address you passed to `start()` for this sign-in. A challenge started for another recipient answers `not_found`. A call with only the id and the code throws `E_WARDEN_INVALID_CONFIG`.
 
-- A custom `WebauthnChallengeStore` must save and return the whole `WebauthnCeremony` (now exported), with its new `kind` (`'registration'` or `'authentication'`) and, on a registration, its `userHandle`. A ceremony without `kind` is refused, so ceremonies pending during the upgrade fail and the user starts again.
+- A custom `WebauthnChallengeStore` must save and return the whole `WebauthnCeremony` (now exported), with its new `kind` (`'registration'` or `'authentication'`). A ceremony without `kind` is refused, so ceremonies pending during the upgrade fail and the user starts again.
 - `finishRegistration()` returns `WebauthnRegistrationResult` and `finishAuthentication()` returns `WebauthnAuthenticationResult`: the same `verified` (and `userId`), plus `userVerified`, `credentialDeviceType` and `credentialBackedUp` on success.
-- `StoredPasskey` gains `userHandle?: string`, and `options.user.id` is now 32 random bytes instead of the UTF-8 bytes of your user id. A custom `WebauthnCredentialStore` must save it and return it (add a nullable column). Passkeys registered before keep working; if your code read `userHandle` from an assertion as the user id, use `result.userId` instead.
+- `options.user.id` is now 32 random bytes kept per account instead of the UTF-8 bytes of your user id. A custom `WebauthnCredentialStore` must implement the new `claimUserHandle(userId, candidate)` (for example a table with `user_id` as primary key and a `handle` column); `new WebauthnProvider()` throws `E_WARDEN_INVALID_CONFIG` with a store that lacks it. Passkeys registered before keep working; if your code read `userHandle` from an assertion as the user id, use `result.userId` instead.
 - A usernameless sign-in (`startAuthentication()` without a user) now requires user verification: a security key without a PIN can still be a second factor, but no longer signs in alone.
 - A response the browser made in a frame of another site (`crossOrigin: true`) is refused unless you list that site in the new `topOrigin` option.
 - Malformed WebAuthn responses that used to pass (leftover bytes, credential id over 1023 bytes, `id` other than `rawId`, unknown attestation format, `none` with a statement) now answer `{ verified: false }`.
