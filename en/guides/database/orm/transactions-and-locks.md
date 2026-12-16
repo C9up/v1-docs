@@ -46,6 +46,9 @@ try {
 }
 ```
 
+If a managed callback commits or rolls back the transaction itself, atlas does
+not settle it a second time: the callback's value is returned.
+
 **Isolation level** (`read uncommitted` | `read committed` | `repeatable read` |
 `serializable`; applied on Postgres / MySQL, ignored on SQLite):
 
@@ -54,8 +57,31 @@ await db.transaction(async (trx) => { /* … */ }, { isolationLevel: 'serializab
 const trx = await db.transaction({ isolationLevel: 'repeatable read' })
 ```
 
+The level is set when the transaction starts: `BEGIN ISOLATION LEVEL …` on
+Postgres, `SET TRANSACTION ISOLATION LEVEL …` just before `BEGIN` on MySQL. It
+holds for that transaction only, never for the pooled connection. A nested
+transaction takes no level of its own: it runs in its root's.
+
+**When COMMIT fails** (a deferred constraint, a lost connection), `commit()`
+rejects with the database error and the transaction ends rolled back: the
+`rollback` event fires and the `after('rollback')` hooks run, never the
+`after('commit')` ones. The transaction is finished: a later query, commit or
+rollback on it throws `E_ATLAS_TRANSACTION_FINISHED`. Lucid runs no
+`after('rollback')` hook there.
+
+**A failed statement aborts a Postgres transaction**, even when your code catches
+the error and goes on. Postgres then answers `COMMIT` with a rollback, without an
+error. Atlas does not take that for a commit: `commit()` (or the managed form)
+rejects with `E_ATLAS_TRANSACTION_ABORTED`, the `after('rollback')` hooks run and
+nothing is written. To go on after an expected failure, run the statement in a
+nested transaction: its savepoint is rolled back and the outer transaction can
+still commit. Lucid and knex resolve such a commit as if it had succeeded.
+
 Nested `transaction()` calls reuse the same connection via `SAVEPOINT` (partial
-rollback). Hand the active `trx` to a repository with `repo.useTransaction(trx)`,
+rollback). Nested transactions started at once on the same parent run one after
+the other, as with knex. Once a nested transaction is committed or rolled back,
+or once its parent is, it refuses any further query
+(`E_ATLAS_TRANSACTION_FINISHED`). Hand the active `trx` to a repository with `repo.useTransaction(trx)`,
 or to a query built before the transaction existed with `query.useTransaction(trx)`:
 
 ```ts
@@ -68,7 +94,11 @@ await db.transaction(async (trx) => {
 
 A model query bound this way hydrates rows bound to the transaction (their
 `save()` / `delete()` stay inside it) and defers its domain events to the commit,
-like `Model.query({ client: trx })`. The connection-level builder, its write
+like `Model.query({ client: trx })`. When a nested transaction ends, the rows
+bound to it move to the enclosing transaction, so `post.related('comments')`
+on a post that `user.related('posts').create()` just wrote stays inside it
+(Lucid moves them to the default connection, outside the enclosing
+transaction); when the root ends, they move to the pool. The connection-level builder, its write
 builders (`insert`, `update`, `delete`) and `db.rawQuery()` take
 `useTransaction(trx)` too. A transaction on a connection of another dialect is
 refused (`E_ATLAS_DIALECT_MISMATCH`): the query was built for its own.
@@ -79,7 +109,10 @@ hook errors are swallowed so a post-commit side effect can't
 surface a failure on a transaction the caller already saw succeed. Inside a
 nested (SAVEPOINT) transaction a `commit` hook is forwarded to the parent, so it
 fires only when the ROOT commits — and is discarded if the outer transaction
-later rolls back. Atlas uses this internally to flush domain events: a repo bound
+later rolls back. This is a deliberate deviation from Lucid, which runs it as
+soon as the savepoint is released: a hook never announces data that an outer
+rollback undoes. The nested transaction's own `commit` event still fires at the
+release. Atlas uses this internally to flush domain events: a repo bound
 to an external transaction (`repo.useTransaction(trx)`) emits its events only
 after that outer transaction commits, never on the inner savepoint release.
 

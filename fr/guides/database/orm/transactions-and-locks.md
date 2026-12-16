@@ -46,6 +46,9 @@ try {
 }
 ```
 
+Si le callback d'une transaction managée la valide ou l'annule lui-même, atlas
+ne la termine pas une seconde fois : la valeur du callback est rendue.
+
 **Niveau d'isolation** (`read uncommitted` | `read committed` | `repeatable read`
 | `serializable` ; appliqué sur Postgres / MySQL, ignoré sur SQLite) :
 
@@ -54,8 +57,33 @@ await db.transaction(async (trx) => { /* … */ }, { isolationLevel: 'serializab
 const trx = await db.transaction({ isolationLevel: 'repeatable read' })
 ```
 
+Le niveau est fixé à l'ouverture de la transaction : `BEGIN ISOLATION LEVEL …`
+sur Postgres, `SET TRANSACTION ISOLATION LEVEL …` juste avant `BEGIN` sur MySQL.
+Il ne vaut que pour cette transaction, jamais pour la connexion du pool. Une
+transaction imbriquée n'a pas de niveau à elle : elle tourne dans celui de sa
+racine.
+
+**Quand le COMMIT échoue** (une contrainte différée, une connexion perdue),
+`commit()` rejette avec l'erreur de la base et la transaction finit annulée :
+l'événement `rollback` part et les hooks `after('rollback')` tournent, jamais les
+`after('commit')`. La transaction est terminée : une requête, un commit ou un
+rollback de plus lève `E_ATLAS_TRANSACTION_FINISHED`. Lucid ne lance là aucun
+hook `after('rollback')`.
+
+**Une instruction en échec avorte une transaction Postgres**, même quand votre
+code attrape l'erreur et continue. Postgres répond alors au `COMMIT` par une
+annulation, sans erreur. Atlas ne la prend pas pour un commit : `commit()` (ou la
+forme managée) rejette avec `E_ATLAS_TRANSACTION_ABORTED`, les hooks
+`after('rollback')` tournent et rien n'est écrit. Pour continuer après un échec
+attendu, lancer l'instruction dans une transaction imbriquée : son savepoint est
+annulé et la transaction externe peut encore valider. Lucid et knex résolvent un
+tel commit comme s'il avait réussi.
+
 Les appels `transaction()` imbriqués réutilisent la même connexion via
-`SAVEPOINT` (rollback partiel). Passer le `trx` actif à un repository avec
+`SAVEPOINT` (rollback partiel). Des transactions imbriquées lancées en même temps
+sur le même parent passent l'une après l'autre, comme avec knex. Une transaction
+imbriquée validée ou annulée, ou dont le parent est terminé, refuse toute
+requête (`E_ATLAS_TRANSACTION_FINISHED`). Passer le `trx` actif à un repository avec
 `repo.useTransaction(trx)`, ou à une requête construite avant que la transaction
 existe avec `query.useTransaction(trx)` :
 
@@ -69,7 +97,11 @@ await db.transaction(async (trx) => {
 
 Une requête de modèle liée ainsi hydrate des lignes liées à la transaction (leurs
 `save()` / `delete()` y restent) et diffère ses domain events jusqu'au commit,
-comme `Model.query({ client: trx })`. Le builder de connexion, ses builders
+comme `Model.query({ client: trx })`. Quand une transaction imbriquée finit, les
+lignes qui lui sont liées passent à la transaction englobante : un
+`post.related('comments')` sur un post que `user.related('posts').create()` vient
+d'écrire y reste (Lucid les passe à la connexion par défaut, hors de la
+transaction englobante) ; quand la racine finit, elles passent au pool. Le builder de connexion, ses builders
 d'écriture (`insert`, `update`, `delete`) et `db.rawQuery()` acceptent aussi
 `useTransaction(trx)`. Une transaction ouverte sur une connexion d'un autre
 dialecte est refusée (`E_ATLAS_DIALECT_MISMATCH`) : la requête a été construite
@@ -81,7 +113,10 @@ durable ; les erreurs d'un hook sont avalées pour qu'un
 effet post-commit ne puisse pas faire remonter un échec sur une transaction que
 l'appelant a déjà vue réussir. Dans une transaction imbriquée (SAVEPOINT), un
 hook `commit` est transféré au parent, donc il ne se déclenche qu'au commit
-**racine** — et est abandonné si la transaction externe rollback ensuite. Atlas
+**racine** — et est abandonné si la transaction externe rollback ensuite. C'est
+un écart voulu par rapport à Lucid, qui le lance dès le release du savepoint : un
+hook n'annonce jamais des données qu'un rollback externe défait. L'événement
+`commit` de la transaction imbriquée part toujours au release. Atlas
 s'en sert en interne pour flusher les domain events : un repo lié à une
 transaction externe (`repo.useTransaction(trx)`) n'émet ses events qu'après le
 commit de cette transaction externe, jamais au release du savepoint interne.

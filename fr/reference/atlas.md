@@ -510,6 +510,7 @@ Chaque code est une classe de l'espace de noms `errors` (`import { errors } from
 | [`E_ATLAS_DECODE_FAILED`](/fr/reference/errors#e-atlas-decode-failed) | Le pilote n'a pas pu lire une valeur de colonne en JavaScript. Le message nomme la colonne et son type. |
 | [`E_ATLAS_INVALID_ISOLATION_LEVEL`](/fr/reference/errors#e-atlas-invalid-isolation-level) | Une transaction a été ouverte avec un niveau d'isolation autre que `read uncommitted`, `read committed`, `repeatable read` ou `serializable`. |
 | [`E_ATLAS_TRANSACTION_FINISHED`](/fr/reference/errors#e-atlas-transaction-finished) | Une requête, un commit ou un rollback a visé une transaction déjà validée ou annulée. |
+| [`E_ATLAS_TRANSACTION_ABORTED`](/fr/reference/errors#e-atlas-transaction-aborted) | Une transaction Postgres a été validée après l'échec d'une de ses instructions. Lancer une instruction qui peut échouer dans une transaction imbriquée. |
 | [`E_ATLAS_COMPILE_EMPTY`](/fr/reference/errors#e-atlas-compile-empty) | Le compilateur de requêtes n'a rendu aucune instruction. |
 | [`E_ATLAS_SCHEMA_MISMATCH`](/fr/reference/errors#e-atlas-schema-mismatch) | `verifySchema()` en mode `throw` a trouvé un écart entre les modèles et la base ; le message liste les constats. |
 | [`E_ATLAS_SCHEMA_DUMP_MANIFEST`](/fr/reference/errors#e-atlas-schema-dump-manifest) | Un manifeste de dump de schéma (`.meta.json`) n'est pas en version 1 avec un `schemaTableName`. |

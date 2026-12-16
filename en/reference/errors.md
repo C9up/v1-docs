@@ -564,6 +564,7 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-atlas-decode-failed"></span>`E_ATLAS_DECODE_FAILED` | 500 | The driver could not read a column value into JavaScript. The message names the column and its type. |
 | <span id="e-atlas-invalid-isolation-level"></span>`E_ATLAS_INVALID_ISOLATION_LEVEL` | 500 | A transaction was opened with an isolation level other than `read uncommitted`, `read committed`, `repeatable read` or `serializable`. |
 | <span id="e-atlas-transaction-finished"></span>`E_ATLAS_TRANSACTION_FINISHED` | 500 | A query, a commit or a rollback ran on a transaction that was already committed or rolled back. |
+| <span id="e-atlas-transaction-aborted"></span>`E_ATLAS_TRANSACTION_ABORTED` | 500 | A Postgres transaction was committed after one of its statements failed: Postgres had aborted it, so atlas rolled it back instead. |
 | <span id="e-atlas-compile-empty"></span>`E_ATLAS_COMPILE_EMPTY` | 500 | The query compiler returned no statement. |
 | <span id="e-atlas-schema-mismatch"></span>`E_ATLAS_SCHEMA_MISMATCH` | 500 | `verifySchema()` in `throw` mode found drift between the models and the database; the message lists the findings. |
 | <span id="e-atlas-schema-dump-manifest"></span>`E_ATLAS_SCHEMA_DUMP_MANIFEST` | 500 | A schema-dump manifest (`.meta.json`) is not version 1 with a `schemaTableName`. |

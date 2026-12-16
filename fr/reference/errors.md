@@ -567,6 +567,7 @@ native en `cause`.
 | <span id="e-atlas-decode-failed"></span>`E_ATLAS_DECODE_FAILED` | 500 | Le pilote n'a pas pu lire une valeur de colonne en JavaScript. Le message nomme la colonne et son type. |
 | <span id="e-atlas-invalid-isolation-level"></span>`E_ATLAS_INVALID_ISOLATION_LEVEL` | 500 | Une transaction a été ouverte avec un niveau d'isolation autre que `read uncommitted`, `read committed`, `repeatable read` ou `serializable`. |
 | <span id="e-atlas-transaction-finished"></span>`E_ATLAS_TRANSACTION_FINISHED` | 500 | Une requête, un commit ou un rollback a visé une transaction déjà validée ou annulée. |
+| <span id="e-atlas-transaction-aborted"></span>`E_ATLAS_TRANSACTION_ABORTED` | 500 | Une transaction Postgres a été validée après l'échec d'une de ses instructions : Postgres l'avait avortée, atlas l'a donc annulée. |
 | <span id="e-atlas-compile-empty"></span>`E_ATLAS_COMPILE_EMPTY` | 500 | Le compilateur de requêtes n'a rendu aucune instruction. |
 | <span id="e-atlas-schema-mismatch"></span>`E_ATLAS_SCHEMA_MISMATCH` | 500 | `verifySchema()` en mode `throw` a trouvé un écart entre les modèles et la base ; le message liste les constats. |
 | <span id="e-atlas-schema-dump-manifest"></span>`E_ATLAS_SCHEMA_DUMP_MANIFEST` | 500 | Un manifeste de dump de schéma (`.meta.json`) n'est pas en version 1 avec un `schemaTableName`. |

@@ -510,6 +510,7 @@ Each code is a class of the `errors` namespace (`import { errors } from '@c9up/a
 | [`E_ATLAS_DECODE_FAILED`](/en/reference/errors#e-atlas-decode-failed) | The driver could not read a column value into JavaScript. The message names the column and its type. |
 | [`E_ATLAS_INVALID_ISOLATION_LEVEL`](/en/reference/errors#e-atlas-invalid-isolation-level) | A transaction was opened with an isolation level other than `read uncommitted`, `read committed`, `repeatable read` or `serializable`. |
 | [`E_ATLAS_TRANSACTION_FINISHED`](/en/reference/errors#e-atlas-transaction-finished) | A query, a commit or a rollback ran on a transaction that was already committed or rolled back. |
+| [`E_ATLAS_TRANSACTION_ABORTED`](/en/reference/errors#e-atlas-transaction-aborted) | A Postgres transaction was committed after one of its statements failed. Run a statement that may fail in a nested transaction. |
 | [`E_ATLAS_COMPILE_EMPTY`](/en/reference/errors#e-atlas-compile-empty) | The query compiler returned no statement. |
 | [`E_ATLAS_SCHEMA_MISMATCH`](/en/reference/errors#e-atlas-schema-mismatch) | `verifySchema()` in `throw` mode found drift between the models and the database; the message lists the findings. |
 | [`E_ATLAS_SCHEMA_DUMP_MANIFEST`](/en/reference/errors#e-atlas-schema-dump-manifest) | A schema-dump manifest (`.meta.json`) is not version 1 with a `schemaTableName`. |
