@@ -201,14 +201,11 @@ restarting it. Editing a controller no longer replays the whole boot —
 providers, connections, config — to pick up one edited function, and the page in
 your browser reloads on its own.
 
-It is on when the application has `hot-hook` installed, and a project without it
-keeps the plain restart-on-change behaviour it had:
-
-```bash
-pnpm add -D hot-hook
-```
-
-Then declare what may be swapped, in `package.json`:
+There is nothing to install and no flag to pass: `ream dev` always starts the
+server with ream's own loader, `@c9up/ream/hot`, which records the import graph
+as the application loads and watches `app/`, `bin/`, `config/`, `start/`,
+`database/`, `providers/` and `commands/`. What it is allowed to swap is yours
+to declare, in `package.json`:
 
 ```json
 {
@@ -221,7 +218,10 @@ Then declare what may be swapped, in `package.json`:
 }
 ```
 
-`ream new` writes both for you.
+`ream new` writes this block for you, and `ream doctor` warns when it is
+missing and suggests the globs that match your folders. A project with no
+boundaries still works: every change to a file the server loaded restarts it,
+which is what `--watch` used to do.
 
 On a modular layout — one directory per bounded context — the globs name the
 same two things through it:
@@ -237,13 +237,32 @@ same two things through it:
 }
 ```
 
+### What a save does
+
+When a watched file changes, the loader walks up the import graph from it,
+from each module to the modules that imported it:
+
+- every path stops at a boundary: the file and every module on the way up to
+  the boundaries are swapped. The terminal prints `invalidated <file>` and the
+  next request runs the new code, in the same process;
+- one path reaches a module that nobody imports again (`bin/server.ts`, a
+  provider, a `start/` file) before any boundary: the server prints
+  `update <file>`, exits with code 75, and `ream dev` starts it again. The
+  other processes, such as the assets watcher, keep running;
+- the file is in `restart`, or is an env file: same restart;
+- the running process never imported the file: nothing happens, and nothing is
+  printed.
+
+If the server crashes (a syntax error, a failed boot), `ream dev` does not end:
+it says so and starts the server again on your next save.
+
 ### Your routes have to import lazily
 
 This is the step that decides whether any of the above does anything, and it is
 easy to skip because nothing fails when you do.
 
 ```ts
-// Restarts on every save: the controller is part of the route file's own graph.
+// Never swapped: the router holds this class, and nothing imports it again.
 import CommentController from './controllers/CommentController.js'
 router.post('/comments', [CommentController, 'create'])
 
@@ -254,12 +273,22 @@ router.post('/comments', [() => import('./controllers/CommentController.js'), 'c
 The router has always accepted both. Middleware is the same: `kernel.use()`
 takes `() => import('#modules/x/middleware/Y.js')`.
 
-**Boundaries name entry modules, and only entry modules.** A module can be
-swapped only if it is reached by a *dynamic* import. A file that matches a
-boundary and is imported statically anywhere is reported as
-`shouldBeReloadable` and forces a FULL restart — so a `**` glob wide enough to
-also catch the services and entities an entry imports makes every change
-restart the server, and it looks exactly like hot reloading being broken.
+**Boundaries name entry modules, and only entry modules.** The walk stops at a
+boundary because it assumes whoever imports it does so dynamically and will ask
+for it again. The loader does not check that assumption. A file that matches a
+boundary but is imported statically is swapped alone: its importer is not
+reloaded and keeps the old code. The terminal prints `invalidated <file>`, the
+page reloads, and the output does not change. Two ways to get there:
+
+- a route file that imports its controller statically, as in the first example
+  above;
+- a `**` glob wide enough to also catch the services and entities an entry
+  imports, such as `./app/**/*.ts`. Edit a service and only the service is
+  swapped; the controller that imports it keeps the old one.
+
+Keep the globs on controllers and middleware. A service imported by a
+controller does not need a glob: it is swapped with the controller, on the way
+up.
 
 ### Telling it apart from a restart
 
@@ -271,7 +300,8 @@ pgrep -f bin/server.ts     # note it, edit a controller, run it again
 ```
 
 Same id, changed output: the module was swapped. New id: the server restarted,
-and something above is not in place yet.
+and something above is not in place yet. Same id and unchanged output after an
+`invalidated` line: a boundary is imported statically somewhere.
 
 A change outside the boundaries — a route file, a provider, `.env` — restarts
 the server, as it must: those are read once while the application assembles.
@@ -279,9 +309,9 @@ the server, as it must: those are read once while the application assembles.
 ### What the browser does
 
 Pages served in development carry a small script that reloads them when the
-server changes underneath: a module swapped in place, or a restart. It polls a
-token rather than holding a socket, so a restart is detected by the token
-changing rather than by a connection that has to be re-established.
+server changes underneath: a module swapped in place, or a restart. The server
+pushes a token to it over Server-Sent Events, and the page reloads when the
+token changes (see [What the browser is told](#what-the-browser-is-told)).
 
 Nothing is injected outside development, and the script carries the request's
 CSP nonce, so an application with a nonce-based policy needs no exception for

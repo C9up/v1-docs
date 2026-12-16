@@ -207,15 +207,11 @@ redémarrer. Éditer un contrôleur ne rejoue plus tout le démarrage — provid
 connexions, config — pour reprendre une seule fonction, et la page ouverte dans
 le navigateur se recharge d'elle-même.
 
-C'est actif dès que l'application a `hot-hook` installé ; un projet qui ne l'a
-pas garde exactement le comportement précédent, un redémarrage à chaque
-changement :
-
-```bash
-pnpm add -D hot-hook
-```
-
-Puis on déclare ce qui peut être échangé, dans `package.json` :
+Rien à installer, aucune option à passer : `ream dev` lance toujours le serveur
+avec le loader de ream, `@c9up/ream/hot`, qui relève le graphe des imports
+pendant que l'application se charge et surveille `app/`, `bin/`, `config/`,
+`start/`, `database/`, `providers/` et `commands/`. Ce qu'il a le droit
+d'échanger, c'est à vous de le déclarer, dans `package.json` :
 
 ```json
 {
@@ -228,7 +224,10 @@ Puis on déclare ce qui peut être échangé, dans `package.json` :
 }
 ```
 
-`ream new` écrit les deux pour vous.
+`ream new` écrit ce bloc pour vous, et `ream doctor` prévient quand il manque
+et propose les globs qui correspondent à vos dossiers. Un projet sans
+frontières fonctionne quand même : chaque changement d'un fichier chargé par le
+serveur le redémarre, comme le faisait `--watch`.
 
 Sur une structure modulaire — un répertoire par contexte — les globs désignent
 les deux mêmes choses à travers elle :
@@ -244,14 +243,34 @@ les deux mêmes choses à travers elle :
 }
 ```
 
+### Ce que fait une sauvegarde
+
+Quand un fichier surveillé change, le loader remonte le graphe des imports à
+partir de lui, de chaque module vers les modules qui l'ont importé :
+
+- chaque chemin s'arrête sur une frontière : le fichier et tous les modules
+  rencontrés jusqu'aux frontières sont échangés. Le terminal affiche
+  `invalidated <fichier>` et la requête suivante exécute le nouveau code, dans
+  le même processus ;
+- un chemin atteint, avant toute frontière, un module que personne ne
+  réimporte (`bin/server.ts`, un provider, un fichier de `start/`) : le serveur
+  affiche `update <fichier>`, sort avec le code 75, et `ream dev` le relance.
+  Les autres processus, comme le watcher des assets, continuent de tourner ;
+- le fichier est dans `restart`, ou c'est un fichier d'environnement : même
+  redémarrage ;
+- le processus n'a jamais importé le fichier : rien ne se passe, et rien ne
+  s'affiche.
+
+Si le serveur plante (une erreur de syntaxe, un démarrage raté), `ream dev` ne
+s'arrête pas : il le signale et relance le serveur à la sauvegarde suivante.
+
 ### Vos routes doivent importer paresseusement
 
 C'est l'étape qui décide si tout ce qui précède sert à quelque chose, et on
 l'oublie facilement parce que rien n'échoue quand on la saute.
 
 ```ts
-// Redémarre à chaque sauvegarde : le contrôleur fait partie du graphe du
-// fichier de routes lui-même.
+// Jamais échangé : le routeur garde cette classe, et rien ne la réimporte.
 import CommentController from './controllers/CommentController.js'
 router.post('/comments', [CommentController, 'create'])
 
@@ -262,13 +281,23 @@ router.post('/comments', [() => import('./controllers/CommentController.js'), 'c
 Le routeur accepte les deux formes depuis toujours. Même chose pour les
 middlewares : `kernel.use()` prend `() => import('#modules/x/middleware/Y.js')`.
 
-**Les frontières désignent des modules d'entrée, et rien d'autre.** Un module
-n'est échangeable que s'il est atteint par un import *dynamique*. Un fichier qui
-correspond à une frontière et qu'on importe statiquement quelque part est
-signalé `shouldBeReloadable` et force un redémarrage **complet** — un glob `**`
-assez large pour attraper aussi les services et les entités qu'une entrée
-importe fait donc redémarrer le serveur à chaque changement, et cela ressemble
-exactement à un rechargement à chaud cassé.
+**Les frontières désignent des modules d'entrée, et rien d'autre.** La
+remontée s'arrête sur une frontière parce qu'elle suppose que celui qui
+l'importe le fait dynamiquement et la redemandera. Le loader ne vérifie pas
+cette supposition. Un fichier qui correspond à une frontière mais qu'on importe
+statiquement est échangé seul : celui qui l'importe n'est pas rechargé et garde
+l'ancien code. Le terminal affiche `invalidated <fichier>`, la page se
+recharge, et la sortie ne change pas. Deux façons d'en arriver là :
+
+- un fichier de routes qui importe son contrôleur statiquement, comme dans le
+  premier exemple ci-dessus ;
+- un glob `**` assez large pour attraper aussi les services et les entités
+  qu'une entrée importe, comme `./app/**/*.ts`. Modifiez un service et seul le
+  service est échangé ; le contrôleur qui l'importe garde l'ancien.
+
+Gardez les globs sur les contrôleurs et les middlewares. Un service importé par
+un contrôleur n'a pas besoin de glob : il est échangé avec le contrôleur, en
+remontant.
 
 ### Distinguer un échange d'un redémarrage
 
@@ -281,7 +310,8 @@ pgrep -f bin/server.ts     # notez-le, modifiez un contrôleur, relancez-le
 
 Même identifiant et sortie changée : le module a été échangé. Nouvel
 identifiant : le serveur a redémarré, et quelque chose au-dessus n'est pas
-encore en place.
+encore en place. Même identifiant et sortie inchangée après une ligne
+`invalidated` : une frontière est importée statiquement quelque part.
 
 Un changement hors des frontières — un fichier de routes, un provider, `.env` —
 redémarre le serveur, et c'est normal : ces fichiers sont lus une fois, pendant
@@ -291,9 +321,9 @@ l'assemblage de l'application.
 
 Les pages servies en développement portent un petit script qui les recharge
 quand le serveur change dessous : un module échangé sur place, ou un
-redémarrage. Il scrute un jeton plutôt que de tenir une socket, donc un
-redémarrage se détecte au changement du jeton et non à une connexion qu'il
-faudrait rétablir.
+redémarrage. Le serveur lui pousse un jeton en Server-Sent Events, et la page
+se recharge quand le jeton change (voir
+[Ce que le navigateur apprend](#ce-que-le-navigateur-apprend)).
 
 Rien n'est injecté hors développement, et le script porte le nonce CSP de la
 requête : une application avec une politique à nonce n'a aucune exception à

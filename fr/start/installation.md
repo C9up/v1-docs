@@ -202,13 +202,18 @@ Créez `.swcrc` à la racine du projet pour les métadonnées de décorateurs :
 ```json
 {
   "scripts": {
-    "dev": "node --import @swc-node/register/esm-register --watch bin/server.ts",
+    "dev": "ream dev",
     "start": "node --import @swc-node/register/esm-register bin/server.ts",
     "build": "tsc",
     "test": "ream test"
   }
 }
 ```
+
+`ream dev` lance le serveur avec le loader de rechargement à chaud et le
+relance quand il le faut. Déclarez ce qu'il peut échanger sans redémarrage sous
+`hotHook.boundaries` dans `package.json` : voir
+[Serveur de développement](/fr/guides/command-line/dev-server#remplacement-de-module-a-chaud).
 
 ## Lancer
 

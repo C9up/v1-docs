@@ -202,13 +202,17 @@ Create `.swcrc` at the project root for decorator metadata support:
 ```json
 {
   "scripts": {
-    "dev": "node --import @swc-node/register/esm-register --watch bin/server.ts",
+    "dev": "ream dev",
     "start": "node --import @swc-node/register/esm-register bin/server.ts",
     "build": "tsc",
     "test": "ream test"
   }
 }
 ```
+
+`ream dev` starts the server with the hot loader and restarts it when it has to.
+Declare what it may swap without a restart under `hotHook.boundaries` in
+`package.json`: see [Development server](/en/guides/command-line/dev-server#hot-module-replacement).
 
 ## Run
 
