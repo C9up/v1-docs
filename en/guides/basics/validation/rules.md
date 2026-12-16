@@ -345,6 +345,13 @@ unknown field `emial`, expected one of email, password
 Every undeclared key is reported, not just the first, and the declared keys are
 still validated alongside.
 
+Only the keys the payload itself carries are read. A field named `constructor`,
+`toString` or `valueOf` that was not sent is missing, as any other field, and
+the same goes for an other-field name in `requiredIfExists()`, `sameAs()` and
+the like. Upstream reads the inherited `Object.prototype` function there; rune
+does not, because the Rust engine reads JSON, which inherits nothing, and both
+engines must give the same verdict.
+
 ## Transforms
 
 Three kinds of method change a value, at three different moments:

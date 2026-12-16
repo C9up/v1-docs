@@ -344,6 +344,13 @@ unknown field `emial`, expected one of email, password
 Toutes les clés non déclarées sont rapportées, pas seulement la première, et
 les clés déclarées sont validées par ailleurs.
 
+Seules les clés que les données portent elles-mêmes sont lues. Un champ nommé
+`constructor`, `toString` ou `valueOf` qui n'a pas été envoyé est absent, comme
+tout autre champ, et il en va de même d'un nom d'autre champ dans
+`requiredIfExists()`, `sameAs()` et consorts. L'amont y lit la fonction héritée
+d'`Object.prototype` ; rune non, car le moteur Rust lit du JSON, qui n'hérite de
+rien, et les deux moteurs doivent rendre le même verdict.
+
 ## Transformations
 
 Trois sortes de méthodes modifient une valeur, à trois moments différents :
