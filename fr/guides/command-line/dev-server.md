@@ -77,10 +77,15 @@ le fait dynamiquement et le redemandera, donc la requête suivante obtient le
 nouveau code. Tout le reste — un fichier préchargé au boot, un provider,
 `start/*.ts` — n'a personne pour le réimporter, donc le process redémarre. Ce
 n'est pas un échec du rechargement à chaud : un fichier qui tourne une fois au
-démarrage ne rejouerait pas ses effets de toute façon.
+démarrage ne rejouerait pas ses effets de toute façon. Une frontière qu'un
+module importe *statiquement* fait exception : ce module garde l'ancienne, donc
+le changement continue de remonter par lui. Voir
+[Les frontières désignent des modules d'entrée](#vos-routes-doivent-importer-paresseusement).
 
 `restart` nomme ce qui redémarre toujours, quoi qu'en dise le graphe. Les
-fichiers d'environnement y sont déjà.
+fichiers d'environnement y sont déjà. `ignore` nomme ce qui ne déclenche
+jamais rien ; les autres options sont dans
+[Les autres options de `hotHook`](#les-autres-options-de-hothook).
 
 Le terminal est effacé avant un redémarrage, pour que ce qui suit soit seul à
 l'écran. `ream dev --no-clear` garde les logs précédents.
@@ -88,8 +93,9 @@ l'écran. `ream dev --no-clear` garde les logs précédents.
 ### Quand une sauvegarde ne fait rien
 
 Si une modification ne change rien à l'écran, c'est que le fichier n'est pas
-dans le graphe d'imports du process — rien ne l'a encore importé. Sauvegarder
-un fichier que l'app n'a jamais chargé ne produit aucune ligne, c'est voulu.
+dans le graphe d'imports du process — rien ne l'a encore importé — ou qu'il
+correspond à `hotHook.ignore`. Sauvegarder un fichier que l'app n'a jamais
+chargé ne produit aucune ligne, c'est voulu.
 
 ### La barre de debug
 
@@ -248,18 +254,20 @@ les deux mêmes choses à travers elle :
 Quand un fichier surveillé change, le loader remonte le graphe des imports à
 partir de lui, de chaque module vers les modules qui l'ont importé :
 
-- chaque chemin s'arrête sur une frontière : le fichier et tous les modules
-  rencontrés jusqu'aux frontières sont échangés. Le terminal affiche
-  `invalidated <fichier>` et la requête suivante exécute le nouveau code, dans
-  le même processus ;
-- un chemin atteint, avant toute frontière, un module que personne ne
+- chaque chemin s'arrête sur une frontière importée avec `import()` : le
+  fichier et tous les modules rencontrés jusqu'aux frontières sont échangés.
+  Le terminal affiche `invalidated <fichier>` et la requête suivante exécute le
+  nouveau code, dans le même processus ;
+- un chemin atteint, avant une telle frontière, un module que personne ne
   réimporte (`bin/server.ts`, un provider, un fichier de `start/`) : le serveur
   affiche `update <fichier>`, sort avec le code 75, et `ream dev` le relance.
-  Les autres processus, comme le watcher des assets, continuent de tourner ;
+  Les autres processus, comme le watcher des assets, continuent de tourner.
+  Une frontière importée statiquement n'arrête pas le chemin : la remontée
+  continue par le module qui l'importe ;
 - le fichier est dans `restart`, ou c'est un fichier d'environnement : même
   redémarrage ;
-- le processus n'a jamais importé le fichier : rien ne se passe, et rien ne
-  s'affiche.
+- le fichier correspond à `ignore`, ou le processus ne l'a jamais importé :
+  rien ne se passe, et rien ne s'affiche.
 
 Si le serveur plante (une erreur de syntaxe, un démarrage raté), `ream dev` ne
 s'arrête pas : il le signale et relance le serveur à la sauvegarde suivante.
@@ -270,7 +278,8 @@ C'est l'étape qui décide si tout ce qui précède sert à quelque chose, et on
 l'oublie facilement parce que rien n'échoue quand on la saute.
 
 ```ts
-// Jamais échangé : le routeur garde cette classe, et rien ne la réimporte.
+// Redémarre à chaque sauvegarde : le fichier de routes garde cette classe, donc
+// le changement remonte par lui jusqu'à l'entrée du serveur.
 import CommentController from './controllers/CommentController.js'
 router.post('/comments', [CommentController, 'create'])
 
@@ -282,22 +291,59 @@ Le routeur accepte les deux formes depuis toujours. Même chose pour les
 middlewares : `kernel.use()` prend `() => import('#modules/x/middleware/Y.js')`.
 
 **Les frontières désignent des modules d'entrée, et rien d'autre.** La
-remontée s'arrête sur une frontière parce qu'elle suppose que celui qui
-l'importe le fait dynamiquement et la redemandera. Le loader ne vérifie pas
-cette supposition. Un fichier qui correspond à une frontière mais qu'on importe
-statiquement est échangé seul : celui qui l'importe n'est pas rechargé et garde
-l'ancien code. Le terminal affiche `invalidated <fichier>`, la page se
-recharge, et la sortie ne change pas. Deux façons d'en arriver là :
-
-- un fichier de routes qui importe son contrôleur statiquement, comme dans le
-  premier exemple ci-dessus ;
-- un glob `**` assez large pour attraper aussi les services et les entités
-  qu'une entrée importe, comme `./app/**/*.ts`. Modifiez un service et seul le
-  service est échangé ; le contrôleur qui l'importe garde l'ancien.
+remontée ne s'arrête sur une frontière que pour les modules qui l'importent
+avec `import()` : ils la redemanderont. Un module qui l'importe statiquement a
+lié l'ancien module au démarrage et ne le redemande jamais ; le loader, qui lit
+chaque module importeur pour savoir de quel import il s'agit, fait donc
+continuer le changement par ce module. Si une frontière importée
+dynamiquement se trouve au-dessus, tout ce qui est sur le chemin est échangé ;
+sinon, le serveur redémarre (`update <fichier>`, code de sortie 75). Vous
+n'obtenez jamais d'ancien code, mais vous pouvez obtenir un redémarrage là où
+vous attendiez un échange. La cause habituelle est un fichier de routes qui
+importe son contrôleur statiquement, comme dans le premier exemple ci-dessus.
 
 Gardez les globs sur les contrôleurs et les middlewares. Un service importé par
 un contrôleur n'a pas besoin de glob : il est échangé avec le contrôleur, en
-remontant.
+remontant. Un glob plus large comme `./app/**/*.ts` ne change rien pour un
+service importé statiquement, qui est traversé comme n'importe quel autre
+module, mais il fait échouer `throwWhenBoundariesAreNotDynamicallyImported` sur
+chacun de ces imports.
+
+### Les autres options de `hotHook`
+
+```json
+{
+  "hotHook": {
+    "boundaries": ["./app/controllers/**/*.ts", "./app/middleware/*.ts"],
+    "restart": ["./config/*.ts"],
+    "ignore": ["./app/generated/**"],
+    "throwWhenBoundariesAreNotDynamicallyImported": true
+  }
+}
+```
+
+- `restart` : les fichiers dont le changement redémarre toujours le serveur.
+- `ignore` : les fichiers dont le changement ne fait rien, ni échange ni
+  redémarrage. Utile pour un fichier qu'un outil écrit sous `app/` pendant que
+  le serveur tourne.
+- `throwWhenBoundariesAreNotDynamicallyImported` : désactivée par défaut.
+  Activée, un import statique d'une frontière échoue au moment où il est
+  résolu, avec
+  [`E_HOT_BOUNDARY_NOT_DYNAMIC`](/fr/reference/errors#e-hot-boundary-not-dynamic),
+  qui nomme la frontière, le module qui l'importe et le spécificateur.
+  Activez-la pour trouver l'import qui transforme un échange en redémarrage.
+
+Les globs sont relatifs au dossier de `package.json`. `root`, que hot-hook lit
+comme le fichier d'entrée en haut de son arbre de dépendances, n'est pas
+utilisé : le loader trouve les entrées dans le graphe des imports, pendant que
+l'application se charge. Le serveur le dit au démarrage :
+
+```
+[ream] hot reload — hotHook.root is not used by ream: the entry is found from the import graph and globs are relative to package.json. Remove it.
+```
+
+Une clé que le loader ne connaît pas, ou une valeur du mauvais type, reçoit le
+même genre de ligne au démarrage, et elle est ignorée.
 
 ### Distinguer un échange d'un redémarrage
 
@@ -310,8 +356,8 @@ pgrep -f bin/server.ts     # notez-le, modifiez un contrôleur, relancez-le
 
 Même identifiant et sortie changée : le module a été échangé. Nouvel
 identifiant : le serveur a redémarré, et quelque chose au-dessus n'est pas
-encore en place. Même identifiant et sortie inchangée après une ligne
-`invalidated` : une frontière est importée statiquement quelque part.
+encore en place, souvent une frontière importée statiquement quelque part :
+`throwWhenBoundariesAreNotDynamicallyImported` la nomme.
 
 Un changement hors des frontières — un fichier de routes, un provider, `.env` —
 redémarre le serveur, et c'est normal : ces fichiers sont lus une fois, pendant

@@ -1220,6 +1220,7 @@ Each code links to its row in the [error index](/en/reference/errors).
 | [`E_INVALID_DURATION`](/en/reference/errors#e-invalid-duration) | A duration (a session age, a cookie `maxAge`, a signed URL expiry…) is neither a number nor a string such as `'30m'`. |
 | [`E_BASE64_MALFORMED`](/en/reference/errors#e-base64-malformed) | `base64.decode()` or `base64.urlDecode()` in strict mode met a malformed value. |
 | [`E_HEALTH_INVALID_THRESHOLD`](/en/reference/errors#e-health-invalid-threshold) | A memory health check threshold is not a byte size, or not a percentage between 0 and 100. |
+| [`E_HOT_BOUNDARY_NOT_DYNAMIC`](/en/reference/errors#e-hot-boundary-not-dynamic) | `hotHook.throwWhenBoundariesAreNotDynamicallyImported` is on and a module imports a boundary statically, so a change to it could never be swapped. Raised by the `ream dev` hot loader as the import resolves; the message names the boundary, the importer and the specifier. |
 | [`E_REAM_STUB_NOT_FOUND`](/en/reference/errors#e-ream-stub-not-found) | No stub at the given path. |
 | [`E_REAM_STUB_UNSAFE_PATH`](/en/reference/errors#e-ream-stub-unsafe-path) | A stub path, or the destination a stub declares, is absolute or leaves its root, or a generator's destination is a symbolic link leading outside the project or to nothing. |
 | [`E_REAM_STUB_NO_DESTINATION`](/en/reference/errors#e-ream-stub-no-destination) | A stub declares no destination (no `to:` front-matter line), or an empty one. |

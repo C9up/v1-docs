@@ -76,10 +76,13 @@ so dynamically and will ask for it again, so the next request gets the new
 code. Anything else — a file preloaded at boot, a provider, `start/*.ts` — has
 nobody who can re-import it, so the process restarts instead. That is not a
 failure to hot-reload; a file that runs once at boot would not re-run its
-effects anyway.
+effects anyway. A boundary that a module imports *statically* is different:
+that module holds the old one, so the change goes on up through it. See
+[Boundaries name entry modules](#your-routes-have-to-import-lazily).
 
 `restart` names what always restarts, whatever the graph says. Env files are on
-it already.
+it already. `ignore` names what never does anything; the other options are in
+[The other `hotHook` options](#the-other-hothook-options).
 
 The terminal is cleared before a restart, so what follows is the only thing on
 screen. `ream dev --no-clear` keeps the previous logs.
@@ -87,8 +90,9 @@ screen. `ream dev --no-clear` keeps the previous logs.
 ### When a save does nothing
 
 If an edit changes nothing on screen, the file is not part of the running
-process's import graph — nothing has imported it yet. Saving a file the app
-never loaded produces no line, by design.
+process's import graph — nothing has imported it yet — or it matches
+`hotHook.ignore`. Saving a file the app never loaded produces no line, by
+design.
 
 ### The debug toolbar
 
@@ -242,16 +246,19 @@ same two things through it:
 When a watched file changes, the loader walks up the import graph from it,
 from each module to the modules that imported it:
 
-- every path stops at a boundary: the file and every module on the way up to
-  the boundaries are swapped. The terminal prints `invalidated <file>` and the
-  next request runs the new code, in the same process;
+- every path stops at a boundary that is imported with `import()`: the file
+  and every module on the way up to the boundaries are swapped. The terminal
+  prints `invalidated <file>` and the next request runs the new code, in the
+  same process;
 - one path reaches a module that nobody imports again (`bin/server.ts`, a
-  provider, a `start/` file) before any boundary: the server prints
+  provider, a `start/` file) before such a boundary: the server prints
   `update <file>`, exits with code 75, and `ream dev` starts it again. The
-  other processes, such as the assets watcher, keep running;
+  other processes, such as the assets watcher, keep running. A boundary
+  imported statically does not stop the path: the walk goes on through the
+  module that imports it;
 - the file is in `restart`, or is an env file: same restart;
-- the running process never imported the file: nothing happens, and nothing is
-  printed.
+- the file matches `ignore`, or the running process never imported it:
+  nothing happens, and nothing is printed.
 
 If the server crashes (a syntax error, a failed boot), `ream dev` does not end:
 it says so and starts the server again on your next save.
@@ -262,7 +269,8 @@ This is the step that decides whether any of the above does anything, and it is
 easy to skip because nothing fails when you do.
 
 ```ts
-// Never swapped: the router holds this class, and nothing imports it again.
+// Restarts on every save: the route file holds this class, so the change goes
+// up through it to the server's entry.
 import CommentController from './controllers/CommentController.js'
 router.post('/comments', [CommentController, 'create'])
 
@@ -274,21 +282,54 @@ The router has always accepted both. Middleware is the same: `kernel.use()`
 takes `() => import('#modules/x/middleware/Y.js')`.
 
 **Boundaries name entry modules, and only entry modules.** The walk stops at a
-boundary because it assumes whoever imports it does so dynamically and will ask
-for it again. The loader does not check that assumption. A file that matches a
-boundary but is imported statically is swapped alone: its importer is not
-reloaded and keeps the old code. The terminal prints `invalidated <file>`, the
-page reloads, and the output does not change. Two ways to get there:
-
-- a route file that imports its controller statically, as in the first example
-  above;
-- a `**` glob wide enough to also catch the services and entities an entry
-  imports, such as `./app/**/*.ts`. Edit a service and only the service is
-  swapped; the controller that imports it keeps the old one.
+boundary only for the modules that import it with `import()`: they will ask for
+it again. A module that imports it statically bound the old module at boot and
+never asks again, so the loader, which reads each importer to know which kind of
+import it is, carries the change on through that module. If a boundary imported
+dynamically sits above, everything on the way is swapped; if not, the server
+restarts (`update <file>`, exit code 75). You never get old code, but you can
+get a restart where you expected a swap. The usual cause is a route file that
+imports its controller statically, as in the first example above.
 
 Keep the globs on controllers and middleware. A service imported by a
 controller does not need a glob: it is swapped with the controller, on the way
-up.
+up. A wider glob such as `./app/**/*.ts` changes nothing for a service that is
+imported statically, which is carried on like any other module, but it makes
+`throwWhenBoundariesAreNotDynamicallyImported` fail on every such import.
+
+### The other `hotHook` options
+
+```json
+{
+  "hotHook": {
+    "boundaries": ["./app/controllers/**/*.ts", "./app/middleware/*.ts"],
+    "restart": ["./config/*.ts"],
+    "ignore": ["./app/generated/**"],
+    "throwWhenBoundariesAreNotDynamicallyImported": true
+  }
+}
+```
+
+- `restart`: files whose change always restarts the server.
+- `ignore`: files whose change does nothing, neither a swap nor a restart. Use
+  it for a file a tool writes under `app/` while the server runs.
+- `throwWhenBoundariesAreNotDynamicallyImported`: off by default. When it is
+  on, a static import of a boundary fails as it is resolved, with
+  [`E_HOT_BOUNDARY_NOT_DYNAMIC`](/en/reference/errors#e-hot-boundary-not-dynamic),
+  which names the boundary, the module that imports it and the specifier. Turn
+  it on to find the import that turns a swap into a restart.
+
+The globs are relative to the folder of `package.json`. `root`, which hot-hook
+reads as the entry file at the top of its dependency tree, is not used: the
+loader finds the entries from the import graph as the application loads. The
+server says so at boot:
+
+```
+[ream] hot reload — hotHook.root is not used by ream: the entry is found from the import graph and globs are relative to package.json. Remove it.
+```
+
+A key the loader does not know, or a value of the wrong type, gets the same
+kind of line at boot, and is ignored.
 
 ### Telling it apart from a restart
 
@@ -300,8 +341,8 @@ pgrep -f bin/server.ts     # note it, edit a controller, run it again
 ```
 
 Same id, changed output: the module was swapped. New id: the server restarted,
-and something above is not in place yet. Same id and unchanged output after an
-`invalidated` line: a boundary is imported statically somewhere.
+and something above is not in place yet, often a boundary imported statically
+somewhere: `throwWhenBoundariesAreNotDynamicallyImported` names it.
 
 A change outside the boundaries — a route file, a provider, `.env` — restarts
 the server, as it must: those are read once while the application assembles.

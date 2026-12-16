@@ -259,6 +259,7 @@ Raised while the application is assembled, configured and started.
 | <span id="e-invalid-duration"></span>`E_INVALID_DURATION` | 500 | A duration (a session age, a cookie `maxAge`, a signed URL expiry…) is neither a number nor a string such as `'30m'`. |
 | <span id="e-base64-malformed"></span>`E_BASE64_MALFORMED` | 500 | `base64.decode()` or `base64.urlDecode()` in strict mode met a malformed value. |
 | <span id="e-health-invalid-threshold"></span>`E_HEALTH_INVALID_THRESHOLD` | 500 | A memory health check threshold is not a byte size, or not a percentage between 0 and 100. |
+| <span id="e-hot-boundary-not-dynamic"></span>`E_HOT_BOUNDARY_NOT_DYNAMIC` | 500 | `hotHook.throwWhenBoundariesAreNotDynamicallyImported` is on and a module imports a boundary statically, so a change to it could never be swapped. Raised by the `ream dev` hot loader as the import resolves; the message names the boundary, the importer and the specifier. |
 | <span id="e-ream-stub-not-found"></span>`E_REAM_STUB_NOT_FOUND` | 500 | No stub at the given path. |
 | <span id="e-ream-stub-unsafe-path"></span>`E_REAM_STUB_UNSAFE_PATH` | 500 | A stub path, or the destination a stub declares, is absolute or leaves its root, or a generator's destination is a symbolic link leading outside the project or to nothing. |
 | <span id="e-ream-stub-no-destination"></span>`E_REAM_STUB_NO_DESTINATION` | 500 | A stub declares no destination (no `to:` front-matter line), or an empty one. |
