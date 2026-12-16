@@ -28,8 +28,35 @@ export class Invoices {
 }
 ```
 
-Expressions are evaluated in **UTC**. A task that has to fire at a local hour
-must have that translated before it reaches the decorator.
+Expressions are read in **UTC** unless the task names a time zone. Give one
+(an IANA name) to fire at a local hour:
+
+```ts
+@Schedule('0 9 * * 1-5', { timezone: 'Europe/Paris' })
+async sendDigest() {
+  // 09:00 in Paris: 08:00 UTC in winter, 07:00 UTC in summer
+}
+```
+
+`Scheduler.register(name, cronExpr, callback, { timezone })` takes the same
+option, and `schedule:list` shows each task's zone. An unknown zone stops the
+registration: `Scheduler.register()` throws `E_SCHEDULER_INVALID_TIMEZONE`, and
+a `@Schedule` fails the boot with `E_SCHEDULE_INVALID_CRON`, that error as its
+`cause`.
+
+Daylight saving changes the clock twice a year:
+
+- a time the clocks skip (02:30 on the spring night in Paris) fires **once**,
+  just after the gap (03:30);
+- a time the clocks repeat (02:30 on the autumn night) fires **once**, on its
+  first pass.
+
+::: info Difference from AdonisJS
+AdonisJS reads an expression in the process local time when no zone is given;
+Ream reads it in UTC, so the same expression fires at the same instant on every
+host, whatever its `TZ`. AdonisJS (node-cron) also skips a time the clocks skip
+and fires a repeated time twice; Ream fires each of them once.
+:::
 
 `ScheduleProvider` discovers the decorated methods by walking the IoC service
 registry at every phase: boot, start, then ready. The last one is what matters,

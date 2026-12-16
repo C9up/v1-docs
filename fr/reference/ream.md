@@ -235,12 +235,13 @@ Chaque commande `make:` accepte `--force` (`-f`), `--dry-run` et `--json`. L'Ign
 | Export | Nature | Description |
 |---|---|---|
 | `Scheduler` | classe | Planificateur cron sur un ticker natif : `register`, `unregister`, `start`, `stop`, `listTasks`, `nextRun`, `runTaskNow`, `getStats`. |
-| `Schedule` | fonction | `Schedule(cronExpr: string): MethodDecorator` : exécute une méthode selon une expression cron. |
+| `Schedule` | fonction | `Schedule(cronExpr: string, options?: TaskOptions): MethodDecorator` : exécute une méthode selon une expression cron, lue dans `options.timezone` (un nom IANA) ou en UTC. |
 | `getScheduleMetadata`, `SCHEDULE_METADATA_KEY`, `ScheduleMetadata` | fonction / const / type | Ce que `@Schedule` a enregistré. |
 | `ScheduleProvider`, `ScheduleProviderOptions` | classe / interface | Enregistre le planificateur. |
 | `defineSchedulerConfig`, `SchedulerConfig`, `SchedulerOptions` | fonction / interface | `config/scheduler.ts` et les options de `Scheduler`. |
 | `locks`, `MemoryLockBackend`, `RedisLockBackend`, `LockBackend`, `LockBackendFactory`, `LockRedisClient`, `LockRedisResolver` | const / classe / type | Le verrou qui ne laisse tourner qu'une instance d'une tâche. |
-| `StatsTracker`, `TaskInfo`, `TaskStats`, `RunTaskOutcome`, `ScheduleInvocation`, `ErrorReporter` | classe / type | La liste et les statistiques des tâches. |
+| `StatsTracker`, `TaskInfo`, `TaskStats`, `RunTaskOutcome`, `ScheduleInvocation`, `ErrorReporter` | classe / type | La liste et les statistiques des tâches. `TaskInfo.timezone` est le fuseau de la tâche (`UTC` par défaut). |
+| `TaskOptions` | interface | `{ timezone?: string }` : les options de `Scheduler.register()` et de `@Schedule`. |
 | `ScheduleEvent`, `ScheduleEventSink`, `ScheduleTaskStartedEvent`, `ScheduleTaskCompletedEvent`, `ScheduleTaskFailedEvent`, `ScheduleTaskSkippedEvent` | type | Les événements du cycle de vie d'une tâche. |
 
 #### API
@@ -1276,7 +1277,7 @@ Chaque code renvoie à sa ligne dans l'[index des erreurs](/fr/reference/errors)
 
 | Code | Levée quand |
 |---|---|
-| [`E_SCHEDULE_INVALID_CRON`](/fr/reference/errors#e-schedule-invalid-cron) | L'expression cron d'une tâche planifiée n'a pas pu être enregistrée. |
+| [`E_SCHEDULE_INVALID_CRON`](/fr/reference/errors#e-schedule-invalid-cron) | L'expression cron ou le fuseau horaire d'une tâche planifiée n'a pas pu être enregistré ; l'erreur du scheduler est la `cause`. |
 | [`E_SCHEDULE_INVALID_TARGET`](/fr/reference/errors#e-schedule-invalid-target) | `@Schedule` a été posé sur une méthode statique. |
 | [`E_SCHEDULE_SYMBOL_METHOD`](/fr/reference/errors#e-schedule-symbol-method) | `@Schedule` a été posé sur une méthode à clé symbole. |
 | [`E_SCHEDULE_ANONYMOUS_CLASS`](/fr/reference/errors#e-schedule-anonymous-class) | Une classe anonyme déclare `@Schedule` ; ses noms de tâches entreraient en collision. |
@@ -1297,6 +1298,7 @@ Chaque code renvoie à sa ligne dans l'[index des erreurs](/fr/reference/errors)
 | [`E_SCHEDULER_INVALID_CRON`](/fr/reference/errors#e-scheduler-invalid-cron) | Le scheduler natif a refusé une expression cron. |
 | [`E_SCHEDULER_CRON_NO_FIRE`](/fr/reference/errors#e-scheduler-cron-no-fire) | Le scheduler natif a refusé une expression cron qui ne se déclenche jamais. |
 | [`E_SCHEDULER_DUPLICATE_TASK`](/fr/reference/errors#e-scheduler-duplicate-task) | Le scheduler natif a déjà une tâche de ce nom. |
+| [`E_SCHEDULER_INVALID_TIMEZONE`](/fr/reference/errors#e-scheduler-invalid-timezone) | Une tâche donne un fuseau horaire que le scheduler natif ne connaît pas. |
 | [`E_SCHEDULE_QUASAR_MISSING`](/fr/reference/errors#e-schedule-quasar-missing) | Le verrou du planificateur nomme une connexion quasar et `@c9up/quasar` n'est pas installé. |
 | [`E_SCHEDULE_INCOMPLETE_CONNECTION`](/fr/reference/errors#e-schedule-incomplete-connection) | La connexion quasar n'a pas les commandes qu'envoie un verrou du planificateur. |
 

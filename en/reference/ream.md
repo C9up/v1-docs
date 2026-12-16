@@ -235,12 +235,13 @@ Every `make:` command takes `--force` (`-f`), `--dry-run` and `--json`. The Igni
 | Export | Kind | Description |
 |---|---|---|
 | `Scheduler` | class | Cron scheduler on a native ticker: `register`, `unregister`, `start`, `stop`, `listTasks`, `nextRun`, `runTaskNow`, `getStats`. |
-| `Schedule` | function | `Schedule(cronExpr: string): MethodDecorator`: runs a method on a cron schedule. |
+| `Schedule` | function | `Schedule(cronExpr: string, options?: TaskOptions): MethodDecorator`: runs a method on a cron schedule, read in `options.timezone` (an IANA name) or in UTC. |
 | `getScheduleMetadata`, `SCHEDULE_METADATA_KEY`, `ScheduleMetadata` | function / const / type | What `@Schedule` recorded. |
 | `ScheduleProvider`, `ScheduleProviderOptions` | class / interface | Registers the scheduler. |
 | `defineSchedulerConfig`, `SchedulerConfig`, `SchedulerOptions` | function / interface | `config/scheduler.ts` and the `Scheduler` options. |
 | `locks`, `MemoryLockBackend`, `RedisLockBackend`, `LockBackend`, `LockBackendFactory`, `LockRedisClient`, `LockRedisResolver` | const / class / type | The lock that keeps one instance of a task running. |
-| `StatsTracker`, `TaskInfo`, `TaskStats`, `RunTaskOutcome`, `ScheduleInvocation`, `ErrorReporter` | class / type | Task listing and statistics. |
+| `StatsTracker`, `TaskInfo`, `TaskStats`, `RunTaskOutcome`, `ScheduleInvocation`, `ErrorReporter` | class / type | Task listing and statistics. `TaskInfo.timezone` is the task's zone (`UTC` by default). |
+| `TaskOptions` | interface | `{ timezone?: string }`: the options of `Scheduler.register()` and `@Schedule`. |
 | `ScheduleEvent`, `ScheduleEventSink`, `ScheduleTaskStartedEvent`, `ScheduleTaskCompletedEvent`, `ScheduleTaskFailedEvent`, `ScheduleTaskSkippedEvent` | type | Task lifecycle events. |
 
 #### APIs
@@ -1276,7 +1277,7 @@ Each code links to its row in the [error index](/en/reference/errors).
 
 | Code | Raised when |
 |---|---|
-| [`E_SCHEDULE_INVALID_CRON`](/en/reference/errors#e-schedule-invalid-cron) | A scheduled task's cron expression could not be registered. |
+| [`E_SCHEDULE_INVALID_CRON`](/en/reference/errors#e-schedule-invalid-cron) | A scheduled task's cron expression or time zone could not be registered; the scheduler's error is the `cause`. |
 | [`E_SCHEDULE_INVALID_TARGET`](/en/reference/errors#e-schedule-invalid-target) | `@Schedule` was put on a static method. |
 | [`E_SCHEDULE_SYMBOL_METHOD`](/en/reference/errors#e-schedule-symbol-method) | `@Schedule` was put on a symbol-keyed method. |
 | [`E_SCHEDULE_ANONYMOUS_CLASS`](/en/reference/errors#e-schedule-anonymous-class) | An anonymous class declares `@Schedule`; its task names would collide. |
@@ -1297,6 +1298,7 @@ Each code links to its row in the [error index](/en/reference/errors).
 | [`E_SCHEDULER_INVALID_CRON`](/en/reference/errors#e-scheduler-invalid-cron) | The native scheduler refused a cron expression. |
 | [`E_SCHEDULER_CRON_NO_FIRE`](/en/reference/errors#e-scheduler-cron-no-fire) | The native scheduler refused a cron expression that never fires. |
 | [`E_SCHEDULER_DUPLICATE_TASK`](/en/reference/errors#e-scheduler-duplicate-task) | The native scheduler already has a task of that name. |
+| [`E_SCHEDULER_INVALID_TIMEZONE`](/en/reference/errors#e-scheduler-invalid-timezone) | A task names a time zone the native scheduler does not know. |
 | [`E_SCHEDULE_QUASAR_MISSING`](/en/reference/errors#e-schedule-quasar-missing) | The scheduler lock names a quasar connection and `@c9up/quasar` is not installed. |
 | [`E_SCHEDULE_INCOMPLETE_CONNECTION`](/en/reference/errors#e-schedule-incomplete-connection) | The quasar connection lacks the commands a scheduler lock sends. |
 

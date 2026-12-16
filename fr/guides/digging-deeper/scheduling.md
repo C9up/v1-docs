@@ -29,8 +29,36 @@ export class Invoices {
 }
 ```
 
-Les expressions sont évaluées en **UTC**. Une tâche qui doit se déclencher à
-une heure locale doit être traduite avant d'atteindre le décorateur.
+Les expressions sont lues en **UTC**, sauf si la tâche donne un fuseau horaire.
+Donnez-en un (un nom IANA) pour vous déclencher à une heure locale :
+
+```ts
+@Schedule('0 9 * * 1-5', { timezone: 'Europe/Paris' })
+async sendDigest() {
+  // 09:00 à Paris : 08:00 UTC en hiver, 07:00 UTC en été
+}
+```
+
+`Scheduler.register(name, cronExpr, callback, { timezone })` prend la même
+option, et `schedule:list` affiche le fuseau de chaque tâche. Un fuseau inconnu
+arrête l'enregistrement : `Scheduler.register()` lève
+`E_SCHEDULER_INVALID_TIMEZONE`, et un `@Schedule` fait échouer le boot avec
+`E_SCHEDULE_INVALID_CRON`, qui a cette erreur pour `cause`.
+
+Le changement d'heure modifie l'horloge deux fois par an :
+
+- une heure que l'horloge saute (02:30 la nuit du printemps à Paris) se
+  déclenche **une fois**, juste après le saut (03:30) ;
+- une heure que l'horloge répète (02:30 la nuit d'automne) se déclenche **une
+  fois**, à son premier passage.
+
+::: info Différence avec AdonisJS
+AdonisJS lit une expression dans l'heure locale du processus quand aucun fuseau
+n'est donné ; Ream la lit en UTC, pour que la même expression se déclenche au
+même instant sur tous les hôtes, quel que soit leur `TZ`. AdonisJS (node-cron)
+saute aussi une heure que l'horloge saute et déclenche deux fois une heure
+répétée ; Ream déclenche chacune une fois.
+:::
 
 `ScheduleProvider` découvre les méthodes décorées en parcourant le registre de
 services de l'IoC, à chaque phase : au boot, au start, puis au ready. Celle qui

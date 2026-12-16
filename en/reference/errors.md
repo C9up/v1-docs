@@ -321,7 +321,7 @@ Raised while the application is assembled, configured and started.
 
 | Code | HTTP | Description |
 |------|------|-------------|
-| <span id="e-schedule-invalid-cron"></span>`E_SCHEDULE_INVALID_CRON` | 500 | A scheduled task's cron expression could not be registered. |
+| <span id="e-schedule-invalid-cron"></span>`E_SCHEDULE_INVALID_CRON` | 500 | A scheduled task's cron expression or time zone could not be registered; the scheduler's error is the `cause`. |
 | <span id="e-schedule-invalid-target"></span>`E_SCHEDULE_INVALID_TARGET` | 500 | `@Schedule` was put on a static method. |
 | <span id="e-schedule-symbol-method"></span>`E_SCHEDULE_SYMBOL_METHOD` | 500 | `@Schedule` was put on a symbol-keyed method. |
 | <span id="e-schedule-anonymous-class"></span>`E_SCHEDULE_ANONYMOUS_CLASS` | 500 | An anonymous class declares `@Schedule`; its task names would collide. |
@@ -342,6 +342,7 @@ Raised while the application is assembled, configured and started.
 | <span id="e-scheduler-invalid-cron"></span>`E_SCHEDULER_INVALID_CRON` | 500 | The native scheduler refused a cron expression (Rust `INVALID_CRON`). `help` says what a cron expression looks like. |
 | <span id="e-scheduler-cron-no-fire"></span>`E_SCHEDULER_CRON_NO_FIRE` | 500 | The native scheduler refused a cron expression that never fires (Rust `CRON_NO_FIRE`). |
 | <span id="e-scheduler-duplicate-task"></span>`E_SCHEDULER_DUPLICATE_TASK` | 500 | The native scheduler already has a task of that name (Rust `DUPLICATE_TASK`). |
+| <span id="e-scheduler-invalid-timezone"></span>`E_SCHEDULER_INVALID_TIMEZONE` | 500 | A task names a time zone the native scheduler does not know (Rust `INVALID_TIMEZONE`). Use an IANA name, such as `Europe/Paris`. |
 
 ## Event Errors
 

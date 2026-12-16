@@ -323,7 +323,7 @@ Levées pendant l'assemblage, la configuration et le démarrage de l'application
 
 | Code | HTTP | Description |
 |------|------|-------------|
-| <span id="e-schedule-invalid-cron"></span>`E_SCHEDULE_INVALID_CRON` | 500 | L'expression cron d'une tâche planifiée n'a pas pu être enregistrée. |
+| <span id="e-schedule-invalid-cron"></span>`E_SCHEDULE_INVALID_CRON` | 500 | L'expression cron ou le fuseau horaire d'une tâche planifiée n'a pas pu être enregistré ; l'erreur du scheduler est la `cause`. |
 | <span id="e-schedule-invalid-target"></span>`E_SCHEDULE_INVALID_TARGET` | 500 | `@Schedule` a été posé sur une méthode statique. |
 | <span id="e-schedule-symbol-method"></span>`E_SCHEDULE_SYMBOL_METHOD` | 500 | `@Schedule` a été posé sur une méthode à clé symbole. |
 | <span id="e-schedule-anonymous-class"></span>`E_SCHEDULE_ANONYMOUS_CLASS` | 500 | Une classe anonyme déclare `@Schedule` ; ses noms de tâches entreraient en collision. |
@@ -344,6 +344,7 @@ Levées pendant l'assemblage, la configuration et le démarrage de l'application
 | <span id="e-scheduler-invalid-cron"></span>`E_SCHEDULER_INVALID_CRON` | 500 | Le scheduler natif a refusé une expression cron (`INVALID_CRON` côté Rust). `help` rappelle la forme d'une expression cron. |
 | <span id="e-scheduler-cron-no-fire"></span>`E_SCHEDULER_CRON_NO_FIRE` | 500 | Le scheduler natif a refusé une expression cron qui ne se déclenche jamais (`CRON_NO_FIRE` côté Rust). |
 | <span id="e-scheduler-duplicate-task"></span>`E_SCHEDULER_DUPLICATE_TASK` | 500 | Le scheduler natif a déjà une tâche de ce nom (`DUPLICATE_TASK` côté Rust). |
+| <span id="e-scheduler-invalid-timezone"></span>`E_SCHEDULER_INVALID_TIMEZONE` | 500 | Une tâche donne un fuseau horaire que le scheduler natif ne connaît pas (`INVALID_TIMEZONE` côté Rust). Utilisez un nom IANA, comme `Europe/Paris`. |
 
 ## Erreurs Events
 
