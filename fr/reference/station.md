@@ -63,6 +63,8 @@ Ajoutez `() => import('@c9up/station/provider')` aux providers de `reamrc.ts`, e
 
 `FormFieldOverride.inputType` vaut `'text' | 'number' | 'email' | 'password' | 'date' | 'datetime-local' | 'checkbox' | 'textarea'`.
 
+Une colonne de type `date` donne un champ `date`, une colonne `datetime` ou `timestamp` un champ `datetime-local`, tous deux préremplis avec la valeur enregistrée. Un champ `datetime-local` ne porte pas de fuseau : Station l'affiche et le lit en UTC, l'indique dans son libellé (`Published At (UTC)`) et enregistre la valeur soumise comme un instant UTC. Une valeur qui ne désigne pas une date ou une heure réelle est refusée par une 422.
+
 ### `ResourceRegistry`
 
 | Membre | Signature | Description |

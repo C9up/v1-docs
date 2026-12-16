@@ -63,6 +63,8 @@ Add `() => import('@c9up/station/provider')` to the providers in `reamrc.ts`, an
 
 `FormFieldOverride.inputType` is `'text' | 'number' | 'email' | 'password' | 'date' | 'datetime-local' | 'checkbox' | 'textarea'`.
 
+A column typed `date` gets a `date` field and one typed `datetime` or `timestamp` a `datetime-local` field, both prefilled from the stored value. A `datetime-local` field carries no zone: Station shows and reads it in UTC, says so in its label (`Published At (UTC)`), and stores the submitted value as a UTC instant. A value that names no real date or time is refused with a 422.
+
 ### `ResourceRegistry`
 
 | Member | Signature | Description |
