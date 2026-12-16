@@ -270,7 +270,7 @@ Chaque code est une classe de l'espace de noms `errors` (`import { errors } from
 
 | Classe | `context` |
 |---|---|
-| `E_MAIL_TRANSPORT_ERROR` | `provider`, `upstreamStatus` (statut HTTP ou code de réponse SMTP, `"0"` quand aucun n'est revenu), `providerMessage`, `networkCode` (un errno comme `ECONNRESET`), `retryAfter` (en secondes) et, une fois l'envoi abandonné, `attempts`. |
+| `E_MAIL_TRANSPORT_ERROR` | `provider`, `upstreamStatus` (statut HTTP ou code de réponse SMTP, `"0"` quand aucun n'est revenu), `providerMessage`, `networkCode` (un errno comme `ECONNRESET`), `retryAfter` (l'en-tête `Retry-After` : des secondes ou une date HTTP, respecté dans la limite de `maxDelayMs`) et, une fois l'envoi abandonné, `attempts`. |
 | `E_MAIL_FIELD_UNSUPPORTED` | `provider`, `field`. |
 | `E_MAIL_TEMPLATE_NOT_FOUND` | `path`, `viewsRoot`, et `paths` (les candidats essayés). Vide quand le moteur natif signale un partial manquant. |
 | `E_MAIL_TEMPLATE_READ_ERROR` | `path`, `code` (l'errno), `viewsRoot`. |

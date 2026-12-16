@@ -270,7 +270,7 @@ Each code is a class of the `errors` namespace (`import { errors } from '@c9up/r
 
 | Class | `context` |
 |---|---|
-| `E_MAIL_TRANSPORT_ERROR` | `provider`, `upstreamStatus` (HTTP status or SMTP reply code, `"0"` when none came back), `providerMessage`, `networkCode` (an errno such as `ECONNRESET`), `retryAfter` (seconds) and, once the send gave up, `attempts`. |
+| `E_MAIL_TRANSPORT_ERROR` | `provider`, `upstreamStatus` (HTTP status or SMTP reply code, `"0"` when none came back), `providerMessage`, `networkCode` (an errno such as `ECONNRESET`), `retryAfter` (the `Retry-After` header: seconds or an HTTP date, honoured up to `maxDelayMs`) and, once the send gave up, `attempts`. |
 | `E_MAIL_FIELD_UNSUPPORTED` | `provider`, `field`. |
 | `E_MAIL_TEMPLATE_NOT_FOUND` | `path`, `viewsRoot`, and `paths` (the candidates looked at). Empty when the native engine reports a missing partial. |
 | `E_MAIL_TEMPLATE_READ_ERROR` | `path`, `code` (the errno), `viewsRoot`. |
