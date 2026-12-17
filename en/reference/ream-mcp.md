@@ -67,9 +67,9 @@ The root is, in order: `REAM_PROJECT_ROOT`, then the first directory holding `re
 
 | Tool | Arguments | Description |
 |---|---|---|
-| `docs.search` | `query: string` (required, `minLength: 1`); `package?: string`; `type?: "Markdown" \| "Readme" \| "Adr" \| "Bmad" \| "Code"`; `limit?: integer` (1 to 50, default 10) | Hybrid BM25 + cosine search over the indexed docs; ranked chunks with file and line, and a confidence label. |
+| `docs.search` | `query: string` (required, `minLength: 1`); `package?: string`; `type?: "Markdown" \| "Readme" \| "Adr" \| "Bmad"`; `limit?: integer` (1 to 50, default 10) | Hybrid BM25 + cosine search over the indexed docs; ranked chunks with file and line, and a confidence label. |
 | `docs.get` | `id?: string`; `topic?: string` | One chunk by id, or the top BM25 hit on its heading path when `topic` is given. |
-| `docs.explain` | `symbol?: string`; `file?: string` | A symbol's declaration and signature, or a search restricted to `Code` chunks. |
+| `docs.explain` | `symbol: string` (required, `minLength: 1`); `file?: string` | A symbol's declaration and signature, looked up in the project's TypeScript sources. `file` narrows the lookup to that project-relative file. When the symbol is not declared (or not declared in that file), the answer is an unrestricted docs search on its name, and `knownGaps` says the symbol was not found and that the hits are documentation chunks that mention it. |
 | `docs.trace` | `requirement_id: string` (required, `minLength: 1`) | `@implements` annotations in the project's sources: implementations, tests and gaps for a requirement id. Files over 256 KB are skipped. |
 | `docs.audit_drift` | none | Tracked files whose source changed after they were indexed. |
 

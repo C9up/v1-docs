@@ -67,9 +67,9 @@ La racine est, dans l'ordre : `REAM_PROJECT_ROOT`, puis le premier dossier qui c
 
 | Outil | Arguments | Description |
 |---|---|---|
-| `docs.search` | `query: string` (obligatoire, `minLength: 1`) ; `package?: string` ; `type?: "Markdown" \| "Readme" \| "Adr" \| "Bmad" \| "Code"` ; `limit?: integer` (1 à 50, 10 par défaut) | Recherche hybride BM25 + cosinus dans la documentation indexée ; fragments classés avec fichier et ligne, et un niveau de confiance. |
+| `docs.search` | `query: string` (obligatoire, `minLength: 1`) ; `package?: string` ; `type?: "Markdown" \| "Readme" \| "Adr" \| "Bmad"` ; `limit?: integer` (1 à 50, 10 par défaut) | Recherche hybride BM25 + cosinus dans la documentation indexée ; fragments classés avec fichier et ligne, et un niveau de confiance. |
 | `docs.get` | `id?: string` ; `topic?: string` | Un fragment par son id, ou le meilleur résultat BM25 sur son chemin de titres quand `topic` est fourni. |
-| `docs.explain` | `symbol?: string` ; `file?: string` | La déclaration et la signature d'un symbole, ou une recherche limitée aux fragments `Code`. |
+| `docs.explain` | `symbol: string` (obligatoire, `minLength: 1`) ; `file?: string` | La déclaration et la signature d'un symbole, cherchées dans les sources TypeScript du projet. `file` restreint la recherche à ce fichier, relatif à la racine du projet. Quand le symbole n'est pas déclaré (ou pas dans ce fichier), la réponse est une recherche dans la documentation sur son nom, sans restriction ; `knownGaps` précise que le symbole n'a pas été trouvé et que les résultats sont des fragments de documentation qui le mentionnent. |
 | `docs.trace` | `requirement_id: string` (obligatoire, `minLength: 1`) | Les annotations `@implements` des sources du projet : implémentations, tests et manques pour un identifiant d'exigence. Les fichiers de plus de 256 Ko sont ignorés. |
 | `docs.audit_drift` | aucun | Les fichiers suivis dont la source a changé après leur indexation. |
 
