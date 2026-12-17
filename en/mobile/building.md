@@ -89,8 +89,7 @@ The app's own files — sprites, sounds — go in the folder `mobile.assets` nam
 inside the app. Each run copies it into the APK's assets, keeping its
 sub-folders, and removes from the APK what the folder no longer has. A file is
 then found by its path in the folder: `<img src="sprites/koala.png">` shows
-`assets/sprites/koala.png`, and `play('sounds/purr.ogg')` of
-`@c9up/orbit-audio` plays `assets/sounds/purr.ogg`. Name them for Android:
+`assets/sprites/koala.png`. Name them for Android:
 
 - a file or folder whose name starts with `.` is left out;
 - a folder whose name starts with `_` is refused, since Android would leave it

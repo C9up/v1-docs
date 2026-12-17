@@ -90,8 +90,7 @@ Les fichiers propres à l'app — sprites, sons — vont dans le dossier que nom
 `mobile.assets`, à l'intérieur de l'app. Chaque lancement le copie dans les
 assets de l'APK, sous-dossiers compris, et retire de l'APK ce que le dossier
 n'a plus. Un fichier se trouve ensuite par son chemin dans le dossier :
-`<img src="sprites/koala.png">` affiche `assets/sprites/koala.png`, et
-`play('sounds/purr.ogg')` de `@c9up/orbit-audio` joue `assets/sounds/purr.ogg`.
+`<img src="sprites/koala.png">` affiche `assets/sprites/koala.png`.
 Nommez-les pour Android :
 
 - un fichier ou un dossier dont le nom commence par `.` est laissé de côté ;
