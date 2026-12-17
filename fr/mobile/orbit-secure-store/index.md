@@ -25,7 +25,7 @@ Avec la connexion au serveur d'orbit, un jeton d'API survit au redémarrage de l
 pnpm add @c9up/orbit-secure-store
 ```
 
-Sur un téléphone, l'autolinking de React Native ajoute le module natif à une app construite par `ream android:*` ; il n'y a rien à câbler.
+Sur un téléphone, `ream android:*` inclut la bibliothèque Android du paquet dans l'app et enregistre son module `OrbitSecureStore` dans le registre de modules natifs d'orbit (`reamNative.android.modules` dans le `package.json` du paquet) ; il n'y a rien à câbler. `@c9up/orbit` 0.1.4 ou plus récent est une dépendance pair.
 
 ## Points d'entrée
 

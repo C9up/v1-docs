@@ -16,16 +16,17 @@ out with taffy, diffs it and hands mount operations to the platform's views.
 Gestures, animations and scroll-driven values run on the UI thread, so a busy
 JS thread does not freeze the screen.
 
-React Native supplies the JS engine (Hermes), the module registry and the
-activity; React itself is not used.
+The app runs on orbit's own host: Hermes runs the JS, orbit's activity shows
+the views, and orbit's module registry gives JS the native code of the
+packages the app installs. Neither React Native nor React is used.
 
 ![The mobile side. On the phone: your aurora component (the same component as the web pages) runs in orbit on the JS thread, where signals patch a tree of native nodes; orbit-host, in Rust, lays it out with taffy and diffs it; native Android views show it, with gestures and animations on the UI thread. React Native supplies Hermes; React is not used. Over-the-air updates: ream android:publish bundles the JS and signs it with robledo.key; your ream server serves the update at /__robledo; the phone checks that the signature and the native runtime match; an update that crashes before its first screen is rolled back at the next launch.](/images/mobile-en.webp){width=640 height=640 loading=lazy}
 
 ## Installation
 
 ```bash
-pnpm add @c9up/orbit @c9up/aurora react-native
-pnpm add -D tailwindcss @tailwindcss/cli @react-native-community/cli @react-native/metro-config
+pnpm add @c9up/orbit @c9up/aurora
+pnpm add -D esbuild tailwindcss @tailwindcss/cli
 ```
 
 The app is built by `ream android:*` from the `mobile` block of `reamrc.ts`
@@ -35,7 +36,7 @@ The app is built by `ream android:*` from the `mobile` block of `reamrc.ts`
 
 ```ts
 // mobile/index.ts — mobile.entry in reamrc.ts
-import { run } from '@c9up/orbit/react-native'
+import { run } from '@c9up/orbit/app'
 import { App } from './App.js'
 
 run(App)
@@ -56,13 +57,12 @@ export const App = component(() => {
 })
 ```
 
-`run` registers the app under the name the generated activity starts, gives
-orbit its native host and the app's style table, wires the Android back
-button, and mounts the root component. The generated activity passes it no
-launch props: the activity is the launcher, so any app on the phone can start
-it with extras of its choosing, and they never reach your component. Outside
-an app built by ream, `useHost(host)` and
-`mount(App(), { viewport })` do the same by hand.
+`run` gives orbit its native host and the app's style table, follows the
+phone's light / dark setting, wires the Android back button, and mounts the
+root component. How the app was opened (a link, an intent's extras) comes
+through `onLaunch`: any app on the phone can open this one with values of its
+choosing, so check them as a page checks its URL. Outside an app built by
+ream, `useHost(host)` and `mount(App(), { viewport })` do the same by hand.
 
 ## What maps to what
 

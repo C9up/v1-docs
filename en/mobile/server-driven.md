@@ -41,9 +41,8 @@ bundled with the app. A page that imports from `@c9up/aurora` and
 - `loading` replaces the blank screen shown until the first page arrives;
   `failed(error, retry)` replaces the default failure screen.
 
-React Native's `URL` resolves a relative reference by appending it to its
-base; the app entry installs a standard one (`installStandardUrl()` for an app
-wired by hand).
+The app's entry installs a standard `URL` where the platform has none or a
+non-standard one (`installStandardUrl()` for an app wired by hand).
 
 ## Comet and relay
 
@@ -74,9 +73,9 @@ run(() => html`${serverPages({ server, pages })}`)
   and echoes the `XSRF-TOKEN` the server set on every mutation — what a
   browser does for a page, which an app has to be given.
 - `server.json` is comet's transport: a JSON POST, its JSON answer.
-- `server.stream` is server-sent events read from React Native's streaming
-  XHR, as `EventSource` reads them (named events, `retry:`, `Last-Event-ID`
-  on reconnect); an answer that is not an event stream fails it for good.
+- `server.stream` is server-sent events read from the platform's streaming
+  `XMLHttpRequest`, as `EventSource` reads them (named events, `retry:`,
+  `Last-Event-ID` on reconnect); an answer that is not an event stream fails it for good.
 - `server.authorize(token)` sends `Authorization: Bearer <token>` with every
   request and stream from then on; with a `tokenStore` (below) the token is
   kept, and `server.restore()` signs in again at the next launch — an API's token, which, unlike a browser's

@@ -5,10 +5,10 @@ Ce guide couvre les API de l'appareil.
 ## API de l'appareil
 
 Ce dont une app a besoin au-delà de l'écran arrive en un paquet par capacité,
-`@c9up/orbit-<capacité>`, installé par l'app qui s'en sert : une bibliothèque
-React Native standard (un TurboModule Kotlin, ajouté par l'autolinking de
-React Native — rien à câbler), avec le même appel dans le navigateur quand le
-web en a un. Les permissions sont déclarées par l'app dans `reamrc.ts`.
+`@c9up/orbit-<capacité>`, installé par l'app qui s'en sert : un module Kotlin
+du registre de modules natifs d'orbit, que `ream android:*` enregistre dans
+l'app d'après la déclaration `reamNative` du paquet — rien à câbler —, avec le
+même appel dans le navigateur quand le web en a un. Les permissions sont déclarées par l'app dans `reamrc.ts`.
 
 | Paquet | Quoi | Dans le navigateur |
 |---|---|---|

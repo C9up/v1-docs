@@ -6,9 +6,10 @@ This guide covers the device APIs.
 
 What a phone app needs beyond the screen comes as one package per
 capability, `@c9up/orbit-<capability>`, installed by the app that uses it:
-a standard React Native library (a Kotlin TurboModule, added by React
-Native's autolinking — nothing to wire), with the same call in the browser
-where the web has one. Permissions are the app's to declare in `reamrc.ts`.
+a Kotlin module on orbit's native module registry, which `ream android:*`
+registers in the app from the package's `reamNative` declaration — nothing
+to wire — with the same call in the browser where the web has one.
+Permissions are the app's to declare in `reamrc.ts`.
 
 | Package | What | In the browser |
 |---|---|---|

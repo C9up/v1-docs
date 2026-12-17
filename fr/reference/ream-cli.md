@@ -223,7 +223,7 @@ Quand `mobile.updates` est défini, le build écrit `assets/ream-updates.json` p
 ream android:run [--release] [--device <serial>]
 ```
 
-Construit, installe et lance l'app. Une version de debug charge son JS depuis Metro, que la commande sert. `--release` construit une version signée sans Metro ; `--device` choisit un appareil par son numéro de série `adb devices` quand plusieurs sont branchés.
+Construit, installe et lance l'app. Une version de debug charge son JS depuis le serveur que la commande garde ouvert, qui le reconstruit à chaque modification enregistrée et relance l'app. `--release` construit une version signée, son JS embarqué ; `--device` choisit un appareil par son numéro de série `adb devices` quand plusieurs sont branchés.
 
 ### `ream android:publish`
 

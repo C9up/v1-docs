@@ -223,7 +223,7 @@ With `mobile.updates` set, the build writes `assets/ream-updates.json` for `@c9u
 ream android:run [--release] [--device <serial>]
 ```
 
-Builds, installs and starts the app. A debug build loads its JS from Metro, which the command serves. `--release` builds a signed release without Metro; `--device` picks a device by its `adb devices` serial when several are attached.
+Builds, installs and starts the app. A debug build loads its JS from the server the command keeps, which rebuilds it on every saved change and starts the app again. `--release` builds a signed release with its JS inside; `--device` picks a device by its `adb devices` serial when several are attached.
 
 ### `ream android:publish`
 

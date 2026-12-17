@@ -15,7 +15,7 @@ Les exports et les erreurs de `@c9up/orbit`. Vue d'ensemble : [orbit](/fr/mobile
 | `afterCommit` | fonction | Exécute un hook dès que le commit suivant a atteint l'hôte. |
 | `useHost` | fonction | Donne à orbit son hôte natif, une fois, avant `mount`. |
 | `OrbitHost` | interface | Ce dont orbit a besoin du côté natif. |
-| `NATIVE_MODULE_NAME` | const | `"NativeOrbit"`, le nom du TurboModule que le côté natif enregistre. |
+| `NATIVE_MODULE_NAME` | const | `"NativeOrbit"`, le nom du TurboModule d'orbit dans une app sur React Native (`@c9up/orbit/react-native`). Une app construite par `ream android:*` tourne sur l'hôte propre d'orbit et n'a pas ce module. |
 | `GestureEvent` | type | Ce que reçoit un gestionnaire de geste (`@click`, `@longpress`, `@pan`, `@swipe`). |
 | `createStack` | fonction | Une pile d'écrans. |
 | `useScreen` | fonction | L'écran dont fait partie un composant. |
@@ -37,7 +37,7 @@ Les exports et les erreurs de `@c9up/orbit`. Vue d'ensemble : [orbit](/fr/mobile
 | `ServerConnection` | interface | Ce que renvoie `connectServer`. |
 | `ConnectOptions` | interface | Options de `connectServer`. |
 | `TokenStore` | interface | Où `authorize` conserve le jeton d'API. |
-| `ServerEventStream` | classe | Des server-sent events sur le XHR en flux de React Native. |
+| `ServerEventStream` | classe | Des server-sent events sur le `XMLHttpRequest` en flux de la plateforme (celui d'orbit sur son hôte). |
 | `ServerEvent` | interface | Un server-sent event. |
 | `colorToArgb` | fonction | Une couleur CSS en entier ARGB 32 bits. |
 | `installTextDecoder` | fonction | Installe un `TextDecoder` UTF-8 standard là où le moteur n'en a pas (Hermes). |
@@ -158,18 +158,40 @@ Une connexion coupée émet `error` et se reconnecte après le `retry:` du serve
 | `installStandardUrl` | `installStandardUrl(): boolean` | Met `StandardURL` à la place de l'`URL` de la plateforme quand celle-ci n'est pas standard ; `true` s'il l'a fait. Le `createObjectURL` de la plateforme reste accessible. |
 | `StandardURL` | `new StandardURL(url: string \| StandardURL, base?: string \| StandardURL)` | Une `URL` standard : `canParse`, `createObjectURL`, `revokeObjectURL`, les parties de l'URL, `searchParams`, `href`, `toString()`, `toJSON()`. |
 
+### `@c9up/orbit/app`
+
+L'entrée d'une app construite par `ream android:*`, sur l'hôte Hermes propre d'orbit. Son import installe les globales de `@c9up/orbit/hermes`.
+
+| Export | Nature | Description |
+|---|---|---|
+| `run` | fonction | Donne à orbit son hôte et la table de styles, et monte le composant racine. |
+| `onLaunch` | fonction | Reçoit chaque intent qui ouvre l'app. |
+| `Launch` | interface | `{ url: string \| null; extras: Record<string, string> }` : l'URL de l'intent (un lien) et ses extras de type chaîne. |
+| `RunOptions` | interface | Options de `run`. |
+
+| Fonction | Signature | Description |
+|---|---|---|
+| `run` | `run(root: () => TemplateResult, options?: RunOptions): void` | Donne à orbit l'hôte qu'a installé le côté natif de l'app (lève `E_ORBIT_NO_HOST` s'il n'y en a pas : une app non construite par `ream android:*`) et la table de styles, règle le schéma de couleurs, envoie le bouton retour à `goBack` (l'app revient en arrière comme toute app Android quand rien ne se dépile), et monte `root` au viewport que donne l'hôte. Une nouvelle activité (la précédente recréée ou fermée) affiche de nouveau le même arbre. |
+| `onLaunch` | `onLaunch(listener: (launch: Launch) => void): Subscription` | Appelle `listener` avec l'intent qui a ouvert l'app — tout de suite si une activité existe, sinon avec la première —, puis avec chaque nouveau (un lien suivi pendant que l'app tourne). N'importe quelle app du téléphone peut ouvrir celle-ci avec les valeurs de son choix : vérifiez-les comme une page vérifie son URL. |
+
+| Champ de `RunOptions` | Type | Défaut | Description |
+|---|---|---|---|
+| `colorScheme` | `'system' \| 'light' \| 'dark'` | `'system'` | `system` : `dark:` suit le réglage du téléphone jusqu'à ce que l'app appelle elle-même `colorScheme(…)` ; `light` / `dark` : celui-là, quel que soit le réglage du téléphone. |
+
 ### `@c9up/orbit/react-native`
+
+L'entrée d'une app sur React Native, branchée à la main : `ream android:*` construit les apps sur l'hôte propre d'orbit et ne s'en sert pas.
 
 | Export | Nature | Description |
 |---|---|---|
 | `run` | fonction | Enregistre le composant racine comme app et le monte au démarrage de l'activité. |
 | `RunOptions` | interface | Options de `run`. |
-| `LaunchProps` | type | `{ [key: string]: unknown }` : les props avec lesquelles l'app démarre. L'activité que génère `ream android:*` n'en passe aucune : `root` reçoit `{}`. Les extras de l'intent de lancement ne sont pas lus (une autre app peut y mettre n'importe quoi). |
-| `APP_NAME` | const | `"main"`, le nom sous lequel l'activité générée démarre l'app. |
+| `LaunchProps` | type | `{ [key: string]: unknown }` : les props avec lesquelles React Native démarre l'app (`{}` quand l'activité n'en passe aucune). Une autre app peut mettre n'importe quoi dans les extras d'un intent : vérifiez ce que l'activité transmet. |
+| `APP_NAME` | const | `"main"`, le nom sous lequel l'activité de l'app doit la démarrer. |
 
 | Fonction | Signature | Description |
 |---|---|---|
-| `run` | `run(root: (props: LaunchProps) => TemplateResult, options?: RunOptions): void` | Donne à orbit l'hôte `NativeOrbit` (lève `E_ORBIT_NO_HOST` si le module n'est pas celui d'orbit) et la table de styles, règle le schéma de couleurs, envoie le bouton retour à `goBack`, et monte `root` à la taille de la fenêtre avec les props de lancement (`{}` depuis l'activité générée). |
+| `run` | `run(root: (props: LaunchProps) => TemplateResult, options?: RunOptions): void` | Donne à orbit l'hôte qu'installe son TurboModule `NativeOrbit` (lève `E_ORBIT_NO_HOST` si le module n'est pas celui d'orbit) et la table de styles, règle le schéma de couleurs, envoie le bouton retour à `goBack`, et monte `root` à la taille de la fenêtre avec les props de lancement. |
 
 | Champ de `RunOptions` | Type | Défaut | Description |
 |---|---|---|---|
@@ -196,11 +218,37 @@ Une connexion coupée émet `error` et se reconnecte après le `retry:` du serve
 | `failed` | `(error: unknown, retry: () => void) => TemplateResult` | le message et un bouton Retry | Affiché quand le serveur n'a pas pu donner de page ; `retry` redemande. |
 | `open` | `(url: string) => void` | | Ouvre un lien hors du serveur (un autre site, `mailto:`). |
 
+### `@c9up/orbit/modules`
+
+Le module natif d'un paquet, depuis le JS : une classe Kotlin qui étend `com.c9up.orbit.modules.OrbitModule`, que le paquet nomme dans `reamNative.android.modules` et que `ream android:*` enregistre au démarrage de l'app. Ses fonctions `@OrbitMethod` deviennent les méthodes de l'objet. Le registre est installé par l'hôte Hermes d'orbit avant que le code de l'app ne tourne, ou, sur React Native, par le TurboModule `NativeOrbit`.
+
+| Export | Nature | Description |
+|---|---|---|
+| `nativeModule` | fonction | Le module natif enregistré sous un nom. |
+| `hasNativeModule` | fonction | Si un paquet a enregistré un module sous un nom dans cette app. |
+| `ModuleEvents` | interface | `addListener(event, listener): Subscription`, sur chaque objet module. |
+| `Subscription` | interface | `{ remove(): void }`. |
+| `NativeError` | interface | Une `Error` avec le `code` du côté natif. |
+
+| Fonction | Signature | Description |
+|---|---|---|
+| `nativeModule` | `nativeModule<T extends object>(name: string): T & ModuleEvents` | Le module `name`, construit une fois. Une fonction Kotlin qui prend un `OrbitPromise` renvoie une promesse, toute autre répond de façon synchrone. Arguments et résultats passent en JSON ; un échec est une `NativeError`. Les événements d'un module arrivent à `addListener`. Lève `E_ORBIT_NO_MODULE` quand l'app n'a pas de registre (elle ne tourne pas sur l'hôte natif d'orbit) ou pas de module de ce nom (son paquet n'est pas dans les dépendances de l'app). |
+| `hasNativeModule` | `hasNativeModule(name: string): boolean` | Si un paquet a enregistré le module `name` dans cette app ; `false` quand il n'y a pas de registre. |
+
+### `@c9up/orbit/modules/testing`
+
+| Fonction | Signature | Description |
+|---|---|---|
+| `installFakeModules` | `installFakeModules(modules: Record<string, Record<string, unknown>>): FakeModules` | Installe sous Node un registre dont les modules sont des objets simples, qui passent en JSON comme avec l'hôte d'une app : une méthode `async` est une méthode à promesse, toute autre une méthode synchrone, et le `code` d'une erreur levée atteint le JS. |
+
+`FakeModules` a `emit(module, event, payload?)`, qui envoie un événement aux écouteurs du module comme le ferait un `emit` Kotlin ; `calls`, chaque appel fait, sous la forme `[module, method, args]` ; et `uninstall()`, qui retire le registre (réinitialisez aussi le graphe de modules entre les tests).
+
 ## Erreurs
 
 | Code | Levée quand |
 |---|---|
-| [`E_ORBIT_NO_HOST`](/fr/reference/errors#e-orbit-no-host) | `mount` s'exécute avant `useHost`, ou le module `NativeOrbit` n'est pas l'hôte d'orbit. |
+| [`E_ORBIT_NO_HOST`](/fr/reference/errors#e-orbit-no-host) | `mount` s'exécute avant `useHost`, ou `run` n'a trouvé aucun hôte d'orbit : une app non construite par `ream android:*` (`@c9up/orbit/app`), ou un module `NativeOrbit` qui n'est pas celui d'orbit (`@c9up/orbit/react-native`). |
+| [`E_ORBIT_NO_MODULE`](/fr/reference/errors#e-orbit-no-module) | `nativeModule` n'a trouvé aucun registre de modules (l'app ne tourne pas sur l'hôte natif d'orbit), ou aucun module de ce nom (son paquet n'est pas dans les dépendances de l'app). |
 | [`E_ORBIT_COMMIT_FAILED`](/fr/reference/errors#e-orbit-commit-failed) | L'hôte natif a refusé un commit ; le message porte son rapport. Ce que portait le commit est renvoyé avec le suivant. |
 | [`E_ORBIT_TREE_TOO_DEEP`](/fr/reference/errors#e-orbit-tree-too-deep) | Les vues s'imbriquent sur plus de 100 niveaux : l'hôte refuse le commit avant la mise en page. |
 | [`E_ORBIT_SVG_VALUE`](/fr/reference/errors#e-orbit-svg-value) | Une valeur d'un `<svg>` que l'hôte ne sait pas lire (une longueur `NaN`, des données de chemin, `points` ou `transform` illisibles). Cette forme est laissée de côté (un chemin et `points` sont dessinés jusqu'à l'erreur) et le reste est dessiné. Passée à `onError`, jamais levée. |

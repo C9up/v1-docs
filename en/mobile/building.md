@@ -14,7 +14,7 @@ export default defineConfig({
   mobile: {
     name: 'Tessel',
     id: 'ch.example.tessel',     // the application id: dotted, each part a letter first
-    entry: 'mobile/index.ts',    // calls run(App) from @c9up/orbit/react-native
+    entry: 'mobile/index.ts',    // calls run(App) from @c9up/orbit/app
     version: '1.2.0',            // versionName
     build: 12,                   // versionCode, raised for each store upload
     icon: 'resources/icon.png',  // optional, a PNG
@@ -31,14 +31,14 @@ export default defineConfig({
 
 ```ts
 // mobile/index.ts
-import { run } from '@c9up/orbit/react-native'
+import { run } from '@c9up/orbit/app'
 import { App } from './App.js'
 
 run(App)
 ```
 
 ```bash
-ream android:run                # debug build on the attached device, JS served by Metro
+ream android:run                # debug build on the attached device, JS served by ream
 ream android:run --device <id>  # one of several devices (adb devices)
 ream android:run --release      # the signed release build, its JS inside
 ream android:build              # app-debug.apk
@@ -49,17 +49,22 @@ ream android:build --aab        # app-release.aab for the Play Store, signed
 What a run does:
 
 - what the build needs is checked first, and anything missing is named with
-  the `pnpm add` that installs it — React Native's own tooling (its Gradle
-  plugin, codegen) is taken from where `react-native` really is, so an app
-  under pnpm's isolated linker does not declare it;
+  what installs it: the app's bundler (`pnpm add -D esbuild`), and Hermes'
+  compiler, which comes with `@c9up/orbit` (`hermes-compiler`);
 - the dependencies that declare native parts (`reamNative` in their
-  package.json, as `@c9up/orbit` does: platform sources, CMake, C++ modules,
-  specs, Rust crates, and an `initializer` — a static
-  `(Application) -> Unit` the app calls when it starts, before React Native
-  loads) are found, direct or not, and wired into the generated project.
-  Standard React Native libraries (an `android/build.gradle`, a
-  TurboModule, as `@c9up/orbit-clipboard`) are added by React Native's
-  autolinking;
+  package.json, as `@c9up/orbit` does) are found, direct or not, and wired
+  into the generated project: an Android library (`android.gradle`), which
+  the app includes; the Kotlin modules it registers in orbit's module
+  registry (`android.modules`, as `@c9up/orbit-clipboard` registers
+  `OrbitClipboard`), created the first time JS asks for them; platform
+  sources, CMake, JSI functions installed before the app's JS runs
+  (`android.jsi`), Rust crates, and an `initializer` — a static
+  `(Application) -> Unit` the app calls when it starts, before the JS. The
+  older `specs` and `android.cxxModules` (React Native's TurboModules) are
+  refused, with what to declare instead;
+- the app's JS is bundled by the app's esbuild, which takes each package's
+  phone build (the `react-native` condition and field), then compiled to
+  Hermes bytecode, shipped in the APK;
 - their Rust crates are cross-compiled for each ABI with the NDK's linker,
   taken from `ANDROID_NDK_HOME`, else the newest NDK under the SDK. A missing
   Rust target is named with the `rustup target add` that installs it;
@@ -68,11 +73,11 @@ What a run does:
   `REAM_ANDROID_STORE_PASSWORD` and `REAM_ANDROID_KEY_PASSWORD`, never from a
   file;
 - `android:run` installs it over adb and starts it. A debug build loads its JS
-  from Metro, which `android:run` starts first and keeps serving: a saved
-  change reloads the app, no rebuild. Metro takes port 8081, or the next free
-  one when another Metro holds it; the phone keeps asking 8081 (`adb
-  reverse` maps it). In a monorepo, Metro watches the workspace root, so
-  packages linked from elsewhere in it resolve.
+  from the server `android:run` keeps: a saved change rebuilds the bundle and
+  starts the app again, without rebuilding or reinstalling the APK, and the
+  app's logs are shown with the lines of its sources. The server takes port
+  8081, or the next free one when another server holds it; the phone keeps
+  asking 8081 (`adb reverse` maps it).
 
 The app's Tailwind classes style it on the phone as on the web. Each build
 runs Tailwind over the app, as the web build does — the entry is
@@ -100,12 +105,10 @@ then found by its path in the folder: `<img src="sprites/koala.png">` shows
 An over-the-air update carries the JS bundle only: a new file in the folder
 reaches phones with the next store build.
 
-`react-native`, `@react-native-community/cli`, `@react-native/metro-config`
-and `@babel/runtime` (the 7.x line React Native's Babel preset wants) are the
-app's dependencies; a package linked from elsewhere in a monorepo resolves
-them from the app: React Native supplies the JS engine (Hermes), the
-module registry and the activity. React itself is not used — orbit renders the
-views.
+`esbuild` is the app's own dependency; Hermes' compiler comes with
+`@c9up/orbit`. The app runs on orbit's own host (`JsHost`, `OrbitActivity`):
+Hermes runs the JS, and neither React Native nor React is used — orbit
+renders the views.
 
 A phone that refuses an install over USB (some manufacturers ask for each new
 app) makes `android:run` say so, with the setting that allows it.
@@ -131,7 +134,7 @@ mobile: {
 ```
 
 The build writes the server, the public key and the app's **native runtime**
-(a digest of React Native's version and every native package's version) into
+(a digest of Hermes' version and every native package's version) into
 the app; `android:publish` stamps the same runtime on what it signs, so an
 update only reaches the builds that have the native code it needs. The
 signing key comes from `REAM_UPDATES_KEY`, else `robledo.key`, and must match

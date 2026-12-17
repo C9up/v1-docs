@@ -25,7 +25,7 @@ With orbit's server connection, an API token survives an app restart: see [Devic
 pnpm add @c9up/orbit-secure-store
 ```
 
-On a phone, React Native's autolinking adds the native module to an app built by `ream android:*`; there is nothing to wire.
+On a phone, `ream android:*` includes the package's Android library in the app and registers its `OrbitSecureStore` module in orbit's native module registry (`reamNative.android.modules` in the package's `package.json`); there is nothing to wire. `@c9up/orbit` 0.1.4 or later is a peer dependency.
 
 ## Entry points
 

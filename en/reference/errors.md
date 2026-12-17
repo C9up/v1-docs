@@ -1175,7 +1175,7 @@ Raised by `@c9up/helix-plugin-ream`.
 
 | Code | HTTP | Description |
 |------|------|-------------|
-| <span id="e-orbit-no-host"></span>`E_ORBIT_NO_HOST` | 500 | `mount` ran before `useHost` gave orbit a native host, or the module is not orbit's. |
+| <span id="e-orbit-no-host"></span>`E_ORBIT_NO_HOST` | 500 | `mount` ran before `useHost` gave orbit a native host, or `run` found no orbit host: an app not built by `ream android:*`, or a `NativeOrbit` module that is not orbit's. |
 | <span id="e-orbit-commit-failed"></span>`E_ORBIT_COMMIT_FAILED` | 500 | The native host refused a commit; the message carries its report. What the commit carried is sent again with the next one; a scheduled commit's refusal goes to `mount`'s `onError`. |
 | <span id="e-orbit-unsupported-element"></span>`E_ORBIT_UNSUPPORTED_ELEMENT` | 500 | An element with no native mapping (`select`, `canvas`, or `text` / a gradient inside an `svg`). |
 | <span id="e-orbit-block-in-text"></span>`E_ORBIT_BLOCK_IN_TEXT` | 500 | A block element inside text: native text holds only inline runs. |
@@ -1198,6 +1198,7 @@ Raised by `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-unsupported-encoding"></span>`E_ORBIT_UNSUPPORTED_ENCODING` | 500 | The standard `TextDecoder` was given an encoding label other than UTF-8's. A `RangeError`, as the native API raises. |
 | <span id="e-orbit-invalid-decoder-input"></span>`E_ORBIT_INVALID_DECODER_INPUT` | 500 | `TextDecoder.decode` was given something that is not an `ArrayBuffer` or a view on one. A `TypeError`, as the native API raises. |
 | <span id="e-orbit-invalid-encoded-data"></span>`E_ORBIT_INVALID_ENCODED_DATA` | 500 | A `fatal` `TextDecoder` met bytes that are not valid UTF-8. A `TypeError`, as the native API raises. |
+| <span id="e-orbit-no-module"></span>`E_ORBIT_NO_MODULE` | 500 | `nativeModule` (`@c9up/orbit/modules`) found no module registry, as the app does not run on orbit's native host, or no module of that name, as its package is not in the app's dependencies. |
 | <span id="e-orbit-internal"></span>`E_ORBIT_INTERNAL` | 500 | An invariant inside orbit broke: a bug in orbit. |
 | <span id="e-orbit-tree-too-deep"></span>`E_ORBIT_TREE_TOO_DEEP` | 500 | The views nest more than 100 levels deep: the host lays the tree out on the JS thread's stack, so it refuses the commit before layout. What the commit carried is sent again with the next one. |
 | <span id="e-orbit-svg-value"></span>`E_ORBIT_SVG_VALUE` | 500 | A value of an `<svg>` the host cannot read (a `NaN` length, unreadable path data, `points` or `transform`). That shape is left out and the rest drawn; reported to `mount`'s `onError`, never thrown. |
@@ -1589,8 +1590,8 @@ Raised by `@c9up/robledo`.
 |------|------|-------------|
 | <span id="e-robledo-invalid-prefix"></span>`E_ROBLEDO_INVALID_PREFIX` | 500 | The routes' prefix does not start with `/`, or ends with one. |
 | <span id="e-robledo-not-booted"></span>`E_ROBLEDO_NOT_BOOTED` | 500 | `services/main` was used before the provider booted. |
-| <span id="e-robledo-no-native-module"></span>`E_ROBLEDO_NO_NATIVE_MODULE` | 500 | The app has no native robledo module: it was not built with robledo installed. |
-| <span id="e-robledo-no-http-client"></span>`E_ROBLEDO_NO_HTTP_CLIENT` | 500 | `checkForUpdate` found no `XMLHttpRequest`: it runs outside a React Native app and was given no `request`. |
+| <span id="e-robledo-no-native-module"></span>`E_ROBLEDO_NO_NATIVE_MODULE` | 500 | The app has no robledo native functions (`globalThis.__robledo`): it was not built with robledo installed. |
+| <span id="e-robledo-no-http-client"></span>`E_ROBLEDO_NO_HTTP_CLIENT` | 500 | `checkForUpdate` found no `XMLHttpRequest`: it runs outside an orbit app and was given no `request`. |
 | <span id="e-robledo-bad-response"></span>`E_ROBLEDO_BAD_RESPONSE` | 500 | The server answered an update check, or a file download, with something other than an update: an error status, no manifest, a `latest` answer over 1 MiB, a file larger than its signed size, a compressed body, or a connection that dropped. |
 | <span id="e-robledo-refused"></span>`E_ROBLEDO_REFUSED` | 500 | The phone refused an update: bad signature (checked before any file is fetched), altered file, wrong runtime, another app's update… |
 | <span id="e-robledo-not-newer"></span>`E_ROBLEDO_NOT_NEWER` | 500 | The phone refused an update that is not newer (by its signed `createdAt`) than the newest it accepted, or than the bundle inside the app: an old, validly signed update served again. A deliberate rollback is published as a new update. |

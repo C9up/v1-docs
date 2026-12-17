@@ -8,7 +8,7 @@
 pnpm add @c9up/robledo
 ```
 
-Ajoutez `() => import('@c9up/robledo/provider')` aux providers de `reamrc.ts`, et renseignez-y `mobile.updates` pour le build de l'app. L'app construite par `ream android:*` reçoit le module natif par l'autolinking.
+Ajoutez `() => import('@c9up/robledo/provider')` aux providers de `reamrc.ts`, et renseignez-y `mobile.updates` pour le build de l'app. L'app construite par `ream android:*` reçoit le côté natif de robledo d'après sa déclaration `reamNative` : le client Rust, les fonctions JSI installées sous `globalThis.__robledo` avant que le JS de l'app ne tourne, et le fournisseur de bundle qui choisit la mise à jour à lancer.
 
 ## Points d'entrée
 
@@ -91,10 +91,10 @@ robledo.registerRoutes()
 | `UpdateStatus` | interface | Ce que renvoie `updateStatus`. |
 | `CheckOptions` | interface | Les options de `checkForUpdate` : `request?: () => UpdateRequest`. |
 | `UpdateRequest` | interface | La partie d'un `XMLHttpRequest` qu'utilise `checkForUpdate`. |
-| `NativeRobledo` | interface | Le module natif, structurellement : `status()`, `verify(manifest, signature)`, `receive(path, file)`, `finish()`, `ready()`. |
+| `NativeRobledo` | interface | Les fonctions natives, structurellement : `status()`, `verify(manifest, signature)`, `receive(path, file)`, `finish()`, `ready()`. |
 | `MAX_LATEST_BYTES` | const | `1048576` : la plus grande réponse `latest` que lit `checkForUpdate`. |
 | `PARALLEL_DOWNLOADS` | const | `4` : le nombre de fichiers que `checkForUpdate` télécharge à la fois. |
-| `NATIVE_MODULE_NAME` | const | `"NativeRobledo"`. |
+| `NATIVE_GLOBAL` | const | `"__robledo"` : la globale sur laquelle la bibliothèque de l'app pose les fonctions JSI de robledo. |
 | `errors` | namespace | Le même namespace que celui de `@c9up/robledo`, voir [Erreurs](#erreurs) |
 
 | Fonction | Signature | Description |
@@ -105,13 +105,13 @@ robledo.registerRoutes()
 
 #### Comment un téléchargement reste dans sa taille
 
-Le `fetch` de React Native ne donne le corps qu'une fois arrivé en entier : un serveur qui n'envoie pas de `Content-Length` pourrait faire garder au téléphone n'importe quelle quantité. `checkForUpdate` utilise donc `XMLHttpRequest` :
+Le `fetch` de l'hôte ne donne le corps qu'une fois arrivé en entier : un serveur qui n'envoie pas de `Content-Length` pourrait faire garder au téléphone n'importe quelle quantité. `checkForUpdate` utilise donc `XMLHttpRequest` :
 
 - Il demande le corps tel qu'il est stocké (`Accept-Encoding: identity`).
 - À l'arrivée des en-têtes, il abandonne un téléchargement qui annonce plus que sa limite, ou qui arrive compressé.
 - Pendant l'arrivée du corps, il abandonne le téléchargement au premier événement de progression qui dépasse la limite.
 
-La limite est la taille signée du fichier, ou `MAX_LATEST_BYTES` pour `latest`. React Native garde le corps côté natif jusqu'à ce qu'il soit complet : un corps abandonné n'atteint donc jamais JavaScript. Le côté natif garde au plus la limite, plus les octets reçus depuis le dernier événement de progression. Sur Android, ces événements arrivent au plus toutes les 100 ms ; sur iOS, à chaque morceau reçu. Quand un téléchargement échoue, les autres en cours sont abandonnés.
+La limite est la taille signée du fichier, ou `MAX_LATEST_BYTES` pour `latest`. Le `XMLHttpRequest` d'orbit garde le corps côté natif jusqu'à ce qu'il soit complet : un corps abandonné n'atteint donc jamais JavaScript. Il signale la progression après chaque lecture d'au plus 16 Kio : le côté natif ne garde guère plus que la limite quand l'abandon arrive. Quand un téléchargement échoue, les autres en cours sont abandonnés.
 
 ```ts
 type CheckResult =
@@ -152,8 +152,8 @@ Le côté app lit `mobile.updates` (`url`, `publicKey`) dans `reamrc.ts` au mome
 |---|---|
 | [`E_ROBLEDO_INVALID_PREFIX`](/fr/reference/errors#e-robledo-invalid-prefix) | Le préfixe des routes ne commence pas par `/`, ou se termine par `/`. |
 | [`E_ROBLEDO_NOT_BOOTED`](/fr/reference/errors#e-robledo-not-booted) | `@c9up/robledo/services/main` est utilisé avant le démarrage du provider. |
-| [`E_ROBLEDO_NO_NATIVE_MODULE`](/fr/reference/errors#e-robledo-no-native-module) | L'app n'a pas de module `NativeRobledo` : elle n'a pas été construite avec robledo installé. |
-| [`E_ROBLEDO_NO_HTTP_CLIENT`](/fr/reference/errors#e-robledo-no-http-client) | `checkForUpdate` n'a trouvé aucun `XMLHttpRequest` : il tourne hors d'une app React Native et n'a pas reçu de `request`. |
+| [`E_ROBLEDO_NO_NATIVE_MODULE`](/fr/reference/errors#e-robledo-no-native-module) | L'app n'a pas les fonctions natives de robledo (`globalThis.__robledo`) : elle n'a pas été construite avec robledo installé. |
+| [`E_ROBLEDO_NO_HTTP_CLIENT`](/fr/reference/errors#e-robledo-no-http-client) | `checkForUpdate` n'a trouvé aucun `XMLHttpRequest` : il tourne hors d'une app orbit et n'a pas reçu de `request`. |
 | [`E_ROBLEDO_BAD_RESPONSE`](/fr/reference/errors#e-robledo-bad-response) | Le serveur a répondu à une vérification, ou à un téléchargement de fichier, par autre chose qu'une mise à jour. |
 | [`E_ROBLEDO_REFUSED`](/fr/reference/errors#e-robledo-refused) | Le téléphone a refusé la mise à jour : signature invalide, fichier altéré, mauvais runtime, mise à jour d'une autre app. |
 | [`E_ROBLEDO_NOT_NEWER`](/fr/reference/errors#e-robledo-not-newer) | La mise à jour n'est pas plus récente que la plus récente acceptée par ce téléphone, ni que le bundle inclus dans l'app : une ancienne mise à jour servie à nouveau. Publiez un retour en arrière comme une nouvelle mise à jour. |
@@ -166,6 +166,7 @@ Le côté app lit `mobile.updates` (`url`, `publicKey`) dans `reamrc.ts` au mome
 - `checkForUpdate` fait vérifier la signature du manifeste avant tout téléchargement. Il refuse un fichier plus grand que sa taille signée, ou une réponse `latest` de plus de `MAX_LATEST_BYTES` (`E_ROBLEDO_BAD_RESPONSE`).
 - `checkForUpdate` prend `request` (une fonction qui renvoie un `XMLHttpRequest`) à la place de `fetch`. Un test qui simulait `fetch` simule maintenant un `UpdateRequest`.
 - `NativeRobledo` a `verify`, `receive` et `finish` à la place de `stage` : un test qui simule le module natif implémente ces méthodes.
+- Le côté natif de robledo n'est plus un TurboModule React Native : ses fonctions sont des fonctions JSI sur `globalThis.__robledo`. `NATIVE_MODULE_NAME` disparaît ; `NATIVE_GLOBAL` nomme la globale. Reconstruisez l'app avec `ream android:*`.
 - Le téléphone lit aussi `embeddedCreatedAt` et `appId` dans le `ream-updates.json` que `ream android:build` écrit dans l'app. Avec `embeddedCreatedAt`, une mise à jour plus ancienne que le bundle d'une version du store est refusée : une version du store n'est jamais remplacée par une mise à jour plus ancienne. Avec `appId`, une mise à jour signée pour une autre app est refusée (le manifeste signé nomme son app). Une app construite avant ces champs n'a ni l'un ni l'autre contrôle : reconstruisez-la, puis publiez ses mises à jour avec la même version de la CLI.
 
 ## Voir aussi

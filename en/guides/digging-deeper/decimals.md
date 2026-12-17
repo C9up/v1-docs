@@ -374,9 +374,10 @@ Runtime order:
 
 1. Node loads the prebuilt NAPI binary when available.
 2. Browser builds load the WASM glue when available.
-3. On a phone, React Native's bundler takes atom's JSI loader: the Rust engine
-   through the `NativeAtom` module, which `ream android:*` builds and links
-   into the app from atom's `reamNative` declaration — nothing to wire.
+3. On a phone, the app's bundler takes atom's JSI loader (its `react-native`
+   field): the Rust engine through JSI functions that `ream android:*` builds
+   and links into the app from atom's `reamNative` declaration and installs as
+   `globalThis.__atom` before the app's JS runs — nothing to wire.
 4. Unsupported platforms transparently use the TypeScript BigInt fallback (an
    app that did not link the module, too).
 

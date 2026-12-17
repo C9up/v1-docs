@@ -17,7 +17,7 @@ const pasted = await readText() // "" quand il ne contient pas de texte
 pnpm add @c9up/orbit-clipboard
 ```
 
-Sur un téléphone, l'autolinking de React Native ajoute le module natif à une app construite par `ream android:*` ; il n'y a rien à câbler.
+Sur un téléphone, `ream android:*` inclut la bibliothèque Android du paquet dans l'app et enregistre son module `OrbitClipboard` dans le registre de modules natifs d'orbit (`reamNative.android.modules` dans le `package.json` du paquet) ; il n'y a rien à câbler. `@c9up/orbit` 0.1.4 ou plus récent est une dépendance pair.
 
 ## Points d'entrée
 
@@ -28,7 +28,7 @@ Sur un téléphone, l'autolinking de React Native ajoute le module natif à une 
 | Plateforme | Ce que les appels atteignent |
 |---|---|
 | Navigateur | `navigator.clipboard`, sur une page sécurisée (https, localhost). La lecture demande l'accord de l'utilisateur. |
-| Téléphone (Android) | Le TurboModule `OrbitClipboard` de l'app, au-dessus de `ClipboardManager`. Android ne laisse une app lire le presse-papiers que lorsqu'elle a le focus (10+) et prévient l'utilisateur quand elle lit ce qu'une autre app a copié (12+). |
+| Téléphone (Android) | Le module `OrbitClipboard` de l'app, dans le registre de modules natifs d'orbit, au-dessus de `ClipboardManager`. Android ne laisse une app lire le presse-papiers que lorsqu'elle a le focus (10+) et prévient l'utilisateur quand elle lit ce qu'une autre app a copié (12+). |
 | Serveur | Pas de presse-papiers : les deux appels rejettent avec `E_ORBIT_CLIPBOARD_UNAVAILABLE`. |
 
 Texte brut uniquement.

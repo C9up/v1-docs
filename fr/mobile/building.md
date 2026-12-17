@@ -14,7 +14,7 @@ export default defineConfig({
   mobile: {
     name: 'Tessel',
     id: 'ch.example.tessel',     // l'identifiant de l'app : pointé, chaque partie commençant par une lettre
-    entry: 'mobile/index.ts',    // appelle run(App) de @c9up/orbit/react-native
+    entry: 'mobile/index.ts',    // appelle run(App) de @c9up/orbit/app
     version: '1.2.0',            // versionName
     build: 12,                   // versionCode, augmenté à chaque envoi au store
     icon: 'resources/icon.png',  // facultatif, un PNG
@@ -31,14 +31,14 @@ export default defineConfig({
 
 ```ts
 // mobile/index.ts
-import { run } from '@c9up/orbit/react-native'
+import { run } from '@c9up/orbit/app'
 import { App } from './App.js'
 
 run(App)
 ```
 
 ```bash
-ream android:run                # build debug sur l'appareil branché, JS servi par Metro
+ream android:run                # build debug sur l'appareil branché, JS servi par ream
 ream android:run --device <id>  # l'un de plusieurs appareils (adb devices)
 ream android:run --release      # le build release signé, son JS embarqué
 ream android:build              # app-debug.apk
@@ -49,17 +49,22 @@ ream android:build --aab        # app-release.aab pour le Play Store, signé
 Ce que fait une exécution :
 
 - ce dont le build a besoin est vérifié d'abord, et ce qui manque est nommé
-  avec le `pnpm add` qui l'installe — l'outillage propre de React Native (son
-  plugin Gradle, codegen) est pris là où se trouve vraiment `react-native`, si
-  bien qu'une app sous le linker isolé de pnpm n'a pas à le déclarer ;
+  avec ce qui l'installe : le bundler de l'app (`pnpm add -D esbuild`), et le
+  compilateur de Hermes, qui vient avec `@c9up/orbit` (`hermes-compiler`) ;
 - les dépendances qui déclarent des parties natives (`reamNative` dans leur
-  package.json, comme `@c9up/orbit` : sources de plateforme, CMake, modules
-  C++, specs, crates Rust, et un `initializer` — une méthode statique
-  `(Application) -> Unit` que l'app appelle à son démarrage, avant le
-  chargement de React Native) sont trouvées, directes ou non, et câblées dans
-  le projet généré. Les bibliothèques React Native standard (un
-  `android/build.gradle`, un TurboModule, comme `@c9up/orbit-clipboard`) sont
-  ajoutées par l'autolinking de React Native ;
+  package.json, comme `@c9up/orbit`) sont trouvées, directes ou non, et
+  câblées dans le projet généré : une bibliothèque Android (`android.gradle`),
+  que l'app inclut ; les modules Kotlin qu'elle enregistre dans le registre de
+  modules d'orbit (`android.modules`, comme `@c9up/orbit-clipboard` enregistre
+  `OrbitClipboard`), créés la première fois que le JS les demande ; sources de
+  plateforme, CMake, fonctions JSI installées avant que le JS de l'app ne
+  tourne (`android.jsi`), crates Rust, et un `initializer` — une méthode
+  statique `(Application) -> Unit` que l'app appelle à son démarrage, avant le
+  JS. Les anciens `specs` et `android.cxxModules` (les TurboModules de React
+  Native) sont refusés, avec ce qu'il faut déclarer à la place ;
+- le JS de l'app est regroupé par l'esbuild de l'app, qui prend le build
+  téléphone de chaque paquet (la condition et le champ `react-native`), puis
+  compilé en bytecode Hermes, livré dans l'APK ;
 - leurs crates Rust sont compilées pour chaque ABI avec l'éditeur de liens du
   NDK, pris dans `ANDROID_NDK_HOME`, sinon le NDK le plus récent du SDK. Une
   cible Rust manquante est nommée avec le `rustup target add` qui l'installe ;
@@ -68,12 +73,12 @@ Ce que fait une exécution :
   passe viennent de `REAM_ANDROID_STORE_PASSWORD` et
   `REAM_ANDROID_KEY_PASSWORD`, jamais d'un fichier ;
 - `android:run` l'installe par adb et la lance. Un build debug charge son JS
-  depuis Metro, que `android:run` démarre d'abord et garde ouvert : une
-  modification enregistrée recharge l'app, sans rebuild. Metro prend le port
-  8081, ou le suivant libre quand un autre Metro l'occupe ; le téléphone
-  demande toujours 8081 (`adb reverse` fait la correspondance). Dans un
-  monorepo, Metro surveille la racine du workspace, si bien que les paquets
-  liés depuis ailleurs s'y résolvent.
+  depuis le serveur que `android:run` garde ouvert : une modification
+  enregistrée reconstruit le bundle et relance l'app, sans reconstruire ni
+  réinstaller l'APK, et les logs de l'app s'affichent avec les lignes de ses
+  sources. Le serveur prend le port 8081, ou le suivant libre quand un autre
+  serveur l'occupe ; le téléphone demande toujours 8081 (`adb reverse` fait la
+  correspondance).
 
 Les classes Tailwind de l'app la stylent sur le téléphone comme sur le web.
 Chaque build lance Tailwind sur l'app, comme le build web — l'entrée est
@@ -102,12 +107,10 @@ Nommez-les pour Android :
 Une mise à jour à distance n'emporte que le bundle JS : un nouveau fichier du
 dossier arrive sur les téléphones avec le prochain build publié en boutique.
 
-`react-native`, `@react-native-community/cli`, `@react-native/metro-config` et
-`@babel/runtime` (la ligne 7.x que veut le preset Babel de React Native) sont
-des dépendances de l'app ; un paquet lié depuis ailleurs dans un monorepo les
-résout depuis l'app : React Native fournit le moteur JS (Hermes), le
-registre des modules et l'activité. React lui-même n'est pas utilisé : c'est
-orbit qui rend les vues.
+`esbuild` est une dépendance propre de l'app ; le compilateur de Hermes vient
+avec `@c9up/orbit`. L'app tourne sur l'hôte propre d'orbit (`JsHost`,
+`OrbitActivity`) : Hermes exécute le JS, et ni React Native ni React ne sont
+utilisés — c'est orbit qui rend les vues.
 
 Un téléphone qui refuse une installation par USB (certains constructeurs le
 demandent pour chaque nouvelle app) fait dire à `android:run` le réglage qui
@@ -134,7 +137,7 @@ mobile: {
 ```
 
 Le build inscrit dans l'app le serveur, la clé publique et sa **version
-native** (une empreinte de la version de React Native et de chaque paquet
+native** (une empreinte de la version de Hermes et de chaque paquet
 natif) ; `android:publish` appose la même version sur ce qu'il signe : une mise
 à jour n'atteint que les builds qui ont le code natif dont elle a besoin. La
 clé de signature vient de `REAM_UPDATES_KEY`, sinon de `robledo.key`, et doit

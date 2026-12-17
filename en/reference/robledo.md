@@ -8,7 +8,7 @@
 pnpm add @c9up/robledo
 ```
 
-Add `() => import('@c9up/robledo/provider')` to the providers in `reamrc.ts`, and set `mobile.updates` there for the app build. The app built by `ream android:*` gets the native module through autolinking.
+Add `() => import('@c9up/robledo/provider')` to the providers in `reamrc.ts`, and set `mobile.updates` there for the app build. The app built by `ream android:*` gets robledo's native side from its `reamNative` declaration: the Rust client, the JSI functions installed as `globalThis.__robledo` before the app's JS runs, and the bundle provider that picks the update to launch.
 
 ## Entry points
 
@@ -91,10 +91,10 @@ robledo.registerRoutes()
 | `UpdateStatus` | interface | What `updateStatus` returns. |
 | `CheckOptions` | interface | `checkForUpdate`'s options: `request?: () => UpdateRequest`. |
 | `UpdateRequest` | interface | The part of an `XMLHttpRequest` `checkForUpdate` uses. |
-| `NativeRobledo` | interface | The native module, structurally: `status()`, `verify(manifest, signature)`, `receive(path, file)`, `finish()`, `ready()`. |
+| `NativeRobledo` | interface | The native functions, structurally: `status()`, `verify(manifest, signature)`, `receive(path, file)`, `finish()`, `ready()`. |
 | `MAX_LATEST_BYTES` | const | `1048576`: the largest `latest` answer `checkForUpdate` reads. |
 | `PARALLEL_DOWNLOADS` | const | `4`: how many files `checkForUpdate` fetches at once. |
-| `NATIVE_MODULE_NAME` | const | `"NativeRobledo"`. |
+| `NATIVE_GLOBAL` | const | `"__robledo"`: the global the app's library puts robledo's JSI functions on. |
 | `errors` | namespace | The same namespace as `@c9up/robledo`'s, see [Errors](#errors) |
 
 | Function | Signature | Description |
@@ -105,13 +105,13 @@ robledo.registerRoutes()
 
 #### How a download stays within its size
 
-React Native's `fetch` gives the body only once it has all arrived, so a server that sends no `Content-Length` could make the phone hold any amount. `checkForUpdate` uses `XMLHttpRequest` instead:
+The host's `fetch` gives the body only once it has all arrived, so a server that sends no `Content-Length` could make the phone hold any amount. `checkForUpdate` uses `XMLHttpRequest` instead:
 
 - It asks for the body as stored (`Accept-Encoding: identity`).
 - When the headers arrive, it aborts a download that announces more than its limit, or that comes compressed.
 - While the body arrives, it aborts the download at the first progress event past the limit.
 
-The limit is the file's signed size, or `MAX_LATEST_BYTES` for `latest`. React Native keeps the body on the native side until it is complete, so an aborted body never reaches JavaScript. The native side holds at most the limit plus the bytes received since the last progress event. On Android those events come at most every 100 ms, on iOS at every chunk. When one download fails, the others under way are aborted.
+The limit is the file's signed size, or `MAX_LATEST_BYTES` for `latest`. orbit's `XMLHttpRequest` keeps the body on the native side until it is complete, so an aborted body never reaches JavaScript. It reports progress after each read of at most 16 KiB, so the native side holds little more than the limit when the abort arrives. When one download fails, the others under way are aborted.
 
 ```ts
 type CheckResult =
@@ -152,8 +152,8 @@ The app side reads `mobile.updates` (`url`, `publicKey`) in `reamrc.ts` at build
 |---|---|
 | [`E_ROBLEDO_INVALID_PREFIX`](/en/reference/errors#e-robledo-invalid-prefix) | The routes' prefix does not start with `/`, or ends with one. |
 | [`E_ROBLEDO_NOT_BOOTED`](/en/reference/errors#e-robledo-not-booted) | `@c9up/robledo/services/main` is used before the provider booted. |
-| [`E_ROBLEDO_NO_NATIVE_MODULE`](/en/reference/errors#e-robledo-no-native-module) | The app has no `NativeRobledo` module: it was not built with robledo installed. |
-| [`E_ROBLEDO_NO_HTTP_CLIENT`](/en/reference/errors#e-robledo-no-http-client) | `checkForUpdate` found no `XMLHttpRequest`: it runs outside a React Native app and was given no `request`. |
+| [`E_ROBLEDO_NO_NATIVE_MODULE`](/en/reference/errors#e-robledo-no-native-module) | The app has no robledo native functions (`globalThis.__robledo`): it was not built with robledo installed. |
+| [`E_ROBLEDO_NO_HTTP_CLIENT`](/en/reference/errors#e-robledo-no-http-client) | `checkForUpdate` found no `XMLHttpRequest`: it runs outside an orbit app and was given no `request`. |
 | [`E_ROBLEDO_BAD_RESPONSE`](/en/reference/errors#e-robledo-bad-response) | The server answered an update check, or a file download, with something other than an update. |
 | [`E_ROBLEDO_REFUSED`](/en/reference/errors#e-robledo-refused) | The phone refused the update: bad signature, altered file, wrong runtime, another app's update. |
 | [`E_ROBLEDO_NOT_NEWER`](/en/reference/errors#e-robledo-not-newer) | The update is not newer than the newest this phone accepted, or than the bundle inside the app: an old update served again. Publish a rollback as a new update. |
@@ -166,6 +166,7 @@ The app side reads `mobile.updates` (`url`, `publicKey`) in `reamrc.ts` at build
 - `checkForUpdate` has the manifest's signature checked before it downloads anything, and refuses a file larger than its signed size or a `latest` answer over `MAX_LATEST_BYTES` (`E_ROBLEDO_BAD_RESPONSE`).
 - `checkForUpdate` takes `request` (a function that returns an `XMLHttpRequest`) in place of `fetch`. A test that faked `fetch` now fakes an `UpdateRequest`.
 - `NativeRobledo` has `verify`, `receive` and `finish` in place of `stage`: a test that fakes the native module implements those.
+- robledo's native side is no longer a React Native TurboModule: its functions are JSI functions on `globalThis.__robledo`. `NATIVE_MODULE_NAME` is gone; `NATIVE_GLOBAL` names the global. Build the app again with `ream android:*`.
 - The phone also reads `embeddedCreatedAt` and `appId` from the `ream-updates.json` that `ream android:build` writes into the app. With `embeddedCreatedAt`, an update older than the bundle inside a store release is refused, so a store release is never replaced by an older update. With `appId`, an update signed for another app is refused (the signed manifest names its app). An app built before these fields existed has neither check: rebuild it, then publish its updates with the same version of the CLI.
 
 ## See also

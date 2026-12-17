@@ -17,16 +17,18 @@ les opérations de montage aux vues de la plateforme. Gestes, animations et
 valeurs pilotées par le défilement tournent sur le fil d'affichage : un fil JS
 occupé ne fige pas l'écran.
 
-React Native fournit le moteur JS (Hermes), le registre des modules et
-l'activité ; React lui-même n'est pas utilisé.
+L'app tourne sur l'hôte propre d'orbit : Hermes exécute le JS, l'activité
+d'orbit affiche les vues, et le registre de modules d'orbit donne au JS le code
+natif des paquets que l'app installe. Ni React Native ni React ne sont
+utilisés.
 
 ![Le côté mobile. Sur le téléphone : votre composant aurora (le même que celui des pages web) tourne dans orbit sur le thread JS, où les signaux mettent à jour un arbre de nœuds natifs ; orbit-host, en Rust, le met en page avec taffy et calcule les différences ; les vues Android natives l'affichent, avec les gestes et les animations sur le thread UI. React Native fournit Hermes ; React n'est pas utilisé. Mises à jour à distance : ream android:publish regroupe le JS et le signe avec robledo.key ; votre serveur ream sert la mise à jour sur /__robledo ; le téléphone vérifie que la signature et le runtime natif correspondent ; une mise à jour qui plante avant son premier écran est annulée au lancement suivant.](/images/mobile-fr.webp){width=640 height=640 loading=lazy}
 
 ## Installation
 
 ```bash
-pnpm add @c9up/orbit @c9up/aurora react-native
-pnpm add -D tailwindcss @tailwindcss/cli @react-native-community/cli @react-native/metro-config
+pnpm add @c9up/orbit @c9up/aurora
+pnpm add -D esbuild tailwindcss @tailwindcss/cli
 ```
 
 L'app est construite par `ream android:*` à partir du bloc `mobile` de
@@ -37,7 +39,7 @@ dans la référence de la CLI.
 
 ```ts
 // mobile/index.ts — mobile.entry dans reamrc.ts
-import { run } from '@c9up/orbit/react-native'
+import { run } from '@c9up/orbit/app'
 import { App } from './App.js'
 
 run(App)
@@ -58,13 +60,12 @@ export const App = component(() => {
 })
 ```
 
-`run` enregistre l'app sous le nom que l'activité générée démarre, donne à
-orbit son hôte natif et la table de styles de l'app, branche le bouton retour
-d'Android, puis monte le composant racine. L'activité générée ne lui passe
-aucune prop de lancement : c'est elle qui lance l'app, donc n'importe quelle
-app du téléphone peut la démarrer avec les extras de son choix, et ils
-n'atteignent jamais votre composant. Hors d'une app construite par ream,
-`useHost(host)` et
+`run` donne à orbit son hôte natif et la table de styles de l'app, suit le
+réglage clair / sombre du téléphone, branche le bouton retour d'Android, puis
+monte le composant racine. La façon dont l'app a été ouverte (un lien, les
+extras d'un intent) arrive par `onLaunch` : n'importe quelle app du téléphone
+peut ouvrir celle-ci avec les valeurs de son choix, vérifiez-les donc comme une
+page vérifie son URL. Hors d'une app construite par ream, `useHost(host)` et
 `mount(App(), { viewport })` font la même chose à la main.
 
 ## Correspondances
