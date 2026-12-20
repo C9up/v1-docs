@@ -18,6 +18,11 @@ export const nav_en = [
     "activeMatch": "^/en/mobile/"
   },
   {
+    "text": "AdonisJS",
+    "link": "/en/adonisjs/",
+    "activeMatch": "^/en/adonisjs/"
+  },
+  {
     "text": "Reference",
     "link": "/en/reference/errors",
     "activeMatch": "^/en/(reference|nebula)/"
@@ -25,6 +30,53 @@ export const nav_en = [
 ]
 
 export const sidebar_en = {
+  "/en/adonisjs/": [
+    {
+      "text": "AdonisJS",
+      "items": [
+        {
+          "text": "Overview",
+          "link": "/en/adonisjs/"
+        },
+        {
+          "text": "Setup",
+          "link": "/en/adonisjs/setup"
+        },
+        {
+          "text": "HTTP and realtime",
+          "link": "/en/adonisjs/http"
+        },
+        {
+          "text": "Security and identity",
+          "link": "/en/adonisjs/security"
+        },
+        {
+          "text": "Data",
+          "link": "/en/adonisjs/data"
+        },
+        {
+          "text": "Files and templates",
+          "link": "/en/adonisjs/files"
+        },
+        {
+          "text": "Jobs, cache and notifications",
+          "link": "/en/adonisjs/jobs"
+        },
+        {
+          "text": "Logs, metrics and terminal",
+          "link": "/en/adonisjs/observability"
+        },
+        {
+          "text": "Dates, money and translations",
+          "link": "/en/adonisjs/values"
+        },
+        {
+          "text": "Other services",
+          "link": "/en/adonisjs/services"
+        }
+      ]
+    }
+  ],
   "/en/start/": [
     {
       "text": "Start",
@@ -1153,6 +1205,11 @@ export const nav_fr = [
     "activeMatch": "^/fr/mobile/"
   },
   {
+    "text": "AdonisJS",
+    "link": "/fr/adonisjs/",
+    "activeMatch": "^/fr/adonisjs/"
+  },
+  {
     "text": "Référence",
     "link": "/fr/reference/errors",
     "activeMatch": "^/fr/(reference|nebula)/"
@@ -1160,6 +1217,53 @@ export const nav_fr = [
 ]
 
 export const sidebar_fr = {
+  "/fr/adonisjs/": [
+    {
+      "text": "AdonisJS",
+      "items": [
+        {
+          "text": "Vue d'ensemble",
+          "link": "/fr/adonisjs/"
+        },
+        {
+          "text": "Installation et branchement",
+          "link": "/fr/adonisjs/setup"
+        },
+        {
+          "text": "HTTP et temps réel",
+          "link": "/fr/adonisjs/http"
+        },
+        {
+          "text": "Sécurité et identité",
+          "link": "/fr/adonisjs/security"
+        },
+        {
+          "text": "Données",
+          "link": "/fr/adonisjs/data"
+        },
+        {
+          "text": "Fichiers et modèles",
+          "link": "/fr/adonisjs/files"
+        },
+        {
+          "text": "Tâches, cache et notifications",
+          "link": "/fr/adonisjs/jobs"
+        },
+        {
+          "text": "Journaux, métriques et terminal",
+          "link": "/fr/adonisjs/observability"
+        },
+        {
+          "text": "Dates, montants et traductions",
+          "link": "/fr/adonisjs/values"
+        },
+        {
+          "text": "Autres services",
+          "link": "/fr/adonisjs/services"
+        }
+      ]
+    }
+  ],
   "/fr/start/": [
     {
       "text": "Démarrer",
