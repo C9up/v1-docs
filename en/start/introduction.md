@@ -174,3 +174,4 @@ new Ignitor(new URL('../', import.meta.url), {
 - [The folder structure](/en/start/folder-structure): where each file goes, and why
 - [The lifecycle](/en/guides/concepts/lifecycle): the four startup steps in detail
 - [The container](/en/guides/concepts/dependency-injection): dependency injection, and how to swap it in tests
+- [Migrating from AdonisJS](/en/start/migrating-from-adonisjs): move an AdonisJS v7 application to Ream, step by step

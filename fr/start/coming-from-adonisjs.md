@@ -13,6 +13,8 @@ Ream suit le SDK AdonisJS v7, mais n'en est pas un remplacement direct. Cette
 page est la liste complète de ce qu'une migration doit savoir : partout où Ream
 répond délibérément autrement, pourquoi, et ce que vous devez changer.
 
+Pour un exemple suivi de bout en bout, lisez le [guide de migration pas à pas](/fr/start/migrating-from-adonisjs).
+
 Tout ce qui n'est pas listé ici est censé se comporter comme en amont. Si ce
 n'est pas le cas, c'est un bug — signalez-le.
 
@@ -47,6 +49,51 @@ Utilisez `.optional()` pour accepter l'absence du champ.
 exécute `compile` une fois ; Inker analyse en Rust et rend en parcourant l'AST,
 donc `compile` s'exécute à chaque rendu. Le modèle d'écriture est le même. Seules
 les balises inline (`block: false`) sont supportées pour l'instant.
+
+**Les chemins de route commencent par un slash, préfixes compris.**
+`router.post('login', …)` dans `.prefix('auth')` ne correspond à rien ; écrivez
+`'/login'` et `'/auth'`.
+
+**Une requête en échec est traitée comme celle d'un navigateur, sauf si elle
+demande du JSON.** Le middleware `force_json_response` du kit de démarrage n'a
+pas d'équivalent : une erreur de validation sur une requête sans
+`accept: application/json` reçoit la réponse d'un envoi de formulaire (une
+redirection), pas un 422. Envoyez l'en-tête depuis les clients d'API et les tests.
+
+**`ctx.auth` a des membres optionnels dans ses types, et l'id de l'utilisateur
+est une chaîne.** `auth.use('web')`, `getUserOrFail()` et le reste existent
+quand warden est enregistré, mais Ream ne possède pas de paquet d'auth : les
+types ne peuvent pas le promettre, il faut donc les restreindre une fois dans
+un helper. L'`id` du payload utilisateur est un `string` ; une clé numérique
+passe par `String()` puis revient. `middleware.auth()` n'existe pas : protégez
+une route ou un groupe avec `.guard('web')`.
+
+**Les modèles déclarent leurs colonnes et hachent eux-mêmes leurs mots de
+passe.** Il n'y a pas de `database/schema.ts` généré ;
+`compose(Schema, withAuthFinder(hash))` devient un hook `@beforeSave()` plus
+`authFinder` de warden. Deux modèles qui se référencent ont besoin d'un alias
+générique (`type Relation<T> = T`) sur la propriété de relation, sinon les
+métadonnées de décorateur échouent avec `Cannot access 'User' before
+initialization`.
+
+**Une migration écrit une clé étrangère `references('users.id')`.** Une colonne
+n'a pas de `.inTable()`, et l'action est en minuscules (`onDelete('cascade')`).
+
+**`unique` et `exists` prennent un callback.** La forme `{ table, column }` de
+`vine` n'existe pas ; le callback répond `true` quand la valeur est libre, et le
+schéma est validé de façon asynchrone.
+
+**Le store de session par cookie demande une `blacklist` pour le guard de
+session de warden.** Sans elle, le premier login lève `E_WARDEN_INVALID_CONFIG`.
+
+**Les tests passent de Japa à helix.** Les fichiers sont `*.test.ts`, les
+assertions sont `expect`, il n'y a pas de `testUtils.db()` (migrez avant le run,
+videz les tables vous-même), le `loginAs()` d'un guard de session demande un
+`sessionSeeder` que le plugin n'accepte pas encore, et des fichiers qui
+partagent une base SQLite demandent `--threads=1`.
+
+Le [guide de migration](/fr/start/migrating-from-adonisjs) montre chacun de ces
+points en contexte.
 
 **Certaines capacités sont des peers optionnels.** Ne les installez que si vous
 utilisez la fonctionnalité : `vite` pour le rendu serveur en développement

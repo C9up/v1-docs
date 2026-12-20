@@ -13,6 +13,8 @@ Ream follows the AdonisJS v7 SDK, but it is not a drop-in replacement. This
 page is the complete list of what a migration has to know: everywhere Ream
 deliberately answers differently, why, and what you have to change.
 
+For a worked example, follow the [step-by-step migration guide](/en/start/migrating-from-adonisjs).
+
 Anything not listed here is meant to behave as upstream does. If it does not,
 that is a bug — report it.
 
@@ -47,6 +49,46 @@ accept the field being absent.
 `compile` once; Inker parses in Rust and renders by walking the AST, so
 `compile` runs per render. The authoring model is the same. Only inline tags
 (`block: false`) are supported so far.
+
+**Route paths start with a slash, prefixes included.** `router.post('login', …)`
+inside `.prefix('auth')` does not match; write `'/login'` and `'/auth'`.
+
+**A failed request is answered for a browser unless it asks for JSON.** The
+starter kit's `force_json_response` middleware has no counterpart: a validation
+error on a request without `accept: application/json` is answered as a form
+post would be (a redirect), not with a 422. Send the header from API clients
+and tests.
+
+**`ctx.auth` is typed with optional members, and the user id is a string.**
+`auth.use('web')`, `getUserOrFail()` and the rest exist when warden is
+registered, but Ream does not own an auth package, so the types cannot promise
+it: narrow once in a helper. The user payload's `id` is a `string`; a numeric
+key goes through `String()` and back. There is no `middleware.auth()`: protect
+a route or a group with `.guard('web')`.
+
+**Models declare their columns and hash their own passwords.** There is no
+generated `database/schema.ts`; `compose(Schema, withAuthFinder(hash))` becomes a
+`@beforeSave()` hook plus warden's `authFinder`. Two models that reference each
+other need a generic alias (`type Relation<T> = T`) on the relation property,
+or decorator metadata fails with `Cannot access 'User' before initialization`.
+
+**Migrations write a foreign key as `references('users.id')`.** A column has no
+`.inTable()`, and the action is lowercase (`onDelete('cascade')`).
+
+**`unique` and `exists` take a callback.** `vine`'s `{ table, column }` form is
+not available; the callback answers `true` when the value is free, and the
+schema is validated asynchronously.
+
+**The cookie session store needs a `blacklist` for warden's session guard.**
+Without one, the first login throws `E_WARDEN_INVALID_CONFIG`.
+
+**Tests move from Japa to helix.** Files are `*.test.ts`, the assertions are
+`expect`, there is no `testUtils.db()` (migrate before the run, empty the tables
+yourself), a session guard's `loginAs()` needs a `sessionSeeder` the plugin does
+not accept yet, and files sharing one SQLite database need `--threads=1`.
+
+The [migration guide](/en/start/migrating-from-adonisjs) shows each of these in
+context.
 
 **Some capabilities are optional peers.** Install them only if you use the
 feature: `vite` for server rendering in development (Photon), `ical-generator`
