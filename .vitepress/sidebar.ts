@@ -30,6 +30,25 @@ export const nav_en = [
 ]
 
 export const sidebar_en = {
+  "/en/benchmarks/": [
+    {
+      "text": "Benchmarks",
+      "items": [
+        {
+          "text": "Overview",
+          "link": "/en/benchmarks/"
+        },
+        {
+          "text": "Micro-benchmarks",
+          "link": "/en/benchmarks/micro"
+        },
+        {
+          "text": "HTTP application",
+          "link": "/en/benchmarks/http"
+        }
+      ]
+    }
+  ],
   "/en/adonisjs/": [
     {
       "text": "AdonisJS",
@@ -1217,6 +1236,25 @@ export const nav_fr = [
 ]
 
 export const sidebar_fr = {
+  "/fr/benchmarks/": [
+    {
+      "text": "Benchmarks",
+      "items": [
+        {
+          "text": "Vue d'ensemble",
+          "link": "/fr/benchmarks/"
+        },
+        {
+          "text": "Micro-benchmarks",
+          "link": "/fr/benchmarks/micro"
+        },
+        {
+          "text": "Application HTTP",
+          "link": "/fr/benchmarks/http"
+        }
+      ]
+    }
+  ],
   "/fr/adonisjs/": [
     {
       "text": "AdonisJS",
