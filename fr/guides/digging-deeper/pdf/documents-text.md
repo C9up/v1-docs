@@ -98,6 +98,11 @@ doc.font('Times-Italic').text('Une des douze polices standard.')
   'Nom-Bold')`). Un chemin, un `Buffer` ou un `Uint8Array`. Chaque police est
   embarquée en sous-ensemble, avec ce qu'il faut au lecteur pour copier et
   rechercher le texte.
+- **Mise en forme** : comme pdfkit, le texte est mis en forme mot par mot,
+  chaque mot avec l'espace qui le suit, si bien que les lignes se coupent là
+  où pdfkit les coupe. Crénage et ligatures s'appliquent à l'intérieur d'un
+  mot ; une paire de crénage entre une espace et une lettre, non. Avec
+  `features`, le texte est mis en forme d'un bloc, comme chez pdfkit.
 - **Les noms standard** : `Helvetica`, `Times-Roman`, `Courier`, en romain,
   gras, italique ou oblique, et gras italique. Ils sont dessinés avec
   Liberation Sans, Serif et Mono, livrées avec le paquet et embarquées comme

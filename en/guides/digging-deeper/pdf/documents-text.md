@@ -94,6 +94,10 @@ doc.font('Times-Italic').text('Une des douze polices standard.')
   (`.ttc`, a face picked by its PostScript name: `font(path, 'Name-Bold')`).
   A path, a `Buffer` or a `Uint8Array`. Every font is embedded as a subset,
   with what a reader needs to copy and search the text.
+- **Shaping**: as with pdfkit, text is shaped word by word, each word with
+  the space after it, so lines break where pdfkit breaks them. Kerning and
+  ligatures apply inside a word; a kerning pair between a space and a letter
+  does not. With `features`, the text is shaped as one run, as pdfkit does.
 - **The standard names**: `Helvetica`, `Times-Roman`, `Courier`, in regular,
   bold, italic or oblique, and bold italic. They are drawn with Liberation
   Sans, Serif and Mono, shipped with the package and embedded like any other
