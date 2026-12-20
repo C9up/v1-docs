@@ -285,7 +285,7 @@ Combobox({
 
 Items written one by one with `ComboboxItem` are all built, the ones the query hides included: each registers with the combobox as it is built. Past a hundred or so, give the options as data to `ComboboxItems`, which builds only the ones in view — a short list is all built, since it all fits; five thousand options cost the same dozen. `options` does it for you past 100 entries: a hundred or fewer are built as parts, as before.
 
-The combobox still filters, walks and picks every option, built or not, and the field shows the chosen one's label before the popup ever opened. The arrows scroll the list to the option they highlight, which builds it; the popup opens scrolled to the chosen option; each keystroke in the field starts the list again from its top. `group` gives each option a label: options that follow one another under the same label share it, and a label with no match left is dropped. Each option is measured once built, so an option on two lines takes its height.
+The combobox still filters, walks and picks every option, built or not, and the field shows the chosen one's label before the popup ever opened. The arrows scroll the list to the option they highlight, which builds it; the popup opens scrolled to the chosen option; each keystroke in the field starts the list again from its top. `group` gives each option a label: options that follow one another under the same label share it, and a label with no match left is dropped. A label stays at the top of the list while its options scroll under it, and the next one pushes it out. Each option is measured once built, so an option on two lines takes its height.
 
 `ComboboxItems` can follow `ComboboxItem`s in the same `ComboboxList`: the arrows walk from one to the other, in the order they are written.
 
@@ -410,6 +410,8 @@ A long list of options, given as data, inside `ComboboxList`; only those in view
 | `ComboboxChipsInput.placeholder` | `Reactive<string \| undefined>` | — | Shown while the field is empty. |
 | `ComboboxChipsInput.id`, `label`, `labelledBy`, `describedBy` | `string`, `Reactive<string \| undefined>` | the root's | Name the field. |
 | `ComboboxChipsInput.invalid` | `Reactive<boolean>` | the root's | Sets `aria-invalid`. |
+| `ComboboxChipsInput.name` | `Reactive<string \| undefined>` | — | The text field's own `name`, so what is typed posts with the form. |
+| `ComboboxChipsInput.onKeyDown` | `(event: KeyboardEvent) => void` | — | Runs before the field's own keys; `event.preventDefault()` skips them (Backspace on the chips, the arrows, the popup). |
 
 ## Accessibility
 

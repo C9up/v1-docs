@@ -4,6 +4,8 @@ Folders that open and files to pick: the files an agent read or changed, a proje
 
 It is a real tree for the keyboard and for screen readers: one row is in the tab order, the arrows move between the rows you can see, and Right and Left open, enter, close and leave the folders.
 
+For thousands of entries, or a tree of data whose folders load when they open, use [Tree](/en/nebula/components/tree), which builds only the rows in view.
+
 ```sh
 ream nebula:add file-tree
 ```

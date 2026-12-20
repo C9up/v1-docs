@@ -4,7 +4,7 @@
  * page are in overlays.ts.
  */
 
-import { component, each, form, html, memo, signal, type TemplateResult } from '@c9up/aurora'
+import { component, each, form, html, memo, onMount, onUnmount, signal, type TemplateResult } from '@c9up/aurora'
 import {
   Agenda,
   Separator,
@@ -91,6 +91,19 @@ import {
   FileCodeIcon,
   CommandList,
   CommitGraph,
+  Tree,
+  VirtualGrid,
+  DiffView,
+  LogView,
+  type LogEntry,
+  type DiffFile,
+  type DiffLayout,
+  diffTexts,
+  parseUnifiedDiff,
+  ToggleGroup,
+  ToggleGroupItem,
+  FileIcon,
+  FolderOpenIcon,
   CommandSeparator,
   CommandShortcut,
   DataTable,
@@ -702,6 +715,326 @@ function commitGraph(lang: Lang): TemplateResult {
       return commit === undefined
         ? say(lang, 'No commit selected.', 'Aucun commit choisi.')
         : html`<span class="font-mono">${commit.id.slice(0, 7)}</span> ${commit.summary}`
+    }}</p>
+  </div>`
+}
+
+interface DemoEntry {
+  id: string
+  name: string
+  folder: boolean
+  children?: DemoEntry[]
+}
+
+/** 50 packages of 20 folders of 99 files, and their folders: 100,050 nodes. */
+function demoFiles(): DemoEntry[] {
+  const kinds = ['button', 'dialog', 'table', 'chart', 'form', 'menu', 'list', 'card', 'tabs', 'toast']
+  return Array.from({ length: 50 }, (_, p) => {
+    const pkg = `package-${String(p + 1).padStart(2, '0')}`
+    return {
+      id: pkg,
+      name: pkg,
+      folder: true,
+      children: Array.from({ length: 20 }, (_, f) => {
+        const dir = `${pkg}/${kinds[f % kinds.length]}-${Math.floor(f / kinds.length) + 1}`
+        return {
+          id: dir,
+          name: dir.slice(pkg.length + 1),
+          folder: true,
+          children: Array.from({ length: 99 }, (_, n) => {
+            const name = n % 3 === 2 ? `notes-${n}.md` : `part-${n}.ts`
+            return { id: `${dir}/${name}`, name, folder: false }
+          }),
+        }
+      }),
+    }
+  })
+}
+
+/** A commit of the CommitGraph demo, as `git show` would print its changes. */
+const DEMO_PATCH = `diff --git a/src/ui/dialog.ts b/src/ui/dialog.ts
+index 3f1c2a0..8b9d4e1 100644
+--- a/src/ui/dialog.ts
++++ b/src/ui/dialog.ts
+@@ -12,9 +12,11 @@ export function openDialog(options: DialogOptions) {
+   const panel = document.createElement('div')
+   panel.setAttribute('role', 'dialog')
+   panel.setAttribute('aria-modal', 'true')
+-  panel.className = 'dialog outline-none'
++  panel.className = 'dialog outline-none focus-visible:ring-2 focus-visible:ring-ring'
+   panel.tabIndex = -1
+-  document.body.append(panel)
+-  panel.focus()
++  const previous = document.activeElement
++  document.body.append(panel)
++  panel.focus({ preventScroll: true })
++  options.signal?.addEventListener('abort', () => close(panel, previous))
+   return panel
+ }
+ 
+diff --git a/src/ui/focus.ts b/src/ui/focus-ring.ts
+similarity index 88%
+rename from src/ui/focus.ts
+rename to src/ui/focus-ring.ts
+index 51ab0c3..77e0d12 100644
+--- a/src/ui/focus.ts
++++ b/src/ui/focus-ring.ts
+@@ -1,4 +1,4 @@
+-export const FOCUS = 'ring-2 ring-offset-2'
++export const FOCUS_RING = 'focus-visible:ring-2 focus-visible:ring-ring'
+ 
+ export function restoreFocus(target: Element | null): void {
+   if (target instanceof HTMLElement) target.focus()
+diff --git a/tests/dialog.test.ts b/tests/dialog.test.ts
+new file mode 100644
+index 0000000..c4d1e9a
+--- /dev/null
++++ b/tests/dialog.test.ts
+@@ -0,0 +1,6 @@
++import { expect, it } from 'vitest'
++import { openDialog } from '../src/ui/dialog'
++
++it('moves the focus into the dialog', () => {
++  expect(document.activeElement).toBe(openDialog({}))
++})
+diff --git a/assets/logo.png b/assets/logo.png
+Binary files a/assets/logo.png and b/assets/logo.png differ
+`
+
+/** 50,000 lines of strings, a few of them reworded: compared in the page. */
+function demoStrings(): DiffFile {
+  const before: string[] = []
+  for (let i = 0; i < 50_000; i++) before.push(`  "key.${i}": "Label number ${i}",`)
+  const after = [...before]
+  for (const at of [7, 12_000, 31_415, 49_990]) after[at] = `  "key.${at}": "Label ${at}, reworded",`
+  after.splice(25_000, 0, '  "key.focus": "Focus ring",')
+  return diffTexts(before.join('\n'), after.join('\n'), { oldPath: 'locales/strings.json', newPath: 'locales/strings.json' })
+}
+
+function diffView(lang: Lang): TemplateResult {
+  const commit = commitHistory(40).find((entry) => entry.summary === 'Fix the focus ring on dialogs')
+  const files = [...parseUnifiedDiff(DEMO_PATCH), demoStrings()]
+  const layout = signal<DiffLayout>('unified')
+  return html`<div class="flex w-full flex-col gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-sm">
+        <span class="font-mono text-xs text-muted-foreground">${commit?.id ?? '8b9d4e1'}</span>
+        <span class="font-medium">${commit?.summary ?? 'Fix the focus ring on dialogs'}</span>
+      </p>
+      ${ToggleGroup({
+        type: 'single',
+        variant: 'outline',
+        size: 'sm',
+        label: say(lang, 'Layout', 'Disposition'),
+        value: () => layout(),
+        onValueChange: (value) => {
+          const next = value[0]
+          if (next === 'unified' || next === 'split') layout(next)
+        },
+        children: () => html`
+          ${ToggleGroupItem({ value: 'unified', children: say(lang, 'Unified', 'Unifié') })}
+          ${ToggleGroupItem({ value: 'split', children: say(lang, 'Split', 'Côte à côte') })}
+        `,
+      })}
+    </div>
+    ${DiffView({
+      files,
+      layout,
+      label: say(lang, 'Changes of the commit', 'Modifications du commit'),
+      labels:
+        lang === 'fr'
+          ? {
+              added: 'ajouté',
+              removed: 'supprimé',
+              unchanged: (count) => `${new Intl.NumberFormat('fr-CH').format(count)} ${count === 1 ? 'ligne inchangée' : 'lignes inchangées'}`,
+              summary: (plus, minus) => `${plus} ${plus === 1 ? 'ajout' : 'ajouts'}, ${minus} ${minus === 1 ? 'suppression' : 'suppressions'}`,
+              status: { added: 'nouveau', deleted: 'supprimé', renamed: 'renommé', binary: 'binaire' },
+              columns: { oldLine: 'Ancienne ligne', newLine: 'Nouvelle ligne', change: 'Changement', code: 'Code', before: 'Avant', after: 'Après' },
+            }
+          : undefined,
+      class: 'h-[26rem]',
+    })}
+  </div>`
+}
+
+const ESC = '\u001b'
+const ROUTES = ['/api/orders', '/api/users/me', '/health', '/api/search?q=lamp', '/assets/app.js', '/api/cart'] as const
+
+/** One line of a made-up web server, from a counter: the same on every run. */
+function serverLine(n: number, time: Date): LogEntry {
+  const route = ROUTES[n % ROUTES.length] ?? '/'
+  const ms = 3 + ((n * 37) % 180)
+  if (n % 97 === 0) {
+    return { time, level: 'error', text: `${ESC}[31mPOST ${route} 500${ESC}[0m ${ms}ms  ${ESC}[1mTimeoutError${ESC}[22m: upstream did not answer in 5000ms` }
+  }
+  if (n % 23 === 0) return { time, level: 'warn', text: `GET ${route} ${ESC}[33m429${ESC}[0m ${ms}ms  rate limit reached for 10.0.${n % 255}.${(n * 7) % 255}` }
+  if (n % 11 === 0) return { time, level: 'debug', text: `${ESC}[2mcache ${n % 2 === 0 ? 'hit' : 'miss'} ${route}${ESC}[22m` }
+  const status = n % 5 === 0 ? `${ESC}[36m304${ESC}[0m` : `${ESC}[32m200${ESC}[0m`
+  return { time, level: 'info', text: `GET ${route} ${status} ${ms}ms\t${ESC}[38;5;245mreq=${(n * 2654435761 % 4294967296).toString(16).padStart(8, '0')}${ESC}[0m` }
+}
+
+/**
+ * A server log of 200,000 lines that keeps growing: a component, because the
+ * timer starts in `onMount` and stops in `onUnmount`.
+ */
+const LogViewDemo = component<{ lang: Lang }>(({ lang }) => {
+  const start = Date.UTC(2026, 11, 5, 6, 0, 0)
+  const initial: LogEntry[] = []
+  for (let n = 1; n <= 200_000; n++) initial.push(serverLine(n, new Date(start + n * 97)))
+  const lines = signal<readonly LogEntry[]>(initial)
+  const running = signal(true)
+  let timer: ReturnType<typeof setInterval> | undefined
+  onMount(() => {
+    timer = setInterval(() => {
+      if (!running()) return
+      const current = lines()
+      const next = current.length + 1
+      // A burst now and then, as a real server does.
+      const burst = next % 9 === 0 ? 6 : 1
+      const added: LogEntry[] = []
+      for (let i = 0; i < burst; i++) added.push(serverLine(next + i, new Date(start + (next + i) * 97)))
+      lines([...current, ...added])
+    }, 400)
+  })
+  onUnmount(() => clearInterval(timer))
+  const count = new Intl.NumberFormat(localeOf(lang))
+  return html`<div class="flex w-full flex-col gap-3">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-sm font-medium">${say(lang, 'api-server — production', 'api-server — production')}</p>
+      ${Button({
+        size: 'sm',
+        variant: 'outline',
+        onClick: () => running(!running()),
+        children: () => (running() ? say(lang, 'Pause', 'Pause') : say(lang, 'Resume', 'Reprendre')),
+      })}
+    </div>
+    ${LogView({
+      lines,
+      label: say(lang, 'Server log', 'Journal du serveur'),
+      class: 'h-[26rem]',
+      labels:
+        lang === 'fr'
+          ? {
+              filter: 'Filtrer',
+              levels: { error: 'Erreurs', warn: 'Alertes', info: 'Infos', debug: 'Débogage' },
+              jumpToEnd: 'Aller à la fin',
+              newLines: (n) => `${count.format(n)} nouvelles lignes`,
+              lineCount: (shown, total) =>
+                shown === total ? `${count.format(total)} lignes` : `${count.format(shown)} sur ${count.format(total)} lignes`,
+              line: (n) => `Ligne ${n}`,
+              noMatch: 'Aucune ligne ne correspond au filtre.',
+            }
+          : undefined,
+    })}
+  </div>`
+})
+
+const logView = (lang: Lang): TemplateResult => LogViewDemo({ lang })
+
+/** The tiles of the gallery: literal classes, so the demos' CSS has them. */
+const galleryTones = [
+  'bg-linear-to-br from-sky-300 to-indigo-500',
+  'bg-linear-to-br from-amber-200 to-rose-400',
+  'bg-linear-to-br from-emerald-200 to-teal-500',
+  'bg-linear-to-br from-fuchsia-300 to-violet-600',
+  'bg-linear-to-br from-orange-200 to-red-500',
+  'bg-linear-to-br from-lime-200 to-green-600',
+  'bg-linear-to-br from-slate-300 to-slate-600',
+  'bg-linear-to-br from-cyan-200 to-blue-600',
+]
+const galleryPlaces = ['Lisbon', 'Kyoto', 'Oslo', 'Montreal', 'Valparaíso', 'Tbilisi', 'Hobart', 'Dakar', 'Reykjavík', 'Lausanne']
+
+function virtualGrid(lang: Lang): TemplateResult {
+  const count = new Intl.NumberFormat(localeOf(lang))
+  const photos = Array.from({ length: 100_000 }, (_, index) => index)
+  const opened = signal<number | null>(null)
+  return html`<div class="flex w-full flex-col gap-3">
+    ${VirtualGrid<number>({
+      items: photos,
+      minItemWidth: 160,
+      rowHeight: 180,
+      label: say(lang, 'Photos', 'Photos'),
+      class: 'h-[26rem] rounded-xl border',
+      onActivate: (photo) => opened(photo),
+      render: (photo) => html`<figure class="flex flex-col gap-1.5">
+        <div class="${`aspect-[4/3] rounded-lg ${galleryTones[photo % galleryTones.length]}`}"></div>
+        <figcaption class="flex flex-col px-0.5 text-sm">
+          <span class="font-medium">${say(lang, 'Photo', 'Photo')} ${count.format(photo + 1)}</span>
+          <span class="text-muted-foreground">${galleryPlaces[(photo * 7) % galleryPlaces.length]}</span>
+        </figcaption>
+      </figure>`,
+    })}
+    <p class="text-sm text-muted-foreground" aria-live="polite">${() => {
+      const photo = opened()
+      return photo === null
+        ? say(lang, `${count.format(photos.length)} photos. Tab to the grid, then the arrows, Page Up/Down, Ctrl+Home/End; Enter opens one.`, `${count.format(photos.length)} photos. Tabulation jusqu'à la grille, puis les flèches, Page préc./suiv., Ctrl+Début/Fin ; Entrée en ouvre une.`)
+        : say(lang, `Opened photo ${count.format(photo + 1)}.`, `Photo ${count.format(photo + 1)} ouverte.`)
+    }}</p>
+  </div>`
+}
+
+function tree(lang: Lang): TemplateResult {
+  const files = demoFiles()
+  // A folder that loads when it opens, and fails the first time.
+  let attempts = 0
+  const remote: DemoEntry = { id: 'remote', name: say(lang, 'remote (loads)', 'distant (se charge)'), folder: true }
+  const roots = [remote, ...files]
+  const open = new Set<string>()
+  for (const pkg of files) {
+    open.add(pkg.id)
+    for (const dir of pkg.children ?? []) open.add(dir.id)
+  }
+  const selected = signal<ReadonlySet<string>>(new Set())
+  const count = new Intl.NumberFormat(localeOf(lang))
+  return html`<div class="flex w-full flex-col gap-3">
+    ${Tree<DemoEntry>({
+      items: roots,
+      itemId: (entry) => entry.id,
+      isBranch: (entry) => entry.folder,
+      childrenOf: (entry) => {
+        if (entry !== remote) return entry.children
+        attempts++
+        const fails = attempts === 1
+        return new Promise<DemoEntry[]>((resolve, reject) =>
+          setTimeout(
+            () =>
+              fails
+                ? reject(new Error('offline'))
+                : resolve([
+                    { id: 'remote/a.ts', name: 'a.ts', folder: false },
+                    { id: 'remote/b.ts', name: 'b.ts', folder: false },
+                  ]),
+            900,
+          ),
+        )
+      },
+      textValue: (entry) => entry.name,
+      render: (entry, node) =>
+        html`${() =>
+          entry().folder
+            ? node().expanded
+              ? FolderOpenIcon({ class: 'size-4 text-muted-foreground' })
+              : FolderIcon({ class: 'size-4 text-muted-foreground' })
+            : entry().name.endsWith('.ts')
+              ? FileCodeIcon({ class: 'size-4 text-muted-foreground' })
+              : FileIcon({ class: 'size-4 text-muted-foreground' })}<span class="truncate">${() => entry().name}</span>`,
+      defaultExpanded: open,
+      selected,
+      onSelectedChange: selected,
+      label: say(lang, 'Files of the monorepo', 'Fichiers du monorepo'),
+      labels: {
+        loading: say(lang, 'loading', 'chargement'),
+        error: say(lang, 'could not load', 'échec du chargement'),
+        loadFailed: (text) =>
+          say(lang, `Could not load ${text}. Open it again to retry.`, `Impossible de charger ${text}. Rouvrez-le pour réessayer.`),
+      },
+      class: 'h-80',
+    })}
+    <p class="text-sm text-muted-foreground">${() => {
+      const id = [...selected()][0]
+      return id === undefined
+        ? say(lang, `${count.format(100_050)} nodes, all open. Nothing selected.`, `${count.format(100_050)} nœuds, tous ouverts. Rien de choisi.`)
+        : html`<span class="font-mono">${id}</span>`
     }}</p>
   </div>`
 }
@@ -1541,4 +1874,8 @@ export const ORGANISMS: Record<string, Demo> = {
   sidebar,
   sonner,
   toast: toastDemo,
+  tree,
+  'diff-view': diffView,
+  'log-view': logView,
+  'virtual-grid': virtualGrid,
 }

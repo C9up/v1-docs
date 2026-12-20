@@ -285,7 +285,7 @@ Combobox({
 
 Les éléments écrits un à un avec `ComboboxItem` sont tous construits, y compris ceux que la recherche masque : chacun s'enregistre auprès du combobox en se construisant. Au-delà d'une centaine, donnez les options en données à `ComboboxItems`, qui ne construit que celles qui sont visibles — une liste courte est construite en entier, puisqu'elle tient ; cinq mille options coûtent la même douzaine. `options` le fait pour vous au-delà de 100 entrées : cent ou moins sont construites en parties, comme avant.
 
-Le combobox filtre, parcourt et choisit toujours toutes les options, construites ou non, et le champ affiche le libellé de l'option choisie avant même la première ouverture. Les flèches font défiler la liste jusqu'à l'option qu'elles surlignent, ce qui la construit ; la fenêtre s'ouvre défilée jusqu'à l'option choisie ; chaque frappe dans le champ ramène la liste en haut. `group` donne un libellé à chaque option : les options qui se suivent sous le même libellé le partagent, et un libellé sans plus aucune correspondance disparaît. Chaque option est mesurée une fois construite : une option sur deux lignes prend sa hauteur.
+Le combobox filtre, parcourt et choisit toujours toutes les options, construites ou non, et le champ affiche le libellé de l'option choisie avant même la première ouverture. Les flèches font défiler la liste jusqu'à l'option qu'elles surlignent, ce qui la construit ; la fenêtre s'ouvre défilée jusqu'à l'option choisie ; chaque frappe dans le champ ramène la liste en haut. `group` donne un libellé à chaque option : les options qui se suivent sous le même libellé le partagent, et un libellé sans plus aucune correspondance disparaît. Un libellé reste en haut de la liste pendant que ses options défilent dessous, et le suivant le pousse. Chaque option est mesurée une fois construite : une option sur deux lignes prend sa hauteur.
 
 `ComboboxItems` peut suivre des `ComboboxItem` dans la même `ComboboxList` : les flèches passent des uns aux autres, dans l'ordre où ils sont écrits.
 
@@ -410,6 +410,8 @@ Une longue liste d'options, données en données, dans `ComboboxList` ; seules l
 | `ComboboxChipsInput.placeholder` | `Reactive<string \| undefined>` | — | Affiché tant que le champ est vide. |
 | `ComboboxChipsInput.id`, `label`, `labelledBy`, `describedBy` | `string`, `Reactive<string \| undefined>` | ceux de la racine | Nomment le champ. |
 | `ComboboxChipsInput.invalid` | `Reactive<boolean>` | celui de la racine | Pose `aria-invalid`. |
+| `ComboboxChipsInput.name` | `Reactive<string \| undefined>` | — | Le `name` du champ texte lui-même, pour que ce qui est tapé parte avec le formulaire. |
+| `ComboboxChipsInput.onKeyDown` | `(event: KeyboardEvent) => void` | — | S'exécute avant les touches du champ ; `event.preventDefault()` les saute (Retour arrière sur les puces, les flèches, la liste). |
 
 ## Accessibilité
 

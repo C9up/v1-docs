@@ -15,7 +15,7 @@ Primitive · `primitives/virtualList.ts` · aucune dépendance
 - **Servez-vous-en** quand une liste peut compter des milliers d'éléments, ou quand leur nombre n'a pas de borne que vous maîtrisez : un journal, un historique, une recherche sans limite.
 - **Passez-vous-en** en dessous de quelques centaines d'éléments. Une liste virtuelle coûte un positionnement absolu, un conteneur de hauteur fixe et du code. Une liste courte n'en a pas besoin, et `Ctrl+F` dans le navigateur ne trouve que les éléments présents dans la page.
 
-Six composants sont construits dessus : [CommitGraph](/fr/nebula/components/commit-graph), [DataTable](/fr/nebula/components/data-table) sans `pageSize`, le `CommandItems` de [Command](/fr/nebula/components/command#longues-listes), le `ComboboxItems` de [Combobox](/fr/nebula/components/combobox#longues-listes), le `SelectItems` de [Select](/fr/nebula/components/select#une-longue-liste), et le `MessageScrollerItems` de [MessageScroller](/fr/nebula/components/message-scroller#une-longue-conversation). Un tableau ne peut pas placer ses lignes en position absolue sans perdre ses colonnes : DataTable les garde dans le flux, entre deux lignes vides qui prennent la hauteur des lignes non construites — le `start` du premier élément, et `totalSize` moins la fin du dernier. `MessageScrollerItems` fait de même, entre deux blocs vides : ses tours restent dans le flux du fil et gardent son espacement.
+Dix composants sont construits dessus : [CommitGraph](/fr/nebula/components/commit-graph), [Tree](/fr/nebula/components/tree), [VirtualGrid](/fr/nebula/components/virtual-grid), [DiffView](/fr/nebula/components/diff-view), [LogView](/fr/nebula/components/log-view), [DataTable](/fr/nebula/components/data-table) sans `pageSize`, le `CommandItems` de [Command](/fr/nebula/components/command#longues-listes), le `ComboboxItems` de [Combobox](/fr/nebula/components/combobox#longues-listes), le `SelectItems` de [Select](/fr/nebula/components/select#une-longue-liste), et le `MessageScrollerItems` de [MessageScroller](/fr/nebula/components/message-scroller#une-longue-conversation). Un tableau ne peut pas placer ses lignes en position absolue sans perdre ses colonnes : DataTable les garde dans le flux, entre deux lignes vides qui prennent la hauteur des lignes non construites — le `start` du premier élément, et `totalSize` moins la fin du dernier. `MessageScrollerItems` fait de même, entre deux blocs vides : ses tours restent dans le flux du fil et gardent son espacement.
 
 ## Exemple
 
@@ -87,13 +87,15 @@ Les trois parties du modèle :
 | `getKey` | l'index | Une clé stable par index. Les mesures et l'ancre suivent la clé. |
 | `scrollElement` | le conteneur | Ce qui défile : le conteneur, un de ses ancêtres, ou `window`. |
 | `orientation` | `"vertical"` | `"horizontal"` pour une rangée de colonnes. |
+| `direction` | celle du conteneur qui défile | `"rtl"` pour une liste horizontale dans une page de droite à gauche. Lue dans le `direction` calculé du conteneur qui défile par `attach()` quand elle n'est pas donnée ; le serveur suppose `"ltr"` sauf indication. |
 | `overscan` | `3` | Éléments construits au-delà de chaque bord de la zone visible. |
 | `gap` | `0` | Espace entre deux éléments. |
 | `paddingStart`, `paddingEnd` | `0` | Espace avant le premier élément et après le dernier. |
 | `initialViewport` | `0` | La zone visible supposée avant que la vraie ne soit lue. Elle fixe la première fenêtre rendue par le serveur. |
 | `initialOffset` | `0` | La position de défilement supposée avant que la vraie ne soit lue. |
+| `sticky` | — | `(index) => boolean` : les éléments qui restent collés au début de la zone visible tant que leur groupe est à l'écran, comme des en-têtes de groupe. Voir [Éléments collants](#elements-collants). |
 
-La poignée renvoie `items` et `totalSize` en signaux, ainsi que `attach()`, `scrollToIndex()`, `measureElement()`, `layout()`, `viewportSize()` et `destroy()`. Appelez `attach()` une fois le conteneur dans la page : avant, la liste ne lit rien du DOM.
+La poignée renvoie `items` et `totalSize` en signaux, ainsi que `attach()`, `scrollToIndex()`, `measureElement()`, `layout()`, `viewportSize()`, `direction()` et `destroy()`. Appelez `attach()` une fois le conteneur dans la page : avant, la liste ne lit rien du DOM.
 
 ## Tailles fixes ou mesurées
 
@@ -113,7 +115,7 @@ list.scrollToIndex(500, { align: 'center' })
 
 | `align` | Où l'élément arrive |
 |---|---|
-| `"start"` | en haut de la zone visible (au bord gauche, à l'horizontale) |
+| `"start"` | en haut de la zone visible (au bord gauche à l'horizontale, au bord droit de droite à gauche) |
 | `"center"` | au milieu |
 | `"end"` | en bas |
 | `"auto"` (défaut) | le plus petit défilement qui montre l'élément entier ; aucun défilement s'il est déjà visible |
@@ -133,6 +135,37 @@ La position est bornée aux extrémités de la liste. Avec `measure`, les élém
 
 Sans `container`, `virtualActive` n'écoute rien. Appelez `handleKey(event)` depuis votre propre gestionnaire de touches, par exemple celui d'un champ.
 
+## De droite à gauche
+
+Dans une page de droite à gauche (arabe, hébreu), une liste horizontale commence à droite, et les navigateurs comptent `scrollLeft` de 0 au bord droit jusqu'à des valeurs négatives vers la gauche. La liste lit le `direction` du conteneur qui défile quand `attach()` s'exécute, ou prend `direction: "rtl"`, puis convertit cet offset négatif en distance depuis le début : le `start` d'un élément, `scrollToIndex`, l'ancrage et les mesures fonctionnent comme de gauche à droite. `list.direction()`, un signal, dit lequel s'applique. Placez chaque élément depuis le bord droit :
+
+```ts
+const place = (item: VirtualItem) =>
+  list.direction() === 'rtl'
+    ? `right:0;transform:translateX(${-item.start}px)`
+    : `left:0;transform:translateX(${item.start}px)`
+```
+
+Le serveur n'a pas de style calculé : donnez `direction: "rtl"` pour que la première fenêtre qu'il rend soit aussi placée depuis la droite.
+
+## Éléments collants
+
+Un en-tête de groupe peut rester en haut pendant que ses éléments défilent dessous, puis être poussé par l'en-tête suivant, comme dans une liste native. Donnez `sticky` : la liste garde alors l'en-tête du premier élément visible dans `items`, même quand la fenêtre est passée des centaines d'éléments plus loin, et donne à chaque élément collant un `groupSize`, la longueur de son début à l'élément collant suivant (ou à la fin de la liste). `scrollToIndex` laisse la place de l'en-tête : un élément qu'il atteint n'est pas caché dessous.
+
+C'est le navigateur qui colle. Mettez l'en-tête dans une enveloppe aussi longue que son groupe, et l'en-tête en `position: sticky` dedans : la fin de l'enveloppe est l'endroit où l'en-tête suivant le pousse. L'enveloppe laisse passer les clics vers les éléments qu'elle recouvre. Placez-la avec `top`, pas avec un `transform` : Chromium calcule le décalage d'un élément collant sans la transformation d'un ancêtre, et l'en-tête collerait au mauvais endroit.
+
+```ts
+item().groupSize === undefined
+  ? html`<div data-index="${() => item().index}" class="absolute inset-x-0 top-0"
+      .style="${() => `transform:translateY(${item().start}px)`}">…</div>`
+  : html`<div class="pointer-events-none absolute inset-x-0 z-10"
+      .style="${() => `top:${item().start}px;height:${item().groupSize}px`}">
+      <div data-index="${() => item().index}" class="pointer-events-auto sticky top-0 bg-background">…</div>
+    </div>`
+```
+
+Des éléments posés dans le flux entre deux intercalaires, comme le font `CommandItems`, `ComboboxItems` et `SelectItems`, demandent une enveloppe qui ne prend pas plus de place que l'en-tête : `stickyFlowMargin(items, position)` est la marge basse négative qui ramène l'élément construit suivant à son propre début. Ces trois composants collent ainsi leurs en-têtes de groupe.
+
 ## Rendu serveur
 
 Le serveur n'a pas de zone visible. `initialViewport` en tient lieu : le serveur rend la première fenêtre, et le client, construit avec les mêmes options, part de la même fenêtre. L'hydratation reprend les éléments du serveur sans les reconstruire et sans déplacer le défilement. La vraie zone visible est lue à l'appel d'`attach()`, et la fenêtre s'agrandit si l'écran est plus haut. Un conteneur sans mise en page — un onglet masqué, `display: none` — lit une zone visible de 0 ; la liste garde la dernière qu'elle avait, et la fenêtre qu'elle montre, plutôt que de se vider.
@@ -143,7 +176,6 @@ Le calcul de plage est exporté à part, sans DOM : `fixedLayout(count, size, sp
 
 ## Limites
 
-- **Un seul axe.** Une grille qui défile dans les deux sens se construit avec deux instances, une pour les lignes et une pour les colonnes.
+- **Un seul axe.** Une instance virtualise des lignes ou des colonnes, pas les deux. Une galerie dont les rangées contiennent autant de cases que la largeur le permet, c'est [VirtualGrid](/fr/nebula/components/virtual-grid), dont les rangées sont une instance. Une feuille qui défile dans les deux sens, avec des milliers de colonnes, demande deux instances, une par axe, et cet assemblage vous revient.
 - **Rester en bas** d'une conversation est le rôle de [MessageScroller](/fr/nebula/components/message-scroller), pas de la primitive.
-- **De droite à gauche.** Une liste horizontale dans une page de droite à gauche n'est pas gérée : `scrollLeft` y est négatif.
 - **La recherche dans la page** ne trouve que les éléments montés.

@@ -93,6 +93,7 @@ A [Label](/en/nebula/components/label) pointing at the slider's `id` names it, s
 | `class` | `Reactive<string>` | — | Merged last into the root's classes: size the slider here. |
 | `onValueChange` | `(value: number, event: Event) => void` | — | Every movement of the thumb, with the value as a number. |
 | `onValueCommit` | `(value: number, event: Event) => void` | — | Once the thumb is let go, or a key has moved it (the input's `change`). |
+| `valueText` | `(value: number) => string` | — | The value in words, for `aria-valuetext` ("hue 210°" rather than "210"). |
 
 ### sliderClasses
 

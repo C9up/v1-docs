@@ -4,6 +4,8 @@ Des dossiers qui s'ouvrent et des fichiers à choisir : les fichiers qu'un agent
 
 C'est un vrai arbre pour le clavier et les lecteurs d'écran : une seule ligne est dans l'ordre de tabulation, les flèches passent d'une ligne visible à l'autre, et Droite et Gauche ouvrent, entrent, ferment et quittent les dossiers.
 
+Pour des milliers d'entrées, ou un arbre de données dont les dossiers se chargent à l'ouverture, utilisez [Tree](/fr/nebula/components/tree), qui ne construit que les lignes visibles.
+
 ```sh
 ream nebula:add file-tree
 ```

@@ -15,7 +15,7 @@ Primitive · `primitives/virtualList.ts` · no dependencies
 - **Use it** when a list can hold thousands of items, or when the number of items has no upper bound you control: a log, a history, a search with no limit.
 - **Skip it** below a few hundred items. A virtual list costs absolute positioning, a fixed-height scroller and some code. A short list does not need it, and `Ctrl+F` in the browser only finds the items that exist in the page.
 
-Six components are built on it: [CommitGraph](/en/nebula/components/commit-graph), [DataTable](/en/nebula/components/data-table) without `pageSize`, [Command](/en/nebula/components/command#long-lists)'s `CommandItems`, [Combobox](/en/nebula/components/combobox#long-lists)'s `ComboboxItems`, [Select](/en/nebula/components/select#a-long-list)'s `SelectItems`, and [MessageScroller](/en/nebula/components/message-scroller#a-long-conversation)'s `MessageScrollerItems`. A table cannot place its rows absolutely without losing its columns, so DataTable keeps them in the flow, between two empty rows that take the height of the rows not built: `start` of the first item and `totalSize` minus the end of the last one. `MessageScrollerItems` does the same between two empty blocks: its turns stay in the flow of the log and keep its spacing.
+Ten components are built on it: [CommitGraph](/en/nebula/components/commit-graph), [Tree](/en/nebula/components/tree), [VirtualGrid](/en/nebula/components/virtual-grid), [DiffView](/en/nebula/components/diff-view), [LogView](/en/nebula/components/log-view), [DataTable](/en/nebula/components/data-table) without `pageSize`, [Command](/en/nebula/components/command#long-lists)'s `CommandItems`, [Combobox](/en/nebula/components/combobox#long-lists)'s `ComboboxItems`, [Select](/en/nebula/components/select#a-long-list)'s `SelectItems`, and [MessageScroller](/en/nebula/components/message-scroller#a-long-conversation)'s `MessageScrollerItems`. A table cannot place its rows absolutely without losing its columns, so DataTable keeps them in the flow, between two empty rows that take the height of the rows not built: `start` of the first item and `totalSize` minus the end of the last one. `MessageScrollerItems` does the same between two empty blocks: its turns stay in the flow of the log and keep its spacing.
 
 ## Example
 
@@ -87,13 +87,15 @@ The three parts of the pattern:
 | `getKey` | the index | A stable key per index. Measurements and the anchor follow the key. |
 | `scrollElement` | the container | What scrolls: the container, one of its ancestors, or `window`. |
 | `orientation` | `"vertical"` | `"horizontal"` for a row of columns. |
+| `direction` | the scroller's | `"rtl"` for a horizontal list in a right-to-left page. Read from the scroller's computed `direction` by `attach()` when not given; the server assumes `"ltr"` unless told. |
 | `overscan` | `3` | Items built beyond each edge of the viewport. |
 | `gap` | `0` | Space between two items. |
 | `paddingStart`, `paddingEnd` | `0` | Space before the first item and after the last. |
 | `initialViewport` | `0` | The viewport assumed before the real one is read. It sets the first window rendered by the server. |
 | `initialOffset` | `0` | The scroll offset assumed before the real one is read. |
+| `sticky` | — | `(index) => boolean`: the items that stick to the start of the viewport while their group is in view, such as group headings. See [Sticky items](#sticky-items). |
 
-The handle returns `items` and `totalSize` as signals, plus `attach()`, `scrollToIndex()`, `measureElement()`, `layout()`, `viewportSize()` and `destroy()`. Call `attach()` once the container is in the page: before that, the list reads no DOM.
+The handle returns `items` and `totalSize` as signals, plus `attach()`, `scrollToIndex()`, `measureElement()`, `layout()`, `viewportSize()`, `direction()` and `destroy()`. Call `attach()` once the container is in the page: before that, the list reads no DOM.
 
 ## Fixed or measured sizes
 
@@ -113,7 +115,7 @@ list.scrollToIndex(500, { align: 'center' })
 
 | `align` | Where the item lands |
 |---|---|
-| `"start"` | at the top of the viewport (the left edge, horizontally) |
+| `"start"` | at the top of the viewport (the left edge horizontally, the right edge right to left) |
 | `"center"` | in the middle |
 | `"end"` | at the bottom |
 | `"auto"` (default) | the smallest scroll that shows the whole item; no scroll if it is already in view |
@@ -133,6 +135,37 @@ The offset is clamped to the ends of the list. With `measure`, the items mounted
 
 Without `container`, `virtualActive` listens to nothing. Call `handleKey(event)` from your own key handler, for instance the one of an input.
 
+## Right to left
+
+In a right-to-left page (Arabic, Hebrew), a horizontal list starts at the right, and the browsers count `scrollLeft` from 0 at the right edge to negative values leftwards. The list reads the scroller's `direction` when `attach()` runs, or takes `direction: "rtl"`, and then turns that negative offset into the distance from the start: `start` of an item, `scrollToIndex`, the anchor and the measurements work as they do left to right. `list.direction()`, a signal, says which one is in effect. Place each item from the right edge:
+
+```ts
+const place = (item: VirtualItem) =>
+  list.direction() === 'rtl'
+    ? `right:0;transform:translateX(${-item.start}px)`
+    : `left:0;transform:translateX(${item.start}px)`
+```
+
+The server has no computed style: give `direction: "rtl"` so the first window it renders is placed from the right too.
+
+## Sticky items
+
+A group heading can stay at the top while its items scroll under it, then be pushed out by the next heading, as in a native list. Give `sticky`: the list then keeps the heading of the first item in view in `items`, even once the window has moved hundreds of items past it, and gives every sticky item a `groupSize`, the length from its start to the next sticky item (or to the end of the list). `scrollToIndex` leaves room for the heading, so an item it reaches is not hidden under it.
+
+The browser does the sticking. Put the heading in a wrapper as long as its group, and the heading in `position: sticky` inside it: the wrapper's end is where the next heading pushes it out. The wrapper lets the clicks through to the items it lies over. Place it with `top`, not a `transform`: Chromium works out a sticky offset without an ancestor's transform, and the heading would stick in the wrong place.
+
+```ts
+item().groupSize === undefined
+  ? html`<div data-index="${() => item().index}" class="absolute inset-x-0 top-0"
+      .style="${() => `transform:translateY(${item().start}px)`}">…</div>`
+  : html`<div class="pointer-events-none absolute inset-x-0 z-10"
+      .style="${() => `top:${item().start}px;height:${item().groupSize}px`}">
+      <div data-index="${() => item().index}" class="pointer-events-auto sticky top-0 bg-background">…</div>
+    </div>`
+```
+
+Items laid in the flow between two spacers, as `CommandItems`, `ComboboxItems` and `SelectItems` do, need a wrapper that takes no more room than the heading: `stickyFlowMargin(items, position)` is the negative bottom margin that brings the next item built back to its own start. Those three components stick their group headings this way.
+
 ## Server rendering
 
 The server has no viewport. `initialViewport` stands in for it: the server renders the first window, and the client, built with the same options, starts from the same window. Hydration takes over the server's items without rebuilding them and without moving the scroll. The real viewport is read when `attach()` runs, and the window then grows if the screen is taller. A scroller that is not laid out — a hidden tab, `display: none` — reads a viewport of 0; the list keeps the last one it had, and the window it shows, rather than emptying.
@@ -143,7 +176,6 @@ The range computation is exported on its own, with no DOM: `fixedLayout(count, s
 
 ## Limits
 
-- **One axis.** A grid that scrolls both ways is built from two instances, one for the rows and one for the columns.
+- **One axis.** An instance virtualizes rows or columns, not both. A gallery whose rows hold as many cells as the width allows is [VirtualGrid](/en/nebula/components/virtual-grid), whose rows are one instance. A sheet that scrolls both ways, with thousands of columns, takes two instances, one per axis, and that composition is left to you.
 - **Staying at the bottom** of a conversation is the job of [MessageScroller](/en/nebula/components/message-scroller), not of the primitive.
-- **Right to left.** A horizontal list in a right-to-left page is not handled: `scrollLeft` is negative there.
 - **Find in page** only finds the items that are mounted.
