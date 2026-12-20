@@ -54,7 +54,7 @@ last line ends in one).
 | `paragraphGap`, `lineGap` | Space after each paragraph, between lines |
 | `characterSpacing`, `wordSpacing`, `horizontalScaling` | Spacing and width |
 | `continued` | The next `text()` carries on the same line, in another font or colour |
-| `lineBreak: false` | Draw as given, without wrapping |
+| `lineBreak: false` | The margin gives no width: without a `width`, each line is drawn as given and `x` moves along; a `width` given still wraps, as in pdfkit |
 | `baseline` | `alphabetic`, `top`, `middle`, `bottom`, `hanging`, `ideographic`, `mathematical`, `svg-middle`, `svg-central`, or a number |
 | `underline`, `strike`, `oblique` | Decoration and slant |
 | `fill`, `stroke` | Fill the glyphs, outline them, or both |
@@ -97,7 +97,9 @@ doc.font('Times-Italic').text('Une des douze polices standard.')
 - **Shaping**: as with pdfkit, text is shaped word by word, each word with
   the space after it, so lines break where pdfkit breaks them. Kerning and
   ligatures apply inside a word; a kerning pair between a space and a letter
-  does not. With `features`, the text is shaped as one run, as pdfkit does.
+  does not. With `features`, the text is shaped as one run, as pdfkit does:
+  `features: ['kern']` keeps the kerning around spaces too, and lines still
+  break where pdfkit breaks them with the same option.
 - **The standard names**: `Helvetica`, `Times-Roman`, `Courier`, in regular,
   bold, italic or oblique, and bold italic. They are drawn with Liberation
   Sans, Serif and Mono, shipped with the package and embedded like any other

@@ -63,9 +63,8 @@ with its reason.
 | Default `align` | Right for a right-to-left paragraph | Always left |
 | A word wider than the line | Cut between graphemes | Cut between UTF-16 units, which can split a character |
 | `underline`, `strike` and `link` at the end of a line | Stop after the last word | Run on over the space the line ends with |
-| `lineBreak: false` with a `width` | One line, never cut | Still wrapped at the `width` |
 | `boundsOfString` | Never adds a page; a justified paragraph measures what it fills | Can add pages while measuring |
-| `pattern(bBox, xStep, yStep, stream, colored)` | `pattern(bBox, xStep, yStep, draw)` takes a drawing function and returns a `PdfPattern` painted like a gradient, in the user space it is painted in (top-left origin); the tile is always drawn in its own colours, a box larger than its step overlaps its neighbours | A string of raw PDF operators written unchecked, an uncoloured pattern as `[pattern, colour]`, in the page's own space with the origin at the bottom left |
+| `pattern(bBox, xStep, yStep, stream, colored)` | `pattern(bBox, xStep, yStep, draw)` takes a drawing function and returns a `PdfPattern` painted like a gradient, in the user space it is painted in (top-left origin); painted alone, the tile keeps its own colours, and as `[pattern, colour]` it is uncoloured, as in pdfkit; a box larger than its step overlaps its neighbours | A string of raw PDF operators written unchecked, always uncoloured, in the page's own space with the origin at the bottom left |
 | `quadraticCurveTo` | A quadratic curve | PDF's `v` operator, a cubic that bends differently |
 | `image` with `cover` | What overflows the box is cut off | Drawn past the box |
 | Graphics state over a page break | Colours, opacities and stroke style carry over | Each page restarts from the PDF defaults while pdfkit's state says otherwise |

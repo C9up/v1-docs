@@ -55,7 +55,7 @@ suspension).
 | `paragraphGap`, `lineGap` | Espace après chaque paragraphe, entre les lignes |
 | `characterSpacing`, `wordSpacing`, `horizontalScaling` | Espacement et chasse |
 | `continued` | Le `text()` suivant continue sur la même ligne, dans une autre police ou couleur |
-| `lineBreak: false` | Dessine tel quel, sans revenir à la ligne |
+| `lineBreak: false` | La marge ne donne plus de largeur : sans `width`, chaque ligne est dessinée telle quelle et `x` avance ; une `width` donnée coupe toujours, comme chez pdfkit |
 | `baseline` | `alphabetic`, `top`, `middle`, `bottom`, `hanging`, `ideographic`, `mathematical`, `svg-middle`, `svg-central`, ou un nombre |
 | `underline`, `strike`, `oblique` | Soulignement, barré et inclinaison |
 | `fill`, `stroke` | Remplit les glyphes, les contourne, ou les deux |
@@ -102,7 +102,9 @@ doc.font('Times-Italic').text('Une des douze polices standard.')
   chaque mot avec l'espace qui le suit, si bien que les lignes se coupent là
   où pdfkit les coupe. Crénage et ligatures s'appliquent à l'intérieur d'un
   mot ; une paire de crénage entre une espace et une lettre, non. Avec
-  `features`, le texte est mis en forme d'un bloc, comme chez pdfkit.
+  `features`, le texte est mis en forme d'un bloc, comme chez pdfkit :
+  `features: ['kern']` garde aussi le crénage autour des espaces, et les
+  lignes se coupent toujours là où pdfkit les coupe avec la même option.
 - **Les noms standard** : `Helvetica`, `Times-Roman`, `Courier`, en romain,
   gras, italique ou oblique, et gras italique. Ils sont dessinés avec
   Liberation Sans, Serif et Mono, livrées avec le paquet et embarquées comme

@@ -106,8 +106,19 @@ doc.circle(400, 330, 30).strokeColor(stripes).lineWidth(8).stroke()
 
 The tile holds paths only (no text, images or pages), starts from the default
 graphics state with no clip, and leaves the document's own state as it was. A
-pattern cannot be painted inside another. pdfkit's uncoloured patterns
-(`[pattern, colour]`) are not provided: draw the tile in the colours wanted.
+pattern cannot be painted inside another.
+
+Painted alone, the tile keeps its own colours. Painted as
+`[pattern, colour]`, as pdfkit's uncoloured patterns are, every path of the
+tile takes that colour, so one tile serves in several colours:
+
+```ts
+const hatch = doc.pattern([0, 0, 8, 8], 8, 8, (tile) => {
+  tile.moveTo(0, 8).lineTo(8, 0).stroke()
+})
+doc.rect(72, 400, 100, 60).fill([hatch, 'red'])
+doc.rect(200, 400, 100, 60).fillColor([hatch, [0, 64, 133]]).fill()
+```
 
 ## SVG
 

@@ -109,9 +109,19 @@ doc.circle(400, 330, 30).strokeColor(stripes).lineWidth(8).stroke()
 
 La tuile ne contient que des tracés (ni texte, ni images, ni pages), part de
 l'état graphique par défaut sans découpe, et laisse intact l'état du document.
-Un motif ne se peint pas dans un autre. Les motifs non colorés de pdfkit
-(`[pattern, couleur]`) ne sont pas fournis : dessinez la tuile dans les
-couleurs voulues.
+Un motif ne se peint pas dans un autre.
+
+Peinte seule, la tuile garde ses propres couleurs. Peinte en
+`[pattern, couleur]`, comme les motifs non colorés de pdfkit, chaque tracé de
+la tuile prend cette couleur : une même tuile sert alors en plusieurs couleurs.
+
+```ts
+const hachures = doc.pattern([0, 0, 8, 8], 8, 8, (tuile) => {
+  tuile.moveTo(0, 8).lineTo(8, 0).stroke()
+})
+doc.rect(72, 400, 100, 60).fill([hachures, 'red'])
+doc.rect(200, 400, 100, 60).fillColor([hachures, [0, 64, 133]]).fill()
+```
 
 ## SVG
 
