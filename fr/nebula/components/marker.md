@@ -57,6 +57,23 @@ Marker({ variant: 'muted', label: 'Modifié', rules: true, align: 'center' })
 
 `rules: true` dessine une ligne de chaque côté du libellé, pour un marqueur qui prend aussi une couleur ; `align: 'center'` le centre. `variant: 'separator'` fait les deux avec ses propres lignes.
 
+### Le balisage de shadcn, en parties
+
+Les parties reproduisent les exemples de shadcn tels qu'ils sont écrits :
+
+```ts
+import { html } from '@c9up/aurora'
+import { GitBranchIcon, Marker, MarkerContent, MarkerIcon } from '@c9up/nebula'
+
+Marker({
+  children: html`${MarkerIcon({ children: GitBranchIcon() })}${MarkerContent({ children: 'Passé sur une nouvelle branche' })}`,
+})
+
+Marker({ variant: 'separator', children: MarkerContent({ children: 'Conversation compactée' }) })
+```
+
+`icon` et `label` restent : ils construisent les deux mêmes parties. L'`asChild` de shadcn n'est pas implémenté — nebula n'en a nulle part ; mettez le lien ou le bouton dans `MarkerContent`.
+
 ### Entre les tours
 
 ```ts

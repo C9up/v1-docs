@@ -2,7 +2,7 @@
 
 A panel from an edge that you can swipe away, from the bottom unless you choose another edge. It is modal like a [Sheet](/en/nebula/components/sheet): a backdrop, focus trapped and returned, page scroll locked, the page behind hidden from assistive technology. On top of that, it has the gesture that makes it feel native on a phone: drag the panel back toward its edge to close it.
 
-It moves like shadcn's drawer. It opens and closes in half a second on the curve iOS sheets use, and the backdrop moves with it. While you drag toward the edge, the panel follows the finger and the backdrop fades. Pulled away from its edge, it resists: the distance is damped. Released past a quarter of its size, or with a flick faster than 0.4 px/ms, it closes from where it is; otherwise it springs back. A drag never starts in a field or on a part marked `data-drawer-no-drag`. On a top or bottom drawer, it also never starts over selected text, in a list scrolled away from its top, in the first half-second after opening, or with a press that first moves away from the edge: those presses belong to the content, and the last one scrolls it. The grab handle is decoration: <kbd>Escape</kbd>, the backdrop and a `DrawerClose` do everything the drag does, because a gesture must never be the only way out of a modal surface.
+It moves like shadcn's drawer. It opens and closes in half a second on the curve iOS sheets use, and the backdrop moves with it. While you drag toward the edge, the panel follows the finger and the backdrop fades. Pulled away from its edge, it resists: the distance is damped. Released past a quarter of its size, or with a flick faster than 0.4 px/ms, it closes from where it is; otherwise it springs back. A drag never starts in a field or on a part marked `data-drawer-no-drag`. On a top or bottom drawer, it also never starts over selected text, in a list scrolled away from its top, in the first half-second after opening, or with a press that first moves away from the edge: those presses belong to the content, and the last one scrolls it. The grab handle is decoration, until the drawer has snap points: then it is a slider you can reach and move by key. <kbd>Escape</kbd>, the backdrop and a `DrawerClose` do everything the drag does, because a gesture must never be the only way out of a modal surface.
 
 ```sh
 ream nebula:add drawer
@@ -123,6 +123,61 @@ actions(true)
 
 `onOpenChange` has to write back: the drag, <kbd>Escape</kbd> and the backdrop all close through it.
 
+### Snap points
+
+`snapPoints` makes the drawer stop at heights in between, as vaul's do. A number is a fraction of the viewport (`0.3`), a string a size in pixels (`"355px"`); list them from the smallest to the largest. The panel is as large as the largest point, starts at the first, and is moved toward its edge to park at the others. Its size is set by script when it opens, never in the server HTML.
+
+<Demo name="drawer-snap-points" :min-height="260" />
+
+```ts
+const active = signal<number | string | null>(0.3)
+
+Drawer({
+  snapPoints: [0.3, 0.6, 1],
+  activeSnapPoint: active,
+  setActiveSnapPoint: (point) => active(point),
+  children: () => html`
+    ${DrawerTrigger({ children: 'Open' })}
+    ${DrawerContent({ handleLabel: 'Drawer height', children: () => DrawerTitle({ children: 'Three heights' }) })}
+  `,
+})
+```
+
+Released, the panel goes to the point nearest to where it is. A quick short drag (above 0.4 px/ms) moves it one point; a fling (above 2 px/ms) goes straight to the last point, or closes the drawer from the first. `snapToSequentialPoint` turns the fling off, so a fast release never skips a point. The backdrop is in full from `fadeFromIndex` up (the last point unless you say otherwise) and absent below it, fading in between.
+
+One thing vaul does not do: dragged past the first point by a quarter of its size, the drawer closes, as one without points does. vaul closes it only by a fast release.
+
+With two points or more, the handle becomes a slider. It is reachable with <kbd>Tab</kbd>, <kbd>Arrow</kbd> keys toward and away from the edge move between points (<kbd>Home</kbd> and <kbd>End</kbd> go to the first and the last), and it reads the current height, as a share of the viewport, through `aria-valuetext`. `snapPointLabel` words it your way. The handle stays reachable when `showHandle` is off, only invisible until focused. <kbd>Escape</kbd>, the backdrop and `DrawerClose` still close; a key never does.
+
+A drag on a touch screen works as it always has, through pointer events on a panel that opts out of the browser's own gestures (`touch-action: none`).
+
+### Nested drawers
+
+`DrawerNestedRoot` is vaul's `Drawer.NestedRoot`: place it in the content of a drawer, and its own trigger and content work as a drawer's do. While it is open, the first drawer recedes and shrinks by 16 px; dragging the second away brings the first back with it. <kbd>Escape</kbd> closes the top drawer first, then the one below; focus stays in the top one, and a click on its backdrop closes it alone.
+
+<Demo name="drawer-nested" :min-height="260" />
+
+```ts
+Drawer({
+  children: () => html`
+    ${DrawerTrigger({ children: 'Open' })}
+    ${DrawerContent({
+      children: () => html`
+        ${DrawerTitle({ children: 'First' })}
+        ${DrawerNestedRoot({
+          children: () => html`
+            ${DrawerTrigger({ children: 'Open the second' })}
+            ${DrawerContent({ children: () => DrawerTitle({ children: 'Second' }) })}
+          `,
+        })}
+      `,
+    })}
+  `,
+})
+```
+
+It takes the same props as `Drawer`, and throws if it is not inside one.
+
 ## API
 
 ### Drawer
@@ -135,7 +190,16 @@ The state every part reads. Renders no element of its own.
 | `defaultOpen` | `boolean` | `false` | Starting state when uncontrolled. |
 | `onOpenChange` | `(open: boolean) => void` | — | Told of every change, controlled or not. |
 | `direction` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | The edge the panel comes from, and the one you swipe it back to. |
+| `snapPoints` | `Reactive<(number \| string)[]>` | — | Heights to stop at, smallest first: a fraction of the viewport or `"355px"`. |
+| `activeSnapPoint` | `Reactive<number \| string \| null>` | — | The point it is at, one of `snapPoints`. Controls it while set; the first point when absent. |
+| `setActiveSnapPoint` | `(point: number \| string \| null) => void` | — | Told of every change of point: drag, key or app. |
+| `fadeFromIndex` | `number` | last point | The first point that shows the backdrop in full. |
+| `snapToSequentialPoint` | `boolean` | `false` | A fast release moves one point at most. |
 | `children` | `Parts` | — | The trigger and the content, in a `() =>`. |
+
+### DrawerNestedRoot
+
+A `Drawer` opened from inside another one. Same props; the drawer around it recedes while it is open.
 
 ### DrawerTrigger
 
@@ -155,6 +219,8 @@ The panel, pinned to the drawer's edge. Registers what to render and returns not
 | `children` | `Parts` | — | The panel's content, in a `() =>`. |
 | `showHandle` | `boolean` | `true` | The grab bar at the top of a bottom drawer. Decorative. |
 | `disableDrag` | `boolean` | `false` | Turn off drag-to-dismiss — for a drawer holding a scrollable list. |
+| `handleLabel` | `string` | `'Drawer size'` | The name of the handle that moves between snap points. |
+| `snapPointLabel` | `(info: SnapPointInfo) => string` | share of the viewport, `'50%'` | What the handle reads out for a point. `info` has `index`, `count`, `point`, `size` (px) and `fraction`. |
 | `class` | `Reactive<string>` | — | Merged into the panel's classes. Read each time the panel opens. |
 
 ### DrawerHeader, DrawerFooter, DrawerTitle, DrawerDescription
@@ -187,11 +253,13 @@ The backdrop, for composing a surface of your own; `DrawerContent` already rende
 
 ## Accessibility
 
-The panel is `role="dialog"` with `aria-modal="true"`, named by `DrawerTitle` and described by `DrawerDescription`; a missing title logs a warning. The handle is `aria-hidden`. While the drawer is open, the rest of the page is `aria-hidden`, focus is trapped inside, and page scroll is locked. Focus starts on the first focusable element in the panel and returns to the trigger on close, or to whatever had it before when the drawer has no trigger. The trigger carries `aria-haspopup="dialog"`, `aria-expanded` and `data-state`.
+The panel is `role="dialog"` with `aria-modal="true"`, named by `DrawerTitle` and described by `DrawerDescription`; a missing title logs a warning. The handle is `aria-hidden`, unless there are snap points: it is then a `role="slider"` named by `handleLabel`, reading the current height. While the drawer is open, the rest of the page is `aria-hidden`, focus is trapped inside, and page scroll is locked. Focus starts on the first focusable element in the panel and returns to the trigger on close, or to whatever had it before when the drawer has no trigger. The trigger carries `aria-haspopup="dialog"`, `aria-expanded` and `data-state`.
 
 | Key | Action |
 |---|---|
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | On the trigger, opens the drawer. |
 | <kbd>Tab</kbd> | Next focusable element in the panel; wraps from the last to the first. |
 | <kbd>Shift</kbd> + <kbd>Tab</kbd> | Previous one; wraps from the first to the last. |
-| <kbd>Escape</kbd> | Closes the drawer. |
+| <kbd>Escape</kbd> | Closes the drawer, the top one first when drawers are nested. |
+| <kbd>Arrow</kbd> keys, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | On the handle of a drawer with snap points, move to the next or the previous point: toward the edge the panel comes from, a smaller one. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | On the handle, go to the first or the last point. |

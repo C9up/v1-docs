@@ -55,6 +55,16 @@ DateRangePicker({
 
 The span follows the [Calendar](/en/nebula/components/calendar#a-range)'s rules: a second click before the first starts again, and a click after a complete span starts a new one.
 
+### Two months
+
+```ts
+DateRangePicker({ name: 'stay', numberOfMonths: 2 })
+```
+
+<Demo name="date-range-picker-months" :min-height="440" />
+
+A span often crosses a month end, and two months side by side let the second click land without paging. The arrows page both together.
+
 ### In another language
 
 ```ts
@@ -78,6 +88,7 @@ DateRangePicker({
 | `placeholder` | `string` | `'Pick a date range'` | The trigger's text while nothing is chosen. |
 | `min` | `Date` | — | Earliest day that can be chosen. |
 | `max` | `Date` | — | Latest day that can be chosen. |
+| `numberOfMonths` | `number` | `1` | Months shown side by side in the popup. |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | The calendar's title, or dropdowns to jump to a month, a year, or both. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables the trigger. |
 | `invalid` | `Reactive<boolean>` | `false` | Sets `aria-invalid` on the trigger. |

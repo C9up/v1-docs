@@ -170,29 +170,147 @@ Questionnaire({
 Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(answers) })
 ```
 
+### Conditional steps
+
+A question can depend on what came before. `when` receives the answers so far and says whether the question is asked at all; `next` says where answering leads when it is not the following question — an id, a map from answer to id, or a function. `QUESTIONNAIRE_END` as a target finishes the survey there.
+
+<Demo name="questionnaire-conditional" />
+
+```ts
+import { Questionnaire, QUESTIONNAIRE_END, type Question } from '@c9up/nebula'
+
+const questions: Question[] = [
+  {
+    id: 'employed',
+    type: 'single',
+    required: true,
+    prompt: 'Are you employed?',
+    options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }],
+    next: { no: 'mood' }, // answer -> id
+  },
+  { id: 'employer', type: 'text', prompt: 'Where do you work?', when: (answers) => answers.employed === 'yes' },
+  { id: 'mood', type: 'scale', prompt: 'How is your week going?', min: 1, max: 5, minLabel: 'Rough', maxLabel: 'Great' },
+]
+```
+
+`next` is a string (always that id), a `Record<answerValue, id>`, or `(answer, answers) => id | null | undefined`; `null` or `undefined` falls back to the following question. The counter and the progress bar follow the path the answers give: "Question 1 of 2" becomes "Question 1 of 3" the moment an answer calls for another question, and Back retraces the questions actually visited. `onComplete` receives the answers of the path only — a question left out by `when` after being answered is dropped. A `next` that loops back is cut at the first repeat.
+
+### More kinds of question
+
+Beside `single`, `multiple` and `text`: `number` (`min`, `max`, `step`), `date` (`min`, `max`), `email`, and `scale` — a row of numbered choices from `min` (default 1) to `max` (default 5), with `minLabel` and `maxLabel` under the ends. `text` takes an `inputType` (`'url'`, `'tel'`, `'password'`, `'search'`, `'time'`, ...) for the other native input types. Every answer is a string, the scale's included (`'3'`).
+
+```ts
+const questions: Question[] = [
+  { id: 'seats', type: 'number', prompt: 'How many seats?', min: 1, max: 500 },
+  { id: 'start', type: 'date', prompt: 'Start date?', min: '2026-01-01' },
+  { id: 'email', type: 'email', prompt: 'Your email?', required: true },
+  { id: 'site', type: 'text', inputType: 'url', prompt: 'Your website?' },
+  { id: 'nps', type: 'scale', prompt: 'How likely are you to recommend us?', min: 0, max: 10, minLabel: 'Not at all', maxLabel: 'Very likely' },
+]
+```
+
+### Written by parts
+
+The array form is built from the parts below, and you can write them yourself — the markup of shadcn's questionnaire, one part per piece. The root takes `children` in place of `questions`.
+
+<Demo name="questionnaire-parts" />
+
+```ts
+import { html } from '@c9up/aurora'
+import {
+  Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoices, QuestionnaireDescription,
+  QuestionnaireError, QuestionnaireInput, QuestionnaireItem, QuestionnaireNext, QuestionnairePrevious,
+  QuestionnaireProgress, QuestionnaireSkip, QuestionnaireSubmit, QuestionnaireTitle,
+} from '@c9up/nebula'
+
+Questionnaire({
+  shortcuts: 'letters',
+  onComplete: (answers) => save(answers),
+  children: () => html`
+    ${QuestionnaireProgress({})}
+    ${QuestionnaireItem({
+      name: 'plan',
+      required: true,
+      children: () => html`
+        ${QuestionnaireTitle({ children: 'Which plan are you on?' })}
+        ${QuestionnaireDescription({ children: 'Pick one.' })}
+        ${QuestionnaireChoices({
+          children: () => html`
+            ${QuestionnaireChoice({ value: 'free', children: 'Free' })}
+            ${QuestionnaireChoice({ value: 'team', children: 'Team' })}
+          `,
+        })}
+        ${QuestionnaireError({})}
+      `,
+    })}
+    ${QuestionnaireItem({
+      name: 'why',
+      children: () => html`${QuestionnaireTitle({ children: 'Why?' })}${QuestionnaireInput({ placeholder: 'Optional' })}`,
+    })}
+    ${QuestionnaireActions({
+      children: html`${QuestionnairePrevious({})}${QuestionnaireSkip({})}${QuestionnaireNext({})}${QuestionnaireSubmit({})}`,
+    })}
+  `,
+})
+```
+
+Write the items as plain siblings: they register in the order written, and an item inside an accessor that adds or removes it would shift the path. Content passed to a part is a function (`() => html...`), because the parts find the questionnaire through the context the root provides while it builds them.
+
+### Without script
+
+Before its script runs — slow network, blocked or failed script — the questionnaire is a normal form: every question is rendered, each control carries its question's name and a native `required`, and one Submit button posts it. Set `action` and `method` and it works on a page with no script at all. Once script runs it shows one question at a time, checks the required ones itself (the form turns `novalidate`), and posts the answers as hidden fields.
+
+```ts
+Questionnaire({ questions, action: '/survey', method: 'post' })
+```
+
+Give `onComplete` and the submission is handled in the page; leave it out and the form posts. `form: false` renders a `<section>` for a survey that sits inside a form of your own page.
+
+### Keyboard shortcuts
+
+`shortcuts: 'letters'` (or `'numbers'`) draws a badge beside each choice of the shown question and picks the choice on its key. <kbd>Enter</kbd> in a field, or on a picked choice, moves on; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd> advances from anywhere in the item.
+
+### Holding the shown question
+
+```ts
+Questionnaire({ questions, item: current, onItemChange: (id) => current(id), onComplete: save })
+```
+
+`item` is the id of the question shown (a signal for a held questionnaire); `defaultItem` starts somewhere other than the first; `onItemChange` is called with the id each time the reader moves.
+
 ## API
 
 ### Questionnaire
 
+The same component takes either `questions` (the array form) or `children` (the parts).
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `questions` | `readonly Question[]` | — | The questions, in order. Read once: the survey's length is fixed when it is built. |
-| `onComplete` | `(answers: Answers) => void` | — | Called by Submit on the last question, or by Skip there. |
+| `questions` | `readonly Question[]` | — | The questions, in order. Read once. Leave it out and write `children`. |
+| `children` | `Slot` | — | The parts, written by hand, in place of `questions`. |
+| `onComplete` | `(answers: Answers) => void` | — | Called when the survey is finished, with the answers on the path taken. It handles the submission; without it the form posts. |
 | `onAnswerChange` | `(id: string, answer: Answer) => void` | — | Called on every change to an answer. |
+| `item` | `Reactive<string \| undefined>` | — | The id of the question shown, when you hold it. |
+| `defaultItem` | `string` | first of the path | The question shown first. |
+| `onItemChange` | `(item: string) => void` | — | Called with the id each time the reader moves. |
+| `shortcuts` | `'letters' \| 'numbers'` | — | Key badges beside the choices, and the keys that pick them. |
 | `skippable` | `boolean` | `true` | Offer Skip on questions that are not required. |
-| `showProgress` | `boolean` | `true` | The progress bar and the step counter. |
+| `showProgress` | `boolean` | `true` | The progress bar and the step counter (array form). |
 | `backLabel` | `string` | `'Back'` | The Back button's text. |
 | `nextLabel` | `string` | `'Next'` | The Next button's text. |
 | `skipLabel` | `string` | `'Skip'` | The Skip button's text. |
-| `submitLabel` | `string` | `'Submit'` | What Next says on the last question. |
+| `submitLabel` | `string` | `'Submit'` | The Submit button's text. |
 | `progressLabel` | `string` | `'Questionnaire progress'` | The progress bar's accessible name. |
 | `counterLabel` | `(position: number, total: number) => string` | `` `Question ${position} of ${total}` `` | The counter under the bar. |
 | `requiredLabel` | `string` | `'This question needs an answer before you can continue.'` | The message under a required question after a blocked Next. |
+| `action`, `method`, `id` | `string`, `'get' \| 'post' \| 'dialog'`, `string` | — | The form's own attributes, for a survey that posts without script. |
+| `onSubmit` | `(event: SubmitEvent) => void` | — | Called on submit, after the required questions are checked. |
+| `form` | `boolean` | `true` | `false` renders a `<section>` in place of the `<form>`. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
 
 ### Question
 
-`Question` is `SingleChoiceQuestion | MultipleChoiceQuestion | FreeformQuestion`. Every kind has:
+`Question` is `SingleChoiceQuestion | MultipleChoiceQuestion | FreeformQuestion | NumberQuestion | DateQuestion | EmailQuestion | ScaleQuestion`. Every kind has:
 
 | Field | Type | Description |
 |---|---|---|
@@ -200,31 +318,62 @@ Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(an
 | `prompt` | `Child` | The question, rendered as the step's heading. |
 | `description` | `Child` | Shown under the prompt. Optional. |
 | `required` | `boolean` | Blocks Next until answered. Optional. |
+| `when` | `(answers: Answers) => boolean` | Asked only while it returns true. Optional. |
+| `next` | `QuestionnaireNext` | Where answering leads: an id, `Record<answer, id>`, or `(answer, answers) => id`. Optional. |
 
 | Kind | `type` | Own fields |
 |---|---|---|
 | `SingleChoiceQuestion` | `'single'` | `options: readonly QuestionOption[]` |
 | `MultipleChoiceQuestion` | `'multiple'` | `options: readonly QuestionOption[]` |
-| `FreeformQuestion` | `'text'` | `placeholder?: string`, `multiline?: boolean` — a textarea instead of an input |
+| `FreeformQuestion` | `'text'` | `placeholder?`, `multiline?` (a textarea), `inputType?: QuestionnaireInputType` |
+| `NumberQuestion` | `'number'` | `placeholder?`, `min?`, `max?`, `step?` |
+| `DateQuestion` | `'date'` | `min?`, `max?` (ISO dates) |
+| `EmailQuestion` | `'email'` | `placeholder?` |
+| `ScaleQuestion` | `'scale'` | `min?` (1), `max?` (5), `minLabel?`, `maxLabel?` |
 
-`QuestionOption` is `{ value: string; label: Child; description?: Child }`.
+`QuestionOption` is `{ value: string; label: Child; description?: Child }`. `QuestionnaireInputType` is one of `date`, `datetime-local`, `email`, `month`, `number`, `password`, `search`, `tel`, `text`, `time`, `url`, `week`.
 
 ### Answer, Answers
 
-`Answer` is `string | readonly string[]` — a value for `single` and `text`, a set for `multiple`. `Answers` is `Readonly<Record<string, Answer>>`, keyed by question `id`.
+`Answer` is `string | readonly string[]` — a value for every kind but `multiple`, which gives a set. `Answers` is `Readonly<Record<string, Answer>>`, keyed by question `id`.
 
 ### isAnswered
 
 `isAnswered(question: Question, answer: Answer | undefined): boolean` — whether an answer counts for that question: a non-blank string, or at least one choice for `multiple`. It is the test a required question applies.
 
+### QUESTIONNAIRE_END
+
+The `next` target that finishes the survey: `'questionnaire:end'`.
+
+### The parts
+
+Each part is a component with `class?: Reactive<string>` and a `data-slot`; those below list what else they take. All but `QuestionnaireItem`'s children are `Slot`s.
+
+| Part | `data-slot` | Props | Role |
+|---|---|---|---|
+| `Questionnaire` | `questionnaire` | see above | The form; provides the context to the parts. |
+| `QuestionnaireProgress` | `questionnaire-progress` | `children` (replaces the counter text), `bar` (draw the progress bar), `label`, `counterLabel` | The step counter, `aria-live="polite"`. |
+| `QuestionnaireItem` | `questionnaire-item` | `name`, `multiple`, `required`, `disabled`, `invalid`, `when`, `next`, `onStatusChange(status)`, `children` | One question, a `<fieldset>`. `data-status` is `unanswered`, `answered` or `skipped`. |
+| `QuestionnaireTitle` | `questionnaire-title` | `children` | The prompt, an `<h2>` in the `<legend>`; an asterisk if required. |
+| `QuestionnaireDescription` | `questionnaire-description` | `children` | Text under the title. |
+| `QuestionnaireChoices` | `questionnaire-choices` | `children` | The group of choices. |
+| `QuestionnaireChoice` | `questionnaire-choice` | `value`, `disabled`, `onChange`, `children` | One card over a radio, or a checkbox when the item is `multiple`. |
+| `QuestionnaireChoiceDescription` | `questionnaire-choice-description` | `children` | Detail under a choice, linked by `aria-describedby`. |
+| `QuestionnaireInput` | `questionnaire-input` | `type`, `placeholder`, `min`, `max`, `step`, `autocomplete`, `disabled`, `multiline`, `rows` | A text-like field for the item. |
+| `QuestionnaireError` | `questionnaire-error` | `children` | The `role="alert"` paragraph; says why a blocked Next is blocked. |
+| `QuestionnaireActions` | `questionnaire-actions` | `children` | The row of buttons. |
+| `QuestionnairePrevious`, `QuestionnaireSkip`, `QuestionnaireNext`, `QuestionnaireSubmit` | `questionnaire-previous` ... | `children` (the label), `size`, `variant`, `disabled`, `onClick` | The buttons. Skip shows only on a skippable item, Next not on the last, Submit only on the last. `onClick`'s `preventDefault()` keeps the questionnaire where it is. |
+
+Differences from shadcn, kept on purpose: `QuestionnairePrevious` is disabled on the first question where shadcn hides it; the progress bar is the [Progress](/en/nebula/components/progress) atom, so `role="progressbar"` sits on it and the counter stays text; `QuestionnaireInput` takes `multiline`, which shadcn has no part for.
+
 ## Accessibility
 
-The root is a `<section>` described by the step counter, and the counter is `aria-live="polite"` (both only while `showProgress` is on): moving to the next question announces "Question 3 of 8". The bar is a [Progress](/en/nebula/components/progress) named by `progressLabel`. Each question is a `<fieldset>`: its `<legend>` holds the prompt as an `<h2>`, so the choices are named as a group and heading navigation still lands on the prompt. The asterisk on a required one is `aria-hidden`.
+The root is a `<form>` described by the step counter when a progress part is shown (`form: false` makes it a `<section>`), and the counter is `aria-live="polite"`: moving to the next question announces "Question 3 of 8". The bar is a [Progress](/en/nebula/components/progress) named by `progressLabel`. Each question is a `<fieldset>`: its `<legend>` holds the prompt as an `<h2>`, so the choices are named as a group and heading navigation still lands on the prompt. The asterisk on a required one is `aria-hidden`. Once script runs, a question that is not shown is `hidden` and `inert`.
 
-The reason a required question blocks is a `role="alert"` paragraph, empty until a blocked attempt, so it is announced the moment it appears. The answer's controls — the text field, or each radio or checkbox — are then marked `aria-invalid` and pointed at that paragraph through `aria-describedby`.
+The reason a required question blocks is a `role="alert"` paragraph, empty until a blocked attempt, so it is announced the moment it appears. The answer's controls — the text field, or each radio or checkbox — are pointed at that paragraph through `aria-describedby`, and marked `aria-invalid` once blocked.
 
-The component handles no key of its own: the keyboard is that of its native controls — the arrow keys move between the radios of a question, <kbd>Space</kbd> toggles a checkbox, <kbd>Tab</kbd> moves between them and the buttons.
+The keyboard is that of the native controls — the arrow keys move between the radios of a question, <kbd>Space</kbd> toggles a checkbox, <kbd>Tab</kbd> moves between them and the buttons — plus <kbd>Enter</kbd> in a field or on a choice to move on, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd> anywhere in the question, and, with `shortcuts`, one key per choice.
 
-The radios of a question carry a name minted for that questionnaire, so two questionnaires on one page never share a radio group, inside a form or not. A form around the questionnaire still gets every answer: each is a hidden field named by its question `id`.
+The radios of a question carry a name minted for that questionnaire once script runs, so two questionnaires on one page never share a radio group. A form around the questionnaire still gets every answer: each is a hidden field named by its question `id`.
 
 The button texts, the bar's name, the counter and the blocking message (`requiredLabel`) are props — see [languages](/en/nebula/languages).

@@ -57,6 +57,23 @@ Marker({ variant: 'muted', label: 'Edited', rules: true, align: 'center' })
 
 `rules: true` draws a line either side of the label, for a marker that also takes a colour; `align: 'center'` centres it. `variant: 'separator'` does both with its own lines.
 
+### shadcn's markup, as parts
+
+The parts reproduce shadcn's examples as they are written:
+
+```ts
+import { html } from '@c9up/aurora'
+import { GitBranchIcon, Marker, MarkerContent, MarkerIcon } from '@c9up/nebula'
+
+Marker({
+  children: html`${MarkerIcon({ children: GitBranchIcon() })}${MarkerContent({ children: 'Switched to a new branch' })}`,
+})
+
+Marker({ variant: 'separator', children: MarkerContent({ children: 'Conversation compacted' }) })
+```
+
+`icon` and `label` stay: they build the same two parts. shadcn's `asChild` is not implemented — nebula has no `asChild` anywhere; put the link or button inside `MarkerContent` instead.
+
 ### Between turns
 
 ```ts

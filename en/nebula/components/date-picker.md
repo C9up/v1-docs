@@ -49,7 +49,17 @@ DatePicker({
 })
 ```
 
-`min` and `max` go to the calendar. A rule over individual days (`disabled(date)`), a fixed first day of the week and `fixedWeeks` are not forwarded: for those, put a [Calendar](/en/nebula/components/calendar) in a [Popover](/en/nebula/components/popover) yourself.
+`min`, `max` and `numberOfMonths` go to the calendar. A rule over individual days (`disabled`), a fixed first day of the week and `fixedWeeks` are not forwarded: for those, put a [Calendar](/en/nebula/components/calendar) in a [Popover](/en/nebula/components/popover) yourself.
+
+### Two months
+
+```ts
+DatePicker({ name: 'due', numberOfMonths: 2 })
+```
+
+<Demo name="date-picker-months" :min-height="440" />
+
+`numberOfMonths` goes to the calendar: the months sit side by side in the popup, stacked on a small screen, under one pair of arrows.
 
 ### A date of birth
 
@@ -109,6 +119,7 @@ To pick a time as well as a day, in a given time zone, use [DateTimePicker](/en/
 | `placeholder` | `string` | `'Pick a date'` | The trigger's text while nothing is chosen. |
 | `min` | `Date` | — | Earliest day that can be chosen. |
 | `max` | `Date` | — | Latest day that can be chosen. |
+| `numberOfMonths` | `number` | `1` | Months shown side by side in the popup. |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | The calendar's title, or dropdowns to jump to a month, a year, or both. |
 | `disabled` | `Reactive<boolean>` | `false` | Disables the trigger. |
 | `invalid` | `Reactive<boolean>` | `false` | Sets `aria-invalid` on the trigger. |

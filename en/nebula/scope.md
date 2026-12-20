@@ -2,27 +2,24 @@
 
 nebula follows shadcn's **radix-nova** style. Every component in that style's registry has a counterpart here, and so does the Toast of shadcn's Base UI flavour. Most of them are faithful down to the class strings, the variants, the parts and the ARIA attributes.
 
-The components that shadcn builds by wrapping a third-party library are reimplementations, and some are narrower. This table lists them:
+The components that shadcn builds by wrapping a third-party library are reimplementations. This table lists them, with what each covers and what it leaves out:
 
 | Component | shadcn | nebula |
 |---|---|---|
-| [Chart](/en/nebula/components/chart) | Recharts, in full, with `ChartContainer`, `ChartTooltip`, `ChartLegend` and their contents | one `Chart` that takes `data` and `series`: line, area and bar over one categorical axis |
-| [DataTable](/en/nebula/components/data-table) | TanStack Table (column grouping, pinning, faceted filters, server-side) | sort, filter, page, select and hide columns, in memory; without `pageSize`, only the rows in view are built |
-| [Carousel](/en/nebula/components/carousel) | embla, through `opts` (`loop`…) and `plugins` (autoplay is the `embla-carousel-autoplay` plugin), plus shadcn's own `setApi` and `useCarousel` | scroll-snap; several slides in view through `basis-*` classes, the arrows move one slide; no loop, no autoplay, no `useCarousel` |
-| [Command](/en/nebula/components/command) | cmdk, which scores items with a fuzzy match and moves the best ones up | a substring match on the text and the keywords; the items keep their order; `filter` replaces the match |
-| [Combobox](/en/nebula/components/combobox) | Base UI's Combobox | one value or several (chips), groups, a clear button, the input in the field or in the popup; no `ComboboxCollection`, no `useComboboxAnchor`, no type-ahead on a closed trigger |
-| [Calendar](/en/nebula/components/calendar) | react-day-picker, every selection mode, several months side by side, `CalendarDayButton` | one month, a single date or a range, month and year dropdowns; clicking the chosen day again keeps it |
-| [Drawer](/en/nebula/components/drawer) | vaul, in full (snap points, nested drawers) | the four edges and vaul's drag, timings and thresholds; no snap points, no nested drawers |
-| [Sonner](/en/nebula/components/sonner) | sonner, in full | sonner's `toast` API and Toaster props, six positions, the stack that fans out on hover, rich colours, `Alt+T`; no swipe to dismiss, no `getHistory`, and `toast.promise` returns `{ id, unwrap }` |
-| [Toast](/en/nebula/components/toast) | Base UI's Toast, in full (anchored toasts included) | the manager and its four methods, the stack that fans out on hover, `limit`, timers held on hover, focus and window blur, swipe to dismiss, <kbd>F6</kbd>, priority; no anchored toasts (`positionerProps`), and `data` is `unknown` |
-| [Resizable](/en/nebula/components/resizable) | react-resizable-panels: any number of panels, nesting, persisted layouts, collapse to zero | two panes, one handle |
-| [ScrollArea](/en/nebula/components/scroll-area) | scrollbars redrawn by Radix, `ScrollBar` | native scrollbars, styled; no `ScrollBar` part |
-| [Questionnaire](/en/nebula/components/questionnaire) | fifteen parts over `@shadcn/react`'s questionnaire | one component that takes a `questions` array: linear steps; single choice, multiple choice and free text; required and skippable questions |
+| [Chart](/en/nebula/components/chart) | Recharts, in full, with `ChartContainer`, `ChartTooltip`, `ChartLegend` and their contents | `ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend` and `ChartLegendContent` under the same names; line, area and bar (grouped, stacked, 100%, horizontal) over a category, number or time axis, `PieChart` (pie, donut with centre text), `RadarChart` and `RadialChart`; no gradients, no custom labels per point, and `config` is passed to each part rather than read from a context. Dual axes, brushes, candlesticks, heatmaps and funnels stay out of scope |
+| [DataTable](/en/nebula/components/data-table) | TanStack Table (row grouping with aggregates, expandable rows) | sort, filter, page, select and hide columns, grouped headers, pinned columns (up to eight a side), faceted filters, in memory or by the server (manual sorting, filtering and paging); without `pageSize`, only the rows in view are built |
+| [Carousel](/en/nebula/components/carousel) | embla, through `opts` (`loop`…) and `plugins` (autoplay is the `embla-carousel-autoplay` plugin), plus shadcn's own `setApi` and `useCarousel` | scroll-snap; several slides in view through `basis-*` classes, `loop`, autoplay with `CarouselPlayPause`, `setApi` and `useCarousel`; no embla plugins |
+| [Command](/en/nebula/components/command) | cmdk, which scores items with a fuzzy match and moves the best ones up | the same fuzzy score (`commandScore`), sorted by score, with `shouldFilter`, `shouldSort`, a `filter` that returns a score, `matching: "substring"` and an optional `highlight` of the matched letters, virtualized `CommandItems` included |
+| [Combobox](/en/nebula/components/combobox) | Base UI's Combobox | one value or several (chips), groups, a clear button, the input in the field or in the popup, `ComboboxCollection`, `useComboboxAnchor` and type-ahead on a closed trigger (one value only) |
+| [Calendar](/en/nebula/components/calendar) | react-day-picker, every selection mode, several months side by side, `CalendarDayButton` | a single date, several dates or a range, several months side by side, month and year dropdowns, `CalendarDayButton`; clicking the chosen day again keeps it |
+| [Drawer](/en/nebula/components/drawer) | vaul, in full (snap points, nested drawers) | the four edges, vaul's drag, timings and thresholds, snap points with a keyboard handle, nested drawers; no non-modal mode, no `dismissible`, no custom container |
+| [Sonner](/en/nebula/components/sonner) | sonner, in full | sonner's `toast` API and Toaster props, six positions, the stack that fans out on hover, rich colours, `Alt+T`, swipe to dismiss, `getHistory`; `toast.promise` returns `{ id, unwrap }` |
+| [Toast](/en/nebula/components/toast) | Base UI's Toast, in full (anchored toasts included) | the manager and its four methods, the stack that fans out on hover, `limit`, timers held on hover, focus and window blur, swipe to dismiss, <kbd>F6</kbd>, priority, anchored toasts (`ToastPositioner`) |
+| [Resizable](/en/nebula/components/resizable) | react-resizable-panels: any number of panels, nesting, persisted layouts, collapse to zero | any number of panels, nested groups, collapse, layouts kept in storage or a cookie read on the server |
+| [ScrollArea](/en/nebula/components/scroll-area) | scrollbars redrawn by Radix, `ScrollBar` | scrollbars redrawn over native scrolling, `ScrollBar`, the four `type` modes; touch scrolling stays native |
+| [Questionnaire](/en/nebula/components/questionnaire) | fifteen parts over `@shadcn/react`'s questionnaire | the fifteen parts, and the `questions` array on top of them: conditional steps (`when`, `next`), number, date, email and scale questions; without script it is a form that posts |
 
-Two more components take props where shadcn has parts:
-
-- [NativeSelect](/en/nebula/components/native-select) takes an `options` array, with a `group` per option, where shadcn has `NativeSelectOption` and `NativeSelectOptGroup`.
-- [Marker](/en/nebula/components/marker) takes `icon` and `label` where shadcn has `MarkerIcon` and `MarkerContent`.
+[NativeSelect](/en/nebula/components/native-select) has `NativeSelectOption` and `NativeSelectOptGroup`, as shadcn does, and still takes an `options` array. [Marker](/en/nebula/components/marker) has `MarkerIcon` and `MarkerContent`, and no `asChild`, like every nebula component.
 
 One of shadcn's entries has no component on purpose. The radix-nova registry keeps a `form` entry with no files: shadcn folded it into `Field`. nebula ships both. `Form` binds Aurora's own form controller.
 

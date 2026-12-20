@@ -148,6 +148,30 @@ editorToasts.add({ description: 'Draft saved.' })
 
 `toast` is the default manager. A `Toaster` listens to one manager only, so a second manager gives a second, separate region.
 
+### Anchored toast
+
+```ts
+import { Toaster, createToastManager } from '@c9up/nebula'
+
+const copiedToasts = createToastManager()
+
+Toaster({ toastManager: copiedToasts })
+
+copyButton.addEventListener('click', () => {
+  copiedToasts.add({
+    description: 'Copied',
+    timeout: 1500,
+    positionerProps: { anchor: copyButton, sideOffset: 10 },
+  })
+})
+```
+
+<Demo name="toast-anchored" :min-height="120" />
+
+A toast with `positionerProps` is not part of the stack. It sits next to its `anchor`, above it by default, with the same positioning as the popovers: it flips to the other side when its own does not fit, slides along the edge to stay `collisionPadding` (5 px) clear of the screen, and follows the anchor when the page scrolls or resizes. It keeps what any toast has: the `timeout`, `onClose`, `update`, `close` and the exit animation. Without an `anchor`, it sits at the bottom centre.
+
+As in Base UI, give anchored toasts a manager of their own, with their own `Toaster`: the stack's `limit` and the pause on hover are those of a stack. `side` is `'top'`, `'bottom'`, `'left'`, `'right'`, `'inline-start'` or `'inline-end'`.
+
 ### Your own layout
 
 `Toaster` is the provider, the viewport and shadcn's layout. To lay out the toasts yourself, use the parts. `useToastManager` gives the provider's toasts to a component inside it:
@@ -226,7 +250,8 @@ What `add` takes (`ToastManagerAddOptions`). `update` takes the same, all option
 | `actionProps` | `{ children?, onClick?, class?, disabled?, label? }` | — | The action button. `children` is its text and `label` its `aria-label`. No `children`, no button. |
 | `onClose` | `() => void` | — | Runs when the toast starts to leave. |
 | `onRemove` | `() => void` | — | Runs once it has left, after its exit animation. |
-| `data` | `unknown` | — | Anything you want to read back in your own layout. |
+| `positionerProps` | `{ anchor?, side?, align?, sideOffset?, alignOffset?, collisionPadding? }` | — | Places the toast next to an element, out of the stack. See [Anchored toast](#anchored-toast) and `ToastPositioner`. |
+| `data` | the manager's `Data` | — | Anything you want to read back in your own layout. `createToastManager<Data>()` types it in `add`, `update` and `promise`; `useToastManager<Data>()` types it in `toasts`. Without a type argument it is `any`, as in Base UI. |
 
 ### Toast
 
@@ -240,6 +265,24 @@ One toast. Sets the stack's CSS variables on its element and holds `data-startin
 | `children` | `Parts` | — | The parts, in a `() =>`. |
 
 It carries `data-type`, `data-expanded` (the stack is spread out), `data-limited` (past the limit), `data-swiping`, `data-swipe-direction`, `data-starting-style` and `data-ending-style`. A swipe does not start on a button, a link, a field or an element with `data-swipe-ignore`.
+
+### ToastPositioner
+
+Places one anchored toast, as Base UI's `Toast.Positioner`. `Toaster` uses it for every toast that has `positionerProps`; use it yourself in your own layout, around a `Toast`. Each prop falls back to the toast's `positionerProps`. The element is `fixed` and placed by script, with `data-side` and `data-align` after a flip.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `toast` | `Reactive<ToastObject>` | — | The toast to place. |
+| `anchor` | `Element \| null \| (() => Element \| null)` | — | The element to sit next to. None: the bottom centre. |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'top'` | The preferred side; it flips when it does not fit. |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alignment along that side. |
+| `sideOffset` | `number` | `0` | Gap between the anchor and the toast, in px. |
+| `alignOffset` | `number` | `0` | Slide along the alignment axis, in px. |
+| `collisionPadding` | `number` | `5` | Clearance kept from the screen's edge, in px. |
+| `class` | `Reactive<string>` | — | Merged into the positioner's classes. |
+| `children` | `Parts` | — | A `Toast`, in a `() =>`. |
+
+Not ported from Base UI: `ToastArrow`, `sticky`, `collisionBoundary`, `collisionAvoidance`, `positionMethod` and `disableAnchorTracking`.
 
 ### ToastContent
 

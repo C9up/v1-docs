@@ -174,29 +174,147 @@ Questionnaire({
 Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(answers) })
 ```
 
+### Étapes conditionnelles
+
+Une question peut dépendre de ce qui précède. `when` reçoit les réponses données jusque-là et dit si la question est posée ; `next` dit où mène la réponse quand ce n'est pas la question suivante — un id, une table réponse vers id, ou une fonction. `QUESTIONNAIRE_END` comme cible termine l'enquête à cet endroit.
+
+<Demo name="questionnaire-conditional" />
+
+```ts
+import { Questionnaire, QUESTIONNAIRE_END, type Question } from '@c9up/nebula'
+
+const questions: Question[] = [
+  {
+    id: 'employed',
+    type: 'single',
+    required: true,
+    prompt: 'Avez-vous un emploi ?',
+    options: [{ value: 'yes', label: 'Oui' }, { value: 'no', label: 'Non' }],
+    next: { no: 'mood' }, // réponse -> id
+  },
+  { id: 'employer', type: 'text', prompt: 'Où travaillez-vous ?', when: (answers) => answers.employed === 'yes' },
+  { id: 'mood', type: 'scale', prompt: 'Comment se passe votre semaine ?', min: 1, max: 5, minLabel: 'Difficile', maxLabel: 'Excellente' },
+]
+```
+
+`next` est une chaîne (toujours cet id), un `Record<valeurDeRéponse, id>`, ou `(answer, answers) => id | null | undefined` ; `null` ou `undefined` retombe sur la question suivante. Le compteur et la barre de progression suivent le chemin que donnent les réponses : « Question 1 sur 2 » devient « Question 1 sur 3 » dès qu'une réponse appelle une autre question, et Retour refait les questions réellement visitées. `onComplete` ne reçoit que les réponses du chemin — une question écartée par `when` après avoir été répondue est retirée. Un `next` qui boucle est coupé à la première répétition.
+
+### Plus de sortes de question
+
+À côté de `single`, `multiple` et `text` : `number` (`min`, `max`, `step`), `date` (`min`, `max`), `email`, et `scale` — une rangée de choix numérotés de `min` (1 par défaut) à `max` (5 par défaut), avec `minLabel` et `maxLabel` sous les extrémités. `text` accepte un `inputType` (`'url'`, `'tel'`, `'password'`, `'search'`, `'time'`, ...) pour les autres types natifs. Toute réponse est une chaîne, celle de l'échelle comprise (`'3'`).
+
+```ts
+const questions: Question[] = [
+  { id: 'seats', type: 'number', prompt: 'Combien de places ?', min: 1, max: 500 },
+  { id: 'start', type: 'date', prompt: 'Date de début ?', min: '2026-01-01' },
+  { id: 'email', type: 'email', prompt: 'Votre e-mail ?', required: true },
+  { id: 'site', type: 'text', inputType: 'url', prompt: 'Votre site ?' },
+  { id: 'nps', type: 'scale', prompt: 'Nous recommanderiez-vous ?', min: 0, max: 10, minLabel: 'Pas du tout', maxLabel: 'Sans hésiter' },
+]
+```
+
+### Écrit par parties
+
+La forme tableau est bâtie avec les parties ci-dessous, et vous pouvez les écrire vous-même — le balisage du questionnaire de shadcn, une partie par pièce. La racine prend `children` à la place de `questions`.
+
+<Demo name="questionnaire-parts" />
+
+```ts
+import { html } from '@c9up/aurora'
+import {
+  Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoices, QuestionnaireDescription,
+  QuestionnaireError, QuestionnaireInput, QuestionnaireItem, QuestionnaireNext, QuestionnairePrevious,
+  QuestionnaireProgress, QuestionnaireSkip, QuestionnaireSubmit, QuestionnaireTitle,
+} from '@c9up/nebula'
+
+Questionnaire({
+  shortcuts: 'letters',
+  onComplete: (answers) => save(answers),
+  children: () => html`
+    ${QuestionnaireProgress({})}
+    ${QuestionnaireItem({
+      name: 'plan',
+      required: true,
+      children: () => html`
+        ${QuestionnaireTitle({ children: 'Quelle formule utilisez-vous ?' })}
+        ${QuestionnaireDescription({ children: 'Choisissez-en une.' })}
+        ${QuestionnaireChoices({
+          children: () => html`
+            ${QuestionnaireChoice({ value: 'free', children: 'Gratuite' })}
+            ${QuestionnaireChoice({ value: 'team', children: 'Équipe' })}
+          `,
+        })}
+        ${QuestionnaireError({})}
+      `,
+    })}
+    ${QuestionnaireItem({
+      name: 'why',
+      children: () => html`${QuestionnaireTitle({ children: 'Pourquoi ?' })}${QuestionnaireInput({ placeholder: 'Facultatif' })}`,
+    })}
+    ${QuestionnaireActions({
+      children: html`${QuestionnairePrevious({})}${QuestionnaireSkip({})}${QuestionnaireNext({})}${QuestionnaireSubmit({})}`,
+    })}
+  `,
+})
+```
+
+Écrivez les items comme de simples frères : ils s'enregistrent dans l'ordre d'écriture, et un item placé dans un accesseur qui l'ajoute ou le retire décalerait le chemin. Le contenu donné à une partie est une fonction (`() => html...`), car les parties trouvent le questionnaire par le contexte que la racine fournit pendant qu'elle les construit.
+
+### Sans script
+
+Avant que son script ne tourne — réseau lent, script bloqué ou en échec — le questionnaire est un formulaire ordinaire : toutes les questions sont rendues, chaque contrôle porte le nom de sa question et un `required` natif, et un seul bouton Envoyer le poste. Avec `action` et `method`, il fonctionne sur une page sans aucun script. Une fois le script lancé, il montre une question à la fois, vérifie lui-même les questions obligatoires (le formulaire passe en `novalidate`) et poste les réponses en champs cachés.
+
+```ts
+Questionnaire({ questions, action: '/survey', method: 'post' })
+```
+
+Donnez `onComplete` et l'envoi est traité dans la page ; sans lui, le formulaire poste. `form: false` rend une `<section>` pour une enquête placée dans un formulaire de votre page.
+
+### Raccourcis clavier
+
+`shortcuts: 'letters'` (ou `'numbers'`) dessine un badge à côté de chaque choix de la question affichée et choisit le choix à sa touche. <kbd>Entrée</kbd> dans un champ, ou sur un choix coché, passe à la suite ; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Entrée</kbd> avance de n'importe où dans l'item.
+
+### Tenir la question affichée
+
+```ts
+Questionnaire({ questions, item: current, onItemChange: (id) => current(id), onComplete: save })
+```
+
+`item` est l'id de la question affichée (un signal pour un questionnaire tenu) ; `defaultItem` démarre ailleurs qu'à la première ; `onItemChange` reçoit l'id à chaque déplacement du lecteur.
+
 ## API
 
 ### Questionnaire
 
+Le même composant prend soit `questions` (la forme tableau), soit `children` (les parties).
+
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `questions` | `readonly Question[]` | — | Les questions, dans l'ordre. Lues une fois : la longueur de l'enquête est fixée à sa construction. |
-| `onComplete` | `(answers: Answers) => void` | — | Appelé par Envoyer sur la dernière question, ou par Passer à cet endroit. |
+| `questions` | `readonly Question[]` | — | Les questions, dans l'ordre. Lues une fois. Sans elle, écrivez `children`. |
+| `children` | `Slot` | — | Les parties, écrites à la main, à la place de `questions`. |
+| `onComplete` | `(answers: Answers) => void` | — | Appelé à la fin de l'enquête, avec les réponses du chemin suivi. Il prend l'envoi en charge ; sans lui, le formulaire poste. |
 | `onAnswerChange` | `(id: string, answer: Answer) => void` | — | Appelé à chaque changement d'une réponse. |
+| `item` | `Reactive<string \| undefined>` | — | L'id de la question affichée, quand vous la tenez. |
+| `defaultItem` | `string` | première du chemin | La question affichée en premier. |
+| `onItemChange` | `(item: string) => void` | — | Appelé avec l'id à chaque déplacement du lecteur. |
+| `shortcuts` | `'letters' \| 'numbers'` | — | Badges de touche à côté des choix, et les touches qui les choisissent. |
 | `skippable` | `boolean` | `true` | Proposer Passer sur les questions non obligatoires. |
-| `showProgress` | `boolean` | `true` | La barre de progression et le compteur d'étapes. |
+| `showProgress` | `boolean` | `true` | La barre de progression et le compteur d'étapes (forme tableau). |
 | `backLabel` | `string` | `'Back'` | Le texte du bouton Retour. |
 | `nextLabel` | `string` | `'Next'` | Le texte du bouton Suivant. |
 | `skipLabel` | `string` | `'Skip'` | Le texte du bouton Passer. |
-| `submitLabel` | `string` | `'Submit'` | Ce que dit Suivant sur la dernière question. |
+| `submitLabel` | `string` | `'Submit'` | Le texte du bouton Envoyer. |
 | `progressLabel` | `string` | `'Questionnaire progress'` | Le nom accessible de la barre de progression. |
 | `counterLabel` | `(position: number, total: number) => string` | `` `Question ${position} of ${total}` `` | Le compteur sous la barre. |
 | `requiredLabel` | `string` | `'This question needs an answer before you can continue.'` | Le message sous une question obligatoire après un Suivant bloqué. |
+| `action`, `method`, `id` | `string`, `'get' \| 'post' \| 'dialog'`, `string` | — | Les attributs du formulaire, pour une enquête qui poste sans script. |
+| `onSubmit` | `(event: SubmitEvent) => void` | — | Appelé à l'envoi, une fois les questions obligatoires vérifiées. |
+| `form` | `boolean` | `true` | `false` rend une `<section>` à la place du `<form>`. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 
 ### Question
 
-`Question` vaut `SingleChoiceQuestion | MultipleChoiceQuestion | FreeformQuestion`. Toutes les sortes ont :
+`Question` vaut `SingleChoiceQuestion | MultipleChoiceQuestion | FreeformQuestion | NumberQuestion | DateQuestion | EmailQuestion | ScaleQuestion`. Toutes les sortes ont :
 
 | Champ | Type | Description |
 |---|---|---|
@@ -204,31 +322,62 @@ Questionnaire({ questions, showProgress: false, onComplete: (answers) => save(an
 | `prompt` | `Child` | La question, rendue comme titre de l'étape. |
 | `description` | `Child` | Affichée sous la question. Facultative. |
 | `required` | `boolean` | Bloque Suivant tant qu'il n'y a pas de réponse. Facultatif. |
+| `when` | `(answers: Answers) => boolean` | Posée tant qu'elle renvoie vrai. Facultatif. |
+| `next` | `QuestionnaireNext` | Où mène la réponse : un id, `Record<réponse, id>`, ou `(answer, answers) => id`. Facultatif. |
 
 | Sorte | `type` | Champs propres |
 |---|---|---|
 | `SingleChoiceQuestion` | `'single'` | `options: readonly QuestionOption[]` |
 | `MultipleChoiceQuestion` | `'multiple'` | `options: readonly QuestionOption[]` |
-| `FreeformQuestion` | `'text'` | `placeholder?: string`, `multiline?: boolean` — une zone de texte au lieu d'un champ |
+| `FreeformQuestion` | `'text'` | `placeholder?`, `multiline?` (une zone de texte), `inputType?: QuestionnaireInputType` |
+| `NumberQuestion` | `'number'` | `placeholder?`, `min?`, `max?`, `step?` |
+| `DateQuestion` | `'date'` | `min?`, `max?` (dates ISO) |
+| `EmailQuestion` | `'email'` | `placeholder?` |
+| `ScaleQuestion` | `'scale'` | `min?` (1), `max?` (5), `minLabel?`, `maxLabel?` |
 
-`QuestionOption` vaut `{ value: string; label: Child; description?: Child }`.
+`QuestionOption` vaut `{ value: string; label: Child; description?: Child }`. `QuestionnaireInputType` vaut l'un de `date`, `datetime-local`, `email`, `month`, `number`, `password`, `search`, `tel`, `text`, `time`, `url`, `week`.
 
 ### Answer, Answers
 
-`Answer` vaut `string | readonly string[]` — une valeur pour `single` et `text`, un ensemble pour `multiple`. `Answers` vaut `Readonly<Record<string, Answer>>`, indexé par `id` de question.
+`Answer` vaut `string | readonly string[]` — une valeur pour toutes les sortes sauf `multiple`, qui donne un ensemble. `Answers` vaut `Readonly<Record<string, Answer>>`, indexé par `id` de question.
 
 ### isAnswered
 
 `isAnswered(question: Question, answer: Answer | undefined): boolean` — si une réponse compte pour cette question : une chaîne non vide, ou au moins un choix pour `multiple`. C'est le test qu'applique une question obligatoire.
 
+### QUESTIONNAIRE_END
+
+La cible de `next` qui termine l'enquête : `'questionnaire:end'`.
+
+### Les parties
+
+Chaque partie est un composant avec `class?: Reactive<string>` et un `data-slot` ; celles ci-dessous listent ce qu'elles prennent en plus. Tous les `children` sont des `Slot`.
+
+| Partie | `data-slot` | Props | Rôle |
+|---|---|---|---|
+| `Questionnaire` | `questionnaire` | voir plus haut | Le formulaire ; fournit le contexte aux parties. |
+| `QuestionnaireProgress` | `questionnaire-progress` | `children` (remplace le texte du compteur), `bar` (dessiner la barre), `label`, `counterLabel` | Le compteur d'étapes, `aria-live="polite"`. |
+| `QuestionnaireItem` | `questionnaire-item` | `name`, `multiple`, `required`, `disabled`, `invalid`, `when`, `next`, `onStatusChange(status)`, `children` | Une question, un `<fieldset>`. `data-status` vaut `unanswered`, `answered` ou `skipped`. |
+| `QuestionnaireTitle` | `questionnaire-title` | `children` | L'énoncé, un `<h2>` dans la `<legend>` ; un astérisque si obligatoire. |
+| `QuestionnaireDescription` | `questionnaire-description` | `children` | Texte sous le titre. |
+| `QuestionnaireChoices` | `questionnaire-choices` | `children` | Le groupe de choix. |
+| `QuestionnaireChoice` | `questionnaire-choice` | `value`, `disabled`, `onChange`, `children` | Une carte sur un bouton radio, ou une case à cocher si l'item est `multiple`. |
+| `QuestionnaireChoiceDescription` | `questionnaire-choice-description` | `children` | Détail sous un choix, relié par `aria-describedby`. |
+| `QuestionnaireInput` | `questionnaire-input` | `type`, `placeholder`, `min`, `max`, `step`, `autocomplete`, `disabled`, `multiline`, `rows` | Un champ de type texte pour l'item. |
+| `QuestionnaireError` | `questionnaire-error` | `children` | Le paragraphe `role="alert"` ; dit pourquoi Suivant est bloqué. |
+| `QuestionnaireActions` | `questionnaire-actions` | `children` | La rangée de boutons. |
+| `QuestionnairePrevious`, `QuestionnaireSkip`, `QuestionnaireNext`, `QuestionnaireSubmit` | `questionnaire-previous` ... | `children` (le texte), `size`, `variant`, `disabled`, `onClick` | Les boutons. Passer n'apparaît que sur un item passable, Suivant pas sur le dernier, Envoyer seulement sur le dernier. `preventDefault()` dans `onClick` garde le questionnaire en place. |
+
+Écarts avec shadcn, voulus : `QuestionnairePrevious` est désactivé sur la première question là où shadcn le masque ; la barre est l'atome [Progress](/fr/nebula/components/progress), donc `role="progressbar"` est sur elle et le compteur reste du texte ; `QuestionnaireInput` prend `multiline`, pour lequel shadcn n'a pas de partie.
+
 ## Accessibilité
 
-La racine est une `<section>` décrite par le compteur d'étapes, et le compteur est `aria-live="polite"` (l'un et l'autre seulement tant que `showProgress` est actif) : passer à la question suivante annonce « Question 3 of 8 ». La barre est un [Progress](/fr/nebula/components/progress) nommé par `progressLabel`. Chaque question est un `<fieldset>` : son `<legend>` contient l'énoncé en `<h2>`. Les choix sont ainsi nommés comme un groupe, et la navigation par titres trouve toujours l'énoncé. L'astérisque d'une question obligatoire est `aria-hidden`.
+La racine est un `<form>` décrit par le compteur d'étapes quand une partie de progression est affichée (`form: false` en fait une `<section>`), et le compteur est `aria-live="polite"` : passer à la question suivante annonce « Question 3 sur 8 ». La barre est un [Progress](/fr/nebula/components/progress) nommé par `progressLabel`. Chaque question est un `<fieldset>` : son `<legend>` contient l'énoncé en `<h2>`. Les choix sont ainsi nommés comme un groupe, et la navigation par titres trouve toujours l'énoncé. L'astérisque d'une question obligatoire est `aria-hidden`. Une fois le script lancé, une question non affichée est `hidden` et `inert`.
 
-La raison du blocage d'une question obligatoire est un paragraphe `role="alert"`, vide jusqu'à une tentative bloquée, si bien qu'il est annoncé dès qu'il apparaît. Les contrôles de la réponse — le champ texte, ou chaque bouton radio ou case à cocher — sont alors marqués `aria-invalid` et reliés à ce paragraphe par `aria-describedby`.
+La raison du blocage d'une question obligatoire est un paragraphe `role="alert"`, vide jusqu'à une tentative bloquée, si bien qu'il est annoncé dès qu'il apparaît. Les contrôles de la réponse — le champ texte, ou chaque bouton radio ou case à cocher — sont reliés à ce paragraphe par `aria-describedby`, et marqués `aria-invalid` une fois bloqués.
 
-Le composant ne gère aucune touche lui-même : le clavier est celui de ses contrôles natifs — les flèches passent d'un bouton radio à l'autre dans une question, <kbd>Espace</kbd> coche ou décoche une case, <kbd>Tab</kbd> passe de l'un à l'autre et aux boutons.
+Le clavier est celui des contrôles natifs — les flèches passent d'un bouton radio à l'autre dans une question, <kbd>Espace</kbd> coche ou décoche une case, <kbd>Tab</kbd> passe de l'un à l'autre et aux boutons — plus <kbd>Entrée</kbd> dans un champ ou sur un choix pour avancer, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Entrée</kbd> n'importe où dans la question, et, avec `shortcuts`, une touche par choix.
 
-Les boutons radio d'une question portent un nom créé pour ce questionnaire : deux questionnaires sur une même page ne partagent jamais un groupe radio, dans un formulaire ou non. Un formulaire autour du questionnaire reçoit quand même toutes les réponses : chacune est un champ caché nommé par l'`id` de sa question.
+Une fois le script lancé, les boutons radio d'une question portent un nom créé pour ce questionnaire : deux questionnaires sur une même page ne partagent jamais un groupe radio. Un formulaire autour du questionnaire reçoit quand même toutes les réponses : chacune est un champ caché nommé par l'`id` de sa question.
 
 Les textes des boutons, le nom de la barre, le compteur et le message de blocage (`requiredLabel`) sont des props — voir [langues](/fr/nebula/languages).

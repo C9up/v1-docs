@@ -1,6 +1,6 @@
 # Chart
 
-Line, area and bar charts drawn as inline SVG, over one categorical axis and one numeric axis — what dashboards overwhelmingly need. That scope is stated plainly rather than stretched: stacked bars with negative values, dual axes, brushes, candlesticks, horizontal bars, heatmaps or funnels are a charting library's job, and an app that needs them should install one rather than have this component grow into a bad copy of it. See [scope](/en/nebula/scope).
+Line, area and bar charts drawn as inline SVG, over one category, numeric or time axis and one numeric axis, plus pie, donut, radar and radial charts. Bars can be grouped, stacked, scaled to 100% or laid horizontally, and areas can be stacked. The parts of shadcn's chart (`ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend`, `ChartLegendContent`) go by the same names. Dual axes, brushes, candlesticks, heatmaps and funnels are still a charting library's job. See [scope](/en/nebula/scope).
 
 The colours come from `--chart-1` … `--chart-5`, so a chart re-themes with the rest of the design system instead of carrying its own palette. The value axis is graduated in round steps — 1, 2, 2.5 or 5 times a power of ten — and starts at zero unless told otherwise; bars always do, since a bar whose axis starts at the smallest value exaggerates every difference.
 
@@ -12,7 +12,7 @@ An SVG chart is invisible to a screen reader whatever ARIA is put on it, so the 
 ream nebula:add chart
 ```
 
-Organism · `organisms/Chart.ts` · no dependencies
+Organism · `organisms/Chart.ts`, `ChartParts.ts`, `ChartPolar.ts`, `ChartHorizontal.ts` and `lib/chart-math.ts` · no dependencies
 
 ## Usage
 
@@ -155,6 +155,101 @@ Chart({
 
 `color` takes any CSS colour; without it a series takes `--chart-1` to `--chart-5` by position, starting over after the fifth. A negative value draws its bar below the zero line. The chart fills its container's width; `height` is its height in pixels, category labels included. A gridline runs across at each tick of the value axis.
 
+### Stacked and 100% bars and areas
+
+<Demo name="chart-stacked-bars" />
+
+```ts
+Chart({ type: 'bar', stacked: true, label: 'Visitors', categoryKey: 'month', data, series })
+Chart({ type: 'area', stacked: true, stackOffset: 'expand', curve: 'monotone', label: 'Share', categoryKey: 'month', data, series })
+```
+
+`stacked` piles the series on one another: positive values upwards, negative ones downwards, and the value axis is fitted to the totals. A gap counts as nothing in the stack. `stackOffset: 'expand'` scales every category to 100%: the axis reads in percent, while the tooltip and the table keep the real numbers.
+
+<Demo name="chart-stacked-area" />
+
+### Horizontal bars
+
+<Demo name="chart-horizontal" />
+
+```ts
+Chart({ type: 'bar', layout: 'vertical', label: 'Visitors', categoryKey: 'month', data, series })
+```
+
+As in Recharts, `layout: 'vertical'` puts the categories down the side and the bars run left to right. It groups, `stacked` stacks and `stackOffset: 'expand'` scales just as in the vertical layout. The arrow keys walk the categories from top to bottom.
+
+### Numeric and time axes
+
+<Demo name="chart-numeric" />
+
+```ts
+Chart({ label: 'Latency', categoryKey: 'load', data, series, xAxis: 'number', dots: true })
+```
+
+By default each category gets an equal slot. With `xAxis: 'number'` the points are placed by the value of `categoryKey`, sorted, and the axis is written in round ticks; a datum without a finite value is left out. `xAxis: 'time'` does the same with dates (a `Date`, or milliseconds), with ticks on the calendar: seconds to hours, then days, months and years. The pointer reads the nearest point. Bars keep the category axis.
+
+<Demo name="chart-time" />
+
+### Curves and dots
+
+`curve` is `'linear'` (default), `'monotone'` (a smooth curve that never overshoots the data) or `'step'`. `dots: true` marks every value, which is useful with an uneven numeric axis.
+
+### Pie and donut
+
+<Demo name="chart-pie" />
+
+```ts
+PieChart({ label: 'Visitors by browser', data, dataKey: 'visitors', nameKey: 'browser', config })
+```
+
+Each datum is a slice; its colour is the datum's `fill`, then the config's, then `--chart-N`. Slices are separated by a stroke in the background colour, so neighbours are told apart without relying on hue. `labels: 'value' | 'name'` writes text around the drawing, `highlight` pushes one slice out, and `startAngle` / `endAngle` give a half pie.
+
+<Demo name="chart-donut" />
+
+```ts
+PieChart({ /* … */ innerRadius: 0.6, centerValue: '925', centerLabel: 'Visitors' })
+```
+
+`innerRadius` is a share of the radius; `centerValue` and `centerLabel` are written in the hole.
+
+### Radar
+
+<Demo name="chart-radar" />
+
+```ts
+RadarChart({ label: 'Visitors per month', data, series, categoryKey: 'month', dots: true })
+```
+
+One axis per datum, one polygon per series. `grid` is `'polygon'` (default), `'circle'` or `'none'`; `gridFill` shades it, `radialLines: false` leaves out the spokes, `filled: false` draws lines only, `levels` is the number of rings.
+
+### Radial
+
+<Demo name="chart-radial" />
+
+```ts
+RadialChart({ label: 'Visitors by browser', data, dataKey: 'visitors', nameKey: 'browser', centerValue: '925', centerLabel: 'Visitors' })
+RadialChart({ label: 'Visitors', data: [{ desktop: 1260, mobile: 570 }], series, startAngle: -90, endAngle: 90 })
+```
+
+One ring per datum, the first innermost, each over an empty track; `max` is the value of a full turn (the largest by default). With `series`, a single datum is drawn as segments of one stacked ring.
+
+### The parts
+
+<Demo name="chart-parts" />
+
+```ts
+const config: ChartConfig = {
+  desktop: { label: 'Desktop', theme: { light: '#2563eb', dark: '#60a5fa' } },
+  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+}
+
+ChartContainer({ config, children: Chart({ /* … */ config }) })
+```
+
+`ChartConfig` gives each series a `label`, an `icon` and either a `color` or a `theme` (`{ light, dark }`). `Chart`, `PieChart`, `RadarChart` and `RadialChart` take the same `config`: it names and colours the series, a series' own `color` still wins. `ChartContainer` sets `--color-<key>` for each entry and switches theme with the page (`.dark`). Where shadcn writes a `<style>` element, nebula uses `light-dark()` in an SVG attribute and sets the custom properties through the CSSOM, since a strict Content-Security-Policy blocks inline styles. Unlike shadcn's React context, `config` is passed explicitly to each part.
+
+`ChartTooltipContent` and `ChartLegendContent` are the content of the tooltip and of the legend. They can be used alone, or given to your own tooltip, as in shadcn. `ChartTooltip` positions its content over the plot, at `x` and `y` percent, and flips sideways near an edge.
+
 ### Following data
 
 `data` and `series` are read once, when the chart is built. A chart that follows a signal is rebuilt from an accessor:
@@ -194,6 +289,13 @@ html`${() => Chart({ label: 'Visitors per month', categoryKey: 'month', data: li
 | `locale` | `string` | the runtime's | The locale of the default formatters. |
 | `roleDescription` | `string` | `'chart'` | What a screen reader calls the plot. |
 | `keyboardHint` | `string` | `'Arrow keys read each category.'` | How a screen reader is told to read the plot. |
+| `config` | `ChartConfig` | — | Names and colours the series by key. A series' own `color` wins. |
+| `stacked` | `boolean` | `false` | Stacks bars and areas. |
+| `stackOffset` | `'none' \| 'expand'` | `'none'` | `'expand'` scales each stack to 100%. |
+| `curve` | `'linear' \| 'monotone' \| 'step'` | `'linear'` | How line and area join their points. |
+| `xAxis` | `'category' \| 'number' \| 'time'` | `'category'` | Places points by their value. Not for bars. |
+| `dots` | `boolean` | `false` | Marks every value of a line or area. |
+| `layout` | `'horizontal' \| 'vertical'` | `'horizontal'` | `'vertical'` draws horizontal bars. |
 | `class` | `Reactive<string>` | — | Merged into the `<figure>`'s classes. |
 
 `ChartDatum` is `Record<string, string | number | Date | null | undefined>`, `ChartCategory` is `string | number | Date`, and `ChartBound` is `number | 'auto'`.
@@ -206,7 +308,65 @@ html`${() => Chart({ label: 'Visitors per month', categoryKey: 'month', data: li
 | `label` | `string` | — | Its name in the legend and the hidden table. |
 | `color` | `string` | `var(--chart-1)` … `var(--chart-5)` by position | Any CSS colour. |
 
+### PieChart
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data` | `readonly ChartDatum[]` | — | One datum per slice. |
+| `dataKey` | `string` | — | The property holding the slice's value. |
+| `nameKey` | `string` | — | The property holding its name (and its config key). |
+| `label` | `string` | — | Accessible name and table caption. |
+| `config` | `ChartConfig` | — | Names and colours by key. |
+| `innerRadius` | `number` | `0` | Hole as a share of the radius; above `0` it is a donut. |
+| `startAngle`, `endAngle` | `number` | `0`, `360` | Degrees, clockwise from twelve o'clock. |
+| `padAngle` | `number` | `0` | Gap between slices, in degrees. |
+| `centerValue`, `centerLabel` | `string` | — | Text in the hole. |
+| `labels` | `false \| 'value' \| 'name'` | `false` | Text around the drawing. |
+| `highlight` | `string` | — | The name of a slice pushed out. |
+| `legend` | `boolean` | `true` | Lists the slices. |
+| `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `class` | as `Chart` | | |
+
+### RadarChart
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data`, `series`, `categoryKey`, `label`, `config` | as `Chart` | — | |
+| `grid` | `'polygon' \| 'circle' \| 'none'` | `'polygon'` | Shape of the rings. |
+| `gridFill` | `boolean` | `false` | Shades the grid. |
+| `radialLines` | `boolean` | `true` | Draws a spoke per axis. |
+| `levels` | `number` | `4` | Number of rings. |
+| `dots` | `boolean` | `false` | Marks every value. |
+| `filled` | `boolean` | `true` | Fills the polygons. |
+| `legend`, `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `class` | as `Chart` | | |
+
+### RadialChart
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data`, `dataKey`, `nameKey`, `label`, `config` | as `PieChart` | — | One ring per datum. |
+| `series` | `readonly ChartSeries[]` | — | Draws the first datum as one stacked ring. |
+| `startAngle`, `endAngle` | `number` | `0`, `360` | Degrees. |
+| `innerRadius` | `number` | `0.3` (`0.6` stacked) | Share of the radius. |
+| `max` | `number` | the largest value | The value of a full turn. |
+| `background` | `boolean` | `true` | Draws the empty track. |
+| `grid` | `boolean` | `false` | Draws a guide circle. |
+| `labels` | `false \| 'value' \| 'name'` | `false` | Text beside each ring. |
+| `centerValue`, `centerLabel` | `string` | — | Text in the middle. |
+| `legend` | `boolean` | when more than one ring | Lists the rings. |
+
+### Parts
+
+| Part | Props |
+|---|---|
+| `ChartContainer` | `config`, `id`, `class`, `children` |
+| `ChartTooltip` | `x`, `y`, `active`, `content`, `class` |
+| `ChartTooltipContent` | `payload`, `label`, `config`, `indicator` (`'dot' \| 'line' \| 'dashed'`), `hideLabel`, `hideIndicator`, `labelFormatter`, `labelClassName`, `formatter`, `formatValue`, `color`, `nameKey`, `labelKey`, `class` |
+| `ChartLegend` | the props of `ChartLegendContent`, plus `content` |
+| `ChartLegendContent` | `payload`, `config`, `hideIcon`, `nameKey`, `verticalAlign` (`'top' \| 'bottom'`), `class` |
+
 ### Helpers
+
+`timeTicks(min, max, count = 6): number[]` — round calendar ticks between two instants in milliseconds.
 
 `valueAxis(data, series, { domain?, zero?, tickCount? }): { min, max, ticks }` — the axis a chart draws, ends and ticks.
 
@@ -228,3 +388,14 @@ The chart is a `<figure>`. Its drawings are `aria-hidden`; the plot around them 
 | <kbd>Esc</kbd> | Stops pointing. |
 
 The category pointed at — by the keyboard or the pointer — gets a guide line and a dot on each value — in a bar chart, its whole slot filled in muted under the bars — and a tooltip; the same text (`Mar — Desktop: 237, Mobile: 120`) goes to a polite live region, and the tooltip itself is `aria-hidden` so it is not read twice. Leaving the plot or blurring it clears the pointing.
+
+## Not by colour alone
+
+Series are told apart by more than hue: the legend and the tooltip give each series its own small shape (square, circle, triangle, diamond, cross, bar) next to its name, written as text. The table and the live region name every value. Pie slices are separated by a background-coloured stroke, and `labels` writes names or values on the drawing itself. The pie, radar and radial charts follow the same keyboard model as `Chart` (arrows, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Esc</kbd>), wrapping around, and also have a hidden table; the pie's has a share column.
+
+## Limits
+
+- No gradient fills, custom point labels, per-bar colours beyond `config`, active-bar styles, dual axes or brushes.
+- A numeric or time axis is for lines and areas; bars keep one slot per category.
+- Context is passed explicitly (`config` prop) rather than through a React-style context.
+- `ChartTooltip` is a positioning wrapper, not a Recharts `Tooltip`: the charts build their own tooltip from it.

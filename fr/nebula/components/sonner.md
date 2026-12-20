@@ -99,7 +99,7 @@ const id = toast.loading('Enregistrement…')
 toast.success('Enregistré', { id })
 ```
 
-`toast.dismiss()` sans id ferme toutes les notifications, et `toast.getToasts()` liste celles qui sont à l'écran, la plus récente d'abord.
+`toast.dismiss()` sans id ferme toutes les notifications, `toast.getToasts()` liste celles qui sont à l'écran, la plus récente d'abord, et `toast.getHistory()` liste toutes celles qui ont été émises, fermées comprises, la plus ancienne d'abord. Une mise à jour garde sa place dans l'historique ; une fois fermées, seules les 100 dernières sont gardées, et une notification encore à l'écran n'est jamais retirée. Les deux renvoient une copie.
 
 ### Suivre une promesse
 
@@ -115,7 +115,11 @@ const saved = await unwrap()   // la valeur, ou le rejet rendu à l'appelant
 
 Une seule notification passe de `loading` à `success` ou `error`. Une étape est un message, une fonction de l'issue (éventuellement asynchrone), ou `{ message, ...options }`. Une réponse HTTP dont `ok` vaut `false` est signalée via `error`, avec `HTTP error! status: <code>`. Quand aucune étape ne dit ce qui s'est passé, la notification de chargement est fermée. `finally` s'exécute une fois la promesse réglée. `work` peut aussi être une fonction qui renvoie la promesse.
 
-`toast.promise` renvoie `{ id, unwrap }` plutôt que l'id auquel on aurait greffé `unwrap` : un rejet est signalé dans la notification, et `unwrap()` le rend au chemin d'erreur de l'appelant.
+`toast.promise` renvoie `{ id, unwrap }`. C'est le seul écart conservé avec sonner, qui renvoie l'id auquel `unwrap` est greffé (`Object.assign(id, { unwrap })`, ou seulement `{ unwrap }` sans étape `loading`). Un nombre ou une chaîne ne peut pas porter de méthode sans être encapsulé dans un objet qui n'est plus `===` à l'id : `toast.dismiss(result)` et `id === autre` cesseraient de fonctionner ; `{ id, unwrap }` a une seule forme, avec ou sans étape `loading`. Le reste suit la signature actuelle de sonner : les étapes `loading`, `success`, `error`, `description` et `finally`, une étape sous forme de fonction asynchrone, les étapes `{ message, ...options }`, les erreurs HTTP et `work` sous forme de fonction.
+
+### Balayer pour fermer
+
+Faites glisser une notification (pointeur ou doigt) vers le bord de sa position pour la fermer : à droite ou vers le bas pour `bottom-right`, vers le haut pour `top-center`. La notification suit le pointeur ; relâchée, elle part si elle a bougé de 45 px ou plus, ou plus vite que 0,11 px par milliseconde, sinon elle revient. Un mouvement en sens inverse est freiné, pas refusé, et un balayage ne peut pas commencer sur un bouton ni un lien. Une notification `dismissible: false` ne bouge pas. Le balayage déclenche `onDismiss`, comme la croix de fermeture. Le tactile fonctionne pareil, sans prendre le défilement de la page au-dessus d'une notification (`touch-action: none`). `swipeDirections` sur le `Toaster` change les bords. L'équivalent clavier est <kbd>Escape</kbd> ou <kbd>Suppr</kbd> sur une notification qui a le focus, et la croix de fermeture quand `closeButton` est activé.
 
 ### Votre propre contenu
 
@@ -154,6 +158,7 @@ La région. Montez-la une fois près de la racine ; elle affiche les notificatio
 | `richColors` | `boolean` | `false` | Des surfaces colorées selon le type. |
 | `closeButton` | `boolean` | `false` | Une croix de fermeture sur chaque notification. |
 | `expand` | `boolean` | `false` | Garder la pile déployée au lieu de l'empiler. |
+| `swipeDirections` | `('top' \| 'right' \| 'bottom' \| 'left')[]` | les bords de la position | Les bords vers lesquels on peut balayer une notification pour la fermer. `bottom-right` prend `['bottom', 'right']`, `top-center` prend `['top']`. `[]` désactive le balayage. |
 | `duration` | `number` | `4000` | Millisecondes à l'écran. |
 | `visibleToasts` | `number` | `3` | Combien s'affichent à la fois ; les autres sont gardées, masquées. |
 | `gap` | `number` | `14` | L'espace entre les notifications déployées, en px. |
@@ -181,6 +186,7 @@ La région. Montez-la une fois près de la racine ; elle affiche les notificatio
 | `toast.promise(work, data?)` | `{ id, unwrap }` | Une seule notification pour toute la vie d'un appel asynchrone. |
 | `toast.dismiss(id?)` | `ToastId \| undefined` | Fermer une notification, ou toutes sans id. |
 | `toast.getToasts()` | `ToastT[]` | Les notifications à l'écran, la plus récente d'abord. |
+| `toast.getHistory()` | `ToastT[]` | Toutes les notifications émises, fermées comprises, la plus ancienne d'abord. Garde les 100 dernières une fois fermées. |
 
 ### Options d'une notification
 
@@ -194,7 +200,7 @@ Ce que prend chaque appel de `toast` après son message (`ExternalToast`).
 | `action` / `cancel` | `{ label, onClick }` | Les deux boutons. |
 | `onDismiss` | `(toast) => void` | Appelé quand la croix de fermeture ou `toast.dismiss` la retire — pas sur `action` ni sur `cancel`. |
 | `onAutoClose` | `(toast) => void` | Appelé quand son temps est écoulé. |
-| `dismissible` | `boolean` | `false` rend la croix de fermeture et le bouton d'annulation sans effet ; son minuteur tourne toujours, associez-la donc à `duration: Infinity` pour l'épingler. |
+| `dismissible` | `boolean` | `false` rend la croix de fermeture, le bouton d'annulation, le balayage et la fermeture au clavier sans effet ; son minuteur tourne toujours, associez-la donc à `duration: Infinity` pour l'épingler. |
 | `closeButton`, `richColors`, `invert` | `boolean` | Surcharges par notification de ceux du Toaster. |
 | `icon` | `Child` | Remplace l'icône du type ; `null` n'en affiche aucune. |
 | `position` | `Position` | Un coin à elle. |
@@ -211,6 +217,7 @@ La région est une `<section>` nommée d'après son raccourci (`"Notifications a
 |---|---|
 | <kbd>Alt</kbd>+<kbd>T</kbd> | Déploie la pile et déplace le focus dans la région. `hotkey` la change. |
 | <kbd>Escape</kbd> | Focus dans la région, ré-empile la pile. |
-| <kbd>Tab</kbd> | Atteint la croix de fermeture et les boutons, des `<button>` natifs. |
+| <kbd>Tab</kbd> | Atteint chaque notification, puis sa croix de fermeture et ses boutons, des `<button>` natifs. |
+| <kbd>Escape</kbd> ou <kbd>Suppr</kbd> | Sur une notification qui a le focus, la ferme : l'équivalent clavier du balayage. Sans effet sur une notification `dismissible: false`. |
 
-Survoler la pile, appuyer dessus, ou un onglet masqué suspendent tous les minuteurs ; chacun reprend avec le temps qu'il lui restait. Il n'y a pas de balayage pour fermer, ni de `getHistory`. La croix de fermeture — jamais affichée sur une notification `loading` ou personnalisée — s'appelle `"Close toast"`, ce que `toastOptions.closeButtonAriaLabel` remplace.
+Survoler la pile, appuyer dessus, ou un onglet masqué suspendent tous les minuteurs ; chacun reprend avec le temps qu'il lui restait. La croix de fermeture — jamais affichée sur une notification `loading` ou personnalisée — s'appelle `"Close toast"`, ce que `toastOptions.closeButtonAriaLabel` remplace.

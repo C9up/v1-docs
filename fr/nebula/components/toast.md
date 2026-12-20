@@ -148,6 +148,30 @@ editorToasts.add({ description: 'Brouillon enregistré.' })
 
 `toast` est le manager par défaut. Un `Toaster` n'écoute qu'un seul manager : un second manager donne donc une seconde région, séparée.
 
+### Notification ancrée
+
+```ts
+import { Toaster, createToastManager } from '@c9up/nebula'
+
+const copiedToasts = createToastManager()
+
+Toaster({ toastManager: copiedToasts })
+
+copyButton.addEventListener('click', () => {
+  copiedToasts.add({
+    description: 'Copié',
+    timeout: 1500,
+    positionerProps: { anchor: copyButton, sideOffset: 10 },
+  })
+})
+```
+
+<Demo name="toast-anchored" :min-height="120" />
+
+Une notification avec `positionerProps` ne fait pas partie de la pile. Elle se place près de son `anchor`, au-dessus par défaut, avec le même positionnement que les popovers : elle passe de l'autre côté quand le sien ne tient pas, glisse le long du bord pour rester à `collisionPadding` (5 px) de l'écran, et suit l'ancre quand la page défile ou change de taille. Elle garde ce que toute notification a : le `timeout`, `onClose`, `update`, `close` et l'animation de sortie. Sans `anchor`, elle se place en bas au centre.
+
+Comme dans Base UI, donnez aux notifications ancrées un manager à part, avec leur propre `Toaster` : la `limit` de la pile et la pause au survol sont celles d'une pile. `side` vaut `'top'`, `'bottom'`, `'left'`, `'right'`, `'inline-start'` ou `'inline-end'`.
+
 ### Votre propre mise en page
 
 `Toaster` est le provider, le viewport et la mise en page de shadcn. Pour disposer les notifications vous-même, utilisez les parties. `useToastManager` donne les notifications du provider à un composant placé dedans :
@@ -226,7 +250,8 @@ Ce que prend `add` (`ToastManagerAddOptions`). `update` prend les mêmes, toutes
 | `actionProps` | `{ children?, onClick?, class?, disabled?, label? }` | — | Le bouton d'action. `children` est son texte et `label` son `aria-label`. Sans `children`, pas de bouton. |
 | `onClose` | `() => void` | — | S'exécute quand la notification commence à partir. |
 | `onRemove` | `() => void` | — | S'exécute une fois qu'elle est partie, après son animation de sortie. |
-| `data` | `unknown` | — | Ce que vous voulez relire dans votre propre mise en page. |
+| `positionerProps` | `{ anchor?, side?, align?, sideOffset?, alignOffset?, collisionPadding? }` | — | Place la notification près d'un élément, hors de la pile. Voir [Notification ancrée](#notification-ancree) et `ToastPositioner`. |
+| `data` | le `Data` du manager | — | Ce que vous voulez relire dans votre propre mise en page. `createToastManager<Data>()` le type dans `add`, `update` et `promise` ; `useToastManager<Data>()` le type dans `toasts`. Sans argument de type, c'est `any`, comme dans Base UI. |
 
 ### Toast
 
@@ -240,6 +265,24 @@ Une notification. Elle pose les variables CSS de la pile sur son élément et ga
 | `children` | `Parts` | — | Les parties, dans un `() =>`. |
 
 Elle porte `data-type`, `data-expanded` (la pile est déployée), `data-limited` (au-delà de la limite), `data-swiping`, `data-swipe-direction`, `data-starting-style` et `data-ending-style`. Un glissement ne commence pas sur un bouton, un lien, un champ ou un élément qui porte `data-swipe-ignore`.
+
+### ToastPositioner
+
+Place une notification ancrée, comme le `Toast.Positioner` de Base UI. `Toaster` l'emploie pour chaque notification qui a `positionerProps` ; employez-le vous-même dans votre mise en page, autour d'un `Toast`. Chaque prop retombe sur les `positionerProps` de la notification. L'élément est `fixed` et placé par script, avec `data-side` et `data-align` après un retournement.
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `toast` | `Reactive<ToastObject>` | — | La notification à placer. |
+| `anchor` | `Element \| null \| (() => Element \| null)` | — | L'élément près duquel se placer. Aucun : en bas au centre. |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'top'` | Le côté préféré ; elle passe de l'autre côté s'il ne tient pas. |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | L'alignement le long de ce côté. |
+| `sideOffset` | `number` | `0` | L'écart entre l'ancre et la notification, en px. |
+| `alignOffset` | `number` | `0` | Un décalage le long de l'axe d'alignement, en px. |
+| `collisionPadding` | `number` | `5` | La marge gardée avec le bord de l'écran, en px. |
+| `class` | `Reactive<string>` | — | Fusionné dans les classes du positionneur. |
+| `children` | `Parts` | — | Un `Toast`, dans un `() =>`. |
+
+Non repris de Base UI : `ToastArrow`, `sticky`, `collisionBoundary`, `collisionAvoidance`, `positionMethod` et `disableAnchorTracking`.
 
 ### ToastContent
 

@@ -105,6 +105,40 @@ html`${() =>
   })}`
 ```
 
+### Written as parts
+
+`NativeSelectOption` and `NativeSelectOptGroup` are shadcn's parts: they render a native `<option>` and `<optgroup>`, written as `children` of the select. `options` stays accepted; give one or the other, or both (the entries of `options` come first).
+
+<Demo name="native-select-parts" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from '@c9up/nebula'
+
+NativeSelect({
+  name: 'timezone',
+  children: () => html`
+    ${NativeSelectOption({ value: '', children: 'Select a time zone' })}
+    ${NativeSelectOptGroup({
+      label: 'Europe',
+      children: () => html`
+        ${NativeSelectOption({ value: 'Europe/Zurich', children: 'Zurich' })}
+        ${NativeSelectOption({ value: 'Europe/Paris', children: 'Paris' })}
+      `,
+    })}
+    ${NativeSelectOptGroup({
+      label: 'America',
+      children: () => html`
+        ${NativeSelectOption({ value: 'America/New_York', children: 'New York' })}
+        ${NativeSelectOption({ value: 'America/Chicago', disabled: true, children: 'Chicago' })}
+      `,
+    })}
+  `,
+})
+```
+
+The select's `value` reaches the parts: an option whose `value` equals it is marked `selected`, in the server HTML too, so a pre-filled select written as parts shows the right choice before any script runs. An option can also carry `selected` itself.
+
 ### In a Field
 
 ```ts
@@ -138,7 +172,8 @@ Field({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` | `readonly NativeSelectOption[]` | — | Required. The entries, in order. Read once, at setup. |
+| `options` | `readonly NativeSelectOption[]` | — | The entries, in order. Read once, at setup. Optional when you write `children`. |
+| `children` | `Slot` | — | `NativeSelectOption` and `NativeSelectOptGroup` parts, after the entries of `options`. |
 | `id` | `string` | — | The `<select>`'s `id` — what a `<label for>` points at. |
 | `name` | `string` | — | The name the value is posted under. |
 | `value` | `Reactive<string \| undefined>` | — | The chosen value. Left out, the browser owns the choice. |
@@ -153,6 +188,15 @@ Field({
 | `onValueChange` | `(value: string, event: Event) => void` | — | The native `change`, with the chosen value. |
 
 `NativeSelectOption` is `{ value: string; label: string; disabled?: boolean; group?: string }` — `group` puts the option under an `<optgroup>` of that label.
+
+### NativeSelectOption, NativeSelectOptGroup
+
+| Part | Props |
+|---|---|
+| `NativeSelectOption` | `value?: string`, `label?: string`, `disabled?: Reactive<boolean>`, `selected?: Reactive<boolean>`, `class?`, `children?: Slot` (the text) |
+| `NativeSelectOptGroup` | `label?: string`, `disabled?: Reactive<boolean>`, `class?`, `children?: Slot` (the options) |
+
+`data-slot` is `native-select-option` and `native-select-optgroup`. The type `NativeSelectOption` (an entry of `options`) and the component of the same name live side by side; import it once, use it as either.
 
 ### nativeSelectClasses
 
