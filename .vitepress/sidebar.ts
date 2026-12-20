@@ -56,6 +56,10 @@ export const sidebar_en = {
         {
           "text": "Coming from AdonisJS",
           "link": "/en/start/coming-from-adonisjs"
+        },
+        {
+          "text": "Migrating from AdonisJS",
+          "link": "/en/start/migrating-from-adonisjs"
         }
       ]
     }
@@ -1187,6 +1191,10 @@ export const sidebar_fr = {
         {
           "text": "Venir d’AdonisJS",
           "link": "/fr/start/coming-from-adonisjs"
+        },
+        {
+          "text": "Migrer depuis AdonisJS",
+          "link": "/fr/start/migrating-from-adonisjs"
         }
       ]
     }
