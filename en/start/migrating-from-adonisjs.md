@@ -17,7 +17,7 @@ The steps were run for real. The starting point is a small AdonisJS v7 app with
 routes and a controller, a Lucid model and migration on SQLite, a VineJS
 validator, session authentication (login, logout, a protected route) and Japa
 tests. It was moved to published `@c9up` packages in eight commits, one per
-step, and its 14 tests pass at the end. Every difference met on the way is
+step, and its 16 tests pass at the end. Every difference met on the way is
 either in [Coming from AdonisJS](/en/start/coming-from-adonisjs) or linked from
 the step that hits it.
 
@@ -425,7 +425,8 @@ test('profile answers for a signed-in user', async ({ client }) => {
 ## What to expect
 
 On the sample app the baseline ran 15 Japa tests with `node ace test`; the
-migrated app runs 14 helix tests with `npm test` (the model checks moved to the
-functional suite, because they need the booted application). The routes,
+migrated app runs 16 helix tests with `npm test` (the model checks moved to the
+functional suite, because they need the booted application, and a
+password-hash check was added). The routes,
 status codes and JSON shapes are unchanged except that the user `id` in the
 session payload is a string.

@@ -17,7 +17,7 @@ Les étapes ont été jouées pour de vrai. Le point de départ est une petite
 application AdonisJS v7 avec des routes et un contrôleur, un modèle Lucid et sa
 migration sur SQLite, un validateur VineJS, une authentification par session
 (login, logout, une route protégée) et des tests Japa. Elle a été portée sur des
-paquets `@c9up` publiés en huit commits, un par étape, et ses 14 tests passent
+paquets `@c9up` publiés en huit commits, un par étape, et ses 16 tests passent
 à la fin. Chaque différence rencontrée en route est soit dans
 [Venir d'AdonisJS](/fr/start/coming-from-adonisjs), soit liée depuis l'étape qui
 la rencontre.
@@ -435,7 +435,8 @@ test('profile answers for a signed-in user', async ({ client }) => {
 ## À quoi s'attendre
 
 Sur l'application d'exemple, la base tournait 15 tests Japa avec
-`node ace test` ; l'application migrée lance 14 tests helix avec `npm test` (les
+`node ace test` ; l'application migrée lance 16 tests helix avec `npm test` (les
 vérifications de modèle sont passées dans la suite fonctionnelle, car elles ont
-besoin de l'application démarrée). Les routes, les codes de statut et les formes JSON sont inchangés, sauf
+besoin de l'application démarrée, et un test de hachage du mot de passe s'y
+ajoute). Les routes, les codes de statut et les formes JSON sont inchangés, sauf
 que l'`id` de l'utilisateur dans le payload de session est une chaîne.
