@@ -30,6 +30,7 @@ détenue par un prestataire certifié — **un signataire ne voit jamais le
 document, seulement son empreinte**. Lequel signe devient donc une ligne de
 configuration :
 
+<!-- doc-test: skip: une signature demande une clé privée et un certificat, que les exemples de doc ne détiennent pas ; les signataires sont des espaces réservés pour les vôtres -->
 ```ts
 // config/vellum.ts
 export default defineConfig({
@@ -65,6 +66,7 @@ tamponner d'abord avec `stamp`, puis signer.
 `pkcs8Signer` est le seul signataire livré, parce que c'est le seul qui n'a
 aucun prestataire derrière lui :
 
+<!-- doc-test: skip: un fragment de l'objet signers, pas une instruction, et il lit une clé privée et un certificat que les exemples de doc ne détiennent pas -->
 ```ts
 signers: {
   interne: pkcs8Signer({
@@ -99,6 +101,7 @@ dépendance qu'il devrait porter.
 `timestamped` enveloppe n'importe quel signataire, le local comme celui d'un
 prestataire :
 
+<!-- doc-test: skip: un fragment de l'objet signers, pas une instruction ; timestamped demande une clé privée et un certificat que les exemples de doc ne détiennent pas -->
 ```ts
 signers: {
   interne: timestamped(pkcs8Signer({ key, certificate }), {

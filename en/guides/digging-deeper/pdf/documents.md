@@ -117,6 +117,5 @@ not meet its `subset`.
 
 ## Coming from pdfkit
 
-The API has pdfkit's shape: porting a document is changing its import.
-[Coming from pdfkit](/en/guides/digging-deeper/pdf/from-pdfkit) shows the change and lists where
-vellum behaves differently.
+The API has pdfkit's shape. [Coming from pdfkit](/en/guides/digging-deeper/pdf/from-pdfkit)
+lists where vellum behaves differently.

@@ -12,6 +12,25 @@ the fully qualified name — every ancestor's partial name joined with dots —
 which is the name a field is filled in by.
 
 ```ts
+import { PdfDocument, toBytes, Vellum } from '@c9up/vellum'
+
+const vellum = new Vellum()
+
+// A blank form with the fields the calls below name
+const blank = new PdfDocument()
+const bytes = toBytes(blank)
+blank.initForm()
+blank.text('Insured', 72, 100)
+// 'name' sits under the group 'insured': its full name is insured.name
+const insured = blank.formField('insured')
+blank.formText('name', 140, 96, 200, 18, { parent: insured })
+blank.text('Accepted', 72, 130)
+blank.formCheckbox('accepted', 140, 126, 12, 12)
+blank.text('Country', 72, 160)
+blank.formCombo('country', 140, 156, 120, 18, { select: ['CH', 'FR', 'DE'] })
+blank.end()
+const mandate = await bytes
+
 const fields = await vellum.formFields(mandate)
 
 const filled = await vellum.fillForm(mandate, {

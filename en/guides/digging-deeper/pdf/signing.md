@@ -28,6 +28,7 @@ That is also what makes a key you hold and a key held by a certified provider
 the same interface — **a signer never sees the document, only the digest of
 it** — so which one signs is a line of configuration:
 
+<!-- doc-test: skip: a signature needs a private key and certificate, which the doc examples do not hold; the signers are placeholders for the reader's own -->
 ```ts
 // config/vellum.ts
 export default defineConfig({
@@ -63,6 +64,7 @@ on first, then sign.
 `pkcs8Signer` is the one signer that ships, because it is the one with no
 vendor behind it:
 
+<!-- doc-test: skip: a fragment of the signers object, not a statement, and it reads a private key and certificate the doc examples do not hold -->
 ```ts
 signers: {
   internal: pkcs8Signer({
@@ -94,6 +96,7 @@ one, and an HTTP client is not a dependency it should carry.
 
 `timestamped` wraps any signer, the local one or a provider's:
 
+<!-- doc-test: skip: a fragment of the signers object, not a statement; timestamped needs a private key and certificate the doc examples do not hold -->
 ```ts
 signers: {
   internal: timestamped(pkcs8Signer({ key, certificate }), {

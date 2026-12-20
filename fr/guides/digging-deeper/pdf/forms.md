@@ -13,6 +13,25 @@ les ancêtres joints par des points — et c'est ce nom qui sert à remplir le
 champ.
 
 ```ts
+import { PdfDocument, toBytes, Vellum } from '@c9up/vellum'
+
+const vellum = new Vellum()
+
+// Un formulaire vierge, avec les champs que les appels ci-dessous nomment
+const vierge = new PdfDocument()
+const octets = toBytes(vierge)
+vierge.initForm()
+vierge.text('Assuré', 72, 100)
+// 'nom' est sous le groupe 'assure' : son nom complet est assure.nom
+const assure = vierge.formField('assure')
+vierge.formText('nom', 140, 96, 200, 18, { parent: assure })
+vierge.text('Accepté', 72, 130)
+vierge.formCheckbox('accepted', 140, 126, 12, 12)
+vierge.text('Pays', 72, 160)
+vierge.formCombo('country', 140, 156, 120, 18, { select: ['CH', 'FR', 'DE'] })
+vierge.end()
+const mandat = await octets
+
 const champs = await vellum.formFields(mandat)
 
 const rempli = await vellum.fillForm(mandat, {

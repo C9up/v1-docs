@@ -119,6 +119,5 @@ satisfait pas son `subset`.
 
 ## Venir de pdfkit
 
-L'API a la forme de celle de pdfkit : porter un document, c'est changer son
-import. [Venir de pdfkit](/fr/guides/digging-deeper/pdf/from-pdfkit) montre ce changement et liste
-où vellum se comporte autrement.
+L'API a la forme de celle de pdfkit. [Venir de pdfkit](/fr/guides/digging-deeper/pdf/from-pdfkit)
+liste où vellum se comporte autrement.
