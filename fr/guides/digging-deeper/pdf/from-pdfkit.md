@@ -63,7 +63,6 @@ chacun avec sa raison.
 | Texte de droite à gauche | Mis en page de droite à gauche, texte mixte dans l'ordre bidirectionnel d'Unicode, relu dans l'ordre logique | Dessiné dans l'ordre donné |
 | `align` par défaut | À droite pour un paragraphe de droite à gauche | Toujours à gauche |
 | Un mot plus large que la ligne | Coupé entre deux graphèmes | Coupé entre deux unités UTF-16, ce qui peut casser un caractère |
-| `underline`, `strike` et `link` en fin de ligne | S'arrêtent après le dernier mot | Débordent sur l'espace qui termine la ligne |
 | `boundsOfString` | N'ajoute jamais de page ; un paragraphe justifié mesure ce qu'il remplit | Peut ajouter des pages en mesurant |
 | `pattern(bBox, xStep, yStep, stream, colored)` | `pattern(bBox, xStep, yStep, draw)` prend une fonction de dessin et renvoie un `PdfPattern` peint comme un dégradé, dans l'espace utilisateur où il est peint (origine en haut à gauche) ; peinte seule, la tuile garde ses propres couleurs, et en `[pattern, couleur]` elle est non colorée, comme chez pdfkit ; une boîte plus grande que son pas déborde sur ses voisines | Une chaîne d'opérateurs PDF bruts écrite sans contrôle, toujours non colorée, dans l'espace propre de la page, origine en bas à gauche |
 | `quadraticCurveTo` | Une courbe quadratique | L'opérateur `v` du PDF, une cubique qui s'incurve autrement |
