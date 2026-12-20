@@ -73,7 +73,10 @@ algorithm gives, and read back from the PDF in logical order.
 `moveUp(lines)` move the cursor by lines of the current font.
 
 `widthOfString`, `heightOfString` and `boundsOfString` lay the text out
-without drawing it, with the same options as `text()`.
+without drawing it, with the same options as `text()`. As with pdfkit,
+`heightOfString` measures the whole text in a single column: it ignores
+`height`, which cuts what `text()` draws, and with `columns` it measures one
+column's width without spreading the text over the others.
 
 ## Fonts
 

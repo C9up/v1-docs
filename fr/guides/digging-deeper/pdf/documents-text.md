@@ -76,7 +76,10 @@ et `moveUp(lignes)` déplacent le curseur d'autant de lignes de la police
 courante.
 
 `widthOfString`, `heightOfString` et `boundsOfString` mettent le texte en page
-sans le dessiner, avec les mêmes options que `text()`.
+sans le dessiner, avec les mêmes options que `text()`. Comme pdfkit,
+`heightOfString` mesure tout le texte sur une seule colonne : il ignore
+`height`, qui coupe ce que `text()` dessine, et avec `columns` il prend la
+largeur d'une colonne sans répartir le texte sur les autres.
 
 ## Polices
 
