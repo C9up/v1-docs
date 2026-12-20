@@ -35,6 +35,15 @@ GIF et WebP, depuis un chemin, un `Buffer` ou une URL `data:`.
 - Une image est un fichier envoyé par quelqu'un : son en-tête est lu avant
   tout décodage, et une image annonçant plus de 64 millions de pixels est
   refusée.
+- Les autres bornes : une image de plus de 64 Mio (en fichier) est refusée, et
+  un document prend au plus 65 536 images. Un PNG, un GIF ou un WebP est
+  décodé une fois quand il est donné, et ne peut allouer que ce que demandent
+  les pixels annoncés par son en-tête, plus 16 Mio : un petit fichier qui se
+  décompresse en gigaoctets (un bloc compressé, un profil de couleur) ne peut
+  donc pas épuiser la mémoire. Un fichier cassé est refusé avec
+  `E_VELLUM_INVALID_IMAGE` là où il est donné. Un JPEG est écrit tel quel : ses
+  en-têtes sont vérifiés, pas ses données, et un JPEG aux données corrompues
+  est écrit, le lecteur montrant ce qu'il peut.
 
 ## Graphismes vectoriels
 
@@ -73,13 +82,36 @@ doc
   `undash`.
 - **Couleurs** : `#rgb`, `#rrggbb`, les 147 noms de couleurs CSS,
   `[r, g, b]`, `[c, m, j, n]`, les tons directs déclarés par
-  `addSpotColor(nom, c, m, j, n)`, et les dégradés linéaires et radiaux. Une
-  couleur illisible est une erreur.
+  `addSpotColor(nom, c, m, j, n)`, les dégradés linéaires et radiaux, et les
+  motifs. Une couleur illisible est une erreur.
 - **Opacité** : `opacity`, `fillOpacity`, `strokeOpacity`, ou un second
   argument à `fillColor` et `strokeColor`.
 - **Transformations** : `translate`, `rotate`, `scale` (autour d'un `origin`),
   `transform`, entre `save()` et `restore()`. Un `restore()` sans `save()` est
   une erreur.
+
+### Motifs
+
+`pattern(bBox, xStep, yStep, draw)` appelle `draw` une fois avec le document
+pour peindre une tuile, puis la répète tous les `xStep` sur `yStep`. `bBox`
+est `[x0, y0, x1, y1]`, ce que couvre une copie ; une boîte plus grande que
+son pas déborde sur ses voisines. Le résultat se peint comme un dégradé, dans
+l'espace utilisateur où il sert.
+
+```ts
+const stripes = doc.pattern([0, 0, 20, 20], 20, 20, (tile) => {
+  tile.rect(0, 0, 20, 10).fill('#004085')
+  tile.circle(10, 15, 3).fill('orange')
+})
+doc.rect(72, 300, 220, 60).fill(stripes)
+doc.circle(400, 330, 30).strokeColor(stripes).lineWidth(8).stroke()
+```
+
+La tuile ne contient que des tracés (ni texte, ni images, ni pages), part de
+l'état graphique par défaut sans découpe, et laisse intact l'état du document.
+Un motif ne se peint pas dans un autre. Les motifs non colorés de pdfkit
+(`[pattern, couleur]`) ne sont pas fournis : dessinez la tuile dans les
+couleurs voulues.
 
 ## SVG
 
@@ -102,7 +134,9 @@ de page. Ce qu'il dessine est borné aussi, compté une fois ses éléments `<us
 ses tracés de découpe, ses masques et ses motifs développés : au plus
 1 000 000 d'éléments et de segments de tracé, la borne d'un `path()`. Un SVG
 gzip (`.svgz`) est décompressé jusqu'aux mêmes 16 Mio que le balisage donné.
-Au-delà, `E_VELLUM_INVALID_SVG`. Une chaîne n'est jamais lue comme un chemin, car le balisage vient
+Les éléments s'imbriquent sur 256 niveaux au plus, et les entités XML sont
+bornées (une bombe d'expansion est refusée) et jamais externes. Au-delà,
+`E_VELLUM_INVALID_SVG`. Une chaîne n'est jamais lue comme un chemin, car le balisage vient
 souvent d'un utilisateur : un fichier se passe en `new URL('file:///…')` ou en
 octets.
 

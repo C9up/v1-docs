@@ -112,8 +112,8 @@ doc.end()
 `file(source, options)` incorpore un fichier au document : un chemin, un
 `Buffer` ou une URL `data:`. Son nom est le nom de base du chemin, sauf si
 `name` est donné ; `type`, `description`, `creationDate`, `modifiedDate`,
-`hidden` et, pour PDF/A-3, `relationship` (`Alternative`, `Data`, `Source`,
-`Supplement`, `Unspecified`) le décrivent. Un document PDF/A-3 portant les
+`hidden` (hors de la liste des fichiers, mais dans `/AF`) et `relationship`
+(`Alternative`, `Data`, `Source`, `Supplement`, `Unspecified`) le décrivent. Un document PDF/A-3 portant les
 données de sa facture en XML, c'est ainsi que se font les factures Factur-X et
 ZUGFeRD. Les fichiers sont bornés par `maxFileBytes` (64 Mio par défaut).
 
@@ -176,4 +176,6 @@ doc.end()
   changer ce qui est permis) et `permissions`. Le document est chiffré en
   AES-256 (PDF 2.0) ; ce que `permissions` n'autorise pas est refusé. Avec un
   `ownerPassword` seul, tout le monde ouvre le document et les permissions
-  tiennent ; avec un `userPassword` seul, il garde les deux.
+  tiennent ; avec un `userPassword` seul, il garde les deux. Sans aucun des
+  deux, comme avec pdfkit, le document n'est pas chiffré et `permissions` ne
+  restreint rien.

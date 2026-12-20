@@ -33,6 +33,14 @@ GIF and WebP, from a path, a `Buffer` or a `data:` URL.
 - Without `x`, `y`, the image is drawn at the cursor, which moves below it.
 - An image is a file someone sent: its header is read before anything is
   decoded, and one claiming more than 64 million pixels is refused.
+- The other limits: an image of more than 64 MiB (as a file) is refused, and a
+  document takes at most 65,536 images. A PNG, GIF or WebP is decoded once
+  when it is given, and may allocate only what the pixels its header claims
+  need plus 16 MiB, so a small file that inflates to gigabytes (a compressed
+  chunk, a colour profile) cannot exhaust the memory. A broken file is
+  refused with `E_VELLUM_INVALID_IMAGE` where it is given. A JPEG is written
+  as it is: its headers are checked, its scan data is not, so a JPEG whose
+  data is corrupt is written, and a reader shows what it can.
 
 ## Vector graphics
 
@@ -71,12 +79,35 @@ doc
   `undash`.
 - **Colours**: `#rgb`, `#rrggbb`, the 147 CSS colour names, `[r, g, b]`,
   `[c, m, y, k]`, spot colours declared with `addSpotColor(name, c, m, y, k)`,
-  and linear and radial gradients. An unreadable colour is an error.
+  linear and radial gradients, and tiling patterns. An unreadable colour is
+  an error.
 - **Opacity**: `opacity`, `fillOpacity`, `strokeOpacity`, or a second
   argument to `fillColor` and `strokeColor`.
 - **Transformations**: `translate`, `rotate`, `scale` (both about an `origin`),
   `transform`, between `save()` and `restore()`. A `restore()` with no
   `save()` is an error.
+
+### Patterns
+
+`pattern(bBox, xStep, yStep, draw)` calls `draw` once with the document to
+paint one tile, then repeats it every `xStep` by `yStep`. `bBox` is
+`[x0, y0, x1, y1]`, what one copy covers; a box larger than its step overlaps
+its neighbours. The result is painted like a gradient, in the user space it is
+used in.
+
+```ts
+const stripes = doc.pattern([0, 0, 20, 20], 20, 20, (tile) => {
+  tile.rect(0, 0, 20, 10).fill('#004085')
+  tile.circle(10, 15, 3).fill('orange')
+})
+doc.rect(72, 300, 220, 60).fill(stripes)
+doc.circle(400, 330, 30).strokeColor(stripes).lineWidth(8).stroke()
+```
+
+The tile holds paths only (no text, images or pages), starts from the default
+graphics state with no clip, and leaves the document's own state as it was. A
+pattern cannot be painted inside another. pdfkit's uncoloured patterns
+(`[pattern, colour]`) are not provided: draw the tile in the colours wanted.
 
 ## SVG
 
@@ -98,7 +129,9 @@ image inlined in it is bounded as a page image is. What it draws is bounded
 too, counted once `<use>` elements, clip paths, masks and patterns are
 expanded: at most 1 000 000 elements and path segments, the bound of a
 `path()`. A gzip SVG (`.svgz`) is inflated up to the same 16 MiB as the markup
-given. Past either, `E_VELLUM_INVALID_SVG`. A string is never read as a
+given. Elements nest at most 256 deep, and XML entities are bounded (an
+expansion bomb is refused) and never external. Past any of these,
+`E_VELLUM_INVALID_SVG`. A string is never read as a
 path, since markup often comes from a user: pass a file as
 `new URL('file:///…')` or as its bytes.
 

@@ -106,9 +106,9 @@ doc.end()
 
 `file(src, options)` embeds a file in the document: a path, a `Buffer` or a
 `data:` URL. Its name is a path's base name unless `name` is given; `type`,
-`description`, `creationDate`, `modifiedDate`, `hidden` and, for PDF/A-3,
-`relationship` (`Alternative`, `Data`, `Source`, `Supplement`,
-`Unspecified`) describe it. A
+`description`, `creationDate`, `modifiedDate`, `hidden` (kept out of the
+list of files, still in `/AF`) and `relationship` (`Alternative`, `Data`,
+`Source`, `Supplement`, `Unspecified`) describe it. A
 PDF/A-3 document carrying its invoice data as XML is how Factur-X and ZUGFeRD
 invoices are made. Files are bounded by `maxFileBytes` (64 MiB by default).
 
@@ -170,4 +170,5 @@ doc.end()
   what is allowed) and `permissions`. The document is encrypted with AES-256
   (PDF 2.0); what `permissions` does not allow is denied. With only an
   `ownerPassword`, anyone opens the document and the permissions hold; with
-  only a `userPassword`, it guards both.
+  only a `userPassword`, it guards both. With neither, as with pdfkit, the
+  document is not encrypted and `permissions` restrict nothing.

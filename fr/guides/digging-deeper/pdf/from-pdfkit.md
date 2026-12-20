@@ -5,6 +5,7 @@ Ce guide couvre ce qui diffère de pdfkit :
 - Non fourni
 - Refusé là où pdfkit écrit n'importe quoi
 - Sortie différente
+- Ajouts
 
 `PdfDocument` reprend les méthodes et les options de pdfkit 0.20, et met le
 texte en page comme pdfkit, ligne pour ligne. Un document écrit pour pdfkit
@@ -30,7 +31,6 @@ chacun avec sa raison.
 
 | pdfkit | Pourquoi |
 | --- | --- |
-| `pattern()` | Il prend une chaîne d'opérateurs PDF bruts, qui serait écrite dans la page sans contrôle |
 | `addNamedJavaScript()` | Un script que le document exécute à l'ouverture ; le seul JavaScript que vellum écrit, ce sont les appels de format Acrobat qu'il construit à partir des paramètres vérifiés d'un champ |
 | `ref()` | Un objet brut écrit tel quel, hors de l'échappement et des contrôles PDF/A et PDF/UA |
 | `Symbol` et `ZapfDingbats` | Aucune police libre ne porte leurs glyphes à leurs codes ; une police qui a les caractères les dessine |
@@ -46,7 +46,7 @@ chacun avec sa raison.
 | URL des liens | `http`, `https`, `mailto` et `tel` seulement | Un lien `javascript:` ou `file:` exécute du code ou lit le disque du lecteur |
 | `addContent` | Opérateurs de tracé (`m l c v y h re`) seulement | Tout autre opérateur contourne les contrôles sur le texte, les images et l'état |
 | `annotate` | `Text`, `Highlight`, `Underline`, `StrikeOut`, `Square`, `Circle`, `FreeText` | pdfkit écrit toute clé qu'on lui donne, actions JavaScript comprises |
-| `format` d'un champ | Paramètres vérifiés, `AA` brut refusé | pdfkit écrit les paramètres tels quels dans le script du champ |
+| Chiffrement avec PDF/A | Une erreur à `end()` | PDF/A interdit le chiffrement ; pdfkit écrit les deux et le résultat n'est pas du PDF/A || `format` d'un champ | Paramètres vérifiés, `AA` brut refusé | pdfkit écrit les paramètres tels quels dans le script du champ |
 | Une couleur illisible | Une erreur | pdfkit l'ignore et continue dans la couleur précédente |
 | Une longueur illisible (`'12 pt'`) | Une erreur, et un signe est respecté | pdfkit la lit comme 0 |
 | `restore()` sans `save()` | Une erreur | pdfkit écrit une restauration déséquilibrée dans la page |
@@ -63,12 +63,16 @@ chacun avec sa raison.
 | Texte de droite à gauche | Mis en page de droite à gauche, texte mixte dans l'ordre bidirectionnel d'Unicode, relu dans l'ordre logique | Dessiné dans l'ordre donné |
 | `align` par défaut | À droite pour un paragraphe de droite à gauche | Toujours à gauche |
 | Un mot plus large que la ligne | Coupé entre deux graphèmes | Coupé entre deux unités UTF-16, ce qui peut casser un caractère |
+| `underline`, `strike` et `link` en fin de ligne | S'arrêtent après le dernier mot | Débordent sur l'espace qui termine la ligne |
+| `lineBreak: false` avec une `width` | Une seule ligne, jamais coupée | Toujours coupée à la `width` |
 | `boundsOfString` | N'ajoute jamais de page ; un paragraphe justifié mesure ce qu'il remplit | Peut ajouter des pages en mesurant |
+| `pattern(bBox, xStep, yStep, stream, colored)` | `pattern(bBox, xStep, yStep, draw)` prend une fonction de dessin et renvoie un `PdfPattern` peint comme un dégradé, dans l'espace utilisateur où il est peint (origine en haut à gauche) ; la tuile est toujours dessinée dans ses propres couleurs, une boîte plus grande que son pas déborde sur ses voisines | Une chaîne d'opérateurs PDF bruts écrite sans contrôle, un motif non coloré en `[pattern, couleur]`, dans l'espace propre de la page, origine en bas à gauche |
 | `quadraticCurveTo` | Une courbe quadratique | L'opérateur `v` du PDF, une cubique qui s'incurve autrement |
 | `image` avec `cover` | Ce qui dépasse de la boîte est coupé | Dessiné hors de la boîte |
 | État graphique à un saut de page | Couleurs, opacités et style de trait continuent | Chaque page repart des valeurs par défaut du PDF alors que l'état de pdfkit dit autre chose |
 | `addPage(options)` | Fusionnées avec les options du document | Les remplacent : `addPage({ margin: 10 })` perd le format |
 | Entrées du sommaire | Ouvrent en `left`, `top` sur leur page | Ouvrent la page entière ; `left` mesuré depuis le bord droit |
+| `outline.addItem(titre, options)` | Options fusionnées avec les défauts (`left` et `top` à 0, sur la page courante) : `{ top: 100 }` garde le `left` par défaut | Les remplacent : `{ top: 100 }` perd les autres défauts |
 | `addNamedDestination(nom, 'XYZ', left, top, zoom)` | Le zoom n'est pas écrit : le lecteur garde le sien | Écrit |
 | `lineAnnotation` | Son rectangle est la boîte de la ligne | Le point d'arrivée pris pour une largeur et une hauteur |
 | Nom d'un `file()` | Le nom de base du chemin | Le chemin tel quel, avec les répertoires du serveur |
@@ -80,3 +84,11 @@ chacun avec sa raison.
 | Contenu marqué | Ne s'imbrique pas ; la structure du dernier paragraphe se ferme avec `text()` | S'imbrique ; celle du dernier paragraphe reste ouverte |
 | Contenu marqué jamais rattaché à un élément de structure | Dessiné sans balise | Écrit avec un identifiant que la structure ne contient pas |
 | Intitulés (`H1`…`H6`) créés par `structType` | Prennent leur titre du texte | Sans titre |
+
+## Ajouts
+
+| Quoi | vellum | Pourquoi |
+| --- | --- | --- |
+| `headerRows` d'un tableau | Les premières lignes redessinées en haut de chaque page où le tableau continue ; un document balisé les écrit en artefacts de pagination, hors de l'arbre de structure | pdfkit coupe un tableau sur plusieurs pages sans son en-tête, et les applications le refont à la main |
+| Images GIF et WebP | `image` les lit avec le PNG et le JPEG ; un GIF est dessiné d'après sa première image | krilla les écrit, et un logo ou un envoi arrive souvent dans l'un de ces formats ; pdfkit ne lit que le PNG et le JPEG |
+| `svg(source, x?, y?, options?)` | Dessine un SVG en vectoriel, dimensionné par `width`, `height` ou `fit` et placé par `align` et `valign` ; il ne lit aucun fichier ni le réseau, et il est borné | pdfkit ne dessine que des données de tracé (`path()`), et les applications transforment en image logos et codes QR avant de les placer |
