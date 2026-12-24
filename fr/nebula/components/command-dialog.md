@@ -32,15 +32,15 @@ CommandDialog({
     ${CommandList({ children: () => html`
       ${CommandEmpty({ children: 'Aucun résultat.' })}
       ${CommandGroup({ heading: 'Suggestions', children: () => html`
-        ${CommandItem({ value: 'calendar', children: html`${CalendarIcon()}<span>Calendrier</span>` })}
-        ${CommandItem({ value: 'emoji', children: html`<span>Chercher un emoji</span>` })}
-        ${CommandItem({ value: 'calculator', children: html`<span>Calculatrice</span>` })}
+        ${CommandItem({ value: 'calendar', textValue: 'Calendrier', children: html`${CalendarIcon()}<span>Calendrier</span>` })}
+        ${CommandItem({ value: 'emoji', textValue: 'Chercher un emoji', children: html`<span>Chercher un emoji</span>` })}
+        ${CommandItem({ value: 'calculator', textValue: 'Calculatrice', children: html`<span>Calculatrice</span>` })}
       ` })}
       ${CommandSeparator({})}
       ${CommandGroup({ heading: 'Réglages', children: () => html`
-        ${CommandItem({ value: 'profile', children: html`<span>Profil</span>${CommandShortcut({ children: '⌘P' })}` })}
-        ${CommandItem({ value: 'billing', children: html`<span>Facturation</span>${CommandShortcut({ children: '⌘B' })}` })}
-        ${CommandItem({ value: 'settings', children: html`<span>Réglages</span>${CommandShortcut({ children: '⌘S' })}` })}
+        ${CommandItem({ value: 'profile', textValue: 'Profil', children: html`<span>Profil</span>${CommandShortcut({ children: '⌘P' })}` })}
+        ${CommandItem({ value: 'billing', textValue: 'Facturation', children: html`<span>Facturation</span>${CommandShortcut({ children: '⌘B' })}` })}
+        ${CommandItem({ value: 'settings', textValue: 'Réglages', children: html`<span>Réglages</span>${CommandShortcut({ children: '⌘S' })}` })}
       ` })}
     ` })}
   `,
