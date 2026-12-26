@@ -26,7 +26,39 @@ production. A test that forges its own header proves only that the forgery works
 | basic | `authorization: Basic <base64>` | uid + password |
 
 A session guard returns session **values**, which only something holding the
-session driver can persist — configure `sessionSeeder` on the test client. Without
-one, `loginAs()` throws instead of sending the request unauthenticated.
+session driver can persist — give `apiClient()` a `sessionSeeder`. It writes the
+values and returns the cookie that names them. Without one, `loginAs()` throws
+instead of sending the request unauthenticated.
+
+```ts
+// tests/bootstrap.ts, for the `file` store of config/session.ts
+import { randomUUID } from 'node:crypto'
+import { SessionFileDriver } from '@c9up/ream'
+import encryption from '@c9up/ream/services/encryption'
+
+const sessions = new SessionFileDriver({ location: 'tmp/sessions' })
+
+export const plugins: Plugin[] = [
+  apiClient({
+    testUtils,
+    async sessionSeeder(values) {
+      const id = randomUUID()
+      await sessions.write(id, values, 7200)
+      return { ream_session: encryption.sign(id, undefined, 'ream_session') }
+    },
+  }),
+]
+```
+
+Use the driver, the location and the cookie name of your `config/session.ts`. The
+cookie is signed under its own name, as the session middleware signs it. The guard
+comes from warden:
+
+```ts
+import auth from '@c9up/warden/services/main'
+
+const guard = auth.createAuthenticatorClient().use('web')
+await client.get('/dashboard').loginAs(guard, user)
+```
 
 ---

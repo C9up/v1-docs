@@ -84,8 +84,8 @@ Without one, the first login throws `E_WARDEN_INVALID_CONFIG`.
 
 **Tests move from Japa to helix.** Files are `*.test.ts`, the assertions are
 `expect`, there is no `testUtils.db()` (migrate before the run, empty the tables
-yourself), a session guard's `loginAs()` needs a `sessionSeeder` the plugin does
-not accept yet, and files sharing one SQLite database need `--threads=1`.
+yourself), a session guard's `loginAs()` needs a `sessionSeeder` on
+`apiClient()`, and files sharing one SQLite database need `--threads=1`.
 
 The [migration guide](/en/start/migrating-from-adonisjs) shows each of these in
 context.

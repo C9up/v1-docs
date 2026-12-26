@@ -28,7 +28,39 @@ fonctionnement de la forge.
 | basic | `authorization: Basic <base64>` | uid + mot de passe |
 
 Un guard session renvoie des **valeurs** de session, que seul quelque chose
-détenant le driver peut persister — configurez `sessionSeeder` sur le client de
-test. Sans lui, `loginAs()` lève au lieu d'envoyer la requête non authentifiée.
+détenant le driver peut persister — donnez un `sessionSeeder` à `apiClient()`. Il
+écrit les valeurs et renvoie le cookie qui les désigne. Sans lui, `loginAs()` lève
+au lieu d'envoyer la requête non authentifiée.
+
+```ts
+// tests/bootstrap.ts, pour le store `file` de config/session.ts
+import { randomUUID } from 'node:crypto'
+import { SessionFileDriver } from '@c9up/ream'
+import encryption from '@c9up/ream/services/encryption'
+
+const sessions = new SessionFileDriver({ location: 'tmp/sessions' })
+
+export const plugins: Plugin[] = [
+  apiClient({
+    testUtils,
+    async sessionSeeder(values) {
+      const id = randomUUID()
+      await sessions.write(id, values, 7200)
+      return { ream_session: encryption.sign(id, undefined, 'ream_session') }
+    },
+  }),
+]
+```
+
+Reprenez le driver, l'emplacement et le nom de cookie de votre
+`config/session.ts`. Le cookie est signé sous son propre nom, comme le signe le
+middleware de session. Le guard vient de warden :
+
+```ts
+import auth from '@c9up/warden/services/main'
+
+const guard = auth.createAuthenticatorClient().use('web')
+await client.get('/dashboard').loginAs(guard, user)
+```
 
 ---
