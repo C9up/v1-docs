@@ -125,6 +125,11 @@ await codemods.makeUsingStub(stubsRoot, 'config/your-plugin.stub', {
 Ajoutez `"stubs"` au tableau `files` de votre package.json, sinon les stubs ne
 seront pas livrés.
 
+Elle renvoie `{ path, contents, status }`. `status` vaut `created`,
+`force_created`, ou `skipped` quand le fichier existait déjà et a été laissé tel
+quel : ne déclarez les variables que lit votre config que s'il ne vaut pas
+`skipped`.
+
 **La copie de l'application l'emporte.** Un fichier publié dans
 `stubs/<stubPath>` du projet est utilisé à la place du vôtre — c'est ce qui
 permet à quelqu'un de changer la config que votre paquet génère sans forker le

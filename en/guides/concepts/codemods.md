@@ -123,6 +123,10 @@ await codemods.makeUsingStub(stubsRoot, 'config/your-plugin.stub', {
 
 Add `"stubs"` to your package's `files` array, or the stubs will not ship.
 
+It returns `{ path, contents, status }`. `status` is `created`, `force_created`,
+or `skipped` when the file already existed and was left alone: declare the
+variables your config reads only when it is not `skipped`.
+
 **The application's copy wins.** A file published to `stubs/<stubPath>` in the
 project is used instead of yours — which is what lets someone change the config
 your package generates without forking it. It is the same rule the `make:`
