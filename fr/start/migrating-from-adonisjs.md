@@ -52,7 +52,7 @@ ceux de Ream, et les scripts `ace` par la CLI `ream` :
 
 ```sh
 npm install @c9up/ream @c9up/atlas @c9up/rune @c9up/warden @c9up/sigil @c9up/blackhole @c9up/chronos
-npm install -D @c9up/ream-cli @c9up/helix @c9up/helix-plugin-ream @swc-node/register typescript @types/node
+npm install -D @c9up/ream-cli @c9up/helix @c9up/helix-plugin-ream @swc-node/register typescript@6 @types/node
 ```
 
 | AdonisJS | Ream |

@@ -49,7 +49,13 @@ Install the core framework and runtime:
 
 ```bash
 pnpm add @c9up/ream
-pnpm add -D @swc/core @swc-node/register typescript @c9up/ream-cli @c9up/helix
+pnpm add -D @swc/core @swc-node/register typescript@6 @c9up/ream-cli @c9up/helix
+```
+
+Keep TypeScript 6 for now: `@swc-node/register` cannot load your code with TypeScript 7. To use TypeScript 7 for `tsc`, install both side by side:
+
+```bash
+pnpm add -D typescript@npm:@typescript/typescript6@^6 @typescript/native@npm:typescript@^7
 ```
 
 You do not install or import `reflect-metadata`: `@c9up/ream` depends on it and loads it itself. See [reflect-metadata](/en/guides/concepts/lifecycle#reflect-metadata).

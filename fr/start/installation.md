@@ -49,7 +49,13 @@ Installez le framework et son environnement d'exécution :
 
 ```bash
 pnpm add @c9up/ream
-pnpm add -D @swc/core @swc-node/register typescript @c9up/ream-cli @c9up/helix
+pnpm add -D @swc/core @swc-node/register typescript@6 @c9up/ream-cli @c9up/helix
+```
+
+Gardez TypeScript 6 pour l'instant : `@swc-node/register` ne peut pas charger votre code avec TypeScript 7. Pour utiliser TypeScript 7 avec `tsc`, installez les deux côte à côte :
+
+```bash
+pnpm add -D typescript@npm:@typescript/typescript6@^6 @typescript/native@npm:typescript@^7
 ```
 
 Vous n'installez ni n'importez `reflect-metadata` : `@c9up/ream` en dépend et le charge lui-même. Voir [reflect-metadata](/fr/guides/concepts/lifecycle#reflect-metadata).
