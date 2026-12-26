@@ -52,6 +52,7 @@ aurora a des entrées navigateur et des entrées serveur. Les entrées navigateu
 | `onPageLeave` | fonction | `onPageLeave(end: () => void): () => void` : exécute `end` quand une visite de page (`visits: true`) quitte cette page ; renvoie de quoi l'annuler. |
 | `cn` | fonction | `cn(...inputs: ClassValue[]): string` : `clsx` puis `twMerge`. |
 | `clsx` | fonction | `clsx(...inputs: ClassValue[]): string` : joint les noms de classe vrais. |
+| `extendTheme` | fonction | `extendTheme(names: Partial<Record<ThemeScale, readonly string[]>>): void` : déclare à `cn` les noms de taille de texte et d'ombre de votre `@theme` (échelles `text`, `shadow`, `inset-shadow`, `drop-shadow`, `text-shadow`). Les noms de rayon n'ont pas à être déclarés. |
 | `twMerge` | fonction | `twMerge(classList: string): string` : garde la dernière de classes Tailwind en conflit. |
 
 #### Signaux

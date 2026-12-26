@@ -52,6 +52,7 @@ aurora has browser entries and server entries. The browser entries import no Nod
 | `onPageLeave` | function | `onPageLeave(end: () => void): () => void`: runs `end` when a page visit (`visits: true`) leaves this page; returns what takes it back. |
 | `cn` | function | `cn(...inputs: ClassValue[]): string`: `clsx` then `twMerge`. |
 | `clsx` | function | `clsx(...inputs: ClassValue[]): string`: joins truthy class names. |
+| `extendTheme` | function | `extendTheme(names: Partial<Record<ThemeScale, readonly string[]>>): void`: tells `cn` the font-size and shadow names of your `@theme` (scales `text`, `shadow`, `inset-shadow`, `drop-shadow`, `text-shadow`). Radius names need no registration. |
 | `twMerge` | function | `twMerge(classList: string): string`: keeps the last of conflicting Tailwind classes. |
 
 #### Signals
