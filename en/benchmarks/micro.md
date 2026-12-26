@@ -254,16 +254,16 @@ taskset -c 2 npm run bench -- logger --samples 100 --max-load 2
 <!-- table:logger -->
 | Case | Library | Pass A | Pass B | Gap | Mean | Result |
 |---|---|---:|---:|---:|---:|---|
-| info line, message only | @c9up/spectrum | 15.13 µs | 15.11 µs | 0.1 % | 15.12 µs | 4.50x slower |
-| info line, message only | @adonisjs/logger | 3.42 µs | 3.30 µs | 3.6 % | 3.36 µs | fastest |
-| info line with a structured object | @c9up/spectrum | 20.69 µs | 21.52 µs | 4.0 % | 21.11 µs | 3.04x slower |
-| info line with a structured object | @adonisjs/logger | 6.98 µs | 6.89 µs | 1.2 % | 6.93 µs | fastest |
-| line from a child logger with bindings | @c9up/spectrum | 16.59 µs | 17.29 µs | 4.2 % | 16.94 µs | 3.63x slower |
-| line from a child logger with bindings | @adonisjs/logger | 4.76 µs | 4.56 µs | 4.4 % | 4.66 µs | fastest |
-| 100 debug calls below the level (dropped) | @c9up/spectrum | 2.97 µs | 2.93 µs | 1.2 % | 2.95 µs | 1.60x slower |
-| 100 debug calls below the level (dropped) | @adonisjs/logger | 1.85 µs | 1.84 µs | 0.5 % | 1.84 µs | fastest |
+| info line, message only | @c9up/spectrum | 10.15 µs | 10.12 µs | 0.3 % | 10.14 µs | 28.37x slower |
+| info line, message only | @adonisjs/logger | 364 ns | 351 ns | 3.7 % | 357 ns | fastest |
+| info line with a structured object | @c9up/spectrum | 14.06 µs | 13.72 µs | 2.5 % | 13.89 µs | 9.63x slower |
+| info line with a structured object | @adonisjs/logger | 1.43 µs | 1.45 µs | 1.4 % | 1.44 µs | fastest |
+| line from a child logger with bindings | @c9up/spectrum | 11.39 µs | 11.27 µs | 1.1 % | 11.33 µs | 21.37x slower |
+| line from a child logger with bindings | @adonisjs/logger | 546 ns | 514 ns | 6.1 % | 530 ns | fastest |
+| 100 debug calls below the level (dropped) | @c9up/spectrum | 2.94 µs | 2.87 µs | 2.5 % | 2.91 µs | 1.59x slower |
+| 100 debug calls below the level (dropped) | @adonisjs/logger | 1.85 µs | 1.81 µs | 2.2 % | 1.83 µs | fastest |
 
-Cases where the `@c9up` package is slower: info line, message only (4.50x slower); info line with a structured object (3.04x slower); line from a child logger with bindings (3.63x slower); 100 debug calls below the level (dropped) (1.60x slower). Cases where the `@c9up` package is faster: none.
+Cases where the `@c9up` package is slower: info line, message only (28.37x slower); info line with a structured object (9.63x slower); line from a child logger with bindings (21.37x slower); 100 debug calls below the level (dropped) (1.59x slower). Cases where the `@c9up` package is faster: none.
 <!-- /table:logger -->
 
 ## Storage: `@c9up/archive` vs `@adonisjs/drive`
