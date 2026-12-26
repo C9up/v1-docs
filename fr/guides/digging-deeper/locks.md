@@ -36,7 +36,7 @@ Sans verrou partagé, chaque instance de l'application fait tout : la facturatio
 ```ts
 // config/lock.ts
 import { defineConfig, stores } from '@c9up/eclipse'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   default: env.get('LOCK_STORE'),

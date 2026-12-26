@@ -207,7 +207,7 @@ pnpm add @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/sdk-trace \
 
 ```ts
 import { defineConfig, destinations } from '@c9up/parsec/otel'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   serviceName: env.get('APP_NAME'),

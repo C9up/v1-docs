@@ -20,7 +20,7 @@ qu'écrit `ream configure @c9up/archive` :
 ```ts
 // config/archive.ts
 import { defineConfig, services } from '@c9up/archive'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   // Le disque que `drive.use()` choisit sans argument.
@@ -146,7 +146,7 @@ même `signingSecret` :
 // start/storage.ts
 import { LocalDriver, StorageManager } from '@c9up/archive'
 import { createSignedRouteHandler } from '@c9up/archive/signed-route'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export const driver = new LocalDriver('storage/uploads', {
   signingSecret: env.get('APP_KEY'),
@@ -158,7 +158,7 @@ export const serveUploads = createSignedRouteHandler({ storage: uploads, driver 
 
 ```ts
 // start/kernel.ts
-import { serveUploads } from '#start/storage'
+import { serveUploads } from '#start/storage.js'
 
 server.use([serveUploads])
 ```

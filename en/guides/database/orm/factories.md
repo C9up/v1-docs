@@ -24,7 +24,7 @@ or the `Factory.define(Model, defaults).build()` form:
 
 ```ts
 import { factory, Factory } from '@c9up/atlas'
-import { User } from '#models/user'
+import { User } from '#models/user.js'
 
 // Shorthand — returns the builder directly.
 const UserFactory = factory(User, ({ faker }) => ({

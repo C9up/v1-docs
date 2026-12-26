@@ -45,7 +45,7 @@ La clé privée signe chaque push que l'application enverra : qui peut la lire p
 ```ts
 // config/nova.ts
 import { defineConfig, stores } from '@c9up/nova'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   routePrefix: '/api/nova', // POST /api/nova/subscribe
@@ -85,7 +85,7 @@ L'endpoint d'abonnement est une URL que le navigateur fournit : chaque compte ch
 
 ```ts
 import { DEFAULT_PUSH_SERVICES, defineConfig } from '@c9up/nova'
-import { throttle } from '#start/limiter' // limiter.define(...) de @c9up/blackhole/limiter
+import { throttle } from '#start/limiter.js' // limiter.define(...) de @c9up/blackhole/limiter
 
 export default defineConfig({
   // ...

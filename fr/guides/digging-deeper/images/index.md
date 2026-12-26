@@ -27,7 +27,7 @@ sur un moteur Rust.
 ```ts
 // config/images.ts
 import { defineConfig } from '@c9up/prism'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   limits: {

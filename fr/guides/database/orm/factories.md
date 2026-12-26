@@ -26,7 +26,7 @@ Deux points d'entrée équivalents. Le raccourci en un appel
 
 ```ts
 import { factory, Factory } from '@c9up/atlas'
-import { User } from '#models/user'
+import { User } from '#models/user.js'
 
 // Raccourci — retourne directement le builder.
 const UserFactory = factory(User, ({ faker }) => ({

@@ -67,7 +67,7 @@ That registers the provider and writes `config/vellum.ts`:
 
 ```ts
 import { defineConfig } from '@c9up/vellum'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   format: env.get('VELLUM_FORMAT', 'png'),

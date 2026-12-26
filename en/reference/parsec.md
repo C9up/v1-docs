@@ -207,7 +207,7 @@ Write `config/otel.ts`:
 
 ```ts
 import { defineConfig, destinations } from '@c9up/parsec/otel'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   serviceName: env.get('APP_NAME'),

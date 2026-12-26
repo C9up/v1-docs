@@ -27,7 +27,7 @@ pattern so a seeder is safe to re-run.
 ```ts
 // database/seeders/1700000000000_CountrySeeder.ts
 import { BaseSeeder, BaseRepository } from '@c9up/atlas'
-import { Country } from '#models/country'
+import { Country } from '#models/country.js'
 
 export default class CountrySeeder extends BaseSeeder {
   async run() {

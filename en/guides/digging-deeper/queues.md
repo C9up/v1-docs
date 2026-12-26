@@ -182,7 +182,7 @@ bounds what actually runs.
 ```ts
 // config/queue.ts
 import { defineConfig, drivers } from '@c9up/bay'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   default: env.get('QUEUE_DRIVER', 'memory'),

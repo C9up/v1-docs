@@ -69,7 +69,7 @@ check. Both checks belong to the `csrf` switch.
 
 ```ts
 // config/blackhole.ts
-import env from '#start/env'
+import env from '#start/env.js'
 import { defineConfig } from '@c9up/blackhole'
 
 export default defineConfig({

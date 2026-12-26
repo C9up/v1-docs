@@ -38,7 +38,7 @@ Throughput, latency and error rate — the three numbers an application is blind
 ```ts
 // config/metrics.ts
 import { defineConfig, drivers } from '@c9up/parsec'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   default: env.get('METRICS_EXPORTER', 'prometheus'),
@@ -154,7 +154,7 @@ Deliberately **not** mounted by the provider. A metrics body names every route t
 import router from '@c9up/ream/services/router'
 import metrics from '@c9up/parsec/services/main'
 import { metricsHandler } from '@c9up/parsec/endpoint'
-import env from '#start/env'
+import env from '#start/env.js'
 
 router.get(
   '/__metrics',

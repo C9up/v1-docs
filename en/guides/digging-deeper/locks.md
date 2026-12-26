@@ -36,7 +36,7 @@ Without a shared lock, every instance of an application does everything: a night
 ```ts
 // config/lock.ts
 import { defineConfig, stores } from '@c9up/eclipse'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   default: env.get('LOCK_STORE'),

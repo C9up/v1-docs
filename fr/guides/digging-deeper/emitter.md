@@ -84,7 +84,7 @@ Le même listener enregistré deux fois pour un event ne tourne qu'une fois.
 Les deux sortes d'event acceptent les mêmes listeners :
 
 ```ts
-const SendVerificationEmail = () => import('#listeners/send_verification_email')
+const SendVerificationEmail = () => import('#listeners/send_verification_email.js')
 
 emitter.on(UserRegistered, (event) => audit(event))          // une fonction
 emitter.on(UserRegistered, [SendWelcome])                      // une classe, méthode `handle`
@@ -223,7 +223,7 @@ routes) :
 ```ts
 // start/events.ts
 import emitter from '@c9up/ream/events/services/main'
-const SendWelcome = () => import('#listeners/send_welcome')
+const SendWelcome = () => import('#listeners/send_welcome.js')
 
 emitter.on('user:created', [SendWelcome])   // importé au premier 'user:created'
 emitter.on('app:ready', () => console.log('booted'))
