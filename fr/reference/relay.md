@@ -57,7 +57,7 @@ ream configure @c9up/relay
 | `HubAuth` | interface | L'authentification de la requête telle qu'un hub la lit : `{ isAuthenticated: boolean; strategy?: string; user?: Record<string, unknown>; roles?: string[]; permissions?: string[]; hasAllPermissions?(permissions: readonly string[]): Promise<boolean> }`. |
 | `HubDenial` | interface | Un refus des guards d'un hub : `{ status: 401 \| 403; code: 'E_RELAY_UNAUTHORIZED' \| 'E_RELAY_FORBIDDEN'; message: string }`. |
 | `HubGuardOptions` | interface | `{ guard?: string; guards?: string[]; roles?: string[]; permissions?: string[] }`. |
-| `ConnectedHubClient` | interface | Une connexion telle qu'un transport l'enregistre : `{ id: string; groups: Set<string>; auth: HubAuth; send(event: string, data: unknown): void; close?(): void }`. `close` ferme le flux ou le socket ; `disconnect()` l'appelle. |
+| `ConnectedHubClient` | interface | Une connexion telle qu'un transport l'enregistre : `{ id: string; groups: Set<string>; auth: HubAuth; send(event: string, data: unknown, fanOut?: object): void; close?(): void }`. `close` ferme le flux ou le socket ; `disconnect()` l'appelle. |
 | `DispatchResult` | type | `{ ok: true; result: unknown } \| { ok: false; denial?: HubDenial }` : ce que renvoient `dispatch()` et `dispatchAs()`. `denial` est présent quand les guards ont refusé. |
 | `NegotiateResponse` | interface | `{ connectionId; connectionToken; negotiateVersion; availableTransports }`. |
 | `SignalRMessageType` | type | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7`. |

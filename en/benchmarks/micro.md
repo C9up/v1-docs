@@ -1,14 +1,14 @@
 # Micro-benchmarks
 
-Twelve pairs, then three suites against the usual Node libraries and four against Solid and Preact. In each pair, one `@c9up` package is measured against the AdonisJS package that does the same job, on the same input, with the same expected result. The protocol and the machine are on the [overview](/en/benchmarks/).
+Fifteen pairs, then five suites against the usual Node libraries and four against Solid and Preact. In each pair, one `@c9up` package is measured against the AdonisJS package that does the same job, or against the library that package is built on, on the same input, with the same expected result. The protocol and the machine are on the [overview](/en/benchmarks/).
 
-The tables are generated from the committed summary, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` for images and PDF, `results/iapod-78-16/SUMMARY.md` for aurora, `results/iapod-78-17/SUMMARY.md` for inker), which is built from the two raw result files of each suite. Columns: **Pass A** and **Pass B** are the medians of the two passes (time per operation); **Gap** is the difference between the two passes; **Mean** is the mean of the two medians, which the ratio uses; **Result** gives each row's direction against the fastest row of its case.
+The tables are generated from the committed summary, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` for images and PDF, `results/iapod-78-16/SUMMARY.md` for aurora, `results/iapod-78-17/SUMMARY.md` for inker, `results/iapod-78-21/SUMMARY.md` for logging, metrics, tokens, queues, server-sent events and Inertia pages), which is built from the two raw result files of each suite. Columns: **Pass A** and **Pass B** are the medians of the two passes (time per operation); **Gap** is the difference between the two passes; **Mean** is the mean of the two medians, which the ratio uses; **Result** gives each row's direction against the fastest row of its case.
 
 Unfavourable results are in the tables, with the same weight as the others. Under each table, a line lists the cases where the `@c9up` package is slower and the cases where it is faster.
 
 ## Reproducing a suite
 
-On iapod, `scripts/run-micro-on-host.sh iapod 100` runs the nineteen suites, two passes each, under the host's shared lock. For one suite, the same single run is:
+On iapod, `scripts/run-micro-on-host.sh iapod 100` runs the twenty-four suites, two passes each, under the host's shared lock. For one suite, the same single run is:
 
 ```bash
 taskset -c 2 npm run bench -- <suite> --samples 100 --max-load 2
@@ -245,26 +245,40 @@ Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package
 
 ## Logging: `@c9up/spectrum` vs `@adonisjs/logger`
 
-Suite `logger`. JSON lines written to an in-memory sink, both at level info. Tasks: one info line with a message, one with a structured object, one from a child logger with bindings, and 100 debug calls below the level (dropped). `@adonisjs/logger` is pino 10.4.0.
+Suite `logger`. JSON lines written to an in-memory sink, both at level info. Tasks: one info line with a message, one with a structured object, one from a child logger with bindings, three with `redact` paths (all present in the object, none present, and paths with wildcards), and 100 debug calls below the level (dropped). `@adonisjs/logger` is pino 10.4.0.
+
+::: warning Not the published version
+This table measures the code of the **next** release. The numbers of the published version, 0.1.22, are given under it.
+:::
 
 ```bash
-taskset -c 2 npm run bench -- logger --samples 100 --max-load 2
+taskset -c 2 npm run bench -- logger --samples 40 --max-load 2
 ```
 
 <!-- table:logger -->
 | Case | Library | Pass A | Pass B | Gap | Mean | Result |
 |---|---|---:|---:|---:|---:|---|
-| info line, message only | @c9up/spectrum | 10.15 µs | 10.12 µs | 0.3 % | 10.14 µs | 28.37x slower |
-| info line, message only | @adonisjs/logger | 364 ns | 351 ns | 3.7 % | 357 ns | fastest |
-| info line with a structured object | @c9up/spectrum | 14.06 µs | 13.72 µs | 2.5 % | 13.89 µs | 9.63x slower |
-| info line with a structured object | @adonisjs/logger | 1.43 µs | 1.45 µs | 1.4 % | 1.44 µs | fastest |
-| line from a child logger with bindings | @c9up/spectrum | 11.39 µs | 11.27 µs | 1.1 % | 11.33 µs | 21.37x slower |
-| line from a child logger with bindings | @adonisjs/logger | 546 ns | 514 ns | 6.1 % | 530 ns | fastest |
-| 100 debug calls below the level (dropped) | @c9up/spectrum | 2.94 µs | 2.87 µs | 2.5 % | 2.91 µs | 1.59x slower |
-| 100 debug calls below the level (dropped) | @adonisjs/logger | 1.85 µs | 1.81 µs | 2.2 % | 1.83 µs | fastest |
+| info line, message only | @c9up/spectrum | 305 ns | 303 ns | 0.7 % | 304 ns | fastest |
+| info line, message only | @adonisjs/logger | 449 ns | 454 ns | 1.1 % | 451 ns | 1.49x slower |
+| info line with a structured object | @c9up/spectrum | 1.10 µs | 1.03 µs | 7.3 % | 1.06 µs | fastest |
+| info line with a structured object | @adonisjs/logger | 1.49 µs | 1.40 µs | 6.4 % | 1.45 µs | 1.36x slower |
+| line from a child logger with bindings | @c9up/spectrum | 488 ns | 476 ns | 2.6 % | 482 ns | fastest |
+| line from a child logger with bindings | @adonisjs/logger | 640 ns | 639 ns | 0.1 % | 640 ns | 1.33x slower |
+| redaction: 3 paths, all of them present | @c9up/spectrum | 2.35 µs | 2.25 µs | 4.5 % | 2.30 µs | fastest |
+| redaction: 3 paths, all of them present | @adonisjs/logger | 5.07 µs | 4.41 µs | 15.1 % | 4.74 µs | 2.06x slower |
+| redaction: 3 paths, none of them present | @c9up/spectrum | 1.12 µs | 1.15 µs | 2.9 % | 1.13 µs | fastest |
+| redaction: 3 paths, none of them present | @adonisjs/logger | 1.70 µs | 1.62 µs | 4.8 % | 1.66 µs | 1.46x slower |
+| redaction: 2 paths with wildcards | @c9up/spectrum | 3.66 µs | 3.31 µs | 10.7 % | 3.49 µs | fastest |
+| redaction: 2 paths with wildcards | @adonisjs/logger | 5.49 µs | 5.51 µs | 0.3 % | 5.50 µs | 1.58x slower |
+| 100 debug calls below the level (dropped) | @c9up/spectrum | 1.94 µs | 1.94 µs | 0.2 % | 1.94 µs | 1.05x slower |
+| 100 debug calls below the level (dropped) | @adonisjs/logger | 1.84 µs | 1.84 µs | 0.2 % | 1.84 µs | fastest |
 
-Cases where the `@c9up` package is slower: info line, message only (28.37x slower); info line with a structured object (9.63x slower); line from a child logger with bindings (21.37x slower); 100 debug calls below the level (dropped) (1.59x slower). Cases where the `@c9up` package is faster: none.
+Cases where the `@c9up` package is slower: 100 debug calls below the level (dropped) (1.05x slower). Cases where the `@c9up` package is faster: info line, message only; info line with a structured object; line from a child logger with bindings; redaction: 3 paths, all of them present; redaction: 3 paths, none of them present; redaction: 2 paths with wildcards.
 <!-- /table:logger -->
+
+Above the 15 % tolerance, so approximate: redaction: 3 paths, all of them present, @adonisjs/logger: 15.1 %.
+
+`@c9up/spectrum` 0.1.22, same order: 10.17 µs, 14.17 µs, 11.47 µs, 27.38 µs, 15.69 µs, 24.13 µs, 3.07 µs.
 
 ## Storage: `@c9up/archive` vs `@adonisjs/drive`
 
@@ -319,6 +333,153 @@ Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package
 <!-- /table:templates -->
 
 `@c9up/inker` 0.1.26, same order: 29.06 µs, 106.51 µs, 2.55 ms, that is 5.09x, 8.58x, 10.99x slower than Edge on the same day.
+
+## Metrics: `@c9up/parsec` vs `prom-client`
+
+Suite `metrics`. The Prometheus format, with the same three labels and the same eleven buckets on both sides. Tasks: count 40 requests, each with its own labels; time 40 requests in a histogram; and write the page that Prometheus reads, for 40 routes then for 1000, a counter and a histogram each. The suite checks first that both pages hold the same lines. `prom-client` 15.1.3 is marked deprecated on npm; it is still the library most Node applications use for this.
+
+::: warning Not the published version
+This table measures the code of the **next** release. The numbers of the published version, 0.1.7, are given under it.
+:::
+
+```bash
+taskset -c 2 npm run bench -- metrics --samples 40 --max-load 2
+```
+
+<!-- table:metrics -->
+| Case | Library | Pass A | Pass B | Gap | Mean | Result |
+|---|---|---:|---:|---:|---:|---|
+| count 40 requests, 3 labels | @c9up/parsec | 4.77 µs | 4.75 µs | 0.3 % | 4.76 µs | fastest |
+| count 40 requests, 3 labels | prom-client | 13.82 µs | 13.80 µs | 0.1 % | 13.81 µs | 2.90x slower |
+| time 40 requests in a histogram, 3 labels | @c9up/parsec | 5.30 µs | 5.69 µs | 7.4 % | 5.50 µs | fastest |
+| time 40 requests in a histogram, 3 labels | prom-client | 26.43 µs | 26.49 µs | 0.2 % | 26.46 µs | 4.81x slower |
+| metrics page, 40 routes | @c9up/parsec | 153.30 µs | 152.24 µs | 0.7 % | 152.77 µs | fastest |
+| metrics page, 40 routes | prom-client | 611.82 µs | 582.32 µs | 5.1 % | 597.07 µs | 3.91x slower |
+| metrics page, 1000 routes | @c9up/parsec | 4.94 ms | 4.80 ms | 2.8 % | 4.87 ms | fastest |
+| metrics page, 1000 routes | prom-client | 17.22 ms | 17.26 ms | 0.3 % | 17.24 ms | 3.54x slower |
+
+Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package is faster: count 40 requests, 3 labels; time 40 requests in a histogram, 3 labels; metrics page, 40 routes; metrics page, 1000 routes.
+<!-- /table:metrics -->
+
+`@c9up/parsec` 0.1.7, same order: 26.31 µs, 28.54 µs, 1.55 ms, 41.37 ms.
+
+Each series now takes about 450 bytes in the table that finds it, instead of about 200: the memory paid for not building a text key at every measurement.
+
+## Tokens: `@c9up/warden` vs `fast-jwt`, `jsonwebtoken` and `jose`
+
+Suite `tokens`. A JWT signed with HS256: check one, then sign one. `@c9up/warden` also loads the user of the token, here from memory. Caches of checked tokens, which `fast-jwt` offers as an option, are off. The published version, 0.2.9, is measured.
+
+```bash
+taskset -c 2 npm run bench -- tokens --samples 40 --max-load 2
+```
+
+<!-- table:tokens -->
+| Case | Library | Pass A | Pass B | Gap | Mean | Result |
+|---|---|---:|---:|---:|---:|---|
+| check a token | @c9up/warden | 7.98 µs | 8.07 µs | 1.1 % | 8.03 µs | fastest |
+| check a token | fast-jwt | 18.12 µs | 18.41 µs | 1.6 % | 18.27 µs | 2.27x slower |
+| check a token | jsonwebtoken | 76.85 µs | 76.35 µs | 0.6 % | 76.60 µs | 9.54x slower |
+| check a token | jose | 102.69 µs | 102.50 µs | 0.2 % | 102.60 µs | 12.78x slower |
+| sign a token | @c9up/warden | 6.28 µs | 6.30 µs | 0.4 % | 6.29 µs | fastest |
+| sign a token | fast-jwt | 11.19 µs | 11.52 µs | 3.0 % | 11.36 µs | 1.81x slower |
+| sign a token | jsonwebtoken | 65.02 µs | 65.59 µs | 0.9 % | 65.31 µs | 10.38x slower |
+| sign a token | jose | 102.42 µs | 102.86 µs | 0.4 % | 102.64 µs | 16.31x slower |
+
+Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package is faster: check a token; sign a token.
+<!-- /table:tokens -->
+
+## Queues: `@c9up/bay` vs `@boringnode/queue`
+
+Suite `queue`. `@boringnode/queue` is the engine of `@adonisjs/queue`. Jobs are queued in memory, then taken and completed one by one, in order; no worker and no polling interval are involved. The memory driver is the one for development and tests. The Redis drivers are not in this suite.
+
+::: warning Not the published version
+This table measures the code of the **next** release. The numbers of the published version, 0.2.9, are given under it.
+:::
+
+```bash
+taskset -c 2 npm run bench -- queue --samples 40 --max-load 2
+```
+
+<!-- table:queue -->
+| Case | Library | Pass A | Pass B | Gap | Mean | Result |
+|---|---|---:|---:|---:|---:|---|
+| queue 100 jobs, then run them all | @c9up/bay | 253.20 µs | 250.70 µs | 1.0 % | 251.95 µs | fastest |
+| queue 100 jobs, then run them all | @boringnode/queue | 329.82 µs | 336.40 µs | 2.0 % | 333.11 µs | 1.32x slower |
+| queue 1000 jobs, then run them all | @c9up/bay | 2.48 ms | 2.44 ms | 1.6 % | 2.46 ms | fastest |
+| queue 1000 jobs, then run them all | @boringnode/queue | 4.35 ms | 4.44 ms | 2.1 % | 4.40 ms | 1.79x slower |
+| queue 5000 jobs, then run them all | @c9up/bay | 13.03 ms | 12.88 ms | 1.2 % | 12.95 ms | fastest |
+| queue 5000 jobs, then run them all | @boringnode/queue | 56.89 ms | 57.45 ms | 1.0 % | 57.17 ms | 4.41x slower |
+
+Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package is faster: queue 100 jobs, then run them all; queue 1000 jobs, then run them all; queue 5000 jobs, then run them all.
+<!-- /table:queue -->
+
+`@c9up/bay` 0.2.9, same order: 280.42 µs, 4.65 ms, 70.34 ms.
+
+## Server-sent events: `@c9up/relay` vs `@boringnode/transmit`
+
+Suite `broadcast`. `@boringnode/transmit` is the engine of `@adonisjs/transmit`. One event is sent to every open stream, over real sockets; the clients live in another process, on other CPUs. Two times are given: until the last client has read the event, and the CPU time spent by the server, on all its threads.
+
+::: warning Not the published version
+This table measures the published `@c9up/relay`, 0.1.30, on the **next** release of `@c9up/ream`. The numbers on the published `@c9up/ream`, 0.2.35, are given under it.
+:::
+
+```bash
+taskset -c 2 npm run bench -- broadcast --samples 40 --max-load 2
+```
+
+<!-- table:broadcast -->
+| Case | Library | Pass A | Pass B | Gap | Mean | Result |
+|---|---|---:|---:|---:|---:|---|
+| 200 B to 1 client, until all have it | @c9up/relay | 87.10 µs | 171.58 µs | 97.0 % | 129.34 µs | 1.41x slower |
+| 200 B to 1 client, until all have it | @boringnode/transmit | 75.59 µs | 108.20 µs | 43.1 % | 91.90 µs | fastest |
+| 200 B to 1 client, CPU time of the server | @c9up/relay | 54.68 µs | 55.83 µs | 2.1 % | 55.25 µs | 1.12x slower |
+| 200 B to 1 client, CPU time of the server | @boringnode/transmit | 48.99 µs | 49.33 µs | 0.7 % | 49.16 µs | fastest |
+| 200 B to 1000 clients, until all have it | @c9up/relay | 21.88 ms | 21.55 ms | 1.5 % | 21.71 ms | 1.06x slower |
+| 200 B to 1000 clients, until all have it | @boringnode/transmit | 20.11 ms | 20.70 ms | 2.9 % | 20.40 ms | fastest |
+| 200 B to 1000 clients, CPU time of the server | @c9up/relay | 10.93 ms | 11.15 ms | 2.0 % | 11.04 ms | fastest |
+| 200 B to 1000 clients, CPU time of the server | @boringnode/transmit | 15.84 ms | 15.64 ms | 1.3 % | 15.74 ms | 1.43x slower |
+| 20 kB to 1000 clients, until all have it | @c9up/relay | 49.36 ms | 49.60 ms | 0.5 % | 49.48 ms | fastest |
+| 20 kB to 1000 clients, until all have it | @boringnode/transmit | 72.48 ms | 72.32 ms | 0.2 % | 72.40 ms | 1.46x slower |
+| 20 kB to 1000 clients, CPU time of the server | @c9up/relay | 44.23 ms | 44.31 ms | 0.2 % | 44.27 ms | fastest |
+| 20 kB to 1000 clients, CPU time of the server | @boringnode/transmit | 67.38 ms | 67.53 ms | 0.2 % | 67.46 ms | 1.52x slower |
+
+Cases where the `@c9up` package is slower: 200 B to 1 client, until all have it (1.41x slower); 200 B to 1 client, CPU time of the server (1.12x slower); 200 B to 1000 clients, until all have it (1.06x slower). Cases where the `@c9up` package is faster: 200 B to 1000 clients, CPU time of the server; 20 kB to 1000 clients, until all have it; 20 kB to 1000 clients, CPU time of the server.
+<!-- /table:broadcast -->
+
+Above the 15 % tolerance, so approximate: 200 B to 1 client, until all have it, @c9up/relay: 97.0 %; 200 B to 1 client, until all have it, @boringnode/transmit: 43.1 %.
+
+`@c9up/ream` 0.2.35, same order: 111.90 µs, 105.15 µs, 25.14 ms, 21.60 ms, 67.60 ms, 62.88 ms.
+
+With `@c9up/ream` up to 0.2.35, events sent in a burst, without waiting for each other, could reach a client in the wrong order. The next release keeps the order.
+
+## Inertia pages: `@c9up/photon` vs `@adonisjs/inertia`
+
+Suite `pages`. The server side of an Inertia visit, without rendering the component on the server. Tasks: the JSON of a visit and the whole HTML document of a first load, for a small page and for a page with 100 rows. Both read the manifest of the same production build of 60 pages; `@adonisjs/inertia` renders its document with Edge and `@adonisjs/vite`. The suite checks first that the browser gets the same component, props, URL and version.
+
+::: warning Not the published version
+This table measures the code of the **next** release. The numbers of the published version, 0.1.29, are given under it.
+:::
+
+```bash
+taskset -c 2 npm run bench -- pages --samples 40 --max-load 2
+```
+
+<!-- table:pages -->
+| Case | Library | Pass A | Pass B | Gap | Mean | Result |
+|---|---|---:|---:|---:|---:|---|
+| small page, JSON of a visit | @c9up/photon | 7.62 µs | 7.54 µs | 1.1 % | 7.58 µs | 1.20x slower |
+| small page, JSON of a visit | @adonisjs/inertia | 6.43 µs | 6.22 µs | 3.5 % | 6.32 µs | fastest |
+| small page, whole document | @c9up/photon | 16.47 µs | 15.87 µs | 3.8 % | 16.17 µs | fastest |
+| small page, whole document | @adonisjs/inertia | 22.37 µs | 22.44 µs | 0.3 % | 22.40 µs | 1.39x slower |
+| page with 100 rows, JSON of a visit | @c9up/photon | 48.46 µs | 48.65 µs | 0.4 % | 48.56 µs | 2.57x slower |
+| page with 100 rows, JSON of a visit | @adonisjs/inertia | 19.11 µs | 18.69 µs | 2.3 % | 18.90 µs | fastest |
+| page with 100 rows, whole document | @c9up/photon | 56.97 µs | 57.13 µs | 0.3 % | 57.05 µs | 1.53x slower |
+| page with 100 rows, whole document | @adonisjs/inertia | 37.02 µs | 37.41 µs | 1.0 % | 37.21 µs | fastest |
+
+Cases where the `@c9up` package is slower: small page, JSON of a visit (1.20x slower); page with 100 rows, JSON of a visit (2.57x slower); page with 100 rows, whole document (1.53x slower). Cases where the `@c9up` package is faster: small page, whole document.
+<!-- /table:pages -->
+
+`@c9up/photon` 0.1.29, same order: 9.34 µs, 103.31 µs, 76.15 µs, 168.25 µs.
 
 ## Mail, images and PDF: against the usual Node libraries
 
@@ -550,9 +711,10 @@ aurora has no compiler: the code that reads templates, and the checks that keep 
 
 Pairs skipped on purpose, with the reason:
 
-- `@c9up/bay` and `@adonisjs/queue` (`@boringnode/queue`): a job's latency is the polling interval of the worker, not library CPU. A micro task would measure a timer.
+- `@c9up/bay` and `@adonisjs/queue` on Redis: the in-memory drivers are compared above; on Redis, most of the time is the round trip to the server.
 - `@c9up/rover` and `@adonisjs/mail`: both send through nodemailer; the cost is the SMTP transport. A send with a fake transport would measure only message building.
 - `@c9up/quasar` and `@adonisjs/redis`: both use ioredis 6; the time is the network round trip to a Valkey server.
-- `@c9up/relay` and `@adonisjs/transmit`, `@c9up/transit` and `@adonisjs/ally`, `@c9up/warden` and `@adonisjs/auth`: their AdonisJS counterparts only run inside an HTTP request. They belong to HTTP suites, not to a micro suite. No HTTP suite of this kind is measured yet.
+- `@c9up/transit` and `@adonisjs/ally`: the time is spent waiting for the identity provider.
+- `@c9up/warden` and `@adonisjs/auth`: `@adonisjs/auth` only runs inside an HTTP request. The tokens of `@c9up/warden` are compared above with the usual Node libraries.
 
 The other published `@c9up` packages have no AdonisJS counterpart (see the matrix of the interop work), so they have no pair here, apart from the suites above.
