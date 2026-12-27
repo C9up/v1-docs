@@ -55,6 +55,16 @@ sont calculées pour chaque image, ce qui réduit le fichier. Seule l'écriture
 passe par ce code C : un JPEG envoyé par un utilisateur est toujours lu par un
 décodeur Rust.
 
+### Vignettes de gros JPEG
+
+Quand la première étape est un `resize` ou un `thumbnail` vers un quart au plus
+de la largeur et de la hauteur du JPEG, celui-ci est lu directement à 1/2 ou
+1/4 de sa taille, toujours au moins le double de la taille demandée. C'est
+automatique. Les dimensions du résultat ne changent pas, quelques pixels
+diffèrent légèrement d'une lecture complète, et les limites portent toujours
+sur la taille d'origine. Placez le redimensionnement en premier pour en
+profiter : après un recadrage ou un filtre, le JPEG est lu en entier.
+
 Les binaires reposent en partie sur le travail de l'Independent JPEG Group.
 
 ### L'AVIF prend un effort

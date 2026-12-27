@@ -52,6 +52,15 @@ coloured edges and text stay sharp. The Huffman tables are computed for each
 image, which makes the file smaller. Only the writing goes through this C code:
 a JPEG that is uploaded is still read by a Rust decoder.
 
+### Thumbnails of large JPEGs
+
+When the first step is a `resize` or a `thumbnail` to a quarter of the JPEG's
+width and height or less, the JPEG is read directly at 1/2 or 1/4 of its size,
+always at least twice the size asked for. This is automatic. The dimensions of
+the result do not change, a few pixels differ slightly from a full read, and
+the limits still apply to the full size. Put the resize first to benefit: after
+a crop or a filter, the JPEG is read whole.
+
 The binaries are based in part on the work of the Independent JPEG Group.
 
 ### AVIF takes an effort
