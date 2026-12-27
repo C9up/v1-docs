@@ -1,14 +1,14 @@
 # Micro-benchmarks
 
-Douze paires, puis trois suites face aux bibliothèques Node usuelles. Dans chaque paire, un paquet `@c9up` est mesuré face au paquet AdonisJS qui fait le même travail, sur la même entrée, avec le même résultat attendu. Le protocole et la machine sont décrits dans la [vue d'ensemble](/fr/benchmarks/).
+Douze paires, puis trois suites face aux bibliothèques Node usuelles et trois face à Solid et Preact. Dans chaque paire, un paquet `@c9up` est mesuré face au paquet AdonisJS qui fait le même travail, sur la même entrée, avec le même résultat attendu. Le protocole et la machine sont décrits dans la [vue d'ensemble](/fr/benchmarks/).
 
-Les tableaux sont générés à partir du résumé committé, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` pour les images et les PDF), qui est construit à partir des deux fichiers bruts de chaque suite. Colonnes : **Passage A** et **Passage B** sont les médianes des deux passes (temps par opération) ; **Écart** est la différence entre les deux passes ; **Moyenne** est la moyenne des deux médianes, que le rapport utilise ; **Résultat** donne le sens de chaque ligne par rapport à la ligne la plus rapide de son cas.
+Les tableaux sont générés à partir du résumé committé, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` pour les images et les PDF, `results/iapod-78-16/SUMMARY.md` pour aurora), qui est construit à partir des deux fichiers bruts de chaque suite. Colonnes : **Passage A** et **Passage B** sont les médianes des deux passes (temps par opération) ; **Écart** est la différence entre les deux passes ; **Moyenne** est la moyenne des deux médianes, que le rapport utilise ; **Résultat** donne le sens de chaque ligne par rapport à la ligne la plus rapide de son cas.
 
 Les résultats défavorables sont dans les tableaux, avec le même poids que les autres. Sous chaque tableau, une ligne liste les cas où le paquet `@c9up` est plus lent et ceux où il est plus rapide. Les noms des cas sont ceux de la suite, en anglais, tels qu'ils figurent dans le résumé committé.
 
 ## Reproduire une suite
 
-Sur iapod, `scripts/run-micro-on-host.sh iapod 100` lance les quinze suites, deux passes chacune, sous le verrou partagé de l'hôte. Pour une seule suite, la même passe s'obtient avec :
+Sur iapod, `scripts/run-micro-on-host.sh iapod 100` lance les dix-huit suites, deux passes chacune, sous le verrou partagé de l'hôte. Pour une seule suite, la même passe s'obtient avec :
 
 ```bash
 taskset -c 2 npm run bench -- <suite> --samples 100 --max-load 2
@@ -391,6 +391,117 @@ Cas où le paquet `@c9up` est plus lent : aucun. Cas où il est plus rapide : a 
 
 Sources de `@c9up/vellum` 0.1.11, dans le même ordre : 6,49 ms, 161,70 ms.
 
+## Interface : `@c9up/aurora` contre Solid et Preact
+
+AdonisJS n'a pas de moteur d'interface. aurora est donc mesuré face à deux bibliothèques, l'une qui met la page à jour de la même façon (Solid), l'autre qui passe par un arbre virtuel (Preact). Les trois suites ont été prises avec 40 échantillons par cas, deux passes chacune, sur la même machine. Solid compile ses templates à l'avance ; aurora les lit à l'exécution, sans étape de build, ce qui explique une partie de l'écart.
+
+::: warning Pas la version publiée
+Ces trois tableaux mesurent le code de la **prochaine** version. Les chiffres de la version publiée, 0.1.57, sont donnés sous chaque tableau.
+:::
+
+### Rendu serveur
+
+Suite `ssr`. Une fiche produit, un tableau de 1000 lignes, et 100 produits faits de cinq composants chacun. Les trois bibliothèques donnent la même page, aux repères d'hydratation près.
+
+```bash
+taskset -c 2 npm run bench -- ssr --samples 40 --max-load 2
+```
+
+<!-- table:ssr -->
+| Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
+|---|---|---:|---:|---:|---:|---|
+| one card | @c9up/aurora | 6,27 µs | 6,31 µs | 0,6 % | 6,29 µs | 3,21x plus lent |
+| one card | solid-js | 1,96 µs | 1,96 µs | 0,5 % | 1,96 µs | le plus rapide |
+| one card | preact | 2,76 µs | 2,80 µs | 1,6 % | 2,78 µs | 1,42x plus lent |
+| table of 1000 rows | @c9up/aurora | 3,98 ms | 3,98 ms | 0,0 % | 3,98 ms | 7,14x plus lent |
+| table of 1000 rows | solid-js | 558,09 µs | 557,66 µs | 0,1 % | 557,88 µs | le plus rapide |
+| table of 1000 rows | preact | 2,10 ms | 2,09 ms | 0,1 % | 2,10 ms | 3,76x plus lent |
+| 100 products, 5 components each | @c9up/aurora | 796,88 µs | 766,25 µs | 4,0 % | 781,57 µs | 2,86x plus lent |
+| 100 products, 5 components each | solid-js | 269,17 µs | 276,64 µs | 2,8 % | 272,90 µs | le plus rapide |
+| 100 products, 5 components each | preact | 486,51 µs | 474,46 µs | 2,5 % | 480,49 µs | 1,76x plus lent |
+
+Cas où le paquet `@c9up` est plus lent : one card (3,21x plus lent); table of 1000 rows (7,14x plus lent); 100 products, 5 components each (2,86x plus lent). Cas où il est plus rapide : aucun.
+<!-- /table:ssr -->
+
+`@c9up/aurora` 0.1.57, dans le même ordre : 8,62 µs ; 10,96 ms ; 2,60 ms.
+
+### Signaux
+
+Suite `signals`, face à `solid-js` et `@preact/signals-core` : les signaux, les valeurs calculées et les effets seuls, sans page.
+
+```bash
+taskset -c 2 npm run bench -- signals --samples 40 --max-load 2
+```
+
+<!-- table:signals -->
+| Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
+|---|---|---:|---:|---:|---:|---|
+| create and read 1000 signals | @c9up/aurora | 1,06 ms | 996,36 µs | 6,2 % | 1,03 ms | 2,01x plus lent |
+| create and read 1000 signals | solid-js | 524,39 µs | 498,25 µs | 5,2 % | 511,32 µs | le plus rapide |
+| create and read 1000 signals | @preact/signals-core | 951,14 µs | 896,80 µs | 6,1 % | 923,97 µs | 1,81x plus lent |
+| start and end 1000 effects on one signal | @c9up/aurora | 212,85 µs | 213,12 µs | 0,1 % | 212,98 µs | 1,63x plus lent |
+| start and end 1000 effects on one signal | solid-js | 231,60 µs | 215,07 µs | 7,7 % | 223,34 µs | 1,71x plus lent |
+| start and end 1000 effects on one signal | @preact/signals-core | 128,92 µs | 132,24 µs | 2,6 % | 130,58 µs | le plus rapide |
+| write a signal read by 1000 effects | @c9up/aurora | 139,43 µs | 171,89 µs | 23,3 % | 155,66 µs | 2,71x plus lent |
+| write a signal read by 1000 effects | solid-js | 159,45 µs | 159,48 µs | 0,0 % | 159,46 µs | 2,78x plus lent |
+| write a signal read by 1000 effects | @preact/signals-core | 56,19 µs | 58,66 µs | 4,4 % | 57,42 µs | le plus rapide |
+| write one of 1000 signals, one effect each | @c9up/aurora | 215 ns | 222 ns | 3,6 % | 219 ns | 2,12x plus lent |
+| write one of 1000 signals, one effect each | solid-js | 400 ns | 422 ns | 5,3 % | 411 ns | 3,98x plus lent |
+| write one of 1000 signals, one effect each | @preact/signals-core | 103 ns | 103 ns | 0,3 % | 103 ns | le plus rapide |
+| write through a chain of 50 memos | @c9up/aurora | 7,45 µs | 7,50 µs | 0,7 % | 7,48 µs | 2,50x plus lent |
+| write through a chain of 50 memos | solid-js | 13,57 µs | 13,58 µs | 0,1 % | 13,57 µs | 4,54x plus lent |
+| write through a chain of 50 memos | @preact/signals-core | 3,01 µs | 2,98 µs | 0,9 % | 2,99 µs | le plus rapide |
+| write through 100 memos joined into one | @c9up/aurora | 18,86 µs | 18,70 µs | 0,9 % | 18,78 µs | 2,04x plus lent |
+| write through 100 memos joined into one | solid-js | 30,81 µs | 31,39 µs | 1,9 % | 31,10 µs | 3,38x plus lent |
+| write through 100 memos joined into one | @preact/signals-core | 9,21 µs | 9,17 µs | 0,4 % | 9,19 µs | le plus rapide |
+
+Cas où le paquet `@c9up` est plus lent : create and read 1000 signals (2,01x plus lent); start and end 1000 effects on one signal (1,63x plus lent); write a signal read by 1000 effects (2,71x plus lent); write one of 1000 signals, one effect each (2,12x plus lent); write through a chain of 50 memos (2,50x plus lent); write through 100 memos joined into one (2,04x plus lent). Cas où il est plus rapide : aucun.
+<!-- /table:signals -->
+
+`@c9up/aurora` 0.1.57, dans le même ordre : 2,41 ms ; 525,77 µs ; 225,39 µs ; 488 ns ; 12,89 µs ; 35,39 µs.
+
+Dans « write a signal read by 1000 effects », les deux passes d'aurora diffèrent de 23,3 %, au-dessus de la tolérance de 15 % : ce chiffre est approximatif.
+
+### Mise à jour d'une page
+
+Suite `dom`. Un tableau de 1000 lignes dans Chromium sans fenêtre, chronométré par la page elle-même. Chaque opération peut être répétée : les lignes enlevées sont remises. Le temps est celui du script ; la mise en page et le dessin n'y sont pas.
+
+```bash
+taskset -c 2 npm run bench -- dom --samples 40 --max-load 2
+```
+
+<!-- table:dom -->
+| Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
+|---|---|---:|---:|---:|---:|---|
+| clear 1000 rows, then create 1000 | @c9up/aurora | 32,15 ms | 32,15 ms | 0,0 % | 32,15 ms | 3,75x plus lent |
+| clear 1000 rows, then create 1000 | solid-js | 8,60 ms | 8,55 ms | 0,6 % | 8,57 ms | le plus rapide |
+| clear 1000 rows, then create 1000 | preact | 30,35 ms | 28,80 ms | 5,4 % | 29,58 ms | 3,45x plus lent |
+| append 1000 rows, then remove them | @c9up/aurora | 27,10 ms | 26,80 ms | 1,1 % | 26,95 ms | 4,55x plus lent |
+| append 1000 rows, then remove them | solid-js | 5,87 ms | 5,97 ms | 1,7 % | 5,92 ms | le plus rapide |
+| append 1000 rows, then remove them | preact | 27,30 ms | 25,75 ms | 6,0 % | 26,52 ms | 4,48x plus lent |
+| change 100 labels | @c9up/aurora | 78,69 µs | 78,23 µs | 0,6 % | 78,46 µs | le plus rapide |
+| change 100 labels | solid-js | 103,61 µs | 113,66 µs | 9,7 % | 108,64 µs | 1,38x plus lent |
+| change 100 labels | preact | 916,67 µs | 808,00 µs | 13,4 % | 862,33 µs | 10,99x plus lent |
+| swap two rows | @c9up/aurora | 404,00 µs | 406,12 µs | 0,5 % | 405,06 µs | 3,42x plus lent |
+| swap two rows | solid-js | 118,82 µs | 118,24 µs | 0,5 % | 118,53 µs | le plus rapide |
+| swap two rows | preact | 382,76 µs | 369,64 µs | 3,5 % | 376,20 µs | 3,17x plus lent |
+| remove a row, then put it back | @c9up/aurora | 594,12 µs | 597,06 µs | 0,5 % | 595,59 µs | 5,68x plus lent |
+| remove a row, then put it back | solid-js | 100,26 µs | 109,60 µs | 9,3 % | 104,93 µs | le plus rapide |
+| remove a row, then put it back | preact | 730,00 µs | 700,00 µs | 4,3 % | 715,00 µs | 6,81x plus lent |
+| reverse the rows | @c9up/aurora | 3,08 ms | 3,38 ms | 9,6 % | 3,23 ms | 1,64x plus lent |
+| reverse the rows | solid-js | 1,97 ms | 1,97 ms | 0,0 % | 1,97 ms | le plus rapide |
+| reverse the rows | preact | 6,28 ms | 6,48 ms | 3,2 % | 6,38 ms | 3,25x plus lent |
+| select a row | @c9up/aurora | 362,96 µs | 448,89 µs | 23,7 % | 405,93 µs | 1,59x plus lent |
+| select a row | solid-js | 255,70 µs | 255,13 µs | 0,2 % | 255,41 µs | le plus rapide |
+| select a row | preact | 314,66 µs | 306,06 µs | 2,8 % | 310,36 µs | 1,22x plus lent |
+
+Cas où le paquet `@c9up` est plus lent : clear 1000 rows, then create 1000 (3,75x plus lent); append 1000 rows, then remove them (4,55x plus lent); swap two rows (3,42x plus lent); remove a row, then put it back (5,68x plus lent); reverse the rows (1,64x plus lent); select a row (1,59x plus lent). Cas où il est plus rapide : change 100 labels.
+<!-- /table:dom -->
+
+`@c9up/aurora` 0.1.57, dans le même ordre : 42,55 ms ; 36,90 ms ; 108,34 µs ; 3,53 ms ; 715,52 µs ; 3,63 ms ; 510,71 µs.
+
+Dans « select a row », les deux passes d'aurora diffèrent de 23,7 %, au-dessus de la tolérance de 15 % : ce chiffre est approximatif.
+
 ## Paires non mesurées
 
 Paires écartées volontairement, avec la raison :
@@ -400,4 +511,4 @@ Paires écartées volontairement, avec la raison :
 - `@c9up/quasar` et `@adonisjs/redis` : les deux utilisent ioredis 6 ; le temps est l'aller-retour réseau vers un serveur Valkey.
 - `@c9up/relay` et `@adonisjs/transmit`, `@c9up/transit` et `@adonisjs/ally`, `@c9up/warden` et `@adonisjs/auth` : leurs contreparties AdonisJS ne tournent que dans une requête HTTP. Elles relèvent de suites HTTP, pas d'une suite micro. Aucune suite HTTP de ce type n'est encore mesurée.
 
-Les autres paquets `@c9up` publiés n'ont pas de contrepartie AdonisJS (voir la matrice du chantier d'interopérabilité), donc pas de paire ici, en dehors des trois suites ci-dessus.
+Les autres paquets `@c9up` publiés n'ont pas de contrepartie AdonisJS (voir la matrice du chantier d'interopérabilité), donc pas de paire ici, en dehors des suites ci-dessus.
