@@ -53,7 +53,7 @@ For the HTTP suite, the load tool is autocannon 9.0.0, the protocol is described
 
 ### Gap between two passes
 
-Over the 124 case and library pairs of the micro-benchmarks, 105 differ by 5 % or less between their two passes, 122 by 10 % or less, and 123 by 15 % or less. Images and PDF are counted apart: 1.5 % at most. So are the 54 pairs of the aurora suites: 48 are at 15 % or less, and the six others are named under their table.
+Over the 124 case and library pairs of the micro-benchmarks, 105 differ by 5 % or less between their two passes, 122 by 10 % or less, and 123 by 15 % or less. Images and PDF are counted apart: 1.5 % at most. So are the new inker numbers: 2.8 % at most. So are the 54 pairs of the aurora suites: 48 are at 15 % or less, and the six others are named under their table.
 
 The protocol sets the tolerance at 15 %. One pair is above it: the miss path of `@c9up/echo` (getOrSet on a missing key, then delete), with 19.4 %. The protocol says that a suite whose passes exceed the tolerance is not published. It is shown here with its spread, and a new pass is needed before the number can be considered firm. The held-lock case of `@adonisjs/lock` (13.4 %) is inside the tolerance.
 
@@ -61,11 +61,11 @@ For the HTTP app, the two passes differ by at most 1.2 % on any endpoint and ser
 
 ## Versions
 
-Only published versions are named. The images and PDF tables are the exception: they measure the code of the next release, as the [micro-benchmarks page](/en/benchmarks/micro) says. These are the versions in the committed lockfiles.
+Only published versions are named. The images, PDF, aurora and inker tables are the exception: they measure the code of the next release, as the [micro-benchmarks page](/en/benchmarks/micro) says. These are the versions in the committed lockfiles.
 
 | Role | Package | Version |
 |---|---|---|
-| Ream, micro | `@c9up/echo`, `@c9up/atlas`, `@c9up/chronos`, `@c9up/atom`, `@c9up/sigil`, `@c9up/rosetta`, `@c9up/blackhole`, `@c9up/eclipse`, `@c9up/spectrum`, `@c9up/archive`, `@c9up/inker`, `@c9up/rune` | 0.2.7, 0.3.28, 0.1.19, 0.1.19, 0.1.22, 0.3.13, 0.1.32, 0.1.8, 0.1.22, 0.1.23, 0.1.26, 0.2.7 (same order) |
+| Ream, micro | `@c9up/echo`, `@c9up/atlas`, `@c9up/chronos`, `@c9up/atom`, `@c9up/sigil`, `@c9up/rosetta`, `@c9up/blackhole`, `@c9up/eclipse`, `@c9up/spectrum`, `@c9up/archive`, `@c9up/inker`, `@c9up/rune` | 0.2.7, 0.3.28, 0.1.19, 0.1.19, 0.1.22, 0.3.13, 0.1.32, 0.1.8, 0.1.22, 0.1.23, sources after 0.1.26, 0.2.7 (same order) |
 | AdonisJS, micro | `@adonisjs/cache` (with `bentocache` 1.6.1), `@adonisjs/lucid`, `luxon`, `big.js`, `@adonisjs/hash` (with `argon2` 0.44.0, `bcrypt` 6.0.0), `@adonisjs/i18n` (with `@adonisjs/core` 7.7.2), `@adonisjs/limiter`, `@adonisjs/lock` (with `@verrou/core` 0.5.2), `@adonisjs/logger` (with `pino` 10.4.0), `@adonisjs/drive` (with `flydrive` 2.2.0), `edge.js`, `@vinejs/vine` | 2.1.0, 22.5.1, 3.7.2, 7.0.1, 10.1.1, 3.0.2, 3.1.0, 2.1.1, 7.1.1, 4.0.0, 6.5.3, 4.4.0 (same order) |
 | Ream, mail, images and PDF | `@c9up/goldstone`, `@c9up/prism`, `@c9up/vellum` | 0.1.2, source after 0.1.9, source after 0.1.11 (same order) |
 | Interface suites | `@c9up/aurora`, `solid-js`, `preact`, `preact-render-to-string`, `@preact/signals-core` | sources after 0.1.57, 1.9.21, 11.3.0, 6.8.4, 1.15.0 (same order), Chromium of Playwright 1.63.0 |

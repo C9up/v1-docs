@@ -2,7 +2,7 @@
 
 Twelve pairs, then three suites against the usual Node libraries and four against Solid and Preact. In each pair, one `@c9up` package is measured against the AdonisJS package that does the same job, on the same input, with the same expected result. The protocol and the machine are on the [overview](/en/benchmarks/).
 
-The tables are generated from the committed summary, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` for images and PDF, `results/iapod-78-16/SUMMARY.md` for aurora), which is built from the two raw result files of each suite. Columns: **Pass A** and **Pass B** are the medians of the two passes (time per operation); **Gap** is the difference between the two passes; **Mean** is the mean of the two medians, which the ratio uses; **Result** gives each row's direction against the fastest row of its case.
+The tables are generated from the committed summary, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` for images and PDF, `results/iapod-78-16/SUMMARY.md` for aurora, `results/iapod-78-17/SUMMARY.md` for inker), which is built from the two raw result files of each suite. Columns: **Pass A** and **Pass B** are the medians of the two passes (time per operation); **Gap** is the difference between the two passes; **Mean** is the mean of the two medians, which the ratio uses; **Result** gives each row's direction against the fastest row of its case.
 
 Unfavourable results are in the tables, with the same weight as the others. Under each table, a line lists the cases where the `@c9up` package is slower and the cases where it is faster.
 
@@ -295,24 +295,30 @@ Cases where the `@c9up` package is slower: put then get a 1 KiB file (1.22x slow
 
 ## Templates: `@c9up/inker` vs `edge.js`
 
-Suite `templates`. Same templates, compiled and cached, HTML escaping on. Inker runs with `cacheMode: 'never'` (parse once, production mode); Edge with `cache: true`, the same setting. Tasks: a card with three escaped interpolations, an invoice page of 5 lines, and an invoice page of 200 lines, both with `@if` and `@each`.
+Suite `templates`. Same templates, compiled and cached, HTML escaping on. Inker runs with `cacheMode: 'never'` (parse once, production mode); Edge with `cache: true`, the same setting. Tasks: a card with three escaped interpolations, an invoice page of 5 lines, and an invoice page of 200 lines, both with `@if` and `@each`. 50 samples per case. The first render of a template is not in these times: inker walks the parsed template that once, and compiles it to JavaScript for the next ones.
+
+::: warning Not the published version
+This table measures the code of the **next** release. The numbers of the published version, 0.1.26, are given under it. A template registered in memory or rendered from a string is not compiled, so it does not gain as much.
+:::
 
 ```bash
-taskset -c 2 npm run bench -- templates --samples 100 --max-load 2
+taskset -c 2 npm run bench -- templates --samples 50 --max-load 2
 ```
 
 <!-- table:templates -->
 | Case | Library | Pass A | Pass B | Gap | Mean | Result |
 |---|---|---:|---:|---:|---:|---|
-| card: 3 interpolations, escaped input | @c9up/inker | 27.72 µs | 27.93 µs | 0.8 % | 27.83 µs | 5.12x slower |
-| card: 3 interpolations, escaped input | edge.js | 5.48 µs | 5.38 µs | 1.7 % | 5.43 µs | fastest |
-| invoice page: 5 lines, @if, @each | @c9up/inker | 102.50 µs | 101.61 µs | 0.9 % | 102.06 µs | 8.18x slower |
-| invoice page: 5 lines, @if, @each | edge.js | 12.88 µs | 12.07 µs | 6.8 % | 12.47 µs | fastest |
-| invoice page: 200 lines, @if, @each | @c9up/inker | 2.49 ms | 2.50 ms | 0.7 % | 2.50 ms | 10.32x slower |
-| invoice page: 200 lines, @if, @each | edge.js | 248.22 µs | 235.16 µs | 5.6 % | 241.69 µs | fastest |
+| card: 3 interpolations, escaped input | @c9up/inker | 4.44 µs | 4.44 µs | 0.1 % | 4.44 µs | fastest |
+| card: 3 interpolations, escaped input | edge.js | 5.44 µs | 5.59 µs | 2.8 % | 5.51 µs | 1.24x slower |
+| invoice page: 5 lines, @if, @each | @c9up/inker | 8.59 µs | 8.74 µs | 1.8 % | 8.66 µs | fastest |
+| invoice page: 5 lines, @if, @each | edge.js | 13.05 µs | 13.07 µs | 0.1 % | 13.06 µs | 1.51x slower |
+| invoice page: 200 lines, @if, @each | @c9up/inker | 110.77 µs | 112.70 µs | 1.7 % | 111.73 µs | fastest |
+| invoice page: 200 lines, @if, @each | edge.js | 227.91 µs | 232.41 µs | 2.0 % | 230.16 µs | 2.06x slower |
 
-Cases where the `@c9up` package is slower: card: 3 interpolations, escaped input (5.12x slower); invoice page: 5 lines, @if, @each (8.18x slower); invoice page: 200 lines, @if, @each (10.32x slower). Cases where the `@c9up` package is faster: none.
+Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package is faster: card: 3 interpolations, escaped input; invoice page: 5 lines, @if, @each; invoice page: 200 lines, @if, @each.
 <!-- /table:templates -->
+
+`@c9up/inker` 0.1.26, same order: 29.06 µs, 106.51 µs, 2.55 ms, that is 5.09x, 8.58x, 10.99x slower than Edge on the same day.
 
 ## Mail, images and PDF: against the usual Node libraries
 
