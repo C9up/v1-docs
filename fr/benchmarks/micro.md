@@ -416,17 +416,17 @@ taskset -c 2 npm run bench -- ssr --samples 40 --max-load 2
 <!-- table:ssr -->
 | Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
 |---|---|---:|---:|---:|---:|---|
-| one card | @c9up/aurora | 1,75 µs | 1,72 µs | 1,9 % | 1,74 µs | le plus rapide |
-| one card | solid-js | 3,34 µs | 3,40 µs | 1,6 % | 3,37 µs | 1,94x plus lent |
-| one card | preact | 4,54 µs | 4,38 µs | 3,8 % | 4,46 µs | 2,57x plus lent |
-| table of 1000 rows | @c9up/aurora | 1,24 ms | 1,24 ms | 0,0 % | 1,24 ms | 1,28x plus lent |
-| table of 1000 rows | solid-js | 993,79 µs | 947,43 µs | 4,9 % | 970,61 µs | le plus rapide |
-| table of 1000 rows | preact | 2,61 ms | 2,61 ms | 0,0 % | 2,61 ms | 2,69x plus lent |
-| 100 products, 5 components each | @c9up/aurora | 208,84 µs | 207,86 µs | 0,5 % | 208,35 µs | le plus rapide |
-| 100 products, 5 components each | solid-js | 343,32 µs | 343,49 µs | 0,1 % | 343,41 µs | 1,65x plus lent |
-| 100 products, 5 components each | preact | 596,04 µs | 569,31 µs | 4,7 % | 582,68 µs | 2,80x plus lent |
+| one card | @c9up/aurora | 1,79 µs | 1,76 µs | 1,7 % | 1,77 µs | le plus rapide |
+| one card | solid-js | 3,36 µs | 3,51 µs | 4,4 % | 3,44 µs | 1,94x plus lent |
+| one card | preact | 4,33 µs | 4,44 µs | 2,6 % | 4,39 µs | 2,48x plus lent |
+| table of 1000 rows | @c9up/aurora | 1,24 ms | 1,24 ms | 0,0 % | 1,24 ms | 1,25x plus lent |
+| table of 1000 rows | solid-js | 994,33 µs | 994,55 µs | 0,0 % | 994,44 µs | le plus rapide |
+| table of 1000 rows | preact | 2,62 ms | 2,59 ms | 1,2 % | 2,60 ms | 2,62x plus lent |
+| 100 products, 5 components each | @c9up/aurora | 207,55 µs | 209,75 µs | 1,1 % | 208,65 µs | le plus rapide |
+| 100 products, 5 components each | solid-js | 355,59 µs | 350,46 µs | 1,5 % | 353,03 µs | 1,69x plus lent |
+| 100 products, 5 components each | preact | 569,27 µs | 569,13 µs | 0,0 % | 569,20 µs | 2,73x plus lent |
 
-Cas où le paquet `@c9up` est plus lent : table of 1000 rows (1,28x plus lent). Cas où il est plus rapide : one card; 100 products, 5 components each.
+Cas où le paquet `@c9up` est plus lent : table of 1000 rows (1,25x plus lent). Cas où il est plus rapide : one card; 100 products, 5 components each.
 <!-- /table:ssr -->
 
 `@c9up/aurora` 0.1.57, dans le même ordre : 10,60 µs ; 10,93 ms ; 2,56 ms.
@@ -442,31 +442,31 @@ taskset -c 2 npm run bench -- signals --samples 40 --max-load 2
 <!-- table:signals -->
 | Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
 |---|---|---:|---:|---:|---:|---|
-| create and read 1000 signals | @c9up/aurora | 996,33 µs | 1,05 ms | 5,3 % | 1,02 ms | 1,94x plus lent |
-| create and read 1000 signals | solid-js | 512,17 µs | 540,31 µs | 5,5 % | 526,24 µs | le plus rapide |
-| create and read 1000 signals | @preact/signals-core | 906,02 µs | 951,14 µs | 5,0 % | 928,58 µs | 1,76x plus lent |
-| start and end 1000 effects on one signal | @c9up/aurora | 155,63 µs | 184,04 µs | 18,3 % | 169,83 µs | 1,29x plus lent |
-| start and end 1000 effects on one signal | solid-js | 207,01 µs | 212,65 µs | 2,7 % | 209,83 µs | 1,60x plus lent |
-| start and end 1000 effects on one signal | @preact/signals-core | 117,34 µs | 145,21 µs | 23,8 % | 131,27 µs | le plus rapide |
-| write a signal read by 1000 effects | @c9up/aurora | 140,39 µs | 147,04 µs | 4,7 % | 143,72 µs | 2,63x plus lent |
-| write a signal read by 1000 effects | solid-js | 159,48 µs | 160,71 µs | 0,8 % | 160,09 µs | 2,93x plus lent |
-| write a signal read by 1000 effects | @preact/signals-core | 52,77 µs | 56,50 µs | 7,1 % | 54,64 µs | le plus rapide |
-| write one of 1000 signals, one effect each | @c9up/aurora | 210 ns | 244 ns | 15,9 % | 227 ns | 2,25x plus lent |
-| write one of 1000 signals, one effect each | solid-js | 428 ns | 397 ns | 7,8 % | 413 ns | 4,10x plus lent |
-| write one of 1000 signals, one effect each | @preact/signals-core | 101 ns | 100 ns | 0,5 % | 101 ns | le plus rapide |
-| write through a chain of 50 memos | @c9up/aurora | 7,29 µs | 7,27 µs | 0,3 % | 7,28 µs | 2,49x plus lent |
-| write through a chain of 50 memos | solid-js | 13,55 µs | 14,18 µs | 4,6 % | 13,86 µs | 4,75x plus lent |
-| write through a chain of 50 memos | @preact/signals-core | 3,10 µs | 2,74 µs | 13,0 % | 2,92 µs | le plus rapide |
-| write through 100 memos joined into one | @c9up/aurora | 19,06 µs | 19,07 µs | 0,1 % | 19,07 µs | 2,10x plus lent |
-| write through 100 memos joined into one | solid-js | 30,76 µs | 33,24 µs | 8,1 % | 32,00 µs | 3,53x plus lent |
-| write through 100 memos joined into one | @preact/signals-core | 9,07 µs | 9,05 µs | 0,2 % | 9,06 µs | le plus rapide |
+| create and read 1000 signals | @c9up/aurora | 949,25 µs | 1,03 ms | 8,6 % | 989,99 µs | 1,73x plus lent |
+| create and read 1000 signals | solid-js | 530,08 µs | 615,18 µs | 16,1 % | 572,63 µs | le plus rapide |
+| create and read 1000 signals | @preact/signals-core | 948,79 µs | 948,21 µs | 0,1 % | 948,50 µs | 1,66x plus lent |
+| start and end 1000 effects on one signal | @c9up/aurora | 159,45 µs | 137,34 µs | 16,1 % | 148,40 µs | 1,08x plus lent |
+| start and end 1000 effects on one signal | solid-js | 231,66 µs | 202,38 µs | 14,5 % | 217,02 µs | 1,58x plus lent |
+| start and end 1000 effects on one signal | @preact/signals-core | 157,08 µs | 117,80 µs | 33,3 % | 137,44 µs | le plus rapide |
+| write a signal read by 1000 effects | @c9up/aurora | 103,81 µs | 129,90 µs | 25,1 % | 116,85 µs | 2,22x plus lent |
+| write a signal read by 1000 effects | solid-js | 160,70 µs | 188,02 µs | 17,0 % | 174,36 µs | 3,32x plus lent |
+| write a signal read by 1000 effects | @preact/signals-core | 52,76 µs | 52,35 µs | 0,8 % | 52,56 µs | le plus rapide |
+| write one of 1000 signals, one effect each | @c9up/aurora | 167 ns | 192 ns | 14,6 % | 180 ns | 1,79x plus lent |
+| write one of 1000 signals, one effect each | solid-js | 456 ns | 464 ns | 1,7 % | 460 ns | 4,58x plus lent |
+| write one of 1000 signals, one effect each | @preact/signals-core | 104 ns | 97 ns | 6,3 % | 101 ns | le plus rapide |
+| write through a chain of 50 memos | @c9up/aurora | 5,84 µs | 7,76 µs | 33,0 % | 6,80 µs | 2,37x plus lent |
+| write through a chain of 50 memos | solid-js | 14,17 µs | 14,59 µs | 3,0 % | 14,38 µs | 5,02x plus lent |
+| write through a chain of 50 memos | @preact/signals-core | 2,96 µs | 2,76 µs | 7,2 % | 2,86 µs | le plus rapide |
+| write through 100 memos joined into one | @c9up/aurora | 14,57 µs | 18,36 µs | 26,0 % | 16,46 µs | 1,91x plus lent |
+| write through 100 memos joined into one | solid-js | 31,79 µs | 34,42 µs | 8,3 % | 33,10 µs | 3,84x plus lent |
+| write through 100 memos joined into one | @preact/signals-core | 8,41 µs | 8,81 µs | 4,7 % | 8,61 µs | le plus rapide |
 
-Cas où le paquet `@c9up` est plus lent : create and read 1000 signals (1,94x plus lent); start and end 1000 effects on one signal (1,29x plus lent); write a signal read by 1000 effects (2,63x plus lent); write one of 1000 signals, one effect each (2,25x plus lent); write through a chain of 50 memos (2,49x plus lent); write through 100 memos joined into one (2,10x plus lent). Cas où il est plus rapide : aucun.
+Cas où le paquet `@c9up` est plus lent : create and read 1000 signals (1,73x plus lent); start and end 1000 effects on one signal (1,08x plus lent); write a signal read by 1000 effects (2,22x plus lent); write one of 1000 signals, one effect each (1,79x plus lent); write through a chain of 50 memos (2,37x plus lent); write through 100 memos joined into one (1,91x plus lent). Cas où il est plus rapide : aucun.
 <!-- /table:signals -->
 
 `@c9up/aurora` 0.1.57, dans le même ordre : 2,52 ms ; 477,20 µs ; 223,96 µs ; 400 ns ; 12,85 µs ; 34,04 µs.
 
-Au-dessus de la tolérance de 15 % entre les deux passes, donc approximatif : « start and end 1000 effects on one signal », @c9up/aurora (18,3 %) ; « start and end 1000 effects on one signal », @preact/signals-core (23,8 %) ; « write one of 1000 signals, one effect each », @c9up/aurora (15,9 %). Pour la version 0.1.57, « write one of 1000 signals » est approximatif aussi : ses deux passes diffèrent de 40,7 %.
+Au-dessus de la tolérance de 15 % entre les deux passes, donc approximatif : « create and read 1000 signals », solid-js (16,1 %) ; « start and end 1000 effects on one signal », @c9up/aurora (16,1 %) ; « start and end 1000 effects on one signal », @preact/signals-core (33,3 %) ; « write a signal read by 1000 effects », @c9up/aurora (25,1 %) ; « write a signal read by 1000 effects », solid-js (17,0 %) ; « write through a chain of 50 memos », @c9up/aurora (33,0 %) ; « write through 100 memos joined into one », @c9up/aurora (26,0 %). Pour la version 0.1.57, « write one of 1000 signals » est approximatif aussi : ses deux passes diffèrent de 40,7 %.
 
 ### Mise à jour d'une page
 
@@ -479,34 +479,32 @@ taskset -c 2 npm run bench -- dom --samples 40 --max-load 2
 <!-- table:dom -->
 | Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
 |---|---|---:|---:|---:|---:|---|
-| clear 1000 rows, then create 1000 | @c9up/aurora | 16,80 ms | 16,60 ms | 1,2 % | 16,70 ms | 1,90x plus lent |
-| clear 1000 rows, then create 1000 | solid-js | 8,95 ms | 8,60 ms | 4,1 % | 8,78 ms | le plus rapide |
-| clear 1000 rows, then create 1000 | preact | 30,40 ms | 29,65 ms | 2,5 % | 30,02 ms | 3,42x plus lent |
-| append 1000 rows, then remove them | @c9up/aurora | 12,90 ms | 12,70 ms | 1,6 % | 12,80 ms | 2,09x plus lent |
-| append 1000 rows, then remove them | solid-js | 6,20 ms | 6,03 ms | 2,8 % | 6,12 ms | le plus rapide |
-| append 1000 rows, then remove them | preact | 26,80 ms | 26,10 ms | 2,7 % | 26,45 ms | 4,32x plus lent |
-| change 100 labels | @c9up/aurora | 70,80 µs | 71,38 µs | 0,8 % | 71,09 µs | le plus rapide |
-| change 100 labels | solid-js | 97,58 µs | 112,78 µs | 15,6 % | 105,18 µs | 1,48x plus lent |
-| change 100 labels | preact | 826,32 µs | 790,91 µs | 4,5 % | 808,61 µs | 11,37x plus lent |
-| swap two rows | @c9up/aurora | 407,14 µs | 383,65 µs | 6,1 % | 395,40 µs | 3,24x plus lent |
-| swap two rows | solid-js | 121,34 µs | 122,56 µs | 1,0 % | 121,95 µs | le plus rapide |
-| swap two rows | preact | 348,15 µs | 344,07 µs | 1,2 % | 346,11 µs | 2,84x plus lent |
-| remove a row, then put it back | @c9up/aurora | 213,27 µs | 220,53 µs | 3,4 % | 216,90 µs | 1,90x plus lent |
-| remove a row, then put it back | solid-js | 113,98 µs | 114,09 µs | 0,1 % | 114,03 µs | le plus rapide |
-| remove a row, then put it back | preact | 672,41 µs | 656,45 µs | 2,4 % | 664,43 µs | 5,83x plus lent |
-| reverse the rows | @c9up/aurora | 2,21 ms | 2,17 ms | 1,7 % | 2,19 ms | 1,13x plus lent |
-| reverse the rows | solid-js | 1,96 ms | 1,92 ms | 1,7 % | 1,94 ms | le plus rapide |
-| reverse the rows | preact | 6,27 ms | 6,37 ms | 1,6 % | 6,32 ms | 3,26x plus lent |
-| select a row | @c9up/aurora | 180,58 µs | 174,51 µs | 3,5 % | 177,55 µs | le plus rapide |
-| select a row | solid-js | 257,69 µs | 254,43 µs | 1,3 % | 256,06 µs | 1,44x plus lent |
-| select a row | preact | 319,05 µs | 303,03 µs | 5,3 % | 311,04 µs | 1,75x plus lent |
+| clear 1000 rows, then create 1000 | @c9up/aurora | 15,90 ms | 16,15 ms | 1,6 % | 16,02 ms | 1,78x plus lent |
+| clear 1000 rows, then create 1000 | solid-js | 8,97 ms | 9,07 ms | 1,1 % | 9,02 ms | le plus rapide |
+| clear 1000 rows, then create 1000 | preact | 29,30 ms | 29,40 ms | 0,3 % | 29,35 ms | 3,25x plus lent |
+| append 1000 rows, then remove them | @c9up/aurora | 12,02 ms | 12,05 ms | 0,2 % | 12,04 ms | 1,95x plus lent |
+| append 1000 rows, then remove them | solid-js | 6,07 ms | 6,28 ms | 3,6 % | 6,18 ms | le plus rapide |
+| append 1000 rows, then remove them | preact | 25,55 ms | 25,80 ms | 1,0 % | 25,67 ms | 4,16x plus lent |
+| change 100 labels | @c9up/aurora | 71,80 µs | 71,14 µs | 0,9 % | 71,47 µs | le plus rapide |
+| change 100 labels | solid-js | 98,02 µs | 97,86 µs | 0,2 % | 97,94 µs | 1,37x plus lent |
+| change 100 labels | preact | 802,17 µs | 880,00 µs | 9,7 % | 841,09 µs | 11,77x plus lent |
+| swap two rows | @c9up/aurora | 133,77 µs | 143,00 µs | 6,9 % | 138,39 µs | 1,14x plus lent |
+| swap two rows | solid-js | 120,48 µs | 122,01 µs | 1,3 % | 121,25 µs | le plus rapide |
+| swap two rows | preact | 365,00 µs | 333,33 µs | 9,5 % | 349,17 µs | 2,88x plus lent |
+| remove a row, then put it back | @c9up/aurora | 211,00 µs | 209,41 µs | 0,8 % | 210,20 µs | 1,85x plus lent |
+| remove a row, then put it back | solid-js | 113,66 µs | 113,51 µs | 0,1 % | 113,59 µs | le plus rapide |
+| remove a row, then put it back | preact | 645,16 µs | 653,23 µs | 1,3 % | 649,19 µs | 5,72x plus lent |
+| reverse the rows | @c9up/aurora | 2,00 ms | 2,01 ms | 0,6 % | 2,01 ms | le plus rapide |
+| reverse the rows | solid-js | 2,13 ms | 1,99 ms | 7,0 % | 2,06 ms | 1,03x plus lent |
+| reverse the rows | preact | 6,27 ms | 6,47 ms | 3,2 % | 6,37 ms | 3,17x plus lent |
+| select a row | @c9up/aurora | 185,71 µs | 178,33 µs | 4,1 % | 182,02 µs | le plus rapide |
+| select a row | solid-js | 261,04 µs | 266,67 µs | 2,2 % | 263,85 µs | 1,45x plus lent |
+| select a row | preact | 309,23 µs | 309,09 µs | 0,0 % | 309,16 µs | 1,70x plus lent |
 
-Cas où le paquet `@c9up` est plus lent : clear 1000 rows, then create 1000 (1,90x plus lent); append 1000 rows, then remove them (2,09x plus lent); swap two rows (3,24x plus lent); remove a row, then put it back (1,90x plus lent); reverse the rows (1,13x plus lent). Cas où il est plus rapide : change 100 labels; select a row.
+Cas où le paquet `@c9up` est plus lent : clear 1000 rows, then create 1000 (1,78x plus lent); append 1000 rows, then remove them (1,95x plus lent); swap two rows (1,14x plus lent); remove a row, then put it back (1,85x plus lent). Cas où il est plus rapide : change 100 labels; reverse the rows; select a row.
 <!-- /table:dom -->
 
 `@c9up/aurora` 0.1.57, dans le même ordre : 43,63 ms ; 37,20 ms ; 102,03 µs ; 3,49 ms ; 708,04 µs ; 3,58 ms ; 489,78 µs.
-
-Juste au-dessus de la tolérance de 15 % entre les deux passes, donc approximatif : « change 100 labels », solid-js (15,6 %).
 
 ### Reprise d'une page rendue par le serveur
 
@@ -519,19 +517,17 @@ taskset -c 2 npm run bench -- hydrate --samples 40 --max-load 2
 <!-- table:hydrate -->
 | Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
 |---|---|---:|---:|---:|---:|---|
-| table of 1000 rows | @c9up/aurora | 15,25 ms | 12,60 ms | 21,0 % | 13,92 ms | 2,01x plus lent |
-| table of 1000 rows | solid-js | 6,83 ms | 7,02 ms | 2,7 % | 6,93 ms | le plus rapide |
-| table of 1000 rows | preact | 23,30 ms | 22,90 ms | 1,7 % | 23,10 ms | 3,34x plus lent |
-| 100 products, 5 components each | @c9up/aurora | 1,39 ms | 1,36 ms | 2,1 % | 1,37 ms | le plus rapide |
-| 100 products, 5 components each | solid-js | 1,89 ms | 1,97 ms | 4,1 % | 1,93 ms | 1,41x plus lent |
-| 100 products, 5 components each | preact | 3,35 ms | 3,34 ms | 0,2 % | 3,35 ms | 2,44x plus lent |
+| table of 1000 rows | @c9up/aurora | 13,00 ms | 14,30 ms | 10,0 % | 13,65 ms | 1,97x plus lent |
+| table of 1000 rows | solid-js | 6,97 ms | 6,92 ms | 0,7 % | 6,94 ms | le plus rapide |
+| table of 1000 rows | preact | 21,70 ms | 22,70 ms | 4,6 % | 22,20 ms | 3,20x plus lent |
+| 100 products, 5 components each | @c9up/aurora | 1,36 ms | 1,37 ms | 0,8 % | 1,36 ms | le plus rapide |
+| 100 products, 5 components each | solid-js | 1,85 ms | 1,92 ms | 4,0 % | 1,88 ms | 1,38x plus lent |
+| 100 products, 5 components each | preact | 3,20 ms | 3,22 ms | 0,5 % | 3,21 ms | 2,35x plus lent |
 
-Cas où le paquet `@c9up` est plus lent : table of 1000 rows (2,01x plus lent). Cas où il est plus rapide : 100 products, 5 components each.
+Cas où le paquet `@c9up` est plus lent : table of 1000 rows (1,97x plus lent). Cas où il est plus rapide : 100 products, 5 components each.
 <!-- /table:hydrate -->
 
 `@c9up/aurora` 0.1.57, dans le même ordre : 34,75 ms ; 4,43 ms.
-
-Au-dessus de la tolérance de 15 % entre les deux passes, donc approximatif : « table of 1000 rows », @c9up/aurora (21,0 %).
 
 ### Poids et mémoire
 
@@ -543,10 +539,10 @@ taskset -c 2 npm run footprint -- --out results/footprint
 
 | Bibliothèque | Minifié | gzip | brotli | Gardé par ligne | Alloué par ligne |
 |---|---:|---:|---:|---:|---:|
-| @c9up/aurora | 58,2 Ko | 20,8 Ko | 18,7 Ko | 1432 o | 2241 o |
+| @c9up/aurora | 58,4 Ko | 20,9 Ko | 18,8 Ko | 1436 o | 2064 o |
 | @c9up/aurora 0.1.57 | 88,3 Ko | 29,7 Ko | 26,4 Ko | 2653 o | 5885 o |
-| solid-js | 15,5 Ko | 6,3 Ko | 5,7 Ko | 955 o | 1478 o |
-| preact | 12,0 Ko | 5,2 Ko | 4,8 Ko | 1576 o | 2610 o |
+| solid-js | 15,5 Ko | 6,3 Ko | 5,7 Ko | 955 o | 1499 o |
+| preact | 12,0 Ko | 5,2 Ko | 4,8 Ko | 1576 o | 2620 o |
 
 aurora n'a pas de compilateur : le code qui lit les templates, et les contrôles qui empêchent une valeur de devenir du balisage, sont dans la page. Chargée sans bundler, ce qu'aurora permet, une page télécharge des modules entiers et pèse plus lourd que cela.
 
