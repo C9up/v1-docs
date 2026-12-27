@@ -53,7 +53,7 @@ For the HTTP suite, the load tool is autocannon 9.0.0, the protocol is described
 
 ### Gap between two passes
 
-Over the 124 case and library pairs of the micro-benchmarks, 105 differ by 5 % or less between their two passes, 122 by 10 % or less, and 123 by 15 % or less. Images and PDF are counted apart: 1.5 % at most. So are the 48 pairs of the aurora suites: 46 are at 15 % or less, and the two others are named under their table.
+Over the 124 case and library pairs of the micro-benchmarks, 105 differ by 5 % or less between their two passes, 122 by 10 % or less, and 123 by 15 % or less. Images and PDF are counted apart: 1.5 % at most. So are the 48 pairs of the aurora suites: 47 are at 15 % or less, and the other one is named under its table.
 
 The protocol sets the tolerance at 15 %. One pair is above it: the miss path of `@c9up/echo` (getOrSet on a missing key, then delete), with 19.4 %. The protocol says that a suite whose passes exceed the tolerance is not published. It is shown here with its spread, and a new pass is needed before the number can be considered firm. The held-lock case of `@adonisjs/lock` (13.4 %) is inside the tolerance.
 
