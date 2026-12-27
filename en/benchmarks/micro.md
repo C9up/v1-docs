@@ -341,7 +341,7 @@ Cases where the `@c9up` package is slower: a 20 KiB HTML newsletter (7.60x slowe
 
 ### Images: `@c9up/prism` vs `sharp`
 
-Suite `images`. Decode, resize with Lanczos3 and encode at quality 82: a 12-megapixel JPEG to a thumbnail and to 1600 px, a PNG to 400 px, a JPEG to AVIF. The encoders differ, so format and size in pixels are compared, not the bytes.
+Suite `images`. Decode, resize with Lanczos3 and encode at quality 82: a 12-megapixel JPEG to a thumbnail and to 1600 px, a PNG to 400 px, a JPEG to AVIF. The encoders differ, so format and size in pixels are compared, not the bytes. Both write JPEG with a libjpeg-turbo-style encoder, but prism keeps colour at full resolution (4:4:4) where sharp halves it by default (4:2:0): prism writes twice as many samples.
 
 ::: warning Not the published version
 This table and the next one measure the code of the **next** release, built from source on Debian 12. The published linux-x64 binaries of `@c9up/prism` 0.1.9 and `@c9up/vellum` 0.1.11 need glibc 2.43 and do not load on this machine. The sources of those versions, built the same way, are given under each table.
@@ -354,16 +354,16 @@ taskset -c 2 npm run bench -- images --samples 40 --max-load 2
 <!-- table:images -->
 | Case | Library | Pass A | Pass B | Gap | Mean | Result |
 |---|---|---:|---:|---:|---:|---|
-| 12 Mpx JPEG to a 300x300 WebP thumbnail | @c9up/prism | 145.83 ms | 145.54 ms | 0.2 % | 145.69 ms | 3.84x slower |
-| 12 Mpx JPEG to a 300x300 WebP thumbnail | sharp | 37.91 ms | 38.04 ms | 0.3 % | 37.98 ms | fastest |
-| 12 Mpx JPEG to a 1600 px JPEG | @c9up/prism | 229.31 ms | 229.28 ms | 0.0 % | 229.29 ms | 1.85x slower |
-| 12 Mpx JPEG to a 1600 px JPEG | sharp | 124.22 ms | 124.21 ms | 0.0 % | 124.22 ms | fastest |
-| 1600 px PNG to a 400 px PNG | @c9up/prism | 25.96 ms | 25.91 ms | 0.2 % | 25.93 ms | fastest |
-| 1600 px PNG to a 400 px PNG | sharp | 40.43 ms | 40.54 ms | 0.3 % | 40.49 ms | 1.56x slower |
-| 1600 px JPEG to an 800 px AVIF | @c9up/prism | 1260.45 ms | 1261.58 ms | 0.1 % | 1261.01 ms | fastest |
-| 1600 px JPEG to an 800 px AVIF | sharp | 2135.81 ms | 2137.07 ms | 0.1 % | 2136.44 ms | 1.69x slower |
+| 12 Mpx JPEG to a 300x300 WebP thumbnail | @c9up/prism | 147.42 ms | 146.10 ms | 0.9 % | 146.76 ms | 3.86x slower |
+| 12 Mpx JPEG to a 300x300 WebP thumbnail | sharp | 38.02 ms | 37.95 ms | 0.2 % | 37.99 ms | fastest |
+| 12 Mpx JPEG to a 1600 px JPEG | @c9up/prism | 158.78 ms | 157.82 ms | 0.6 % | 158.30 ms | 1.27x slower |
+| 12 Mpx JPEG to a 1600 px JPEG | sharp | 124.42 ms | 124.16 ms | 0.2 % | 124.29 ms | fastest |
+| 1600 px PNG to a 400 px PNG | @c9up/prism | 26.15 ms | 26.19 ms | 0.1 % | 26.17 ms | fastest |
+| 1600 px PNG to a 400 px PNG | sharp | 40.68 ms | 40.30 ms | 0.9 % | 40.49 ms | 1.55x slower |
+| 1600 px JPEG to an 800 px AVIF | @c9up/prism | 1260.34 ms | 1259.87 ms | 0.0 % | 1260.11 ms | fastest |
+| 1600 px JPEG to an 800 px AVIF | sharp | 2134.81 ms | 2135.71 ms | 0.0 % | 2135.26 ms | 1.69x slower |
 
-Cases where the `@c9up` package is slower: 12 Mpx JPEG to a 300x300 WebP thumbnail (3.84x slower); 12 Mpx JPEG to a 1600 px JPEG (1.85x slower). Cases where the `@c9up` package is faster: 1600 px PNG to a 400 px PNG; 1600 px JPEG to an 800 px AVIF.
+Cases where the `@c9up` package is slower: 12 Mpx JPEG to a 300x300 WebP thumbnail (3.86x slower); 12 Mpx JPEG to a 1600 px JPEG (1.27x slower). Cases where the `@c9up` package is faster: 1600 px PNG to a 400 px PNG; 1600 px JPEG to an 800 px AVIF.
 <!-- /table:images -->
 
 Sources of `@c9up/prism` 0.1.9, same order: 342.14 ms, 543.42 ms, 58.38 ms, 2068.32 ms.

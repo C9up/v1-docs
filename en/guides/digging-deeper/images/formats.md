@@ -45,6 +45,15 @@ entire reason anyone reaches for the format. `image` ships no lossy encoder, so
 that path goes through libwebp. `quality: 100` selects lossless — the one value
 that cannot mean "compress a bit".
 
+### JPEG keeps its colour
+
+JPEG is written by libjpeg-turbo, with colour at full resolution (4:4:4), so
+coloured edges and text stay sharp. The Huffman tables are computed for each
+image, which makes the file smaller. Only the writing goes through this C code:
+a JPEG that is uploaded is still read by a Rust decoder.
+
+The binaries are based in part on the work of the Independent JPEG Group.
+
 ### AVIF takes an effort
 
 ```ts
@@ -58,16 +67,16 @@ effort 1 for a file within one percent. Only AVIF has the knob.
 
 ### What installing this needs: nothing
 
-The published binaries carry their own codecs. libwebp is vendored, and
-libdav1d — the AVIF *decoder*, without which an AVIF could be written and never
+The published binaries carry their own codecs. libwebp and libjpeg-turbo are
+vendored, and libdav1d — the AVIF *decoder*, without which an AVIF could be written and never
 read — is compiled from source and linked statically by the release workflow.
 `ldd` on a published binary lists libc, libm and libgcc, and that is all.
 
 ### What building it from source needs
 
 Only relevant when no prebuilt binary matches the platform, or when working on
-the crate itself. libwebp still costs nothing but a C compiler. libdav1d is the
-one that asks for something, and there are two ways to give it:
+the crate itself. libwebp still costs nothing but a C compiler, and
+libjpeg-turbo adds `cmake`. libdav1d is the one that asks for more, and there are two ways to give it:
 
 - **a system libdav1d** — `libdav1d-dev` on Debian, `dav1d` on Homebrew, the
   vcpkg package on Windows. `dav1d-sys` finds it through pkg-config. The

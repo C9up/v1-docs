@@ -271,7 +271,7 @@ Dessine dans un document PDFKit qui appartient à l'appelant ; PDFKit n'est pas 
 | `blur`, `fastBlur`, `sharpen` | Source + deux copies. |
 | Autres filtres, `rotate`, `flip` | Source + une copie. |
 | `composite`, `watermarkText` | Les deux calques + une copie RGBA 8 bits de chacun. |
-| Encodage | Image + copie convertie + sortie : 2 × 3 octets par pixel en JPEG, 2 × 4 en PNG 8 bits, 3 × 4 en WebP et AVIF. |
+| Encodage | Image + copie convertie + sortie : 4 × 3 octets par pixel en JPEG (ses coefficients sont gardés sur 16 bits), 2 × 4 en PNG 8 bits, 3 × 4 en WebP et AVIF. |
 
 Exemple : un JPEG de 7071 × 7071 (50 MP) se décode en 150 Mo de RGB 8 bits. Redimensionné à 6016 de large, il est compté à 150 Mo + 7071 × 6016 × 16 = 681 Mo d'intermédiaire + 109 Mo de sortie : 940 Mo. C'est plus que les 512 Mio par défaut, donc il est refusé avec `E_PRISM_MEMORY_LIMIT` avant que le redimensionnement n'alloue quoi que ce soit. Redimensionné à 1920 de large, il demande 150 + 217 + 11 Mo et passe. Un PNG RGBA 16 bits de 50 MP se décode en 400 Mo, et le réduire à 8 bits ajoute 200 Mo : il lui faut un `maxMemory` de plus de 600 Mo, plus ses étapes. Un `Prism` garde au plus `concurrency` × `maxMemory` : 1 Gio par défaut.
 

@@ -93,8 +93,8 @@ So each native package ships a `THIRD-PARTY-NOTICES.md` file. It lists:
 
 - every crate compiled into the binaries, with its version and its declared
   licence;
-- the C code that some crates compile in, for example libwebp and dav1d in
-  prism, or SQLite in atlas;
+- the C code that some crates compile in, for example libwebp, libjpeg-turbo
+  and dav1d in prism, or SQLite in atlas;
 - the full text of each licence, with the crates it covers.
 
 The file is in the main package and in every platform package. ream-cli puts

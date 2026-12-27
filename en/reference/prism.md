@@ -271,7 +271,7 @@ Draws into a PDFKit document the caller owns; PDFKit is not a dependency. The co
 | `blur`, `fastBlur`, `sharpen` | Source + two copies. |
 | Other filters, `rotate`, `flip` | Source + one copy. |
 | `composite`, `watermarkText` | Both layers + an 8-bit RGBA copy of each. |
-| Encode | Image + converted copy + output: 2 × 3 bytes per pixel for JPEG, 2 × 4 for PNG at 8 bits, 3 × 4 for WebP and AVIF. |
+| Encode | Image + converted copy + output: 4 × 3 bytes per pixel for JPEG (its coefficients are held on 16 bits), 2 × 4 for PNG at 8 bits, 3 × 4 for WebP and AVIF. |
 
 Worked example: a 7071 × 7071 (50 MP) JPEG decodes to 150 MB of 8-bit RGB. Resized to 6016 wide, it is counted as 150 MB + 7071 × 6016 × 16 = 681 MB of intermediate + 109 MB of output: 940 MB, over the 512 MiB default, so it is refused with `E_PRISM_MEMORY_LIMIT` before the resize allocates anything. Resized to 1920 wide, it needs 150 + 217 + 11 MB and runs. A 50 MP 16-bit RGBA PNG decodes to 400 MB, and narrowing it to 8 bits adds 200 MB: it needs a `maxMemory` above 600 MB plus its steps. The most one `Prism` holds is `concurrency` × `maxMemory`: 1 GiB by default.
 

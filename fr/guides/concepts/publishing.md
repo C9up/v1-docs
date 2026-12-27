@@ -95,8 +95,8 @@ Chaque paquet natif livre donc un fichier `THIRD-PARTY-NOTICES.md`. Il donne :
 
 - chaque crate compilée dans les binaires, avec sa version et la licence
   qu'elle déclare ;
-- le code C que certaines crates compilent avec elles, par exemple libwebp et
-  dav1d dans prism, ou SQLite dans atlas ;
+- le code C que certaines crates compilent avec elles, par exemple libwebp,
+  libjpeg-turbo et dav1d dans prism, ou SQLite dans atlas ;
 - le texte complet de chaque licence, avec les crates qu'il couvre.
 
 Le fichier est dans le paquet principal et dans chaque paquet de plateforme.
