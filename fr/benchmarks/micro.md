@@ -479,34 +479,34 @@ taskset -c 2 npm run bench -- dom --samples 40 --max-load 2
 <!-- table:dom -->
 | Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
 |---|---|---:|---:|---:|---:|---|
-| clear 1000 rows, then create 1000 | @c9up/aurora | 18,85 ms | 19,10 ms | 1,3 % | 18,97 ms | 2,18x plus lent |
-| clear 1000 rows, then create 1000 | solid-js | 8,80 ms | 8,62 ms | 2,0 % | 8,71 ms | le plus rapide |
-| clear 1000 rows, then create 1000 | preact | 30,70 ms | 29,55 ms | 3,9 % | 30,13 ms | 3,46x plus lent |
-| append 1000 rows, then remove them | @c9up/aurora | 14,70 ms | 14,90 ms | 1,4 % | 14,80 ms | 2,54x plus lent |
-| append 1000 rows, then remove them | solid-js | 5,82 ms | 5,85 ms | 0,6 % | 5,83 ms | le plus rapide |
-| append 1000 rows, then remove them | preact | 27,00 ms | 26,00 ms | 3,8 % | 26,50 ms | 4,54x plus lent |
-| change 100 labels | @c9up/aurora | 76,25 µs | 83,33 µs | 9,3 % | 79,79 µs | le plus rapide |
-| change 100 labels | solid-js | 106,62 µs | 100,88 µs | 5,7 % | 103,75 µs | 1,30x plus lent |
-| change 100 labels | preact | 822,73 µs | 728,57 µs | 12,9 % | 775,65 µs | 9,72x plus lent |
-| swap two rows | @c9up/aurora | 393,14 µs | 384,62 µs | 2,2 % | 388,88 µs | 3,22x plus lent |
-| swap two rows | solid-js | 123,01 µs | 118,24 µs | 4,0 % | 120,62 µs | le plus rapide |
-| swap two rows | preact | 332,50 µs | 327,87 µs | 1,4 % | 330,18 µs | 2,74x plus lent |
-| remove a row, then put it back | @c9up/aurora | 226,67 µs | 197,06 µs | 15,0 % | 211,86 µs | 1,91x plus lent |
-| remove a row, then put it back | solid-js | 115,47 µs | 105,81 µs | 9,1 % | 110,64 µs | le plus rapide |
-| remove a row, then put it back | preact | 645,16 µs | 635,48 µs | 1,5 % | 640,32 µs | 5,79x plus lent |
-| reverse the rows | @c9up/aurora | 2,27 ms | 2,21 ms | 2,8 % | 2,24 ms | 1,15x plus lent |
-| reverse the rows | solid-js | 1,97 ms | 1,92 ms | 2,3 % | 1,94 ms | le plus rapide |
-| reverse the rows | preact | 6,62 ms | 6,27 ms | 5,6 % | 6,44 ms | 3,31x plus lent |
-| select a row | @c9up/aurora | 366,67 µs | 342,37 µs | 7,1 % | 354,52 µs | 1,38x plus lent |
-| select a row | solid-js | 254,43 µs | 260,26 µs | 2,3 % | 257,34 µs | le plus rapide |
-| select a row | preact | 303,79 µs | 298,51 µs | 1,8 % | 301,15 µs | 1,17x plus lent |
+| clear 1000 rows, then create 1000 | @c9up/aurora | 16,80 ms | 16,60 ms | 1,2 % | 16,70 ms | 1,90x plus lent |
+| clear 1000 rows, then create 1000 | solid-js | 8,95 ms | 8,60 ms | 4,1 % | 8,78 ms | le plus rapide |
+| clear 1000 rows, then create 1000 | preact | 30,40 ms | 29,65 ms | 2,5 % | 30,02 ms | 3,42x plus lent |
+| append 1000 rows, then remove them | @c9up/aurora | 12,90 ms | 12,70 ms | 1,6 % | 12,80 ms | 2,09x plus lent |
+| append 1000 rows, then remove them | solid-js | 6,20 ms | 6,03 ms | 2,8 % | 6,12 ms | le plus rapide |
+| append 1000 rows, then remove them | preact | 26,80 ms | 26,10 ms | 2,7 % | 26,45 ms | 4,32x plus lent |
+| change 100 labels | @c9up/aurora | 70,80 µs | 71,38 µs | 0,8 % | 71,09 µs | le plus rapide |
+| change 100 labels | solid-js | 97,58 µs | 112,78 µs | 15,6 % | 105,18 µs | 1,48x plus lent |
+| change 100 labels | preact | 826,32 µs | 790,91 µs | 4,5 % | 808,61 µs | 11,37x plus lent |
+| swap two rows | @c9up/aurora | 407,14 µs | 383,65 µs | 6,1 % | 395,40 µs | 3,24x plus lent |
+| swap two rows | solid-js | 121,34 µs | 122,56 µs | 1,0 % | 121,95 µs | le plus rapide |
+| swap two rows | preact | 348,15 µs | 344,07 µs | 1,2 % | 346,11 µs | 2,84x plus lent |
+| remove a row, then put it back | @c9up/aurora | 213,27 µs | 220,53 µs | 3,4 % | 216,90 µs | 1,90x plus lent |
+| remove a row, then put it back | solid-js | 113,98 µs | 114,09 µs | 0,1 % | 114,03 µs | le plus rapide |
+| remove a row, then put it back | preact | 672,41 µs | 656,45 µs | 2,4 % | 664,43 µs | 5,83x plus lent |
+| reverse the rows | @c9up/aurora | 2,21 ms | 2,17 ms | 1,7 % | 2,19 ms | 1,13x plus lent |
+| reverse the rows | solid-js | 1,96 ms | 1,92 ms | 1,7 % | 1,94 ms | le plus rapide |
+| reverse the rows | preact | 6,27 ms | 6,37 ms | 1,6 % | 6,32 ms | 3,26x plus lent |
+| select a row | @c9up/aurora | 180,58 µs | 174,51 µs | 3,5 % | 177,55 µs | le plus rapide |
+| select a row | solid-js | 257,69 µs | 254,43 µs | 1,3 % | 256,06 µs | 1,44x plus lent |
+| select a row | preact | 319,05 µs | 303,03 µs | 5,3 % | 311,04 µs | 1,75x plus lent |
 
-Cas où le paquet `@c9up` est plus lent : clear 1000 rows, then create 1000 (2,18x plus lent); append 1000 rows, then remove them (2,54x plus lent); swap two rows (3,22x plus lent); remove a row, then put it back (1,91x plus lent); reverse the rows (1,15x plus lent); select a row (1,38x plus lent). Cas où il est plus rapide : change 100 labels.
+Cas où le paquet `@c9up` est plus lent : clear 1000 rows, then create 1000 (1,90x plus lent); append 1000 rows, then remove them (2,09x plus lent); swap two rows (3,24x plus lent); remove a row, then put it back (1,90x plus lent); reverse the rows (1,13x plus lent). Cas où il est plus rapide : change 100 labels; select a row.
 <!-- /table:dom -->
 
 `@c9up/aurora` 0.1.57, dans le même ordre : 43,63 ms ; 37,20 ms ; 102,03 µs ; 3,49 ms ; 708,04 µs ; 3,58 ms ; 489,78 µs.
 
-Juste au-dessus de la tolérance de 15 % entre les deux passes, donc approximatif : « remove a row, then put it back », @c9up/aurora (15,03 %).
+Juste au-dessus de la tolérance de 15 % entre les deux passes, donc approximatif : « change 100 labels », solid-js (15,6 %).
 
 ### Reprise d'une page rendue par le serveur
 
@@ -519,17 +519,19 @@ taskset -c 2 npm run bench -- hydrate --samples 40 --max-load 2
 <!-- table:hydrate -->
 | Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
 |---|---|---:|---:|---:|---:|---|
-| table of 1000 rows | @c9up/aurora | 15,05 ms | 13,10 ms | 14,9 % | 14,07 ms | 2,14x plus lent |
-| table of 1000 rows | solid-js | 6,55 ms | 6,60 ms | 0,8 % | 6,58 ms | le plus rapide |
-| table of 1000 rows | preact | 22,80 ms | 24,20 ms | 6,1 % | 23,50 ms | 3,57x plus lent |
-| 100 products, 5 components each | @c9up/aurora | 1,42 ms | 1,37 ms | 3,9 % | 1,39 ms | le plus rapide |
-| 100 products, 5 components each | solid-js | 1,97 ms | 1,91 ms | 2,7 % | 1,94 ms | 1,39x plus lent |
-| 100 products, 5 components each | preact | 3,22 ms | 3,33 ms | 3,4 % | 3,27 ms | 2,35x plus lent |
+| table of 1000 rows | @c9up/aurora | 15,25 ms | 12,60 ms | 21,0 % | 13,92 ms | 2,01x plus lent |
+| table of 1000 rows | solid-js | 6,83 ms | 7,02 ms | 2,7 % | 6,93 ms | le plus rapide |
+| table of 1000 rows | preact | 23,30 ms | 22,90 ms | 1,7 % | 23,10 ms | 3,34x plus lent |
+| 100 products, 5 components each | @c9up/aurora | 1,39 ms | 1,36 ms | 2,1 % | 1,37 ms | le plus rapide |
+| 100 products, 5 components each | solid-js | 1,89 ms | 1,97 ms | 4,1 % | 1,93 ms | 1,41x plus lent |
+| 100 products, 5 components each | preact | 3,35 ms | 3,34 ms | 0,2 % | 3,35 ms | 2,44x plus lent |
 
-Cas où le paquet `@c9up` est plus lent : table of 1000 rows (2,14x plus lent). Cas où il est plus rapide : 100 products, 5 components each.
+Cas où le paquet `@c9up` est plus lent : table of 1000 rows (2,01x plus lent). Cas où il est plus rapide : 100 products, 5 components each.
 <!-- /table:hydrate -->
 
 `@c9up/aurora` 0.1.57, dans le même ordre : 34,75 ms ; 4,43 ms.
+
+Au-dessus de la tolérance de 15 % entre les deux passes, donc approximatif : « table of 1000 rows », @c9up/aurora (21,0 %).
 
 ### Poids et mémoire
 
@@ -541,10 +543,10 @@ taskset -c 2 npm run footprint -- --out results/footprint
 
 | Bibliothèque | Minifié | gzip | brotli | Gardé par ligne | Alloué par ligne |
 |---|---:|---:|---:|---:|---:|
-| @c9up/aurora | 57,3 Ko | 20,5 Ko | 18,4 Ko | 1427 o | 2418 o |
+| @c9up/aurora | 58,2 Ko | 20,8 Ko | 18,7 Ko | 1432 o | 2241 o |
 | @c9up/aurora 0.1.57 | 88,3 Ko | 29,7 Ko | 26,4 Ko | 2653 o | 5885 o |
-| solid-js | 15,5 Ko | 6,3 Ko | 5,7 Ko | 955 o | 1482 o |
-| preact | 12,0 Ko | 5,2 Ko | 4,8 Ko | 1576 o | 2606 o |
+| solid-js | 15,5 Ko | 6,3 Ko | 5,7 Ko | 955 o | 1478 o |
+| preact | 12,0 Ko | 5,2 Ko | 4,8 Ko | 1576 o | 2610 o |
 
 aurora n'a pas de compilateur : le code qui lit les templates, et les contrôles qui empêchent une valeur de devenir du balisage, sont dans la page. Chargée sans bundler, ce qu'aurora permet, une page télécharge des modules entiers et pèse plus lourd que cela.
 

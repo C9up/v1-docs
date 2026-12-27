@@ -53,7 +53,7 @@ Pour la suite HTTP, l'outil de charge est autocannon 9.0.0 ; le protocole est d�
 
 ### Écart entre deux passes
 
-Sur les 124 paires cas et bibliothèque des micro-benchmarks, 105 diffèrent de 5 % ou moins entre leurs deux passes, 122 de 10 % ou moins, et 123 de 15 % ou moins. Les images et les PDF sont comptés à part : 1,5 % au plus. Les nouveaux chiffres d'inker aussi : 2,8 % au plus. Les 54 paires des suites d'aurora aussi : 50 sont à 15 % ou moins, et les quatre autres sont signalées sous leur tableau.
+Sur les 124 paires cas et bibliothèque des micro-benchmarks, 105 diffèrent de 5 % ou moins entre leurs deux passes, 122 de 10 % ou moins, et 123 de 15 % ou moins. Les images et les PDF sont comptés à part : 1,5 % au plus. Les nouveaux chiffres d'inker aussi : 2,8 % au plus. Les 54 paires des suites d'aurora aussi : 49 sont à 15 % ou moins, et les cinq autres sont signalées sous leur tableau.
 
 Le protocole fixe la tolérance à 15 %. Une paire la dépasse : le chemin de cache raté de `@c9up/echo` (getOrSet sur une clé absente, puis suppression), avec 19,4 %. Le protocole dit qu'une suite dont les passes dépassent la tolérance n'est pas publiée. Elle est montrée ici avec son écart, et une nouvelle passe est nécessaire avant de considérer ce chiffre comme ferme. Le cas du verrou tenu par un autre (`@adonisjs/lock`, 13,4 %) reste dans la tolérance.
 
