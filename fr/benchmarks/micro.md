@@ -1,14 +1,14 @@
 # Micro-benchmarks
 
-Douze paires. Dans chaque paire, un paquet `@c9up` est mesuré face au paquet AdonisJS qui fait le même travail, sur la même entrée, avec le même résultat attendu. Le protocole et la machine sont décrits dans la [vue d'ensemble](/fr/benchmarks/).
+Douze paires, puis trois suites face aux bibliothèques Node usuelles. Dans chaque paire, un paquet `@c9up` est mesuré face au paquet AdonisJS qui fait le même travail, sur la même entrée, avec le même résultat attendu. Le protocole et la machine sont décrits dans la [vue d'ensemble](/fr/benchmarks/).
 
-Les tableaux sont générés à partir du résumé committé, `labs/benchmarks/results/iapod/SUMMARY.md`, qui est construit à partir des deux fichiers bruts de chaque suite. Colonnes : **Passage A** et **Passage B** sont les médianes des deux passes (temps par opération) ; **Écart** est la différence entre les deux passes ; **Moyenne** est la moyenne des deux médianes, que le rapport utilise ; **Résultat** donne le sens de chaque ligne par rapport à la ligne la plus rapide de son cas.
+Les tableaux sont générés à partir du résumé committé, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` pour les images et les PDF), qui est construit à partir des deux fichiers bruts de chaque suite. Colonnes : **Passage A** et **Passage B** sont les médianes des deux passes (temps par opération) ; **Écart** est la différence entre les deux passes ; **Moyenne** est la moyenne des deux médianes, que le rapport utilise ; **Résultat** donne le sens de chaque ligne par rapport à la ligne la plus rapide de son cas.
 
 Les résultats défavorables sont dans les tableaux, avec le même poids que les autres. Sous chaque tableau, une ligne liste les cas où le paquet `@c9up` est plus lent et ceux où il est plus rapide. Les noms des cas sont ceux de la suite, en anglais, tels qu'ils figurent dans le résumé committé.
 
 ## Reproduire une suite
 
-Sur iapod, `scripts/run-micro-on-host.sh iapod 100` lance les douze suites, deux passes chacune, sous le verrou partagé de l'hôte. Pour une seule suite, la même passe s'obtient avec :
+Sur iapod, `scripts/run-micro-on-host.sh iapod 100` lance les quinze suites, deux passes chacune, sous le verrou partagé de l'hôte. Pour une seule suite, la même passe s'obtient avec :
 
 ```bash
 taskset -c 2 npm run bench -- <suite> --samples 100 --max-load 2
@@ -314,6 +314,81 @@ taskset -c 2 npm run bench -- templates --samples 100 --max-load 2
 Cas où le paquet `@c9up` est plus lent : card: 3 interpolations, escaped input (5,12x plus lent); invoice page: 5 lines, @if, @each (8,18x plus lent); invoice page: 200 lines, @if, @each (10,32x plus lent). Cas où il est plus rapide : aucun.
 <!-- /table:templates -->
 
+## Courrier, images et PDF : face aux bibliothèques Node usuelles
+
+AdonisJS n'a pas de paquet pour ces trois tâches. Le paquet `@c9up` est donc mesuré face à la bibliothèque qu'une application Node utiliserait. Les trois suites ont été prises avec 40 échantillons par cas au lieu de 100, deux passes chacune, sur la même machine.
+
+### Courrier reçu : `@c9up/goldstone` contre `mailparser`
+
+Suite `mail`. Analyse d'un court message texte, d'un message avec 20 Kio de HTML, et d'un message avec une pièce jointe de 2 Mio. L'expéditeur, le sujet, les noms et les tailles des pièces jointes sont comparés. Les deux ne font pas le même travail sur le cas HTML : goldstone nettoie aussi le HTML (scripts, images distantes), ce que `mailparser` laisse à l'appelant, et ce travail est compté dans son temps.
+
+```bash
+taskset -c 2 npm run bench -- mail --samples 40 --max-load 2
+```
+
+<!-- table:mail -->
+| Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
+|---|---|---:|---:|---:|---:|---|
+| a short text message | @c9up/goldstone | 76,94 µs | 76,75 µs | 0,3 % | 76,84 µs | le plus rapide |
+| a short text message | mailparser | 259,14 µs | 242,62 µs | 6,8 % | 250,88 µs | 3,26x plus lent |
+| a 20 KiB HTML newsletter | @c9up/goldstone | 2,87 ms | 2,86 ms | 0,6 % | 2,87 ms | 7,60x plus lent |
+| a 20 KiB HTML newsletter | mailparser | 383,29 µs | 370,58 µs | 3,4 % | 376,93 µs | le plus rapide |
+| a message with a 2 MiB attachment | @c9up/goldstone | 16,83 ms | 16,58 ms | 1,5 % | 16,70 ms | le plus rapide |
+| a message with a 2 MiB attachment | mailparser | 43,17 ms | 40,98 ms | 5,3 % | 42,07 ms | 2,52x plus lent |
+
+Cas où le paquet `@c9up` est plus lent : a 20 KiB HTML newsletter (7,60x plus lent). Cas où il est plus rapide : a short text message; a message with a 2 MiB attachment.
+<!-- /table:mail -->
+
+### Images : `@c9up/prism` contre `sharp`
+
+Suite `images`. Décodage, redimensionnement en Lanczos3 et encodage en qualité 82 : un JPEG de 12 mégapixels vers une vignette et vers 1600 px, un PNG vers 400 px, un JPEG vers AVIF. Les encodeurs diffèrent : le format et la taille en pixels sont comparés, pas les octets.
+
+::: warning Pas la version publiée
+Ce tableau et le suivant mesurent le code de la **prochaine** version, compilé depuis les sources sur Debian 12. Les binaires linux-x64 publiés de `@c9up/prism` 0.1.9 et de `@c9up/vellum` 0.1.11 demandent la glibc 2.43 et ne se chargent pas sur cette machine. Les sources de ces versions, compilées de la même façon, sont données sous chaque tableau.
+:::
+
+```bash
+taskset -c 2 npm run bench -- images --samples 40 --max-load 2
+```
+
+<!-- table:images -->
+| Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
+|---|---|---:|---:|---:|---:|---|
+| 12 Mpx JPEG to a 300x300 WebP thumbnail | @c9up/prism | 145,83 ms | 145,54 ms | 0,2 % | 145,69 ms | 3,84x plus lent |
+| 12 Mpx JPEG to a 300x300 WebP thumbnail | sharp | 37,91 ms | 38,04 ms | 0,3 % | 37,98 ms | le plus rapide |
+| 12 Mpx JPEG to a 1600 px JPEG | @c9up/prism | 229,31 ms | 229,28 ms | 0,0 % | 229,29 ms | 1,85x plus lent |
+| 12 Mpx JPEG to a 1600 px JPEG | sharp | 124,22 ms | 124,21 ms | 0,0 % | 124,22 ms | le plus rapide |
+| 1600 px PNG to a 400 px PNG | @c9up/prism | 25,96 ms | 25,91 ms | 0,2 % | 25,93 ms | le plus rapide |
+| 1600 px PNG to a 400 px PNG | sharp | 40,43 ms | 40,54 ms | 0,3 % | 40,49 ms | 1,56x plus lent |
+| 1600 px JPEG to an 800 px AVIF | @c9up/prism | 1260,45 ms | 1261,58 ms | 0,1 % | 1261,01 ms | le plus rapide |
+| 1600 px JPEG to an 800 px AVIF | sharp | 2135,81 ms | 2137,07 ms | 0,1 % | 2136,44 ms | 1,69x plus lent |
+
+Cas où le paquet `@c9up` est plus lent : 12 Mpx JPEG to a 300x300 WebP thumbnail (3,84x plus lent); 12 Mpx JPEG to a 1600 px JPEG (1,85x plus lent). Cas où il est plus rapide : 1600 px PNG to a 400 px PNG; 1600 px JPEG to an 800 px AVIF.
+<!-- /table:images -->
+
+Sources de `@c9up/prism` 0.1.9, dans le même ordre : 342,14 ms, 543,42 ms, 58,38 ms, 2068,32 ms.
+
+### PDF : `@c9up/vellum` contre `pdfkit`
+
+Suite `pdf`. Le même document écrit par les mêmes appels, avec les mêmes polices embarquées : une facture d'une page, et un rapport de 90 paragraphes. Le texte relu dans les deux fichiers est le même.
+
+```bash
+taskset -c 2 npm run bench -- pdf --samples 40 --max-load 2
+```
+
+<!-- table:pdf -->
+| Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
+|---|---|---:|---:|---:|---:|---|
+| a one-page invoice, two fonts | @c9up/vellum | 3,81 ms | 3,83 ms | 0,4 % | 3,82 ms | le plus rapide |
+| a one-page invoice, two fonts | pdfkit | 66,33 ms | 66,45 ms | 0,2 % | 66,39 ms | 17,38x plus lent |
+| a report of 90 paragraphs | @c9up/vellum | 39,05 ms | 39,28 ms | 0,6 % | 39,17 ms | le plus rapide |
+| a report of 90 paragraphs | pdfkit | 70,18 ms | 69,12 ms | 1,5 % | 69,65 ms | 1,78x plus lent |
+
+Cas où le paquet `@c9up` est plus lent : aucun. Cas où il est plus rapide : a one-page invoice, two fonts; a report of 90 paragraphs.
+<!-- /table:pdf -->
+
+Sources de `@c9up/vellum` 0.1.11, dans le même ordre : 6,49 ms, 161,70 ms.
+
 ## Paires non mesurées
 
 Paires écartées volontairement, avec la raison :
@@ -323,4 +398,4 @@ Paires écartées volontairement, avec la raison :
 - `@c9up/quasar` et `@adonisjs/redis` : les deux utilisent ioredis 6 ; le temps est l'aller-retour réseau vers un serveur Valkey.
 - `@c9up/relay` et `@adonisjs/transmit`, `@c9up/transit` et `@adonisjs/ally`, `@c9up/warden` et `@adonisjs/auth` : leurs contreparties AdonisJS ne tournent que dans une requête HTTP. Elles relèvent de suites HTTP, pas d'une suite micro. Aucune suite HTTP de ce type n'est encore mesurée.
 
-Les autres paquets `@c9up` publiés n'ont pas de contrepartie AdonisJS (voir la matrice du chantier d'interopérabilité), donc pas de paire ici.
+Les autres paquets `@c9up` publiés n'ont pas de contrepartie AdonisJS (voir la matrice du chantier d'interopérabilité), donc pas de paire ici, en dehors des trois suites ci-dessus.

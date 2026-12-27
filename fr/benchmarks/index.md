@@ -2,18 +2,18 @@
 
 Ces pages montrent ce que mesurent les benchmarks, comment ils sont lancés, et les chiffres qu'ils ont donnés. Chaque chiffre vient d'un fichier de résultats committé dans `labs/benchmarks/results/`. Rien n'est arrondi à la main, et aucun chiffre ne vient d'une passe qui n'est pas committée. Un résultat défavorable à Ream est montré comme les autres.
 
-- [Micro-benchmarks](/fr/benchmarks/micro) : douze paires, un paquet `@c9up` face au paquet AdonisJS qui fait le même travail.
+- [Micro-benchmarks](/fr/benchmarks/micro) : douze paires, un paquet `@c9up` face au paquet AdonisJS qui fait le même travail, puis le courrier, les images et les PDF face aux bibliothèques Node usuelles.
 - [Application HTTP](/fr/benchmarks/http) : la même petite app écrite pour Ream et pour AdonisJS v7, sous charge.
 
 ## État des résultats
 
-Les résultats ont été pris sur **iapod**, une machine dédiée qui n'était pas tout à fait au repos. La charge moyenne sur une minute, avant chaque passe, était entre 0,70 et 1,88 pour les micro-benchmarks, et entre 1,71 et 2,13 pour les passes HTTP. Chaque suite a été lancée deux fois, et les deux passes sont montrées avec leur écart. Une nouvelle passe sur une machine sans autre travail reste à faire. D'ici là, lisez les écarts de quelques pour cent comme approximatifs.
+Les résultats ont été pris sur **iapod**, une machine dédiée qui n'était pas tout à fait au repos. La charge moyenne sur une minute, avant chaque passe, était entre 0,70 et 1,88 pour les micro-benchmarks (0,19 à 1,20 pour les images et les PDF), et entre 1,71 et 2,13 pour les passes HTTP. Chaque suite a été lancée deux fois, et les deux passes sont montrées avec leur écart. Une nouvelle passe sur une machine sans autre travail reste à faire. D'ici là, lisez les écarts de quelques pour cent comme approximatifs.
 
 Les résultats des autres frameworks HTTP (Fastify, Express, NestJS, `node:http`) ne sont pas encore mesurés. La page HTTP a une section prévue pour eux.
 
 ## Comment lire les chiffres
 
-- Un micro-benchmark mesure une opération sur une entrée. La plupart de ces opérations prennent quelques microsecondes. Pour les paquets qui ont un moteur natif (installé à côté du paquet sous le nom `@c9up/<nom>-linux-x64-gnu` : atlas, atom, chronos, sigil, inker et rune), une grande part de ce temps est le coût du passage de JavaScript vers le code natif et retour. Un rapport sur une telle opération dit comment les deux bibliothèques se comparent sur cet appel. Il ne dit pas comment se comportera une requête complète.
+- Un micro-benchmark mesure une opération sur une entrée. La plupart de ces opérations prennent quelques microsecondes. Pour les paquets qui ont un moteur natif (installé à côté du paquet sous le nom `@c9up/<nom>-linux-x64-gnu` : atlas, atom, chronos, sigil, inker, rune et goldstone), une grande part de ce temps est le coût du passage de JavaScript vers le code natif et retour. Un rapport sur une telle opération dit comment les deux bibliothèques se comparent sur cet appel. Il ne dit pas comment se comportera une requête complète.
 - Un rapport compare deux médianes. « 1.10x plus lent » veut dire que la ligne prend 1,10 fois le temps de la ligne la plus rapide du même cas. Chaque ligne dit son sens en mots.
 - Le temps d'un micro-benchmark n'est pas le temps d'une application. Une bibliothèque trois fois plus rapide sur une opération ne change peut-être pas la latence d'une requête.
 - Les chiffres HTTP valent pour une app, une taille de réponse et une machine. Ils ne disent rien d'autres applications ni d'autre matériel.
@@ -53,7 +53,7 @@ Pour la suite HTTP, l'outil de charge est autocannon 9.0.0 ; le protocole est d�
 
 ### Écart entre deux passes
 
-Sur les 118 paires cas et bibliothèque des micro-benchmarks, 102 diffèrent de 5 % ou moins entre leurs deux passes, 116 de 10 % ou moins, et 117 de 15 % ou moins.
+Sur les 124 paires cas et bibliothèque des micro-benchmarks, 105 diffèrent de 5 % ou moins entre leurs deux passes, 122 de 10 % ou moins, et 123 de 15 % ou moins. Les images et les PDF sont comptés à part : 1,5 % au plus.
 
 Le protocole fixe la tolérance à 15 %. Une paire la dépasse : le chemin de cache raté de `@c9up/echo` (getOrSet sur une clé absente, puis suppression), avec 19,4 %. Le protocole dit qu'une suite dont les passes dépassent la tolérance n'est pas publiée. Elle est montrée ici avec son écart, et une nouvelle passe est nécessaire avant de considérer ce chiffre comme ferme. Le cas du verrou tenu par un autre (`@adonisjs/lock`, 13,4 %) reste dans la tolérance.
 
@@ -61,18 +61,20 @@ Pour l'app HTTP, les deux passes diffèrent de 1,2 % au plus sur chaque endpoint
 
 ## Versions
 
-Seules les versions publiées sont citées. Ce sont les versions des fichiers de verrouillage committés.
+Seules les versions publiées sont citées. Les tableaux des images et des PDF font exception : ils mesurent le code de la prochaine version, comme le dit la [page des micro-benchmarks](/fr/benchmarks/micro). Ce sont les versions des fichiers de verrouillage committés.
 
 | Rôle | Paquet | Version |
 |---|---|---|
 | Ream, micro | `@c9up/echo`, `@c9up/atlas`, `@c9up/chronos`, `@c9up/atom`, `@c9up/sigil`, `@c9up/rosetta`, `@c9up/blackhole`, `@c9up/eclipse`, `@c9up/spectrum`, `@c9up/archive`, `@c9up/inker`, `@c9up/rune` | 0.2.7, 0.3.28, 0.1.19, 0.1.19, 0.1.22, 0.3.13, 0.1.32, 0.1.8, 0.1.22, 0.1.23, 0.1.26, 0.2.7 (même ordre) |
 | AdonisJS, micro | `@adonisjs/cache` (avec `bentocache` 1.6.1), `@adonisjs/lucid`, `luxon`, `big.js`, `@adonisjs/hash` (avec `argon2` 0.44.0, `bcrypt` 6.0.0), `@adonisjs/i18n` (avec `@adonisjs/core` 7.7.2), `@adonisjs/limiter`, `@adonisjs/lock` (avec `@verrou/core` 0.5.2), `@adonisjs/logger` (avec `pino` 10.4.0), `@adonisjs/drive` (avec `flydrive` 2.2.0), `edge.js`, `@vinejs/vine` | 2.1.0, 22.5.1, 3.7.2, 7.0.1, 10.1.1, 3.0.2, 3.1.0, 2.1.1, 7.1.1, 4.0.0, 6.5.3, 4.4.0 (même ordre) |
+| Ream, courrier, images et PDF | `@c9up/goldstone`, `@c9up/prism`, `@c9up/vellum` | 0.1.2, sources après 0.1.9, sources après 0.1.11 (même ordre) |
+| Bibliothèques Node | `mailparser`, `sharp`, `pdfkit` | 3.15.6, 0.35.6, 0.21.0 (même ordre) |
 | Pilote de base | `pg` | 8.23.1 |
 | HTTP, Ream | `@c9up/ream`, `@c9up/atlas`, `@c9up/rune`, `@c9up/blackhole`, `@c9up/ream-cli` | 0.2.35, 0.3.28, 0.2.7, 0.1.32, 0.3.25 |
 | HTTP, AdonisJS | `@adonisjs/core`, `@adonisjs/http-server`, `@adonisjs/lucid`, `@vinejs/vine` | 7.7.2, 9.4.1, 22.5.1, 4.4.0 |
 | HTTP, générateur de charge | `autocannon` | 9.0.0 |
 
-Les moteurs natifs de `@c9up/atlas`, `@c9up/atom`, `@c9up/chronos`, `@c9up/sigil`, `@c9up/inker` et `@c9up/rune` sont installés à la même version que leur paquet (par exemple `@c9up/rune-linux-x64-gnu` 0.2.7).
+Les moteurs natifs de `@c9up/atlas`, `@c9up/atom`, `@c9up/chronos`, `@c9up/sigil`, `@c9up/inker`, `@c9up/rune` et `@c9up/goldstone` sont installés à la même version que leur paquet (par exemple `@c9up/rune-linux-x64-gnu` 0.2.7).
 
 ## Ce qui n'est pas affirmé
 
@@ -86,7 +88,7 @@ Les moteurs natifs de `@c9up/atlas`, `@c9up/atom`, `@c9up/chronos`, `@c9up/sigil
 Depuis `labs/benchmarks` sur la machine de développement, avec un accès `ssh` et `podman` à iapod :
 
 ```bash
-scripts/run-micro-on-host.sh iapod 100   # les douze suites de micro-benchmarks, deux passes chacune
+scripts/run-micro-on-host.sh iapod 100   # les quinze suites de micro-benchmarks, deux passes chacune
 ```
 
 Pour l'app HTTP :

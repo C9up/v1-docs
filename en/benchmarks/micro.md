@@ -1,14 +1,14 @@
 # Micro-benchmarks
 
-Twelve pairs. In each pair, one `@c9up` package is measured against the AdonisJS package that does the same job, on the same input, with the same expected result. The protocol and the machine are on the [overview](/en/benchmarks/).
+Twelve pairs, then three suites against the usual Node libraries. In each pair, one `@c9up` package is measured against the AdonisJS package that does the same job, on the same input, with the same expected result. The protocol and the machine are on the [overview](/en/benchmarks/).
 
-The tables are generated from the committed summary, `labs/benchmarks/results/iapod/SUMMARY.md`, which is built from the two raw result files of each suite. Columns: **Pass A** and **Pass B** are the medians of the two passes (time per operation); **Gap** is the difference between the two passes; **Mean** is the mean of the two medians, which the ratio uses; **Result** gives each row's direction against the fastest row of its case.
+The tables are generated from the committed summary, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` for images and PDF), which is built from the two raw result files of each suite. Columns: **Pass A** and **Pass B** are the medians of the two passes (time per operation); **Gap** is the difference between the two passes; **Mean** is the mean of the two medians, which the ratio uses; **Result** gives each row's direction against the fastest row of its case.
 
 Unfavourable results are in the tables, with the same weight as the others. Under each table, a line lists the cases where the `@c9up` package is slower and the cases where it is faster.
 
 ## Reproducing a suite
 
-On iapod, `scripts/run-micro-on-host.sh iapod 100` runs the twelve suites, two passes each, under the host's shared lock. For one suite, the same single run is:
+On iapod, `scripts/run-micro-on-host.sh iapod 100` runs the fifteen suites, two passes each, under the host's shared lock. For one suite, the same single run is:
 
 ```bash
 taskset -c 2 npm run bench -- <suite> --samples 100 --max-load 2
@@ -314,6 +314,81 @@ taskset -c 2 npm run bench -- templates --samples 100 --max-load 2
 Cases where the `@c9up` package is slower: card: 3 interpolations, escaped input (5.12x slower); invoice page: 5 lines, @if, @each (8.18x slower); invoice page: 200 lines, @if, @each (10.32x slower). Cases where the `@c9up` package is faster: none.
 <!-- /table:templates -->
 
+## Mail, images and PDF: against the usual Node libraries
+
+AdonisJS has no package for these three tasks, so the `@c9up` package is measured against the library a Node application would use. The three suites were taken with 40 samples per case instead of 100, two passes each, on the same machine.
+
+### Received mail: `@c9up/goldstone` vs `mailparser`
+
+Suite `mail`. Parse a short text message, a message with 20 KiB of HTML, and a message with a 2 MiB attachment. Sender, subject, attachment names and sizes are compared. The two do not do the same work on the HTML case: goldstone also sanitises the HTML (scripts, remote images), which `mailparser` leaves to the caller, and that work is in its time.
+
+```bash
+taskset -c 2 npm run bench -- mail --samples 40 --max-load 2
+```
+
+<!-- table:mail -->
+| Case | Library | Pass A | Pass B | Gap | Mean | Result |
+|---|---|---:|---:|---:|---:|---|
+| a short text message | @c9up/goldstone | 76.94 µs | 76.75 µs | 0.3 % | 76.84 µs | fastest |
+| a short text message | mailparser | 259.14 µs | 242.62 µs | 6.8 % | 250.88 µs | 3.26x slower |
+| a 20 KiB HTML newsletter | @c9up/goldstone | 2.87 ms | 2.86 ms | 0.6 % | 2.87 ms | 7.60x slower |
+| a 20 KiB HTML newsletter | mailparser | 383.29 µs | 370.58 µs | 3.4 % | 376.93 µs | fastest |
+| a message with a 2 MiB attachment | @c9up/goldstone | 16.83 ms | 16.58 ms | 1.5 % | 16.70 ms | fastest |
+| a message with a 2 MiB attachment | mailparser | 43.17 ms | 40.98 ms | 5.3 % | 42.07 ms | 2.52x slower |
+
+Cases where the `@c9up` package is slower: a 20 KiB HTML newsletter (7.60x slower). Cases where the `@c9up` package is faster: a short text message; a message with a 2 MiB attachment.
+<!-- /table:mail -->
+
+### Images: `@c9up/prism` vs `sharp`
+
+Suite `images`. Decode, resize with Lanczos3 and encode at quality 82: a 12-megapixel JPEG to a thumbnail and to 1600 px, a PNG to 400 px, a JPEG to AVIF. The encoders differ, so format and size in pixels are compared, not the bytes.
+
+::: warning Not the published version
+This table and the next one measure the code of the **next** release, built from source on Debian 12. The published linux-x64 binaries of `@c9up/prism` 0.1.9 and `@c9up/vellum` 0.1.11 need glibc 2.43 and do not load on this machine. The sources of those versions, built the same way, are given under each table.
+:::
+
+```bash
+taskset -c 2 npm run bench -- images --samples 40 --max-load 2
+```
+
+<!-- table:images -->
+| Case | Library | Pass A | Pass B | Gap | Mean | Result |
+|---|---|---:|---:|---:|---:|---|
+| 12 Mpx JPEG to a 300x300 WebP thumbnail | @c9up/prism | 145.83 ms | 145.54 ms | 0.2 % | 145.69 ms | 3.84x slower |
+| 12 Mpx JPEG to a 300x300 WebP thumbnail | sharp | 37.91 ms | 38.04 ms | 0.3 % | 37.98 ms | fastest |
+| 12 Mpx JPEG to a 1600 px JPEG | @c9up/prism | 229.31 ms | 229.28 ms | 0.0 % | 229.29 ms | 1.85x slower |
+| 12 Mpx JPEG to a 1600 px JPEG | sharp | 124.22 ms | 124.21 ms | 0.0 % | 124.22 ms | fastest |
+| 1600 px PNG to a 400 px PNG | @c9up/prism | 25.96 ms | 25.91 ms | 0.2 % | 25.93 ms | fastest |
+| 1600 px PNG to a 400 px PNG | sharp | 40.43 ms | 40.54 ms | 0.3 % | 40.49 ms | 1.56x slower |
+| 1600 px JPEG to an 800 px AVIF | @c9up/prism | 1260.45 ms | 1261.58 ms | 0.1 % | 1261.01 ms | fastest |
+| 1600 px JPEG to an 800 px AVIF | sharp | 2135.81 ms | 2137.07 ms | 0.1 % | 2136.44 ms | 1.69x slower |
+
+Cases where the `@c9up` package is slower: 12 Mpx JPEG to a 300x300 WebP thumbnail (3.84x slower); 12 Mpx JPEG to a 1600 px JPEG (1.85x slower). Cases where the `@c9up` package is faster: 1600 px PNG to a 400 px PNG; 1600 px JPEG to an 800 px AVIF.
+<!-- /table:images -->
+
+Sources of `@c9up/prism` 0.1.9, same order: 342.14 ms, 543.42 ms, 58.38 ms, 2068.32 ms.
+
+### PDF: `@c9up/vellum` vs `pdfkit`
+
+Suite `pdf`. The same document written through the same calls, with the same embedded fonts: a one-page invoice, and a report of 90 paragraphs. The text read back from the two files is the same.
+
+```bash
+taskset -c 2 npm run bench -- pdf --samples 40 --max-load 2
+```
+
+<!-- table:pdf -->
+| Case | Library | Pass A | Pass B | Gap | Mean | Result |
+|---|---|---:|---:|---:|---:|---|
+| a one-page invoice, two fonts | @c9up/vellum | 3.81 ms | 3.83 ms | 0.4 % | 3.82 ms | fastest |
+| a one-page invoice, two fonts | pdfkit | 66.33 ms | 66.45 ms | 0.2 % | 66.39 ms | 17.38x slower |
+| a report of 90 paragraphs | @c9up/vellum | 39.05 ms | 39.28 ms | 0.6 % | 39.17 ms | fastest |
+| a report of 90 paragraphs | pdfkit | 70.18 ms | 69.12 ms | 1.5 % | 69.65 ms | 1.78x slower |
+
+Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package is faster: a one-page invoice, two fonts; a report of 90 paragraphs.
+<!-- /table:pdf -->
+
+Sources of `@c9up/vellum` 0.1.11, same order: 6.49 ms, 161.70 ms.
+
 ## Pairs not measured
 
 Pairs skipped on purpose, with the reason:
@@ -323,4 +398,4 @@ Pairs skipped on purpose, with the reason:
 - `@c9up/quasar` and `@adonisjs/redis`: both use ioredis 6; the time is the network round trip to a Valkey server.
 - `@c9up/relay` and `@adonisjs/transmit`, `@c9up/transit` and `@adonisjs/ally`, `@c9up/warden` and `@adonisjs/auth`: their AdonisJS counterparts only run inside an HTTP request. They belong to HTTP suites, not to a micro suite. No HTTP suite of this kind is measured yet.
 
-The other published `@c9up` packages have no AdonisJS counterpart (see the matrix of the interop work), so they have no pair here.
+The other published `@c9up` packages have no AdonisJS counterpart (see the matrix of the interop work), so they have no pair here, apart from the three suites above.
