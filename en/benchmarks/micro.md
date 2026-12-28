@@ -2,7 +2,7 @@
 
 Fifteen pairs, then five suites against the usual Node libraries and four against Solid and Preact. In each pair, one `@c9up` package is measured against the AdonisJS package that does the same job, or against the library that package is built on, on the same input, with the same expected result. The protocol and the machine are on the [overview](/en/benchmarks/).
 
-The tables are generated from the committed summary, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` for images and PDF, `results/iapod-78-16/SUMMARY.md` for aurora, `results/iapod-78-17/SUMMARY.md` for inker, `results/iapod-78-21/SUMMARY.md` for logging, metrics, tokens, queues, server-sent events and Inertia pages), which is built from the two raw result files of each suite. Columns: **Pass A** and **Pass B** are the medians of the two passes (time per operation); **Gap** is the difference between the two passes; **Mean** is the mean of the two medians, which the ratio uses; **Result** gives each row's direction against the fastest row of its case.
+The tables are generated from the committed summary, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` for images and PDF, `results/iapod-78-16/SUMMARY.md` for aurora, `results/iapod-78-17/SUMMARY.md` for inker, `results/iapod-78-21/SUMMARY.md` for logging, metrics, tokens, queues and server-sent events, `results/iapod-78-22/SUMMARY.md` for Inertia pages), which is built from the two raw result files of each suite. Columns: **Pass A** and **Pass B** are the medians of the two passes (time per operation); **Gap** is the difference between the two passes; **Mean** is the mean of the two medians, which the ratio uses; **Result** gives each row's direction against the fastest row of its case.
 
 Unfavourable results are in the tables, with the same weight as the others. Under each table, a line lists the cases where the `@c9up` package is slower and the cases where it is faster.
 
@@ -454,7 +454,7 @@ With `@c9up/ream` up to 0.2.35, events sent in a burst, without waiting for each
 
 ## Inertia pages: `@c9up/photon` vs `@adonisjs/inertia`
 
-Suite `pages`. The server side of an Inertia visit, without rendering the component on the server. Tasks: the JSON of a visit and the whole HTML document of a first load, for a small page and for a page with 100 rows. Both read the manifest of the same production build of 60 pages; `@adonisjs/inertia` renders its document with Edge and `@adonisjs/vite`. The suite checks first that the browser gets the same component, props, URL and version.
+Suite `pages`. The server side of an Inertia visit, without rendering the component on the server. Tasks: the JSON of a visit and the whole HTML document of a first load, for a small page and for a page with 100 rows. Both answer the way an application does, from the request to the text (`render`); before, the JSON tasks called the function that only builds the page object. Both read the manifest of the same production build of 60 pages; `@adonisjs/inertia` renders its document with Edge and `@adonisjs/vite`. The suite checks first that the browser gets the same component, props, URL and version.
 
 ::: warning Not the published version
 This table measures the code of the **next** release. The numbers of the published version, 0.1.29, are given under it.
@@ -467,19 +467,21 @@ taskset -c 2 npm run bench -- pages --samples 40 --max-load 2
 <!-- table:pages -->
 | Case | Library | Pass A | Pass B | Gap | Mean | Result |
 |---|---|---:|---:|---:|---:|---|
-| small page, JSON of a visit | @c9up/photon | 7.62 µs | 7.54 µs | 1.1 % | 7.58 µs | 1.20x slower |
-| small page, JSON of a visit | @adonisjs/inertia | 6.43 µs | 6.22 µs | 3.5 % | 6.32 µs | fastest |
-| small page, whole document | @c9up/photon | 16.47 µs | 15.87 µs | 3.8 % | 16.17 µs | fastest |
-| small page, whole document | @adonisjs/inertia | 22.37 µs | 22.44 µs | 0.3 % | 22.40 µs | 1.39x slower |
-| page with 100 rows, JSON of a visit | @c9up/photon | 48.46 µs | 48.65 µs | 0.4 % | 48.56 µs | 2.57x slower |
-| page with 100 rows, JSON of a visit | @adonisjs/inertia | 19.11 µs | 18.69 µs | 2.3 % | 18.90 µs | fastest |
-| page with 100 rows, whole document | @c9up/photon | 56.97 µs | 57.13 µs | 0.3 % | 57.05 µs | 1.53x slower |
-| page with 100 rows, whole document | @adonisjs/inertia | 37.02 µs | 37.41 µs | 1.0 % | 37.21 µs | fastest |
+| small page, JSON of a visit | @c9up/photon | 7.29 µs | 7.35 µs | 0.7 % | 7.32 µs | 1.11x slower |
+| small page, JSON of a visit | @adonisjs/inertia | 6.66 µs | 6.54 µs | 1.9 % | 6.60 µs | fastest |
+| small page, whole document | @c9up/photon | 13.58 µs | 13.52 µs | 0.5 % | 13.55 µs | fastest |
+| small page, whole document | @adonisjs/inertia | 22.98 µs | 23.35 µs | 1.6 % | 23.17 µs | 1.71x slower |
+| page with 100 rows, JSON of a visit | @c9up/photon | 19.59 µs | 19.86 µs | 1.3 % | 19.72 µs | 1.03x slower |
+| page with 100 rows, JSON of a visit | @adonisjs/inertia | 19.31 µs | 19.17 µs | 0.7 % | 19.24 µs | fastest |
+| page with 100 rows, whole document | @c9up/photon | 26.15 µs | 26.47 µs | 1.2 % | 26.31 µs | fastest |
+| page with 100 rows, whole document | @adonisjs/inertia | 37.18 µs | 37.73 µs | 1.5 % | 37.45 µs | 1.42x slower |
 
-Cases where the `@c9up` package is slower: small page, JSON of a visit (1.20x slower); page with 100 rows, JSON of a visit (2.57x slower); page with 100 rows, whole document (1.53x slower). Cases where the `@c9up` package is faster: small page, whole document.
+Cases where the `@c9up` package is slower: small page, JSON of a visit (1.11x slower); page with 100 rows, JSON of a visit (1.03x slower). Cases where the `@c9up` package is faster: small page, whole document; page with 100 rows, whole document.
 <!-- /table:pages -->
 
-`@c9up/photon` 0.1.29, same order: 9.34 µs, 103.31 µs, 76.15 µs, 168.25 µs.
+`@c9up/photon` 0.1.29, same order: 14.68 µs, 107.73 µs, 81.09 µs, 171.19 µs.
+
+`@c9up/photon` no longer copies the props before it writes them as JSON. It still does when a server component or a root view reads the page: these two cases are not in this suite.
 
 ## Mail, images and PDF: against the usual Node libraries
 

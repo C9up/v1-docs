@@ -2,7 +2,7 @@
 
 Quinze paires, puis cinq suites face aux bibliothèques Node usuelles et quatre face à Solid et Preact. Dans chaque paire, un paquet `@c9up` est mesuré face au paquet AdonisJS qui fait le même travail, ou à la bibliothèque sur laquelle ce paquet repose, sur la même entrée, avec le même résultat attendu. Le protocole et la machine sont décrits dans la [vue d'ensemble](/fr/benchmarks/).
 
-Les tableaux sont générés à partir du résumé committé, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` pour les images et les PDF, `results/iapod-78-16/SUMMARY.md` pour aurora, `results/iapod-78-17/SUMMARY.md` pour inker, `results/iapod-78-21/SUMMARY.md` pour la journalisation, les métriques, les jetons, les files de tâches, les événements envoyés par le serveur et les pages Inertia), qui est construit à partir des deux fichiers bruts de chaque suite. Colonnes : **Passage A** et **Passage B** sont les médianes des deux passes (temps par opération) ; **Écart** est la différence entre les deux passes ; **Moyenne** est la moyenne des deux médianes, que le rapport utilise ; **Résultat** donne le sens de chaque ligne par rapport à la ligne la plus rapide de son cas.
+Les tableaux sont générés à partir du résumé committé, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` pour les images et les PDF, `results/iapod-78-16/SUMMARY.md` pour aurora, `results/iapod-78-17/SUMMARY.md` pour inker, `results/iapod-78-21/SUMMARY.md` pour la journalisation, les métriques, les jetons, les files de tâches et les événements envoyés par le serveur, `results/iapod-78-22/SUMMARY.md` pour les pages Inertia), qui est construit à partir des deux fichiers bruts de chaque suite. Colonnes : **Passage A** et **Passage B** sont les médianes des deux passes (temps par opération) ; **Écart** est la différence entre les deux passes ; **Moyenne** est la moyenne des deux médianes, que le rapport utilise ; **Résultat** donne le sens de chaque ligne par rapport à la ligne la plus rapide de son cas.
 
 Les résultats défavorables sont dans les tableaux, avec le même poids que les autres. Sous chaque tableau, une ligne liste les cas où le paquet `@c9up` est plus lent et ceux où il est plus rapide. Les noms des cas sont ceux de la suite, en anglais, tels qu'ils figurent dans le résumé committé.
 
@@ -454,7 +454,7 @@ Avec `@c9up/ream` jusqu'à la 0.2.35, des événements envoyés en rafale, sans 
 
 ## Pages Inertia : `@c9up/photon` contre `@adonisjs/inertia`
 
-Suite `pages`. Le côté serveur d'une visite Inertia, sans rendu du composant sur le serveur. Tâches : le JSON d'une visite et le document HTML complet d'un premier chargement, pour une petite page et pour une page de 100 lignes. Les deux lisent le manifeste du même build de production de 60 pages ; `@adonisjs/inertia` rend son document avec Edge et `@adonisjs/vite`. La suite vérifie d'abord que le navigateur reçoit le même composant, les mêmes props, la même URL et la même version.
+Suite `pages`. Le côté serveur d'une visite Inertia, sans rendu du composant sur le serveur. Tâches : le JSON d'une visite et le document HTML complet d'un premier chargement, pour une petite page et pour une page de 100 lignes. Les deux répondent comme dans une application, de la requête jusqu'au texte (`render`) ; avant, les tâches JSON appelaient la fonction qui construit seulement l'objet de page. Les deux lisent le manifeste du même build de production de 60 pages ; `@adonisjs/inertia` rend son document avec Edge et `@adonisjs/vite`. La suite vérifie d'abord que le navigateur reçoit le même composant, les mêmes props, la même URL et la même version.
 
 ::: warning Pas la version publiée
 Ce tableau mesure le code de la **prochaine** version. Les chiffres de la version publiée, 0.1.29, sont donnés en dessous.
@@ -467,19 +467,21 @@ taskset -c 2 npm run bench -- pages --samples 40 --max-load 2
 <!-- table:pages -->
 | Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
 |---|---|---:|---:|---:|---:|---|
-| small page, JSON of a visit | @c9up/photon | 7,62 µs | 7,54 µs | 1,1 % | 7,58 µs | 1,20x plus lent |
-| small page, JSON of a visit | @adonisjs/inertia | 6,43 µs | 6,22 µs | 3,5 % | 6,32 µs | le plus rapide |
-| small page, whole document | @c9up/photon | 16,47 µs | 15,87 µs | 3,8 % | 16,17 µs | le plus rapide |
-| small page, whole document | @adonisjs/inertia | 22,37 µs | 22,44 µs | 0,3 % | 22,40 µs | 1,39x plus lent |
-| page with 100 rows, JSON of a visit | @c9up/photon | 48,46 µs | 48,65 µs | 0,4 % | 48,56 µs | 2,57x plus lent |
-| page with 100 rows, JSON of a visit | @adonisjs/inertia | 19,11 µs | 18,69 µs | 2,3 % | 18,90 µs | le plus rapide |
-| page with 100 rows, whole document | @c9up/photon | 56,97 µs | 57,13 µs | 0,3 % | 57,05 µs | 1,53x plus lent |
-| page with 100 rows, whole document | @adonisjs/inertia | 37,02 µs | 37,41 µs | 1,0 % | 37,21 µs | le plus rapide |
+| small page, JSON of a visit | @c9up/photon | 7,29 µs | 7,35 µs | 0,7 % | 7,32 µs | 1,11x plus lent |
+| small page, JSON of a visit | @adonisjs/inertia | 6,66 µs | 6,54 µs | 1,9 % | 6,60 µs | le plus rapide |
+| small page, whole document | @c9up/photon | 13,58 µs | 13,52 µs | 0,5 % | 13,55 µs | le plus rapide |
+| small page, whole document | @adonisjs/inertia | 22,98 µs | 23,35 µs | 1,6 % | 23,17 µs | 1,71x plus lent |
+| page with 100 rows, JSON of a visit | @c9up/photon | 19,59 µs | 19,86 µs | 1,3 % | 19,72 µs | 1,03x plus lent |
+| page with 100 rows, JSON of a visit | @adonisjs/inertia | 19,31 µs | 19,17 µs | 0,7 % | 19,24 µs | le plus rapide |
+| page with 100 rows, whole document | @c9up/photon | 26,15 µs | 26,47 µs | 1,2 % | 26,31 µs | le plus rapide |
+| page with 100 rows, whole document | @adonisjs/inertia | 37,18 µs | 37,73 µs | 1,5 % | 37,45 µs | 1,42x plus lent |
 
-Cas où le paquet `@c9up` est plus lent : small page, JSON of a visit (1,20x plus lent) ; page with 100 rows, JSON of a visit (2,57x plus lent) ; page with 100 rows, whole document (1,53x plus lent). Cas où le paquet `@c9up` est plus rapide : small page, whole document.
+Cas où le paquet `@c9up` est plus lent : small page, JSON of a visit (1,11x plus lent) ; page with 100 rows, JSON of a visit (1,03x plus lent). Cas où le paquet `@c9up` est plus rapide : small page, whole document ; page with 100 rows, whole document.
 <!-- /table:pages -->
 
-`@c9up/photon` 0.1.29, même ordre : 9,34 µs ; 103,31 µs ; 76,15 µs ; 168,25 µs.
+`@c9up/photon` 0.1.29, même ordre : 14,68 µs ; 107,73 µs ; 81,09 µs ; 171,19 µs.
+
+`@c9up/photon` ne recopie plus les props avant de les écrire en JSON. Il le fait encore quand un composant serveur ou une vue racine lit la page : ces deux cas ne sont pas dans cette suite.
 
 ## Courrier, images et PDF : face aux bibliothèques Node usuelles
 
