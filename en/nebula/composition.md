@@ -63,6 +63,7 @@ A few components take data instead of parts:
 | `Chart` | `data`, `series` |
 | `DataTable` | `columns`, `rows` |
 | `Agenda` | `columns`, `events` |
+| `Kanban` | `columns`, `cards` |
 | `Questionnaire` | `questions` |
 | `PieceMap` | `groups` |
 | `Marker` | `icon`, `label` |

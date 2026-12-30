@@ -30,6 +30,7 @@ import { TOAST } from './toast'
 import { COLOR_PICKER } from './color-picker'
 import { DATE_TIME_PICKER } from './date-time-picker'
 import { FILE_DROPZONE } from './file-dropzone'
+import { KANBAN } from './kanban'
 import { MOLECULES } from './molecules'
 import { NUMBER_FIELD } from './number-field'
 import { ORGANISMS } from './organisms'
@@ -75,6 +76,7 @@ const DEMOS: Record<string, Demo> = {
   ...COMMAND,
   ...DATA_TABLE,
   ...DRAWER,
+  ...KANBAN,
   ...NATIVE_SELECT_MARKER,
   ...QUESTIONNAIRE,
   ...RESIZABLE,

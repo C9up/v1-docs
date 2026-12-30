@@ -110,7 +110,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Trace](/en/nebula/components/trace) ·
 [Typography](/en/nebula/components/typography)
 
-### Organisms (37)
+### Organisms (38)
 
 [Agenda](/en/nebula/components/agenda) ·
 [AlertDialog](/en/nebula/components/alert-dialog) ·
@@ -134,6 +134,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [FileDropzone](/en/nebula/components/file-dropzone) ·
 [Form](/en/nebula/components/form) ·
 [HoverCard](/en/nebula/components/hover-card) ·
+[Kanban](/en/nebula/components/kanban) ·
 [LogView](/en/nebula/components/log-view) ·
 [Menubar](/en/nebula/components/menubar) ·
 [MessageScroller](/en/nebula/components/message-scroller) ·
