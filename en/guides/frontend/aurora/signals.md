@@ -148,21 +148,43 @@ const Price = component((props) => {
 })
 ```
 
+#### Stopping what was started — `onCleanup`
+
+`onCleanup(fn)` runs `fn` when what is being built ends, and returns a function
+that runs it at once instead:
+
+- in a component's setup or `onMount`: when the component unmounts;
+- in an `effect` or a `memo`: before each re-run, and when it is disposed;
+- anywhere else (an event handler, after an `await`): only through the function it
+  returns. Development says so in the console.
+
+On the server, a setup's cleanup runs once the page is rendered.
+[Elements and events](/en/guides/frontend/aurora/elements#stopping-what-a-component-started-—-oncleanup)
+compares it with `onUnmount`, and shows the listeners and timers that already
+have it in them.
+
 ### Ids that survive hydration — `uid`, `resetIds`, `byId`
 
-Templates have no `ref` directive, so a component that must measure, focus or
-anchor a node finds it by id — and ARIA wiring needs one anyway, since a
-trigger's `aria-controls` has to name the id its content actually carries.
+ARIA wiring needs ids: a trigger's `aria-controls` has to name the id its
+content actually carries. `uid` makes one that is the same on the server and in
+the browser:
 
 ```ts
-import { byId, component, html, onMount, uid } from '@c9up/aurora'
+import { component, html, uid } from '@c9up/aurora'
 
-const Anchored = component(() => {
-  const id = uid('trigger')
-  onMount(() => position(byId(id)))
-  return html`<span id="${id}">?</span>`
+const Section = component((props: { title: string; text: string }) => {
+  const id = uid('panel')
+  return html`
+    <button aria-controls=${id}>${props.title}</button>
+    <div id=${id}>${props.text}</div>
+  `
 })
 ```
+
+To reach an element your component rendered, use a
+[`ref`](/en/guides/frontend/aurora/elements#reaching-an-element-—-ref) and no
+id. `byId(id)` is for an element another part of the page made; it answers
+`null` on the server.
 
 The counter is monotonic, so the sequence depends only on the order components
 are constructed in — identical on the server and in the browser for the same

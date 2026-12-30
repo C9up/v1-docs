@@ -688,6 +688,8 @@ native en `cause`.
 | <span id="e-aurora-browser-entry-outside-dist"></span>`E_AURORA_BROWSER_ENTRY_OUTSIDE_DIST` | 500 | Un paquet navigateur déclare son point d'entrée hors du `dist/` qu'aurora sert pour lui. |
 | <span id="e-aurora-browser-entry-at-root"></span>`E_AURORA_BROWSER_ENTRY_AT_ROOT` | 500 | Un paquet navigateur a son point d'entrée à la racine du paquet : le servir publierait tout le paquet. |
 | <span id="e-aurora-browser-package-clash"></span>`E_AURORA_BROWSER_PACKAGE_CLASH` | 500 | Deux paquets navigateur se monteraient sur le même chemin d'assets. |
+| <span id="e-aurora-no-browser"></span>`E_AURORA_NO_BROWSER` | 500 | `download()` ou `saveFile()` appelé côté serveur : ils enregistrent un fichier dans le navigateur. |
+| <span id="e-aurora-upload-field"></span>`E_AURORA_UPLOAD_FIELD` | 500 | `upload()` a reçu un champ qui n'est ni un fichier, ni un texte, ni un nombre, ni un booléen, ni une liste de ceux-ci. |
 | <span id="e-aurora-http-request-failed"></span>`E_AURORA_HTTP_REQUEST_FAILED` | 500 | Une requête `HttpClient` a reçu un statut hors 2xx (l'erreur porte ce `status`). |
 | <span id="e-aurora-visit-cross-origin-module"></span>`E_AURORA_VISIT_CROSS_ORIGIN_MODULE` | 500 | Avec `visits` actif, l'URL d'un module de page (le motif `modules` des données de page, `{name}` rempli) n'est pas sur l'origine et le schéma de la page, ou son chemin commence par `//`. Rien n'est importé. Servez les modules de page depuis votre propre origine. |
 

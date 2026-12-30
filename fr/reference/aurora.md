@@ -9,7 +9,7 @@ pnpm add @c9up/aurora
 ream configure @c9up/aurora
 ```
 
-`ream configure @c9up/aurora` enregistre le provider et le middleware de routeur `@c9up/aurora/middleware`, et écrit `config/aurora.ts`. Dépendances pair optionnelles : `@c9up/comet` pour `@c9up/aurora/rpc`, `@c9up/photon` pour les visites de page (`visits: true`).
+`ream configure @c9up/aurora` enregistre le provider, la commande `make:page-service` et le middleware de routeur `@c9up/aurora/middleware`, et écrit `config/aurora.ts`. Dépendances pair optionnelles : `@c9up/comet` pour `@c9up/aurora/rpc` et `@c9up/aurora/api`, `@c9up/photon` pour les visites de page (`visits: true`).
 
 ## Points d'entrée
 
@@ -24,10 +24,12 @@ aurora a des entrées navigateur et des entrées serveur. Les entrées navigateu
 | `@c9up/aurora/ssr` | tout hôte | `renderToString` et `renderRetaining`. |
 | `@c9up/aurora/relay` | navigateur | Le client temps réel de `@c9up/relay`. |
 | `@c9up/aurora/rpc` | navigateur | Un client JSON-RPC sur le client HTTP d'aurora. |
+| `@c9up/aurora/api` | navigateur, serveur | `createApi` et `Service` : un seul client pour les appels HTTP et RPC de l'app, et des services à étendre. |
 | `@c9up/aurora/server` | Node | `AuroraManager`, `Pages`, `renderPage`, `serveAssets`, `defineConfig`. |
 | `@c9up/aurora/middleware` | Node | Le middleware qui pose `ctx.aurora` sur la requête. |
 | `@c9up/aurora/provider` | Node | `AuroraProvider` (export par défaut). |
 | `@c9up/aurora/services/main` | Node | `setAurora`, `getAurora`, `clearAurora`. |
+| `@c9up/aurora/commands` | Node | La commande `make:page-service`, listée dans `commands` de `reamrc.ts`. |
 | `@c9up/aurora/configure` | Node | `configure(codemods)`, exécuté par `ream configure @c9up/aurora`. |
 
 ## Exports
@@ -43,6 +45,8 @@ aurora a des entrées navigateur et des entrées serveur. Les entrées navigateu
 | `component` | fonction | `component<P = Record<string, never>>(setup: (props: P) => TemplateResult): (props?: P) => TemplateResult`. `setup` s'exécute une fois. |
 | `onMount` | fonction | `onMount(fn: EffectCallback): void` : s'exécute une fois le composant dans le DOM ; peut renvoyer un nettoyage. Seulement dans `setup`. |
 | `onUnmount` | fonction | `onUnmount(fn: () => void): void`. Seulement dans `setup`. |
+| `ref` | fonction | `ref<T>(): Ref<T>` : liée par `ref=${…}` dans un template, contient l'élément tant qu'il est dans le document. `ref=${(element) => cleanup}` prend une fonction à la place. |
+| `Ref` | type | `ReadSignal<T \| null>`. |
 | `createContext` | fonction | `createContext<T>(name: string, defaultValue?: T): Context<T>`. |
 | `provide` | fonction | `provide<T>(context: Context<T>, value: T): T` : pour les composants en dessous, pendant `setup`. |
 | `inject` | fonction | `inject<T>(context: Context<T>): T` : la valeur fournie la plus proche, ou la valeur par défaut ; sans l'une ni l'autre, lève `E_AURORA_MISSING_CONTEXT`. |
@@ -62,7 +66,7 @@ aurora a des entrées navigateur et des entrées serveur. Les entrées navigateu
 | `signal` | fonction | `signal<T>(initial: T, options?: { equals?: (a: T, b: T) => boolean }): Signal<T>`. |
 | `memo` | fonction | `memo<T>(fn: () => T, options?: { equals?: (a: T, b: T) => boolean }): ReadSignal<T>` : une valeur dérivée, recalculée quand ce qu'elle a lu change. |
 | `effect` | fonction | `effect(fn: EffectCallback): () => void` : se réexécute quand ce qu'il a lu change ; renvoie sa fonction de libération. |
-| `onCleanup` | fonction | `onCleanup(fn: () => void): void` : s'exécute avant que l'effet courant se réexécute ou soit libéré. |
+| `onCleanup` | fonction | `onCleanup(fn: () => void): () => void` : s'exécute quand le composant courant se démonte, ou avant que l'effet ou le mémo courant se réexécute ou soit libéré. Renvoie une fonction qui l'exécute tout de suite. |
 | `batch` | fonction | `batch<T>(fn: () => T): T` : une seule mise à jour pour plusieurs écritures. |
 | `untrack` | fonction | `untrack<T>(fn: () => T): T` : lit sans s'abonner. |
 | `isSignal` | fonction | `isSignal<T = unknown>(value: unknown): value is Signal<T>`. |
@@ -92,7 +96,11 @@ Des effets qui se relancent sans fin dans une même mise à jour lèvent `E_AURO
 | `FormValidate` | type | `((values: T) => FieldErrors<T>) \| FormSchema<T>`. |
 | `FormSchema` | interface | Un objet validateur avec `validate?(values)` ou `validateResult?(values)` qui renvoie `{ valid; errors? }`. |
 | `FieldErrors` | type | `Partial<Record<keyof T, string>>`. |
-| `Form`, `FormField`, `Command` | interface | Voir ci-dessous. |
+| `resource` | fonction | `resource<T>(load: (context: LoadContext) => Promise<T>, options?: ResourceOptions<T>): Resource<T \| null>`, ou `resource<S, T>(source: () => S, load: (input, context: LoadContext) => Promise<T>, options?)` : charge ce qu'un composant affiche, et recharge quand `source` change. Avec `initial`, `data` n'est jamais `null`. |
+| `ResourceOptions` | interface | `{ initial?: T; every?: number \| ((data: T \| null) => number \| null); equals?: (a: T, b: T) => boolean }`. |
+| `LoadContext` | interface | `{ signal: AbortSignal }`. |
+| `Paused` | type | `null \| undefined \| false` : ce que répond `source` pour ne rien charger. |
+| `Form`, `FormField`, `Command`, `Resource` | interface | Voir ci-dessous. |
 
 | Membre de `Form<T>` | Signature | Description |
 |---|---|---|
@@ -111,6 +119,13 @@ Des effets qui se relancent sans fin dans une même mise à jour lèvent `E_AURO
 | `reset` | `reset(): void` | |
 | `onSuccess` / `onFail` / `onSettled` | `onSuccess(handler: (data: TData) => void): this` | |
 
+| Membre de `Resource<T>` | Signature | Description |
+|---|---|---|
+| `data` | `readonly data: ReadSignal<T>` | Les dernières données chargées. |
+| `error` | `readonly error: ReadSignal<unknown>` | L'erreur du dernier chargement, sinon `null`. |
+| `loading` | `readonly loading: ReadSignal<boolean>` | Un chargement que quelqu'un attend est en cours ; un rafraîchissement par `every` n'en est pas un. |
+| `reload` | `reload(): Promise<void>` | Charge maintenant. Se résout à la fin du chargement, même en cas d'échec. |
+
 #### HTTP
 
 | Export | Nature | Description |
@@ -119,8 +134,18 @@ Des effets qui se relancent sans fin dans une même mise à jour lèvent `E_AURO
 | `http` | const | Un `HttpClient` par défaut. |
 | `isHttpError` | fonction | `isHttpError(value: unknown): value is errors.E_AURORA_HTTP_REQUEST_FAILED` : l'erreur d'une réponse hors 2xx, avec `status`, `response` et `data`. |
 | `isAbortError` | fonction | `isAbortError(value: unknown): boolean`. |
+| `errorMessage` | fonction | `errorMessage(error: unknown, fallback?: string): string` : ce qu'il faut dire à une personne d'un échec REST ou RPC. |
+| `fieldErrors` | fonction | `fieldErrors(error: unknown): Record<string, string>` : un message par champ que le serveur a refusé. |
+| `saveFile` | fonction | `saveFile(name: string, content: string \| Blob, type?: string): void` : enregistre ce que la page a déjà. `type` vaut `text/plain` par défaut. Navigateur seulement. |
 | `HttpClientOptions` | interface | `{ baseURL?; headers?; token?: string \| null \| (() => string \| null \| undefined); credentials?; allowCrossOriginAuth?: boolean; timeout?: number; xsrf?: boolean; xsrfCookieName?: string; xsrfHeaderName?: string }`. |
-| `HttpRequestOptions` | interface | `{ query?; headers?; token?; xsrf?; signal?; timeout?; credentials?; allowCrossOriginAuth?; parse?: (raw: unknown) => T }`. |
+| `HttpRequestOptions` | interface | `{ query?; headers?; token?; xsrf?; signal?; timeout?; credentials?; allowCrossOriginAuth?; parse?: (raw: unknown) => T; onUnauthorized?: false }`. `onUnauthorized: false` évite que `createApi()` prenne un refus pour la fin de la session. |
+| `HttpUploadOptions` | interface | `HttpRequestOptions` plus `method?: 'POST' \| 'PUT' \| 'PATCH'`. |
+| `HttpBlobOptions` | interface | `HttpRequestOptions` sans `parse`, plus `method?: string` et `body?: unknown`. |
+| `HttpDownloadOptions` | interface | `HttpBlobOptions` plus `filename?: string`. |
+| `Upload` | interface | `Promise<T>` plus `progress: ReadSignal<number>` (0 à 1) et `abort(): void`. |
+| `ReceivedFile` | interface | `{ blob: Blob; type: string; name: string \| null }`. |
+| `UploadFields` | type | `Readonly<Record<string, UploadValue>>`. |
+| `UploadValue` | type | Un `Blob`, `string`, `number`, `boolean`, `null`, `undefined`, une liste de ceux-ci, ou une `FileList`. |
 | `HttpResult` | type | `{ ok: true; data: T; error: null } \| { ok: false; data: null; error: errors.E_AURORA_HTTP_REQUEST_FAILED }`. |
 
 | Membre de `HttpClient` | Signature | Description |
@@ -129,6 +154,9 @@ Des effets qui se relancent sans fin dans une même mise à jour lèvent `E_AURO
 | `get` / `delete` | `get<T>(url: string, options?: HttpRequestOptions<T>): Promise<T>` | Rejette avec `errors.E_AURORA_HTTP_REQUEST_FAILED` hors 2xx. |
 | `post` / `put` / `patch` | `post<T>(url: string, body?: unknown, options?: HttpRequestOptions<T>): Promise<T>` | |
 | `raw` | `raw(method: string, url: string, body?: unknown, options?: HttpRequestOptions)` | |
+| `upload` | `upload<T>(url: string, fields: UploadFields \| FormData, options?: HttpUploadOptions<T>): Upload<T>` | Envoie des fichiers et des champs. |
+| `blob` | `blob(url: string, options?: HttpBlobOptions): Promise<ReceivedFile>` | Récupère les octets, le type et le nom d'un fichier. |
+| `download` | `download(url: string, options?: HttpDownloadOptions): Promise<void>` | Récupère un fichier et l'enregistre. Navigateur seulement. |
 | `attempt` | `attempt<T>(request: Promise<T>): Promise<HttpResult<T>>` | Un résultat au lieu d'un rejet. |
 | `extend` | `extend(options: HttpClientOptions): HttpClient` | Un client avec ces options par-dessus les siennes. |
 | `setHeader` / `setHeaders` / `removeHeader` / `getHeaders` | `setHeader(name: string, value: string): this` | |
@@ -156,6 +184,10 @@ L'en-tête CSRF (`X-XSRF-TOKEN`, tiré du cookie `XSRF-TOKEN`) part sur les requ
 | `setCookieStore` / `getCookieStore` | fonction | Les valeurs de cookies que lit le SSR. |
 | `clipboard` | const | `copy(text: string): Promise<boolean>`, `read(): Promise<string \| null>`. |
 | `share` | fonction | `share(data: ShareData): Promise<boolean>` : l'API Web Share. |
+| `on` | fonction | `on(target, type: string, listener: (event) => unknown, options?: AddEventListenerOptions): () => void` : écoute jusqu'à la fin du composant. `target` est `'window'`, `'document'`, un `EventTarget` ou une `ref`. |
+| `hotkey` | fonction | `hotkey(keys: string \| readonly string[], fn: (event: KeyboardEvent) => unknown, options?: HotkeyOptions): () => void` : un raccourci clavier pour la page. |
+| `interval` / `timeout` | fonction | `interval(fn: () => unknown, ms: number): () => void` : un minuteur qui prend fin avec le composant. |
+| `debounce` | fonction | `debounce<TArgs extends unknown[]>(fn: (...args: TArgs) => unknown, ms: number): Debounced<TArgs>` : appelle `fn` `ms` après le dernier appel. |
 | `CookieOptions` | interface | `{ path?; maxAge?; expires?; domain?; sameSite?: 'strict' \| 'lax' \| 'none'; secure? }`. |
 | `CookieCodec` | interface | `{ parse(raw: string): T; serialize(value: T): string }`. |
 | `WebStorageOptions` | interface | `{ prefix?: string; area?: StorageArea }`. |
@@ -163,6 +195,9 @@ L'en-tête CSRF (`X-XSRF-TOKEN`, tiré du cookie `XSRF-TOKEN`) part sur les requ
 | `StorageArea` | type | `'local' \| 'session'`. |
 | `WindowSize` | interface | `{ width: number; height: number }`. |
 | `ShareData` | interface | `{ title?; text?; url? }`. |
+| `HotkeyOptions` | interface | `{ typing?: boolean; composing?: boolean; repeat?: boolean; prevent?: boolean }` ; `prevent` vaut `true` par défaut, les autres `false`. |
+| `Debounced` | interface | `(...args: TArgs) => void` plus `cancel(): void` et `flush(): void`. |
+| `EventNameOf`, `EventOf`, `EventsOf`, `TargetSource` | type | Ce avec quoi `on` type le nom d'un événement, l'événement et sa cible. |
 
 #### Routes
 
@@ -184,7 +219,7 @@ L'en-tête CSRF (`X-XSRF-TOKEN`, tiré du cookie `XSRF-TOKEN`) part sur les requ
 | `uid` | fonction | `uid(prefix?: string): string` : un identifiant identique côté serveur et dans le navigateur. |
 | `withIdScope` | fonction | `withIdScope<T>(scope: string, work: () => T): T`. |
 | `resetIds` | fonction | `resetIds(scope?: string): void`. |
-| `byId` | fonction | `byId(id: string): HTMLElement \| null`. |
+| `byId` | fonction | `byId(id: string): HTMLElement \| null` : pour un élément que votre composant n'a pas affiché ; pour les siens, utilisez `ref`. |
 | `HydrateOptions` | interface | `{ idScope?: string }`. |
 | `HydrationState`, `HydrationDetail` | type | |
 
@@ -239,9 +274,25 @@ L'en-tête CSRF (`X-XSRF-TOKEN`, tiré du cookie `XSRF-TOKEN`) part sur les requ
 | `ClassValue` | type | Ce que prennent `cn` et `clsx`. |
 | `RerenderCounter`, `RerenderEvent`, `RerenderKind`, `RerenderOptions` | type | |
 
+### `@c9up/aurora/api`
+
+| Export | Nature | Description |
+|---|---|---|
+| `createApi` | fonction | `createApi(options?: ApiOptions): Api` : le client de l'app. Ne lit rien avant une requête : le serveur peut donc aussi charger le module. |
+| `Api` | classe | Un `HttpClient` qui fait aussi des appels RPC. Voir ci-dessous. |
+| `Service` | classe | Abstraite : `new (api: Api)`. Pour ses sous-classes : `prefix` (une `string`, `''` par défaut), `api`, `call` et `notify`, qui placent `prefix` et un point devant la méthode. |
+| `ApiOptions` | interface | `HttpClientOptions` plus `{ rpcUrl?: string; onUnauthorized?: (error: unknown) => void; isUnauthorized?: (error: unknown) => boolean }`. `rpcUrl` vaut `/rpc` par défaut ; `isUnauthorized` reconnaît par défaut un HTTP 401 ou le code RPC -32001. |
+| `ApiCallOptions` | interface | `{ parse?: (data: unknown) => T; signal?: AbortSignal; onUnauthorized?: false }`. |
+
+| Membre de `Api` | Signature | Description |
+|---|---|---|
+| `call` | `call<T>(method: string, params?: unknown, options?: ApiCallOptions<T>): Promise<T>` | Rejette avec une `RpcError`, ou une erreur HTTP. |
+| `notify` | `notify(method: string, params?: unknown, options?: { signal?: AbortSignal }): Promise<void>` | Aucune réponse ne revient. |
+| `extend` | `extend(options: ApiOptions): Api` | Partage la session sur la même origine. |
+
 ### `@c9up/aurora/core`
 
-Le sous-ensemble sans hôte de `@c9up/aurora` : `html`, `isTemplateResult`, `component`, `onMount`, `onUnmount`, `createContext`, `provide`, `inject`, `signal`, `memo`, `effect`, `onCleanup`, `batch`, `untrack`, `isSignal`, `each`, `isEach`, `form`, `command`, `uid`, `withIdScope`, `cn`, `clsx`, `twMerge`, les exports de mouvement, `countRerenders`, `errors` et leurs types. Un composant qui n'importe que d'ici tourne côté serveur, dans le navigateur et sur un téléphone.
+Le sous-ensemble sans hôte de `@c9up/aurora` : `html`, `isTemplateResult`, `component`, `onMount`, `onUnmount`, `ref`, `createContext`, `provide`, `inject`, `signal`, `memo`, `effect`, `onCleanup`, `batch`, `untrack`, `isSignal`, `each`, `isEach`, `form`, `command`, `resource`, `interval`, `timeout`, `debounce`, `uid`, `withIdScope`, `cn`, `clsx`, `twMerge`, les exports de mouvement, `countRerenders`, `errors` et leurs types. Un composant qui n'importe que d'ici tourne côté serveur, dans le navigateur et sur un téléphone.
 
 ### `@c9up/aurora/renderer`
 
@@ -298,7 +349,7 @@ Le sous-ensemble sans hôte de `@c9up/aurora` : `html`, `isTemplateResult`, `com
 | Export | Nature | Description |
 |---|---|---|
 | `createRpcClient` | fonction | `createRpcClient(options?: RpcClientOptions): RpcClient` : un client `@c9up/comet` qui envoie par un `HttpClient`. |
-| `RpcClientOptions` | interface | `{ url?: string; http?: HttpClient; headers?: Record<string, string>; xsrf?: boolean; xsrfCookieName?: string; xsrfHeaderName?: string }`. `url` vaut `/rpc` par défaut, `xsrf` vaut `true`. |
+| `RpcClientOptions` | interface | `{ url?: string; http?: HttpClient; headers?: Record<string, string>; xsrf?: boolean; xsrfCookieName?: string; xsrfHeaderName?: string; onUnauthorized?: false }`. `url` vaut `/rpc` par défaut, `xsrf` vaut `true`. Avec `onUnauthorized: false`, un appel refusé n'atteint pas le `onUnauthorized` du client `createApi()` donné en `http`. |
 | `RpcError`, `isRpcError` | réexport | De `@c9up/comet`. |
 | `RpcClient`, `RpcCall`, `RpcCallOptions`, `RpcResult` | type | De `@c9up/comet`. |
 
@@ -366,6 +417,7 @@ Le sous-ensemble sans hôte de `@c9up/aurora` : `html`, `isTemplateResult`, `com
 | `AuroraProvider` | `/provider` (par défaut) | Lie le gestionnaire et monte le middleware des assets. |
 | `AuroraAppContext` | `/provider` | L'hôte dont a besoin le provider : `container`, `config`. |
 | `configure` | `/configure` | `configure(codemods): Promise<void>`. |
+| `make:page-service` | `/commands` | `ream make:page-service <nom> [--ts] [--force] [--dir=…]` : écrit un [service de page](/fr/guides/frontend/aurora/services#ecrire-un-service-—-service), et le client de l'app quand il n'y en a pas. |
 
 ## Configuration
 
@@ -437,6 +489,8 @@ Le sous-ensemble sans hôte de `@c9up/aurora` : `html`, `isTemplateResult`, `com
 | [`E_AURORA_BROWSER_ENTRY_OUTSIDE_DIST`](/fr/reference/errors#e-aurora-browser-entry-outside-dist) | Un paquet navigateur déclare son point d'entrée hors du `dist/` qu'aurora sert pour lui. |
 | [`E_AURORA_BROWSER_ENTRY_AT_ROOT`](/fr/reference/errors#e-aurora-browser-entry-at-root) | Un paquet navigateur a son point d'entrée à la racine du paquet : le servir publierait tout le paquet. |
 | [`E_AURORA_BROWSER_PACKAGE_CLASH`](/fr/reference/errors#e-aurora-browser-package-clash) | Deux paquets navigateur se monteraient sur le même chemin d'assets. |
+| [`E_AURORA_NO_BROWSER`](/fr/reference/errors#e-aurora-no-browser) | `download()` ou `saveFile()` appelé côté serveur : ils enregistrent un fichier dans le navigateur. |
+| [`E_AURORA_UPLOAD_FIELD`](/fr/reference/errors#e-aurora-upload-field) | `upload()` a reçu un champ qui n'est ni un fichier, ni un texte, ni un nombre, ni un booléen, ni une liste de ceux-ci. |
 | [`E_AURORA_HTTP_REQUEST_FAILED`](/fr/reference/errors#e-aurora-http-request-failed) | Une requête `HttpClient` a reçu un statut hors 2xx. Porte `response` et le `data` parsé ; `status` est celui de la réponse. |
 | [`E_AURORA_INTERNAL`](/fr/reference/errors#e-aurora-internal) | Un invariant interne d'aurora a cédé : un bug d'aurora. |
 
@@ -459,6 +513,8 @@ Le sous-ensemble sans hôte de `@c9up/aurora` : `html`, `isTemplateResult`, `com
 - [Introduction](/fr/guides/frontend/aurora/)
 - [Templates](/fr/guides/frontend/aurora/templates)
 - [Signaux](/fr/guides/frontend/aurora/signals)
+- [Éléments et événements](/fr/guides/frontend/aurora/elements)
+- [Client d'API et services](/fr/guides/frontend/aurora/services)
 - [Formulaires et actions](/fr/guides/frontend/aurora/forms)
 - [Outils du navigateur](/fr/guides/frontend/aurora/browser)
 - [Rendu serveur](/fr/guides/frontend/aurora/server-rendering)

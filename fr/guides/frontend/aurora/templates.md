@@ -21,7 +21,8 @@ Les emplacements dans les templates sont typés :
 - **Slot attribut** — `<a href="${url}">` pose un attribut ; si la valeur est un signal, l'attribut se re-render au changement. Un slot qui forme toute la valeur omet l'attribut pour `null`, `undefined` ou `false` et l'écrit vide pour `true`, côté serveur comme dans le navigateur ; mêlé à du texte fixe (`class="a ${x}"`), `null`, `undefined` et `false` n'ajoutent rien. Le serveur écrit entre guillemets toute valeur qui contient un slot, même quand le template la laisse sans guillemets : `title=${x}` avec un `x` vide donne `title=""`, jamais `title=` suivi de l'attribut d'après. Mettez quand même vos valeurs entre guillemets, comme les exemples de ce guide.
 - **Slot propriété** — `<input .value="${signal}">` (préfixe pointé) écrit une propriété DOM.
 - **Attribut booléen** — `<button ?disabled="${signal}">` toggle la présence de l'attribut.
-- **Slot événement** — `<button @click="${handler}">` ajoute un écouteur.
+- **Slot événement** — `<button @click="${handler}">` ajoute un écouteur. Des [modificateurs](/fr/guides/frontend/aurora/elements#modificateurs-d-evenement-—-submit-prevent) se placent dans son nom : `@submit.prevent`, `@keydown.enter`.
+- **Slot ref** — `<input ref=${field}>` vous donne l'élément : voir [Éléments et événements](/fr/guides/frontend/aurora/elements).
 - **Template imbriqué** — voir l'exemple ci-dessous.
 
   ```ts

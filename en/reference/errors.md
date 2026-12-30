@@ -685,6 +685,8 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-aurora-browser-entry-outside-dist"></span>`E_AURORA_BROWSER_ENTRY_OUTSIDE_DIST` | 500 | A browser package declares its entry outside the `dist/` aurora serves for it. |
 | <span id="e-aurora-browser-entry-at-root"></span>`E_AURORA_BROWSER_ENTRY_AT_ROOT` | 500 | A browser package has its entry at the package root: serving it would publish the whole package. |
 | <span id="e-aurora-browser-package-clash"></span>`E_AURORA_BROWSER_PACKAGE_CLASH` | 500 | Two browser packages would mount on the same asset path. |
+| <span id="e-aurora-no-browser"></span>`E_AURORA_NO_BROWSER` | 500 | `download()` or `saveFile()` was called on the server: they save a file in the browser. |
+| <span id="e-aurora-upload-field"></span>`E_AURORA_UPLOAD_FIELD` | 500 | `upload()` was given a field that is neither a file, a text, a number, a boolean nor a list of those. |
 | <span id="e-aurora-http-request-failed"></span>`E_AURORA_HTTP_REQUEST_FAILED` | 500 | An `HttpClient` request came back with a non-2xx status (the error carries that `status`). |
 | <span id="e-aurora-visit-cross-origin-module"></span>`E_AURORA_VISIT_CROSS_ORIGIN_MODULE` | 500 | With `visits` on, a page module's URL (the page data's `modules` pattern, `{name}` filled in) is not on the page's own origin and scheme, or its path starts with `//`. Nothing is imported. Serve page modules from your own origin. |
 

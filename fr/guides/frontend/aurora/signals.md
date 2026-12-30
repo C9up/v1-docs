@@ -149,22 +149,43 @@ const Price = component((props) => {
 })
 ```
 
+#### Arrêter ce qui a été démarré — `onCleanup`
+
+`onCleanup(fn)` exécute `fn` quand ce qui est en cours de construction prend fin,
+et renvoie une fonction qui l'exécute tout de suite à la place :
+
+- dans le setup ou l'`onMount` d'un composant : au démontage du composant ;
+- dans un `effect` ou un `memo` : avant chaque réexécution, et quand il est libéré ;
+- partout ailleurs (un gestionnaire d'événement, après un `await`) : seulement par
+  la fonction renvoyée. Le développement le signale dans la console.
+
+Côté serveur, le nettoyage d'un setup s'exécute une fois la page rendue.
+[Éléments et événements](/fr/guides/frontend/aurora/elements#arreter-ce-qu-un-composant-a-demarre-—-oncleanup)
+le compare à `onUnmount`, et montre les écouteurs et les minuteurs qui le
+contiennent déjà.
+
 ### Des ids qui survivent à l'hydratation — `uid`, `resetIds`, `byId`
 
-Les templates n'ont pas de directive `ref` : un composant qui doit mesurer,
-focaliser ou ancrer un nœud le retrouve par son id — et le câblage ARIA en a
-besoin de toute façon, puisque l'`aria-controls` d'un déclencheur doit nommer
-l'id que son contenu porte réellement.
+Le câblage ARIA a besoin d'ids : l'`aria-controls` d'un déclencheur doit nommer
+l'id que son contenu porte réellement. `uid` en crée un identique côté serveur et
+dans le navigateur :
 
 ```ts
-import { byId, component, html, onMount, uid } from '@c9up/aurora'
+import { component, html, uid } from '@c9up/aurora'
 
-const Anchored = component(() => {
-  const id = uid('trigger')
-  onMount(() => position(byId(id)))
-  return html`<span id="${id}">?</span>`
+const Section = component((props: { title: string; text: string }) => {
+  const id = uid('panel')
+  return html`
+    <button aria-controls=${id}>${props.title}</button>
+    <div id=${id}>${props.text}</div>
+  `
 })
 ```
+
+Pour atteindre un élément que votre composant a affiché, utilisez une
+[`ref`](/fr/guides/frontend/aurora/elements#atteindre-un-element-—-ref), sans id.
+`byId(id)` sert pour un élément créé par une autre partie de la page ; il répond
+`null` côté serveur.
 
 Le compteur est monotone : la séquence ne dépend que de l'ordre de construction
 des composants — identique sur le serveur et dans le navigateur pour le même

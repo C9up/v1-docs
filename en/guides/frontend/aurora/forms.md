@@ -1,8 +1,9 @@
 # Forms and actions
 
-This guide covers forms and asynchronous actions:
+This guide covers forms, asynchronous actions and loading data:
 
 - Async actions — `command`
+- Loading data — `resource`
 - Forms — `form`
 
 ## Async actions — `command`
@@ -31,10 +32,42 @@ login.data(); login.error() // latest result / error
 - `run()` always resolves (never throws): success → `data` + `onSuccess`, failure
   → `error` + `onFail`, always `onSettled`.
 - `reset()` clears `data`/`error`/`loading`.
+- On success, `data` changes before `loading`. An effect that reads both runs once with `loading` still true and the new data, then again with `loading` false. This is on purpose: what the data renders is in the page when `onSuccess` runs, so a handler can focus or measure it. In a template, read each in its own function, `${() => login.loading() ? Spinner() : null} ${() => login.data()?.name}`, and each part changes once.
 - It is **not** a Promise — it's a *re-runnable* factory of promises plus
   reactive state. For a one-shot call with no UI state, `attempt()` is enough.
 - The task is any `Promise`, so a "multi" call is just `Promise.all` inside it:
   `command(() => Promise.all([api.get('/a'), api.get('/b')]))`.
+
+## Loading data — `resource`
+
+`resource` loads what a component shows, and keeps it up to date:
+
+```ts
+const Logs = component((props: { app: string }) => {
+  const query = signal('')
+  const logs = resource(
+    () => ({ app: props.app, text: query() }),
+    ({ app, text }, { signal }) => http.get<Log[]>(`/apps/${app}/logs`, { query: { text }, signal }),
+    { every: 2000 },
+  )
+  return html`
+    ${() => (logs.loading() ? html`<p>Loading…</p>` : null)}
+    <ul>${() => logs.data()?.map((log) => html`<li>${log.text}</li>`)}</ul>
+    ${() => (logs.error() ? html`<button @click=${() => logs.reload()}>Try again</button>` : null)}
+  `
+})
+```
+
+- The first function reads the signals the load depends on. When they change, it loads again and aborts the load that is out of date. Leave it out when there are none: `resource(({ signal }) => …)`.
+- When it answers `null`, `undefined` or `false`, nothing loads and the data stays: `() => tab() === 'logs' && props.app`.
+- `every` loads again that long after the last load ended, so loads never overlap. It waits while the page is hidden. Give a function to choose from the data: `(job) => (job?.done ? null : 1000)`.
+- `initial` is data the server already gave: `{ initial: props.logs }`. The page shows it and makes no first load.
+- `data` stays while another load runs, and if that load fails. A refresh that brings equal data renders nothing again.
+- `loading` is about a load a person waits for, not a refresh from `every`.
+
+Nothing loads on the server. Call `resource` in a component's setup, so that it ends with it.
+
+Use `resource` for what the page shows, which loads by itself. Use `command` for what a person launches: save, delete, send. After a command succeeds, `logs.reload()` brings the new state.
 
 ## Forms — `form`
 
@@ -44,7 +77,7 @@ login.data(); login.error() // latest result / error
 fields are signals, the submit is a `command`.
 
 ```js
-import { form, HttpClient, isHttpError } from '@c9up/aurora'
+import { fieldErrors, form, HttpClient } from '@c9up/aurora'
 const api = new HttpClient()
 
 const f = form({
@@ -52,7 +85,7 @@ const f = form({
   submit: (values) => api.post('/auth/login', values),
 })
   .onSuccess(() => redirect('/app'))
-  .onFail((e) => { if (isHttpError(e)) f.setErrors(e.data?.errors ?? {}) })
+  .onFail((e) => f.setErrors(fieldErrors(e)))
 
 const email = f.field('email')   // { value, error, touched, set, markTouched }
 ```

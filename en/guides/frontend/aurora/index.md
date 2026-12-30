@@ -18,7 +18,8 @@ ream configure @c9up/aurora
 ```
 
 `ream configure @c9up/aurora` registers the provider, puts the middleware that
-binds `ctx.aurora` first in the router middleware, and writes
+binds `ctx.aurora` first in the router middleware, adds the
+[`make:page-service`](/en/guides/frontend/aurora/services#write-a-service-—-service) command, and writes
 `config/aurora.ts` — see [Wire it up](/en/guides/frontend/aurora/shared-pages#wire-it-up) for what that is by hand.
 
 The package's `dist/` is built once at the framework level (`pnpm -w build` at the workspace root) — apps that consume `@c9up/aurora` don't need a bundler.
@@ -48,6 +49,8 @@ The kitchen-sink demo wires the full stack with `aurora.render()`:
 No `AssetController`, no client-side bootstrap script, no manual importmap: the provider handles all of it.
 
 ## Next Steps
+- [Elements and events](/en/guides/frontend/aurora/elements) — Reach an element, listen, and stop what a component started
+- [API client and services](/en/guides/frontend/aurora/services) — Call the server, send and save files
 - [Photon](/en/guides/frontend/photon/) — When you need React / Vue / Svelte + Vite
 - [Relay](/en/guides/realtime/broadcasting) — Realtime channels that pair with aurora's reactive surface
 - [Quick Start](/en/start/tutorial) — Bootstrap a full app

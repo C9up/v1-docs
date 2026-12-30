@@ -175,6 +175,11 @@ import { createRpcClient, isRpcError } from "@c9up/aurora/rpc";
 const rpc = createRpcClient(); // POST /rpc, same-origin, en-têtes d'auth depuis HttpClient
 ```
 
+Pour toute une app, déclarez un seul client avec
+[`createApi`](/fr/guides/frontend/aurora/services) de `@c9up/aurora/api` : il fait
+les appels RPC et les requêtes HTTP avec le même jeton, et sait quand la session
+est finie.
+
 ## Protocole
 
 La surface `@c9up/comet/protocol` est ce qu'un **binding serveur** consomme :

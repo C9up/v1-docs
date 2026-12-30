@@ -135,12 +135,12 @@ api.setHeader('Accept-Language', 'fr')            // manage default headers (cha
 **Error handling without try/catch** — `attempt()` turns a throw into a discriminated result, so a form submit branches instead of wrapping every call:
 
 ```js
-import { HttpClient } from '@c9up/aurora'
+import { fieldErrors, HttpClient } from '@c9up/aurora'
 const api = new HttpClient()
 
 const r = await api.attempt(api.post('/auth/login', creds))
 if (r.ok) user(r.data)
-else fieldErrors(r.error.data)   // r.error is the HTTP error; .data is the parsed 4xx body
+else f.setErrors(fieldErrors(r.error))   // one message per refused field
 ```
 
 `attempt` resolves `{ ok: false, error }` on an `errors.E_AURORA_HTTP_REQUEST_FAILED` (non-2xx); genuine transport failures (offline, DNS) still reject — they're exceptional.
@@ -153,6 +153,18 @@ const controller = new AbortController()
 api.get('/search', { query: { q }, signal: controller.signal })
 controller.abort()                                      // cancel in-flight
 ```
+
+**Files** — `upload` sends files and tells its progress, `download` saves what the server sends, `blob` reads it, and `saveFile` saves what the page already has:
+
+```ts
+const sending = http.upload('/documents', { file, kind: 'invoice' })
+sending.progress()   // a signal, from 0 to 1
+await sending
+
+await http.download('/documents/42/download')
+```
+
+[API client and services](/en/guides/frontend/aurora/services) covers them, one client for the whole app with `createApi`, and services to extend.
 
 ## URL builder — `urlFor`
 
