@@ -138,7 +138,7 @@ Des effets qui se relancent sans fin dans une même mise à jour lèvent `E_AURO
 | `fieldErrors` | fonction | `fieldErrors(error: unknown): Record<string, string>` : un message par champ que le serveur a refusé. |
 | `saveFile` | fonction | `saveFile(name: string, content: string \| Blob, type?: string): void` : enregistre ce que la page a déjà. `type` vaut `text/plain` par défaut. Navigateur seulement. |
 | `HttpClientOptions` | interface | `{ baseURL?; headers?; token?: string \| null \| (() => string \| null \| undefined); credentials?; allowCrossOriginAuth?: boolean; timeout?: number; xsrf?: boolean; xsrfCookieName?: string; xsrfHeaderName?: string }`. |
-| `HttpRequestOptions` | interface | `{ query?; headers?; token?; xsrf?; signal?; timeout?; credentials?; allowCrossOriginAuth?; parse?: (raw: unknown) => T; onUnauthorized?: false }`. `onUnauthorized: false` évite que `createApi()` prenne un refus pour la fin de la session. |
+| `HttpRequestOptions` | interface | `{ query?; headers?; token?; xsrf?; signal?; timeout?; credentials?; allowCrossOriginAuth?; parse?: (raw: unknown) => T; onUnauthorized?: false; onUploadProgress?: (fraction: number) => void }`. `onUnauthorized: false` évite que `createApi()` prenne un refus pour la fin de la session. `onUploadProgress` reçoit la part du corps envoyée, de 0 à 1, dans un navigateur. |
 | `HttpUploadOptions` | interface | `HttpRequestOptions` plus `method?: 'POST' \| 'PUT' \| 'PATCH'`. |
 | `HttpBlobOptions` | interface | `HttpRequestOptions` sans `parse`, plus `method?: string` et `body?: unknown`. |
 | `HttpDownloadOptions` | interface | `HttpBlobOptions` plus `filename?: string`. |

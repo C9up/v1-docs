@@ -138,7 +138,7 @@ Effects that keep re-triggering each other in one update throw `E_AURORA_REACTIV
 | `fieldErrors` | function | `fieldErrors(error: unknown): Record<string, string>`: one message per field the server refused. |
 | `saveFile` | function | `saveFile(name: string, content: string \| Blob, type?: string): void`: saves something the page has. `type` defaults to `text/plain`. Browser only. |
 | `HttpClientOptions` | interface | `{ baseURL?; headers?; token?: string \| null \| (() => string \| null \| undefined); credentials?; allowCrossOriginAuth?: boolean; timeout?: number; xsrf?: boolean; xsrfCookieName?: string; xsrfHeaderName?: string }`. |
-| `HttpRequestOptions` | interface | `{ query?; headers?; token?; xsrf?; signal?; timeout?; credentials?; allowCrossOriginAuth?; parse?: (raw: unknown) => T; onUnauthorized?: false }`. `onUnauthorized: false` keeps `createApi()` from taking a refusal for the end of the session. |
+| `HttpRequestOptions` | interface | `{ query?; headers?; token?; xsrf?; signal?; timeout?; credentials?; allowCrossOriginAuth?; parse?: (raw: unknown) => T; onUnauthorized?: false; onUploadProgress?: (fraction: number) => void }`. `onUnauthorized: false` keeps `createApi()` from taking a refusal for the end of the session. `onUploadProgress` is told how much of the body was sent, from 0 to 1, in a browser. |
 | `HttpUploadOptions` | interface | `HttpRequestOptions` plus `method?: 'POST' \| 'PUT' \| 'PATCH'`. |
 | `HttpBlobOptions` | interface | `HttpRequestOptions` without `parse`, plus `method?: string` and `body?: unknown`. |
 | `HttpDownloadOptions` | interface | `HttpBlobOptions` plus `filename?: string`. |

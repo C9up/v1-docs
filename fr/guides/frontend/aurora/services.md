@@ -180,6 +180,23 @@ const Documents = component(() => {
 - `{ method: 'PUT' }` remplace le `POST` par défaut.
 - La progression est mesurée avec `XMLHttpRequest`. Là où il n'existe pas (côté serveur), ou avec `credentials: 'omit'`, qu'il ne sait pas respecter, `progress` reste à 0 jusqu'à la fin de l'envoi.
 
+### Suivre n'importe quel corps : `onUploadProgress`
+
+Chaque requête accepte `onUploadProgress`, une fonction qui reçoit la part du corps déjà envoyée, de 0 à 1. Elle sert pour un corps qui n'est pas un formulaire (un `Blob`, des octets), ou pour alimenter un composant qui attend une fonction, comme `FileDropzone` de nebula :
+
+```ts
+await api.put(`/clients/${id}/photo`, file, {
+  onUploadProgress: (fraction) => percent(Math.round(fraction * 100)),
+})
+
+FileDropzone({
+  upload: (file, { signal, onProgress }) =>
+    api.upload('/documents', { file }, { signal, onUploadProgress: onProgress }),
+})
+```
+
+`1` arrive une seule fois, en dernier. Les en-têtes, le `signal`, le `timeout` et les erreurs sont ceux de toute autre requête. Elle est ignorée, et jamais appelée, là où rien ne peut être mesuré : hors d'un navigateur, avec `credentials: 'omit'`, pour un `ReadableStream`, et sans corps.
+
 ## Enregistrer ou afficher des fichiers — `download`, `blob`, `saveFile`
 
 ```ts
