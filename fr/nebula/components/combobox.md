@@ -249,6 +249,36 @@ ComboboxInput({ triggerLabel: 'Ouvrir', clearLabel: 'Effacer', showClear: true }
 ComboboxChip({ value, removeLabel: 'Retirer', children: value })
 ```
 
+### Les groupes d'une collection
+
+<Demo name="combobox-collection" :min-height="380" />
+
+`ComboboxCollection` transforme une liste d'éléments en `ComboboxItem`. Dans un `ComboboxGroup` qui a des `items`, elle les utilise ; sinon donnez-lui ses propres `items`. Son `children` est une fonction de l'élément et de son rang, comme le `<ComboboxCollection>{(item) => …}</ComboboxCollection>` de shadcn. Une liste qui est un signal ou une fonction est suivie : les éléments sont reconstruits quand elle change.
+
+```ts
+ComboboxGroup({
+  items: zone.items,
+  children: () => html`
+    ${ComboboxLabel({ children: zone.value })}
+    ${ComboboxCollection<string>({ children: (item) => ComboboxItem({ value: item, children: item }) })}
+  `,
+})
+```
+
+Les éléments sont de vraies parties : le filtre, les groupes, les mots-clés et le clavier les traitent comme n'importe quel `ComboboxItem`, et ils peuvent partager une liste avec un `ComboboxItems` virtualisé. Une collection construit tous ses éléments ; pour des milliers d'options, utilisez `ComboboxItems`.
+
+### Ancrer la fenêtre
+
+<Demo name="combobox-anchor" :min-height="340" />
+
+`useComboboxAnchor()` renvoie une ancre, comme le hook de shadcn renvoie la ref de l'élément d'où pend la fenêtre. Donnez-la à `ComboboxChips` (`anchor`) et à `ComboboxContent` (`anchor`) : la fenêtre a la largeur de cette boîte et s'ouvre dessous, avec `data-chips="true"`. L'`anchor` de `ComboboxContent` accepte aussi un élément, l'`id` d'un élément, ou une fonction qui en renvoie un, pour suspendre la fenêtre à une boîte de votre choix.
+
+### Saisie au clavier sur le déclencheur
+
+<Demo name="combobox-typeahead" :min-height="340" />
+
+Avec le champ dans la fenêtre, un déclencheur fermé qui a le focus choisit en tapant, comme le fait un [Select](/fr/nebula/components/select). Une lettre choisit le premier élément actif dont le libellé commence par elle ; la même lettre encore passe au suivant, en bouclant ; les lettres tapées dans la même seconde s'ajoutent (`ca` va à *Canada*). La fenêtre ne s'ouvre pas. Les touches avec modificateur et la saisie par IME sont ignorées, et <kbd>Espace</kbd> ne compte qu'au milieu d'une recherche. Cela marche avec une seule valeur ; avec `multiple`, ou fenêtre ouverte, ces touches ne font rien.
+
 ### Longues listes
 
 <Demo name="combobox-items" :min-height="380" />
@@ -349,6 +379,7 @@ Le combobox filtre, parcourt et choisit toujours toutes les options, construites
 | `side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Où elle s'ouvre. |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | Son alignement sur le champ. |
 | `sideOffset` | `number` | `6` | L'écart avec le champ, en pixels. |
+| `anchor` | `ComboboxAnchor \| HTMLElement \| string \| (() => HTMLElement \| null)` | le champ, les puces ou le déclencheur | La boîte d'où pend la fenêtre : une ancre de `useComboboxAnchor()`, un élément, un `id` ou une fonction. Pose `data-chips`. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la fenêtre. |
 
 La fenêtre a la largeur du champ (ou des puces, ou du déclencheur) et s'ouvre dessous.
@@ -386,6 +417,17 @@ Une longue liste d'options, données en données, dans `ComboboxList` ; seules l
 ### ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator
 
 `ComboboxEmpty` affiche ses enfants quand la recherche ne trouve rien. `ComboboxGroup` prend ses enfants dans un thunk (`Parts`) et range des éléments sous un `ComboboxLabel` ; le groupe prend le nom de ce libellé. `ComboboxSeparator` trace un trait.
+
+### ComboboxCollection, useComboboxAnchor
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `ComboboxCollection.items` | `Reactive<readonly T[]>` | les `items` du groupe | La liste à transformer. |
+| `ComboboxCollection.children` | `(item: T, index: number) => Child` | — | Obligatoire. Dessine un élément, en général un `ComboboxItem`. |
+| `ComboboxGroup.items` | `Reactive<readonly unknown[]>` | — | La liste que son `ComboboxCollection` transforme. |
+| `ComboboxChips.anchor` | `ComboboxAnchor` | — | Une ancre de `useComboboxAnchor()`, d'où la fenêtre pend alors. |
+
+`useComboboxAnchor(): ComboboxAnchor` — un objet avec un `id` et un `element()` ; appelez-le dans le setup du composant et passez le résultat à `ComboboxChips` et à `ComboboxContent`.
 
 ### ComboboxTrigger, ComboboxValue
 
@@ -429,6 +471,7 @@ Un clic hors de la fenêtre, ou Tab hors du champ, la ferme. Le pointeur qui pas
 | <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Fermée : l'ouvrir, sur l'élément choisi ou sur le premier (le dernier). Ouverte : surligner la correspondance suivante ou précédente. Au-delà d'un bout, le surlignage revient au champ, puis boucle ; avec `autoHighlight`, il boucle tout de suite. |
 | <kbd>Entrée</kbd> | Choisir l'élément surligné. Rien de surligné : fermer et laisser partir le formulaire. |
 | <kbd>Échap</kbd> | Ouverte : fermer et remettre le libellé choisi dans le champ. Fermée : effacer le choix. |
+| lettres | Sur un déclencheur fermé (champ dans la fenêtre, une valeur) : choisir le premier élément dont le libellé commence par elles ; la même lettre encore passe au suivant. |
 | <kbd>Retour arrière</kbd> | Avec des puces, dans un champ vide : retirer la dernière puce. |
 | <kbd>ArrowLeft</kbd>, <kbd>ArrowRight</kbd> | Avec des puces : depuis le début du champ, passer sur les puces et de l'une à l'autre. <kbd>Retour arrière</kbd> ou <kbd>Suppr</kbd> retire la puce qui a le focus. |
 

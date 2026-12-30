@@ -249,6 +249,36 @@ ComboboxInput({ triggerLabel: 'Open', clearLabel: 'Clear', showClear: true })
 ComboboxChip({ value, removeLabel: 'Remove', children: value })
 ```
 
+### Groups of a collection
+
+<Demo name="combobox-collection" :min-height="380" />
+
+`ComboboxCollection` maps a list of items to `ComboboxItem`s. Inside a `ComboboxGroup` that has `items`, it uses them; or give it its own `items`. Its `children` is a function of the item and its index, as shadcn's `<ComboboxCollection>{(item) => …}</ComboboxCollection>`. A list that is a signal or a function is followed: the items are rebuilt when it changes.
+
+```ts
+ComboboxGroup({
+  items: zone.items,
+  children: () => html`
+    ${ComboboxLabel({ children: zone.value })}
+    ${ComboboxCollection<string>({ children: (item) => ComboboxItem({ value: item, children: item }) })}
+  `,
+})
+```
+
+The items are real parts, so filtering, groups, keywords and the keyboard treat them like any other `ComboboxItem`, and they can share a list with a virtualized `ComboboxItems`. A collection builds all its items; for thousands of options, use `ComboboxItems`.
+
+### Anchoring the popup
+
+<Demo name="combobox-anchor" :min-height="340" />
+
+`useComboboxAnchor()` returns an anchor, as shadcn's hook returns the ref of the element the popup hangs from. Give it to `ComboboxChips` (`anchor`) and to `ComboboxContent` (`anchor`): the popup is as wide as that box and opens under it, and it gets `data-chips="true"`. `ComboboxContent`'s `anchor` also takes an element, an element's `id`, or a function that returns one, to hang the popup from a box of your own.
+
+### Type-ahead on the trigger
+
+<Demo name="combobox-typeahead" :min-height="340" />
+
+With the input inside the popup, a closed trigger that has focus picks by typing, as a [Select](/en/nebula/components/select) does. A letter picks the first enabled item whose label starts with it; the same letter again goes to the next one, wrapping around; letters typed within a second add up (`ca` goes to *Canada*). The popup does not open. Modifier keys and IME input are ignored, and <kbd>Space</kbd> only counts in the middle of a search. It works with one value; with `multiple`, or while the popup is open, the keys do nothing.
+
 ### Long lists
 
 <Demo name="combobox-items" :min-height="380" />
@@ -349,6 +379,7 @@ The combobox still filters, walks and picks every option, built or not, and the 
 | `side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Where it opens. |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | How it lines up with the field. |
 | `sideOffset` | `number` | `6` | Gap to the field, in pixels. |
+| `anchor` | `ComboboxAnchor \| HTMLElement \| string \| (() => HTMLElement \| null)` | the field, chips or trigger | The box the popup hangs from; an anchor from `useComboboxAnchor()`, an element, an `id`, or a function. Sets `data-chips`. |
 | `class` | `Reactive<string>` | — | Merged into the popup's classes. |
 
 The popup is as wide as the field (or the chips, or the trigger) and opens under it.
@@ -386,6 +417,17 @@ A long list of options, given as data, inside `ComboboxList`; only those in view
 ### ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator
 
 `ComboboxEmpty` shows its children when the query matches nothing. `ComboboxGroup` takes its children in a thunk (`Parts`) and holds items under a `ComboboxLabel`; the group is named after that label. `ComboboxSeparator` draws a line.
+
+### ComboboxCollection, useComboboxAnchor
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `ComboboxCollection.items` | `Reactive<readonly T[]>` | the group's `items` | The list to map. |
+| `ComboboxCollection.children` | `(item: T, index: number) => Child` | — | Required. Draws one item, usually a `ComboboxItem`. |
+| `ComboboxGroup.items` | `Reactive<readonly unknown[]>` | — | The list its `ComboboxCollection` maps. |
+| `ComboboxChips.anchor` | `ComboboxAnchor` | — | An anchor from `useComboboxAnchor()`, which the popup then hangs from. |
+
+`useComboboxAnchor(): ComboboxAnchor` — an object with an `id` and an `element()`; call it in the component's setup and pass the result to `ComboboxChips` and `ComboboxContent`.
 
 ### ComboboxTrigger, ComboboxValue
 
@@ -429,6 +471,7 @@ A click outside the popup, or Tab out of the field, closes it. The pointer movin
 | <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Closed: open, on the chosen item or the first (last) one. Open: highlight the next or previous match. Past either end the highlight goes back to the field, then wraps; with `autoHighlight` it wraps at once. |
 | <kbd>Enter</kbd> | Pick the highlighted item. Nothing highlighted: close and let the form submit. |
 | <kbd>Escape</kbd> | Open: close and put the chosen label back in the field. Closed: clear the choice. |
+| letters | On a closed trigger (input inside the popup, one value): pick the first item whose label starts with them; the same letter again goes to the next. |
 | <kbd>Backspace</kbd> | With chips, in an empty field: remove the last chip. |
 | <kbd>ArrowLeft</kbd>, <kbd>ArrowRight</kbd> | With chips: from the start of the field, move onto the chips and between them. <kbd>Backspace</kbd> or <kbd>Delete</kbd> removes the chip in focus. |
 

@@ -55,6 +55,16 @@ DateRangePicker({
 
 La période suit les règles du [Calendar](/fr/nebula/components/calendar#une-periode) : un second clic avant le premier recommence, et un clic après une période complète en commence une nouvelle.
 
+### Deux mois
+
+```ts
+DateRangePicker({ name: 'stay', numberOfMonths: 2 })
+```
+
+<Demo name="date-range-picker-months" :min-height="440" />
+
+Une période franchit souvent une fin de mois ; deux mois côte à côte laissent poser le second clic sans changer de page. Les flèches font défiler les deux ensemble.
+
 ### Dans une autre langue
 
 ```ts
@@ -78,6 +88,7 @@ DateRangePicker({
 | `placeholder` | `string` | `'Pick a date range'` | Le texte du déclencheur tant que rien n'est choisi. |
 | `min` | `Date` | — | Premier jour qu'on peut choisir. |
 | `max` | `Date` | — | Dernier jour qu'on peut choisir. |
+| `numberOfMonths` | `number` | `1` | Mois affichés côte à côte dans la fenêtre. |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Le titre du calendrier, ou des listes pour aller à un mois, une année, ou les deux. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive le déclencheur. |
 | `invalid` | `Reactive<boolean>` | `false` | Pose `aria-invalid` sur le déclencheur. |

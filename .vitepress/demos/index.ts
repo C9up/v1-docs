@@ -15,6 +15,18 @@ import { AI_PANELS } from './ai-panels'
 import { AI_TOOLS } from './ai-tools'
 import { AI_WORKFLOW } from './ai-workflow'
 import { ATOMS } from './atoms'
+import { CALENDAR } from './calendar'
+import { CAROUSEL } from './carousel'
+import { CHART } from './chart'
+import { COMBOBOX } from './combobox'
+import { COMMAND } from './command'
+import { DATA_TABLE } from './data-table'
+import { DRAWER } from './drawer'
+import { NATIVE_SELECT_MARKER } from './native-select-marker'
+import { QUESTIONNAIRE } from './questionnaire'
+import { RESIZABLE } from './resizable'
+import { SCROLL_AREA } from './scroll-area'
+import { TOAST } from './toast'
 import { COLOR_PICKER } from './color-picker'
 import { DATE_TIME_PICKER } from './date-time-picker'
 import { FILE_DROPZONE } from './file-dropzone'
@@ -54,6 +66,18 @@ const DEMOS: Record<string, Demo> = {
   ...STEPPER,
   ...TAGS_INPUT,
   ...TIME_FIELD,
+  ...CALENDAR,
+  ...CAROUSEL,
+  ...CHART,
+  ...COMBOBOX,
+  ...COMMAND,
+  ...DATA_TABLE,
+  ...DRAWER,
+  ...NATIVE_SELECT_MARKER,
+  ...QUESTIONNAIRE,
+  ...RESIZABLE,
+  ...SCROLL_AREA,
+  ...TOAST,
 }
 
 /** The demo of that name, if there is one. */

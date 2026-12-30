@@ -71,6 +71,52 @@ Calendar({ mode: 'range', range: stay, onRangeChange: stay })
 
 `DateRange` vaut `{ from, to? }` : l'état à moitié ouvert fait partie du type, parce que c'est contre lui que l'aperçu se dessine. Un `range` qui lit `undefined` rend le dessin à la période que le calendrier garde lui-même.
 
+### Plusieurs mois
+
+```ts
+Calendar({ mode: 'range', numberOfMonths: 2, range: sejour, onRangeChange: sejour })
+```
+
+<Demo name="calendar-months" />
+
+`numberOfMonths` affiche ce nombre de mois côte à côte sur un grand écran et empilés sur un petit, sous une seule paire de flèches qui les fait défiler ensemble. Chaque mois est sa propre grille `role="grid"`, nommée par son propre titre, et le clavier passe d'un mois à l'autre : <kbd>→</kbd> sur le 30 novembre atterrit sur le 1er décembre dans la grille suivante, et la vue ne défile que quand le curseur sort des mois affichés. Un jour qu'un mois voisin affiché montre déjà n'est pas dessiné deux fois : chaque date est un seul bouton. Avec les listes de `captionLayout`, chaque mois a les siennes ; `min` et `max` arrêtent les flèches au dernier mois affiché.
+
+### Plusieurs jours
+
+```ts
+Calendar({
+  mode: 'multiple',
+  values: jours,
+  onValuesChange: jours,
+  minSelected: 1,
+  maxSelected: 5,
+})
+```
+
+<Demo name="calendar-multiple" />
+
+Un clic choisit un jour ou le retire, et `onValuesChange` reçoit toute la liste, dans l'ordre des clics. `values` et `defaultValues` la portent comme `value` et `defaultValue` portent un jour. react-day-picker nomme `min` et `max` les bornes sur le nombre ; ici ces deux-là bornent déjà les dates, comme sur [DatePicker](/fr/nebula/components/date-picker), donc le nombre se règle par `minSelected` et `maxSelected`. À `maxSelected`, les jours non choisis sont désactivés ; à `minSelected`, un jour choisi reste.
+
+### Un jour sur mesure
+
+```ts
+import { Calendar, CalendarDayButton } from '@c9up/nebula'
+
+Calendar({
+  components: {
+    DayButton: (props) =>
+      CalendarDayButton({
+        ...props,
+        children: [props.day.date.getDate(), props.day.outside ? null : html`<span>100 €</span>`],
+      }),
+  },
+})
+```
+
+<Demo name="calendar-day-button" />
+
+`components.DayButton` remplace le bouton de chaque case, comme dans react-day-picker et shadcn ; l'exemple « prix sous le jour » est le code ci-dessus, avec un autre prix le week-end. Il reçoit `day` (`{ date, displayMonth, outside }`), `modifiers` (`selected`, `today`, `outside`, `disabled`, `focused`, `range_start`, `range_middle`, `range_end`), les gestionnaires d'événements, `tabIndex`, `ariaLabel` et `locale`. Les modifiers se lisent en direct : lisez-les dans un accesseur de gabarit et ils suivent la sélection. `CalendarDayButton` est le bouton par défaut ; passez-lui les props en entier, avec vos propres `children`, et l'anneau de focus, la bande de période et le clavier continuent de marcher. Le texte sous le nombre est petit et atténué par `[&>span]` sur le bouton.
+
 ### Exclure des jours
 
 ```ts
@@ -87,6 +133,16 @@ Calendar({
 ```
 
 `min` et `max` comparent des jours, pas des instants — `new Date()` à 15 h autorise encore aujourd'hui. Un jour exclu est grisé et ne peut être ni cliqué ni choisi au clavier.
+
+`disabled` accepte aussi les matchers de react-day-picker, seuls ou en liste : une `Date`, une liste de dates, un intervalle `{ from, to }` (bornes comprises), `{ before }`, `{ after }`, `{ after, before }` (strictement entre les deux), `{ dayOfWeek: [0, 6] }` et une fonction :
+
+```ts
+Calendar({
+  disabled: [{ dayOfWeek: [0, 6] }, new Date(2026, 11, 25), { from: new Date(2026, 6, 1), to: new Date(2026, 6, 14) }, estFerie],
+})
+```
+
+`matchesDate(date, matcher)` est le même test, exporté par `organisms/Calendar.ts`.
 
 ### Le mois d'ouverture
 
@@ -126,21 +182,42 @@ Calendar({
 Calendar({ value: day, onValueChange: day, weekStartsOn: 0 })
 ```
 
+### Les props de react-day-picker qu'utilisent les exemples shadcn
+
+| react-day-picker | nebula |
+|---|---|
+| `showOutsideDays` | `showOutsideDays`, `true` par défaut ; `false` laisse vides les cases extérieures. Avec plusieurs mois, un jour que le mois voisin montre est laissé vide dans tous les cas. |
+| `captionLayout` | Mêmes valeurs : `'label'`, `'dropdown'`, `'dropdown-months'`, `'dropdown-years'`. |
+| `weekStartsOn` | Identique, de `0` à `6` ; par défaut le premier jour de la locale. |
+| `showWeekNumber` | `showWeekNumber` : une colonne de numéros de semaine ISO, chacun compté sur le jeudi de la ligne. react-day-picker numérote selon la locale ; nebula suit toujours les semaines ISO. |
+| `fixedWeeks` | Identique, `false` par défaut. |
+| `numberOfMonths` | Identique. `pagedNavigation` et `reverseMonths` ne sont pas gérés ; les flèches avancent d'un mois. |
+| `timeZone` | Non géré, volontairement : toute date est minuit local, et un fuseau mettrait le même clic sur deux jours différents. Pour un fuseau, utilisez [DateTimePicker](/fr/nebula/components/date-time-picker). |
+| `components.DayButton` | Identique, avec `CalendarDayButton`. Les autres `components` (`Root`, `Chevron`, `Day`…) ne sont pas remplaçables. |
+
 ## API
 
 ### Calendar
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `mode` | `'single' \| 'range'` | `'single'` | Un jour, ou une période en deux clics. Lue une fois, à la construction. |
+| `mode` | `'single' \| 'range' \| 'multiple'` | `'single'` | Un jour, une période en deux clics, ou autant de jours qu'on veut. Lue une fois, à la construction. |
 | `value` | `Reactive<Date \| undefined>` | — | Le jour choisi, en mode `'single'`. |
 | `defaultValue` | `Date` | — | Le jour choisi au départ quand `value` lit `undefined` ; place aussi le premier mois et le curseur clavier. |
+| `values` | `Reactive<readonly Date[] \| undefined>` | — | Les jours choisis, en mode `'multiple'`, dans l'ordre des clics. |
+| `defaultValues` | `readonly Date[]` | — | Les jours choisis au départ quand `values` lit `undefined`. |
+| `minSelected` | `number` | — | En mode `'multiple'`, le moins de jours : un jour choisi ne peut être retiré en dessous. |
+| `maxSelected` | `number` | — | En mode `'multiple'`, le plus de jours : à ce nombre, les autres jours sont désactivés. |
 | `range` | `Reactive<DateRange \| undefined>` | — | La période choisie, en mode `'range'`. |
 | `defaultRange` | `DateRange` | — | La période de départ quand le calendrier la garde lui-même. |
 | `defaultMonth` | `Date` | le mois courant | Le premier mois affiché, et le jour où part le curseur clavier, quand il n'y a ni `defaultValue` ni `defaultRange` — ces deux-là priment. |
 | `min` | `Date` | — | Les jours antérieurs sont exclus. |
 | `max` | `Date` | — | Les jours postérieurs sont exclus. |
-| `disabled` | `(date: Date) => boolean` | — | Exclut des jours un par un — week-ends, jours fériés, créneaux pris. |
+| `disabled` | `DateMatcher \| readonly DateMatcher[]` | — | Exclut des jours — une date, une liste, un intervalle, `before`, `after`, `dayOfWeek` ou une fonction. |
+| `numberOfMonths` | `number` | `1` | Mois côte à côte, empilés sur un petit écran, sous une seule navigation. |
+| `showOutsideDays` | `boolean` | `true` | Dessine les jours des mois voisins aux bords de la grille. |
+| `showWeekNumber` | `boolean` | `false` | Une colonne de numéros de semaine ISO. |
+| `components` | `{ DayButton?: (props: CalendarDayButtonProps) => Child }` | — | Remplace le bouton de la case de chaque jour. |
 | `weekStartsOn` | `number` | le premier jour de la locale, lundi s'il est illisible | `0` dimanche … `6` samedi. |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Le titre du mois, ou des listes pour sauter à un mois, à une année, ou aux deux. |
 | `fixedWeeks` | `boolean` | `false` | Toujours six semaines, pour que la hauteur ne change pas. |
@@ -148,9 +225,14 @@ Calendar({ value: day, onValueChange: day, weekStartsOn: 0 })
 | `labels` | `Partial<CalendarLabels>` | `{ previousMonth: 'Previous month', nextMonth: 'Next month', monthDropdown: 'Choose the Month', yearDropdown: 'Choose the Year' }` | Les noms accessibles des flèches de mois et des listes. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
 | `onValueChange` | `(date: Date) => void` | — | Un jour a été choisi, en mode `'single'`. Minuit local. |
+| `onValuesChange` | `(dates: Date[]) => void` | — | Un clic en mode `'multiple'`, avec la liste qui en résulte. |
 | `onRangeChange` | `(range: DateRange) => void` | — | Un clic en mode `'range'` — aux deux clics, `to` absent après le premier. |
 
-`DateRange` vaut `{ readonly from: Date; readonly to?: Date }`. `CalendarLabels` vaut `{ previousMonth: string; nextMonth: string; monthDropdown: string; yearDropdown: string }`.
+`DateRange` vaut `{ readonly from: Date; readonly to?: Date }`. `CalendarLabels` vaut `{ previousMonth: string; nextMonth: string; monthDropdown: string; yearDropdown: string; weekNumber?: string }`, où `weekNumber` (`'Week'` par défaut) nomme la colonne des numéros de semaine.
+
+### CalendarDayButton
+
+`CalendarDayButton(props: CalendarDayButtonProps)` est le bouton de jour par défaut. `CalendarDayButtonProps` vaut `{ day: CalendarDay; modifiers: DayModifiers; locale?; class?: Reactive<string>; children?: Slot; ariaLabel?; tabIndex?: Reactive<number>; disabled?: Reactive<boolean>; onClick?; onFocus?; onBlur?; onPointerEnter? }`, avec `CalendarDay` `{ date; displayMonth; outside }`. `children` vaut par défaut le jour du mois.
 
 ### Fonctions de date
 
@@ -168,7 +250,7 @@ Les règles de période vivent dans le même fichier sous forme de fonctions pur
 
 ## Accessibilité
 
-Les jours forment un `role="grid"` nommé par le titre du mois, et ce titre est `aria-live="polite"` : changer de mois annonce le nouveau. Les en-têtes de jours sont `role="columnheader"`, écrits en deux lettres et nommés par le jour complet. Chaque jour est une `role="gridcell"` qui contient un `<button>` nommé par sa date complète dans la `locale` (« samedi 14 mars 2026 »), avec `aria-selected` sur les jours choisis et `aria-current="date"` sur aujourd'hui ; un jour exclu est un bouton désactivé. Les flèches de mois et les listes portent leurs `labels`.
+Avec plusieurs mois, chaque mois est sa propre grille, nommée par son propre titre. Les jours forment un `role="grid"` nommé par le titre du mois, et ce titre est `aria-live="polite"` : changer de mois annonce le nouveau. Les en-têtes de jours sont `role="columnheader"`, écrits en deux lettres et nommés par le jour complet. Chaque jour est une `role="gridcell"` qui contient un `<button>` nommé par sa date complète dans la `locale` (« samedi 14 mars 2026 »), avec `aria-selected` sur les jours choisis et `aria-current="date"` sur aujourd'hui ; un jour exclu est un bouton désactivé. Les flèches de mois et les listes portent leurs `labels`.
 
 Un seul jour est dans l'ordre de tabulation : <kbd>Tab</kbd> quitte donc la grille au lieu de parcourir trente et un boutons. C'est le curseur clavier tant que son mois est affiché, sinon le premier jour du mois affiché. Le curseur part de là où s'ouvre le premier mois : `defaultValue`, `defaultRange.from` ou `defaultMonth`, sinon aujourd'hui ; une `value` seule ne le déplace pas. Quand le clavier franchit la limite d'un mois, la grille affiche ce mois, et le focus suit le curseur. Les flèches de mois et les listes changent la vue sans déplacer le curseur.
 

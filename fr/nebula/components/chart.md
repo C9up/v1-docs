@@ -1,6 +1,6 @@
 # Chart
 
-Des graphiques en courbes, en aires et en barres dessinés en SVG intégré, sur un axe de catégories et un axe numérique — ce dont les tableaux de bord ont besoin dans l'immense majorité des cas. Ce périmètre est dit franchement plutôt qu'étiré : barres empilées avec des valeurs négatives, double axe, sélection de plage, chandeliers, barres horizontales, cartes de chaleur ou entonnoirs sont le travail d'une bibliothèque de graphiques, et une application qui en a besoin devrait en installer une plutôt que de voir ce composant en devenir une mauvaise copie. Voir [périmètre](/fr/nebula/scope).
+Des graphiques en courbes, en aires et en barres dessinés en SVG intégré, sur un axe de catégories, de nombres ou de dates et un axe numérique, plus des graphiques en secteurs, en anneau, en radar et en radial. Les barres peuvent être groupées, empilées, ramenées à 100 % ou couchées, et les aires peuvent être empilées. Les parties du graphique de shadcn (`ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend`, `ChartLegendContent`) portent les mêmes noms. Double axe, sélection de plage, chandeliers, cartes de chaleur et entonnoirs restent le travail d'une bibliothèque de graphiques. Voir le [périmètre](/fr/nebula/scope).
 
 Les couleurs viennent de `--chart-1` … `--chart-5` : un graphique change de thème avec le reste du système de design au lieu de transporter sa propre palette. L'axe des valeurs est gradué par pas ronds — 1, 2, 2,5 ou 5 fois une puissance de dix — et part de zéro sauf indication contraire ; les barres, toujours, puisqu'une barre dont l'axe part de la plus petite valeur exagère chaque écart.
 
@@ -12,7 +12,7 @@ Un graphique SVG est invisible pour un lecteur d'écran, quel que soit l'ARIA qu
 ream nebula:add chart
 ```
 
-Organisme · `organisms/Chart.ts` · aucune dépendance
+Organisme · `organisms/Chart.ts`, `ChartParts.ts`, `ChartPolar.ts`, `ChartHorizontal.ts` et `lib/chart-math.ts` · aucune dépendance
 
 ## Utilisation
 
@@ -157,6 +157,101 @@ Chart({
 
 `color` accepte n'importe quelle couleur CSS ; sans elle, une série prend `--chart-1` à `--chart-5` selon sa position, et recommence après la cinquième. Une valeur négative dessine sa barre sous la ligne du zéro. Le graphique occupe la largeur de son conteneur ; `height` est sa hauteur en pixels, libellés des catégories compris. Une ligne horizontale traverse le tracé à chaque graduation de l'axe des valeurs.
 
+### Barres et aires empilées, ou à 100 %
+
+<Demo name="chart-stacked-bars" />
+
+```ts
+Chart({ type: 'bar', stacked: true, label: 'Visiteurs', categoryKey: 'month', data, series })
+Chart({ type: 'area', stacked: true, stackOffset: 'expand', curve: 'monotone', label: 'Part', categoryKey: 'month', data, series })
+```
+
+`stacked` empile les séries : les valeurs positives vers le haut, les négatives vers le bas, et l'axe des valeurs s'ajuste aux totaux. Un trou compte pour rien dans la pile. `stackOffset: 'expand'` ramène chaque catégorie à 100 % : l'axe se lit en pourcentage, tandis que l'infobulle et le tableau gardent les vrais nombres.
+
+<Demo name="chart-stacked-area" />
+
+### Barres horizontales
+
+<Demo name="chart-horizontal" />
+
+```ts
+Chart({ type: 'bar', layout: 'vertical', label: 'Visiteurs', categoryKey: 'month', data, series })
+```
+
+Comme dans Recharts, `layout: 'vertical'` place les catégories le long du côté et les barres vont de gauche à droite. Elles se groupent, `stacked` les empile et `stackOffset: 'expand'` les ramène à 100 %, comme en disposition verticale. Les flèches parcourent les catégories de haut en bas.
+
+### Axes numérique et temporel
+
+<Demo name="chart-numeric" />
+
+```ts
+Chart({ label: 'Latence', categoryKey: 'load', data, series, xAxis: 'number', dots: true })
+```
+
+Par défaut chaque catégorie reçoit une place égale. Avec `xAxis: 'number'`, les points sont placés selon la valeur de `categoryKey`, triés, et l'axe est écrit en graduations rondes ; une donnée sans valeur finie est écartée. `xAxis: 'time'` fait de même avec des dates (une `Date` ou des millisecondes), avec des graduations calendaires : des secondes aux heures, puis jours, mois et années. Le pointeur lit le point le plus proche. Les barres gardent l'axe de catégories.
+
+<Demo name="chart-time" />
+
+### Courbes et points
+
+`curve` vaut `'linear'` (par défaut), `'monotone'` (une courbe lisse qui ne dépasse jamais les données) ou `'step'`. `dots: true` marque chaque valeur, utile sur un axe numérique irrégulier.
+
+### Secteurs et anneau
+
+<Demo name="chart-pie" />
+
+```ts
+PieChart({ label: 'Visiteurs par navigateur', data, dataKey: 'visitors', nameKey: 'browser', config })
+```
+
+Chaque donnée est un secteur ; sa couleur est le `fill` de la donnée, puis celle de la config, puis `--chart-N`. Les secteurs sont séparés par un trait de la couleur du fond : les voisins se distinguent sans reposer sur la teinte. `labels: 'value' | 'name'` écrit du texte autour du dessin, `highlight` sort un secteur, et `startAngle` / `endAngle` donnent un demi-cercle.
+
+<Demo name="chart-donut" />
+
+```ts
+PieChart({ /* … */ innerRadius: 0.6, centerValue: '925', centerLabel: 'Visiteurs' })
+```
+
+`innerRadius` est une part du rayon ; `centerValue` et `centerLabel` s'écrivent dans le trou.
+
+### Radar
+
+<Demo name="chart-radar" />
+
+```ts
+RadarChart({ label: 'Visiteurs par mois', data, series, categoryKey: 'month', dots: true })
+```
+
+Un axe par donnée, un polygone par série. `grid` vaut `'polygon'` (par défaut), `'circle'` ou `'none'` ; `gridFill` la teinte, `radialLines: false` retire les rayons, `filled: false` ne dessine que des lignes, `levels` est le nombre d'anneaux.
+
+### Radial
+
+<Demo name="chart-radial" />
+
+```ts
+RadialChart({ label: 'Visiteurs par navigateur', data, dataKey: 'visitors', nameKey: 'browser', centerValue: '925', centerLabel: 'Visiteurs' })
+RadialChart({ label: 'Visiteurs', data: [{ desktop: 1260, mobile: 570 }], series, startAngle: -90, endAngle: 90 })
+```
+
+Un anneau par donnée, le premier au centre, chacun sur une piste vide ; `max` est la valeur d'un tour complet (la plus grande par défaut). Avec `series`, une seule donnée est dessinée en segments d'un anneau empilé.
+
+### Les parties
+
+<Demo name="chart-parts" />
+
+```ts
+const config: ChartConfig = {
+  desktop: { label: 'Ordinateur', theme: { light: '#2563eb', dark: '#60a5fa' } },
+  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+}
+
+ChartContainer({ config, children: Chart({ /* … */ config }) })
+```
+
+`ChartConfig` donne à chaque série un `label`, une `icon` et soit une `color`, soit un `theme` (`{ light, dark }`). `Chart`, `PieChart`, `RadarChart` et `RadialChart` prennent la même `config` : elle nomme et colore les séries, la `color` propre à une série garde la priorité. `ChartContainer` pose `--color-<clé>` pour chaque entrée et suit le thème de la page (`.dark`). Là où shadcn écrit un élément `<style>`, nebula utilise `light-dark()` dans un attribut SVG et pose les propriétés personnalisées par le CSSOM, car une Content-Security-Policy stricte bloque les styles en ligne. Contrairement au contexte React de shadcn, `config` se passe explicitement à chaque partie.
+
+`ChartTooltipContent` et `ChartLegendContent` sont le contenu de l'infobulle et de la légende. On peut les utiliser seuls, ou les donner à sa propre infobulle, comme dans shadcn. `ChartTooltip` positionne son contenu sur le tracé, à `x` et `y` pour cent, et bascule de côté près d'un bord.
+
 ### Suivre des données
 
 `data` et `series` sont lues une seule fois, à la construction du graphique. Un graphique qui suit un signal est reconstruit depuis un accesseur :
@@ -196,6 +291,13 @@ html`${() => Chart({ label: 'Visiteurs par mois', categoryKey: 'month', data: li
 | `locale` | `string` | celle de l'environnement | La langue des formateurs par défaut. |
 | `roleDescription` | `string` | `'chart'` | Ce qu'un lecteur d'écran appelle le tracé. |
 | `keyboardHint` | `string` | `'Arrow keys read each category.'` | Comment un lecteur d'écran apprend à lire le tracé. |
+| `config` | `ChartConfig` | — | Nomme et colore les séries par clé. La `color` d'une série garde la priorité. |
+| `stacked` | `boolean` | `false` | Empile barres et aires. |
+| `stackOffset` | `'none' \| 'expand'` | `'none'` | `'expand'` ramène chaque pile à 100 %. |
+| `curve` | `'linear' \| 'monotone' \| 'step'` | `'linear'` | Comment ligne et aire relient leurs points. |
+| `xAxis` | `'category' \| 'number' \| 'time'` | `'category'` | Place les points selon leur valeur. Pas pour les barres. |
+| `dots` | `boolean` | `false` | Marque chaque valeur d'une ligne ou d'une aire. |
+| `layout` | `'horizontal' \| 'vertical'` | `'horizontal'` | `'vertical'` dessine des barres horizontales. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du `<figure>`. |
 
 `ChartDatum` vaut `Record<string, string | number | Date | null | undefined>`, `ChartCategory` vaut `string | number | Date`, et `ChartBound` vaut `number | 'auto'`.
@@ -208,7 +310,66 @@ html`${() => Chart({ label: 'Visiteurs par mois', categoryKey: 'month', data: li
 | `label` | `string` | — | Son nom dans la légende et dans le tableau masqué. |
 | `color` | `string` | `var(--chart-1)` … `var(--chart-5)` selon la position | N'importe quelle couleur CSS. |
 
+### PieChart
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `data` | `readonly ChartDatum[]` | — | Une donnée par secteur. |
+| `dataKey` | `string` | — | La propriété qui porte la valeur du secteur. |
+| `nameKey` | `string` | — | La propriété qui porte son nom (et sa clé de config). |
+| `label` | `string` | — | Nom accessible et légende du tableau. |
+| `config` | `ChartConfig` | — | Noms et couleurs par clé. |
+| `innerRadius` | `number` | `0` | Trou en part du rayon ; au-dessus de `0`, c'est un anneau. |
+| `startAngle`, `endAngle` | `number` | `0`, `360` | Degrés, dans le sens horaire depuis midi. |
+| `padAngle` | `number` | `0` | Écart entre secteurs, en degrés. |
+| `centerValue`, `centerLabel` | `string` | — | Texte dans le trou. |
+| `labels` | `false \| 'value' \| 'name'` | `false` | Texte autour du dessin. |
+| `highlight` | `string` | — | Le nom d'un secteur sorti. |
+| `legend` | `boolean` | `true` | Liste les secteurs. |
+| `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `class` | comme `Chart` | | |
+
+### RadarChart
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `data`, `series`, `categoryKey`, `label`, `config` | comme `Chart` | — | |
+| `grid` | `'polygon' \| 'circle' \| 'none'` | `'polygon'` | Forme des anneaux. |
+| `gridFill` | `boolean` | `false` | Teinte la grille. |
+| `radialLines` | `boolean` | `true` | Trace un rayon par axe. |
+| `levels` | `number` | `4` | Nombre d'anneaux. |
+| `dots` | `boolean` | `false` | Marque chaque valeur. |
+| `filled` | `boolean` | `true` | Remplit les polygones. |
+| `legend`, `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `class` | comme `Chart` | | |
+
+### RadialChart
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `data`, `dataKey`, `nameKey`, `label`, `config` | comme `PieChart` | — | Un anneau par donnée. |
+| `series` | `readonly ChartSeries[]` | — | Dessine la première donnée en un anneau empilé. |
+| `startAngle`, `endAngle` | `number` | `0`, `360` | Degrés. |
+| `innerRadius` | `number` | `0.3` (`0.6` empilé) | Part du rayon. |
+| `max` | `number` | la plus grande valeur | La valeur d'un tour complet. |
+| `background` | `boolean` | `true` | Dessine la piste vide. |
+| `grid` | `boolean` | `false` | Trace un cercle repère. |
+| `labels` | `false \| 'value' \| 'name'` | `false` | Texte à côté de chaque anneau. |
+| `centerValue`, `centerLabel` | `string` | — | Texte au centre. |
+| `legend` | `boolean` | s'il y a plus d'un anneau | Liste les anneaux. |
+
+### Parties
+
+| Partie | Props |
+|---|---|
+| `ChartContainer` | `config`, `id`, `class`, `children` |
+| `ChartTooltip` | `x`, `y`, `active`, `content`, `class` |
+| `ChartTooltipContent` | `payload`, `label`, `config`, `indicator` (`'dot' \| 'line' \| 'dashed'`), `hideLabel`, `hideIndicator`, `labelFormatter`, `labelClassName`, `formatter`, `formatValue`, `color`, `nameKey`, `labelKey`, `class` |
+| `ChartLegend` | les props de `ChartLegendContent`, plus `content` |
+| `ChartLegendContent` | `payload`, `config`, `hideIcon`, `nameKey`, `verticalAlign` (`'top' \| 'bottom'`), `class` |
+
 ### Utilitaires
+
+`timeTicks(min, max, count = 6): number[]` — des graduations calendaires rondes entre deux instants en millisecondes.
+
 
 `valueAxis(data, series, { domain?, zero?, tickCount? }): { min, max, ticks }` — l'axe que dessine un graphique, bornes et graduations.
 
@@ -230,3 +391,14 @@ Le graphique est un `<figure>`. Ses dessins sont `aria-hidden` ; le tracé qui l
 | <kbd>Échap</kbd> | Cesse de désigner. |
 
 La catégorie désignée — au clavier ou au pointeur — reçoit un repère et un point sur chaque valeur — dans un graphique en barres, toute sa case remplie en gris sous les barres — et une bulle ; le même texte (`mars — Ordinateur: 237, Mobile: 120`) part dans une région live polie, et la bulle elle-même est `aria-hidden` pour ne pas être lue deux fois. Quitter le tracé ou lui retirer le focus efface la désignation.
+
+## Pas seulement par la couleur
+
+Les séries se distinguent par autre chose que la teinte : la légende et l'infobulle donnent à chaque série sa petite forme (carré, rond, triangle, losange, croix, barre) à côté de son nom, écrit en texte. Le tableau et la zone vocale nomment chaque valeur. Les secteurs sont séparés par un trait de la couleur du fond, et `labels` écrit noms ou valeurs sur le dessin lui-même. Les graphiques en secteurs, radar et radial suivent le même clavier que `Chart` (flèches, <kbd>Début</kbd>, <kbd>Fin</kbd>, <kbd>Échap</kbd>), en bouclant, et ont aussi un tableau masqué ; celui des secteurs a une colonne de part.
+
+## Limites
+
+- Pas de dégradés, d'étiquettes de point personnalisées, de couleurs par barre au-delà de `config`, de styles de barre active, de double axe ni de sélection de plage.
+- Un axe numérique ou temporel vaut pour les lignes et les aires ; les barres gardent une place par catégorie.
+- Le contexte se passe explicitement (prop `config`), pas par un contexte à la React.
+- `ChartTooltip` est un conteneur de positionnement, pas un `Tooltip` de Recharts : les graphiques construisent leur infobulle avec lui.

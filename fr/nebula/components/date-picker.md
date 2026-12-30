@@ -49,7 +49,17 @@ DatePicker({
 })
 ```
 
-`min` et `max` sont transmis au calendrier. Une règle jour par jour (`disabled(date)`), un premier jour de la semaine imposé et `fixedWeeks` ne le sont pas : pour ceux-là, placez vous-même un [Calendar](/fr/nebula/components/calendar) dans un [Popover](/fr/nebula/components/popover).
+`min`, `max` et `numberOfMonths` sont transmis au calendrier. Une règle jour par jour (`disabled`), un premier jour de la semaine imposé et `fixedWeeks` ne le sont pas : pour ceux-là, placez vous-même un [Calendar](/fr/nebula/components/calendar) dans un [Popover](/fr/nebula/components/popover).
+
+### Deux mois
+
+```ts
+DatePicker({ name: 'due', numberOfMonths: 2 })
+```
+
+<Demo name="date-picker-months" :min-height="440" />
+
+`numberOfMonths` est transmis au calendrier : les mois s'affichent côte à côte dans la fenêtre, empilés sur un petit écran, sous une seule paire de flèches.
 
 ### Une date de naissance
 
@@ -109,6 +119,7 @@ Pour choisir une heure en plus du jour, dans un fuseau donné, utilisez le [Date
 | `placeholder` | `string` | `'Pick a date'` | Le texte du déclencheur tant que rien n'est choisi. |
 | `min` | `Date` | — | Premier jour qu'on peut choisir. |
 | `max` | `Date` | — | Dernier jour qu'on peut choisir. |
+| `numberOfMonths` | `number` | `1` | Mois affichés côte à côte dans la fenêtre. |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Le titre du calendrier, ou des listes pour aller à un mois, une année, ou les deux. |
 | `disabled` | `Reactive<boolean>` | `false` | Désactive le déclencheur. |
 | `invalid` | `Reactive<boolean>` | `false` | Pose `aria-invalid` sur le déclencheur. |

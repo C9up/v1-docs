@@ -99,7 +99,7 @@ const id = toast.loading('Saving…')
 toast.success('Saved', { id })
 ```
 
-`toast.dismiss()` with no id dismisses every toast, and `toast.getToasts()` lists those on screen, newest first.
+`toast.dismiss()` with no id dismisses every toast, `toast.getToasts()` lists those on screen, newest first, and `toast.getHistory()` lists every toast raised, dismissed ones included, oldest first. An update keeps its place in the history; once dismissed, only the last 100 are kept, and a toast still on screen is never dropped. Both return a copy.
 
 ### Following a promise
 
@@ -115,7 +115,11 @@ const saved = await unwrap()   // the value, or the rejection handed back
 
 One toast goes from `loading` to `success` or `error`. A stage is a message, a function of the outcome (which may be async), or `{ message, ...options }`. An HTTP response whose `ok` is `false` is reported through `error`, with `HTTP error! status: <code>`. When no stage says what happened, the loading toast is dismissed. `finally` runs once the promise settles. `work` may also be a function returning the promise.
 
-`toast.promise` returns `{ id, unwrap }` rather than the id with `unwrap` attached: a rejection is reported in the toast, and `unwrap()` hands it back to the caller's own error path.
+`toast.promise` returns `{ id, unwrap }`. This is the one kept difference from sonner, which returns the id with `unwrap` grafted on (`Object.assign(id, { unwrap })`, or just `{ unwrap }` with no `loading` stage). A number or a string cannot carry a method without being boxed into an object that is no longer `===` to the id, so `toast.dismiss(result)` and `id === other` would stop working; `{ id, unwrap }` has one shape whether or not there is a `loading` stage. Everything else follows sonner's current signature: the `loading`, `success`, `error`, `description` and `finally` stages, an async stage function, `{ message, ...options }` stages, HTTP errors and `work` as a function.
+
+### Swipe to dismiss
+
+Drag a toast towards the edge of its position (pointer or finger) to dismiss it: right or down for `bottom-right`, up for `top-center`. The toast follows the pointer; released, it leaves when it moved 45 px or more, or faster than 0.11 px per millisecond, and snaps back otherwise. Movement the other way is held back, not refused, and a swipe cannot start on a button or a link. A `dismissible: false` toast does not move. The swipe fires `onDismiss`, like the close cross. Touch works the same, with no scroll taken from the page over a toast (`touch-action: none`). `swipeDirections` on the `Toaster` changes the edges. The keyboard equivalent is <kbd>Escape</kbd> or <kbd>Delete</kbd> on a focused toast, and the close cross when `closeButton` is on.
 
 ### Your own content
 
@@ -154,6 +158,7 @@ The region. Mount it once near the root; it shows the toasts addressed to its `i
 | `richColors` | `boolean` | `false` | Coloured surfaces per type. |
 | `closeButton` | `boolean` | `false` | A close cross on every toast. |
 | `expand` | `boolean` | `false` | Keep the stack fanned out instead of piled up. |
+| `swipeDirections` | `('top' \| 'right' \| 'bottom' \| 'left')[]` | the position's edges | The edges a toast can be swiped towards to dismiss it. `bottom-right` takes `['bottom', 'right']`, `top-center` takes `['top']`. `[]` turns swiping off. |
 | `duration` | `number` | `4000` | Milliseconds on screen. |
 | `visibleToasts` | `number` | `3` | How many show at once; the rest are kept, hidden. |
 | `gap` | `number` | `14` | Space between fanned-out toasts, in px. |
@@ -181,6 +186,7 @@ The region. Mount it once near the root; it shows the toasts addressed to its `i
 | `toast.promise(work, data?)` | `{ id, unwrap }` | One toast for the life of an async call. |
 | `toast.dismiss(id?)` | `ToastId \| undefined` | Dismiss one toast, or every toast with no id. |
 | `toast.getToasts()` | `ToastT[]` | The toasts on screen, newest first. |
+| `toast.getHistory()` | `ToastT[]` | Every toast raised, dismissed ones included, oldest first. Keeps the last 100 once dismissed. |
 
 ### Toast options
 
@@ -194,7 +200,7 @@ What every `toast` call takes after its message (`ExternalToast`).
 | `action` / `cancel` | `{ label, onClick }` | The two buttons. |
 | `onDismiss` | `(toast) => void` | Called when the close cross or `toast.dismiss` removes it — not on `action` or `cancel`. |
 | `onAutoClose` | `(toast) => void` | Called when its time runs out. |
-| `dismissible` | `boolean` | `false` makes the close cross and the cancel button do nothing; its timer still runs, so pair it with `duration: Infinity` to pin it. |
+| `dismissible` | `boolean` | `false` makes the close cross, the cancel button, a swipe and the keyboard dismissal do nothing; its timer still runs, so pair it with `duration: Infinity` to pin it. |
 | `closeButton`, `richColors`, `invert` | `boolean` | Per-toast overrides of the Toaster's. |
 | `icon` | `Child` | Replaces the type's icon; `null` shows none. |
 | `position` | `Position` | A corner of its own. |
@@ -211,6 +217,7 @@ The region is a `<section>` named after the hotkey (`"Notifications alt+T"`), an
 |---|---|
 | <kbd>Alt</kbd>+<kbd>T</kbd> | Fans the stack out and moves focus into the region. `hotkey` changes it. |
 | <kbd>Escape</kbd> | With focus in the region, piles the stack back up. |
-| <kbd>Tab</kbd> | Reaches the close cross and the buttons, native `<button>`s. |
+| <kbd>Tab</kbd> | Reaches each toast, then its close cross and buttons, native `<button>`s. |
+| <kbd>Escape</kbd> or <kbd>Delete</kbd> | On a focused toast, dismisses it, the keyboard's equivalent of a swipe. Does nothing on a `dismissible: false` toast. |
 
-Hovering the stack, pressing on it, and a hidden tab hold every timer; each resumes with the time it had left. There is no swipe to dismiss and no `getHistory`. The close cross — never shown on a `loading` or a custom toast — is named `"Close toast"`, which `toastOptions.closeButtonAriaLabel` replaces.
+Hovering the stack, pressing on it, and a hidden tab hold every timer; each resumes with the time it had left. The close cross — never shown on a `loading` or a custom toast — is named `"Close toast"`, which `toastOptions.closeButtonAriaLabel` replaces.
