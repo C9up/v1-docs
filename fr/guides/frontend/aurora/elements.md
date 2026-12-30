@@ -166,6 +166,8 @@ Le nettoyage s'exécute au démontage du composant. Dans un `effect` ou un `memo
 
 Utilisez `onCleanup` pour ce que le setup démarre des deux côtés, et `onMount` pour ce que seul un navigateur possède. Une erreur levée par un nettoyage est ignorée, pour que les autres s'exécutent quand même.
 
+Sur le serveur, construisez un composant dans un autre, ou là où il est affiché. Une fonction de page qui n'est pas un composant, et qui en construit un après un `await` ou pour `renderToString(page())`, doit l'afficher : sinon rien n'y met fin, et ce que son setup a démarré reste tant que le serveur tourne.
+
 Appelée là où rien ne prend fin (un gestionnaire d'événement, après un `await`, hors de tout composant), la fonction ne s'exécute pas d'elle-même. Une page servie par aurora en développement le signale dans la console, une fois par endroit. Avec votre propre bundler, posez `globalThis.__AURORA_DEV__ = true` en développement pour avoir cet avertissement.
 
 ## Écouteurs et minuteurs — `on`, `interval`, `timeout`, `debounce`

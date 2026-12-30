@@ -166,6 +166,8 @@ It runs when the component unmounts. Inside an `effect` or a `memo`, it runs bef
 
 Use `onCleanup` for what setup starts on both sides, and `onMount` for what only a browser has. An error thrown by a cleanup is swallowed, so that the others still run.
 
+On the server, build a component inside another, or where it is shown. A page function that is no component, and that builds one after an `await` or for `renderToString(page())`, has to show it: if it does not, nothing ends it, and what its setup started stays for as long as the server runs.
+
 Called where nothing ends (an event handler, after an `await`, outside any component), the function does not run by itself. A page aurora serves in development says so in the console, once per place. With your own bundler, set `globalThis.__AURORA_DEV__ = true` in development to get the warning.
 
 ## Listeners and timers — `on`, `interval`, `timeout`, `debounce`
