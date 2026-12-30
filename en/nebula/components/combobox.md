@@ -273,7 +273,19 @@ The items are real parts, so filtering, groups, keywords and the keyboard treat 
 
 <Demo name="combobox-anchor" :min-height="340" />
 
-`useComboboxAnchor()` returns an anchor, as shadcn's hook returns the ref of the element the popup hangs from. Give it to `ComboboxChips` (`anchor`) and to `ComboboxContent` (`anchor`): the popup is as wide as that box and opens under it, and it gets `data-chips="true"`. `ComboboxContent`'s `anchor` also takes an element, an element's `id`, or a function that returns one, to hang the popup from a box of your own.
+`useComboboxAnchor()` returns an anchor, as shadcn's hook returns the ref of the element the popup hangs from. Give it to `ComboboxChips` (`anchor`) and to `ComboboxContent` (`anchor`): the popup is as wide as that box and opens under it, and it gets `data-chips="true"`. `ComboboxContent`'s `anchor` also takes an element, an element's `id`, or a function that returns one, to hang the popup from a box of your own. For such a box, give it the anchor's `ref` rather than its `id`: it is then found on a page the server rendered too, where the browser may number its ids otherwise.
+
+```ts
+const anchor = useComboboxAnchor()
+
+html`<div ref=${anchor.ref} class="w-80">…</div>
+${Combobox({
+  children: () => html`
+    ${ComboboxInput({})}
+    ${ComboboxContent({ anchor, children: () => list })}
+  `,
+})}`
+```
 
 ### Type-ahead on the trigger
 
@@ -429,7 +441,7 @@ A long list of options, given as data, inside `ComboboxList`; only those in view
 | `ComboboxGroup.items` | `Reactive<readonly unknown[]>` | — | The list its `ComboboxCollection` maps. |
 | `ComboboxChips.anchor` | `ComboboxAnchor` | — | An anchor from `useComboboxAnchor()`, which the popup then hangs from. |
 
-`useComboboxAnchor(): ComboboxAnchor` — an object with an `id` and an `element()`; call it in the component's setup and pass the result to `ComboboxChips` and `ComboboxContent`.
+`useComboboxAnchor(): ComboboxAnchor` — an object with a `ref` to give a box of your own (`ref=${anchor.ref}`), an `element()` and an `id`; call it in the component's setup and pass the result to `ComboboxChips` and `ComboboxContent`.
 
 ### ComboboxTrigger, ComboboxValue
 

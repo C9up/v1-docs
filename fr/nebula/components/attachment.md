@@ -145,6 +145,100 @@ html`<div class="flex flex-wrap gap-2">
 
 Un fichier pas encore envoyé n'a pas de `href` ; sa vignette vient de `previewSrc`. L'URL d'objet est créée une fois, à l'ajout du fichier, et libérée à son retrait : créée dans l'accesseur, une nouvelle serait fabriquée pour chaque fichier à chaque changement de la liste, et aucune ne serait jamais libérée. Omettez `size` pour un fichier dont la taille n'est pas encore connue.
 
+### Suivre un envoi
+
+Le `state` et le texte sont réactifs : tous deux peuvent suivre une requête. [`createApi` et `Service`](/fr/guides/frontend/aurora/) d'Aurora la mesurent : `api.upload` appelle `onUploadProgress` avec une fraction de `0` à `1`, et `signal` l'interrompt. L'application n'écrit ni `FormData`, ni `XMLHttpRequest`.
+
+```ts
+// services/document.ts
+import { Service } from '@c9up/aurora/api'
+import { api } from './api.js'
+
+interface SendOptions {
+  signal: AbortSignal
+  onUploadProgress: (fraction: number) => void
+}
+
+class DocumentService extends Service {
+  prefix = 'document'
+
+  send(file: File, options: SendOptions) {
+    return this.api.upload('/documents', { file }, options)
+  }
+}
+
+export const documentService = new DocumentService(api)
+```
+
+```ts
+import { component, html, onMount, signal } from '@c9up/aurora'
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  type AttachmentState,
+  AttachmentTitle,
+  XIcon,
+} from '@c9up/nebula'
+import { documentService } from './services/document.js'
+
+const SentFile = component<{ file: File }>(({ file }) => {
+  const state = signal<AttachmentState>('uploading')
+  const progress = signal(0)
+  const request = new AbortController()
+
+  onMount(() => {
+    documentService
+      .send(file, {
+        signal: request.signal,
+        onUploadProgress: (fraction) => {
+          progress(fraction)
+          // Tout est parti : le serveur n'a pas encore répondu.
+          if (fraction === 1) state('processing')
+        },
+      })
+      .then(
+        () => state('done'),
+        () => state('error'),
+      )
+    // Quitter la page interrompt la requête.
+    return () => request.abort()
+  })
+
+  const text = () => {
+    if (state() === 'uploading') return `Envoi · ${Math.round(progress() * 100)} %`
+    if (state() === 'processing') return 'Traitement…'
+    return state() === 'error' ? 'Non envoyé' : 'Envoyé'
+  }
+
+  return html`${Attachment({
+    state,
+    children: html`
+      ${AttachmentContent({
+        children: html`
+          ${AttachmentTitle({ children: file.name })}
+          ${AttachmentDescription({ children: text })}
+        `,
+      })}
+      ${AttachmentActions({
+        children: () =>
+          state() === 'uploading'
+            ? AttachmentAction({
+                label: `Annuler l’envoi de ${file.name}`,
+                onClick: () => request.abort(),
+                children: XIcon(),
+              })
+            : null,
+      })}
+    `,
+  })}`
+})
+```
+
+Un envoi annulé est rejeté comme un envoi en échec, et finit donc sur `error` ; le bouton disparaît quand il n'y a plus rien à annuler. Pour laisser la personne choisir les fichiers, [FileDropzone](/fr/nebula/components/file-dropzone) fait tout cela à partir du même service.
+
 ### Sous un message
 
 ```ts

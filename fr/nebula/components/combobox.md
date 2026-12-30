@@ -273,7 +273,19 @@ Les éléments sont de vraies parties : le filtre, les groupes, les mots-clés e
 
 <Demo name="combobox-anchor" :min-height="340" />
 
-`useComboboxAnchor()` renvoie une ancre, comme le hook de shadcn renvoie la ref de l'élément d'où pend la fenêtre. Donnez-la à `ComboboxChips` (`anchor`) et à `ComboboxContent` (`anchor`) : la fenêtre a la largeur de cette boîte et s'ouvre dessous, avec `data-chips="true"`. L'`anchor` de `ComboboxContent` accepte aussi un élément, l'`id` d'un élément, ou une fonction qui en renvoie un, pour suspendre la fenêtre à une boîte de votre choix.
+`useComboboxAnchor()` renvoie une ancre, comme le hook de shadcn renvoie la ref de l'élément d'où pend la fenêtre. Donnez-la à `ComboboxChips` (`anchor`) et à `ComboboxContent` (`anchor`) : la fenêtre a la largeur de cette boîte et s'ouvre dessous, avec `data-chips="true"`. L'`anchor` de `ComboboxContent` accepte aussi un élément, l'`id` d'un élément, ou une fonction qui en renvoie un, pour suspendre la fenêtre à une boîte de votre choix. À une telle boîte, donnez la `ref` de l'ancre plutôt que son `id` : elle est ainsi trouvée aussi sur une page rendue par le serveur, où le navigateur peut numéroter ses `id` autrement.
+
+```ts
+const anchor = useComboboxAnchor()
+
+html`<div ref=${anchor.ref} class="w-80">…</div>
+${Combobox({
+  children: () => html`
+    ${ComboboxInput({})}
+    ${ComboboxContent({ anchor, children: () => list })}
+  `,
+})}`
+```
 
 ### Saisie au clavier sur le déclencheur
 
@@ -429,7 +441,7 @@ Une longue liste d'options, données en données, dans `ComboboxList` ; seules l
 | `ComboboxGroup.items` | `Reactive<readonly unknown[]>` | — | La liste que son `ComboboxCollection` transforme. |
 | `ComboboxChips.anchor` | `ComboboxAnchor` | — | Une ancre de `useComboboxAnchor()`, d'où la fenêtre pend alors. |
 
-`useComboboxAnchor(): ComboboxAnchor` — un objet avec un `id` et un `element()` ; appelez-le dans le setup du composant et passez le résultat à `ComboboxChips` et à `ComboboxContent`.
+`useComboboxAnchor(): ComboboxAnchor` — un objet avec une `ref` à donner à une boîte à vous (`ref=${anchor.ref}`), un `element()` et un `id` ; appelez-le dans le setup du composant et passez le résultat à `ComboboxChips` et à `ComboboxContent`.
 
 ### ComboboxTrigger, ComboboxValue
 

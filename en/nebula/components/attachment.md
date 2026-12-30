@@ -145,6 +145,100 @@ html`<div class="flex flex-wrap gap-2">
 
 A file not yet uploaded has no `href`; its thumbnail comes from `previewSrc`. The object URL is made once, when the file is added, and released when it is removed: made inside the accessor, a new one would be created for every file each time the list changes, and none would ever be freed. Leave `size` out for something whose size is not known yet.
 
+### Following an upload
+
+The `state` and the text are reactive, so both can follow a request. Aurora's [`createApi` and `Service`](/en/guides/frontend/aurora/) measure it: `api.upload` calls `onUploadProgress` with a fraction from `0` to `1`, and `signal` aborts it. The app writes no `FormData` or `XMLHttpRequest`.
+
+```ts
+// services/document.ts
+import { Service } from '@c9up/aurora/api'
+import { api } from './api.js'
+
+interface SendOptions {
+  signal: AbortSignal
+  onUploadProgress: (fraction: number) => void
+}
+
+class DocumentService extends Service {
+  prefix = 'document'
+
+  send(file: File, options: SendOptions) {
+    return this.api.upload('/documents', { file }, options)
+  }
+}
+
+export const documentService = new DocumentService(api)
+```
+
+```ts
+import { component, html, onMount, signal } from '@c9up/aurora'
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  type AttachmentState,
+  AttachmentTitle,
+  XIcon,
+} from '@c9up/nebula'
+import { documentService } from './services/document.js'
+
+const SentFile = component<{ file: File }>(({ file }) => {
+  const state = signal<AttachmentState>('uploading')
+  const progress = signal(0)
+  const request = new AbortController()
+
+  onMount(() => {
+    documentService
+      .send(file, {
+        signal: request.signal,
+        onUploadProgress: (fraction) => {
+          progress(fraction)
+          // All is sent: the server has yet to answer.
+          if (fraction === 1) state('processing')
+        },
+      })
+      .then(
+        () => state('done'),
+        () => state('error'),
+      )
+    // Leaving the page aborts the request.
+    return () => request.abort()
+  })
+
+  const text = () => {
+    if (state() === 'uploading') return `Uploading · ${Math.round(progress() * 100)}%`
+    if (state() === 'processing') return 'Processing…'
+    return state() === 'error' ? 'Not sent' : 'Sent'
+  }
+
+  return html`${Attachment({
+    state,
+    children: html`
+      ${AttachmentContent({
+        children: html`
+          ${AttachmentTitle({ children: file.name })}
+          ${AttachmentDescription({ children: text })}
+        `,
+      })}
+      ${AttachmentActions({
+        children: () =>
+          state() === 'uploading'
+            ? AttachmentAction({
+                label: `Cancel the upload of ${file.name}`,
+                onClick: () => request.abort(),
+                children: XIcon(),
+              })
+            : null,
+      })}
+    `,
+  })}`
+})
+```
+
+A cancelled upload is rejected as a failed one is, so it ends on `error`; the button goes once there is nothing left to cancel. To let the person pick the files, [FileDropzone](/en/nebula/components/file-dropzone) does all this from the same service.
+
 ### Under a message
 
 ```ts

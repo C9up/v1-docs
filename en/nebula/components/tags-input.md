@@ -125,7 +125,9 @@ TagsInput({
 
 With a `name`, each tag is posted by a hidden input of its own, all under that name: the server reads a list. The field's own text is not posted once the page is hydrated.
 
-Before the script has run, the field carries the `name` too, so what is typed in it is posted as one value, such as `"design, a11y"`: split each posted value on commas on the server and both cases read the same. Once the script runs, the text typed before it becomes tags.
+Before the script has run, the field carries the `name` too, so what is typed in it is posted as one value, such as `"design, a11y"`: split each posted value on commas on the server and both cases read the same. Once the script runs, the text typed before it becomes tags, `onValueChange` is called with the whole list, and the field is emptied.
+
+A controlled tags input (`value` given) shows only what the app takes. With `value` at `['x']` and "one, two" typed before the script, `onValueChange` receives `['x', 'one', 'two']`: if the app sets it as its value, the three tags show; if it does not, only `x` does, and the typed text is gone.
 
 With an Aurora [Form](/en/nebula/components/form), bind it as any field:
 

@@ -125,7 +125,9 @@ TagsInput({
 
 Avec un `name`, chaque étiquette est envoyée par un champ caché qui lui est propre, tous sous ce nom : le serveur lit une liste. Le texte du champ lui-même n'est plus envoyé une fois la page hydratée.
 
-Avant que le script ait tourné, le champ porte lui aussi le `name` : ce qu'on y tape part comme une seule valeur, `"design, a11y"` par exemple. Découpez chaque valeur reçue sur les virgules côté serveur, et les deux cas se lisent pareil. Une fois le script lancé, le texte tapé avant lui devient des étiquettes.
+Avant que le script ait tourné, le champ porte lui aussi le `name` : ce qu'on y tape part comme une seule valeur, `"design, a11y"` par exemple. Découpez chaque valeur reçue sur les virgules côté serveur, et les deux cas se lisent pareil. Une fois le script lancé, le texte tapé avant lui devient des étiquettes, `onValueChange` est appelé avec toute la liste, et le champ est vidé.
+
+Un champ contrôlé (`value` fourni) n'affiche que ce que l'app reprend. Avec `value` à `['x']` et « one, two » tapé avant le script, `onValueChange` reçoit `['x', 'one', 'two']` : si l'app en fait sa valeur, les trois étiquettes s'affichent ; sinon, seule `x` reste, et le texte tapé est perdu.
 
 Avec un [Form](/fr/nebula/components/form) Aurora, liez-le comme n'importe quel champ :
 
