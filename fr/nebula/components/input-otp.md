@@ -97,6 +97,10 @@ InputOTP({
 })
 ```
 
+### Avant le script
+
+Les cases sont de vrais champs : un code peut y être tapé avant que la page soit hydratée. Il est gardé, et signalé par `onValueChange` (et `onComplete` une fois complet) quand le script arrive. Un code contrôlé (`value` fourni) l'emporte sur la saisie, sauf si l'app la reprend comme valeur depuis `onValueChange`.
+
 ## API
 
 ### InputOTP

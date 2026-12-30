@@ -122,3 +122,25 @@ Overlays use shadcn's own class strings: `animate-in`, `fade-out-0`, `zoom-in-95
 Without the package, those classes are not emitted. Overlays then open and close with no animation. Closing still works: a surface that is not animating is removed at once, and one whose animation never ends is removed after a deadline.
 
 nebula once wrote its own keyframes, used through arbitrary values such as `animate-[nebula-zoom-out_120ms]`. Tailwind compiles an arbitrary value whether the keyframes exist or not. An app without the stylesheet then had overlays that never finished closing: they stayed in the page, invisible, and caught the clicks. A registered utility is simply not emitted, so the same mistake only removes the animation.
+
+## Seeing what re-renders
+
+Aurora can count what an interaction re-runs on a page that uses nebula. This needs `@c9up/aurora` 0.1.59 or later. Turn the counter on in development, before the app renders:
+
+```ts
+import { countRerenders } from '@c9up/aurora'
+
+const counter = import.meta.env.DEV ? countRerenders({ highlight: true }) : undefined
+```
+
+`highlight: true` outlines each element as it re-renders. After using the page, read the tallies from the console or the code:
+
+| Call | What it returns |
+|---|---|
+| `counter.counts()` | The re-runs of each kind: `effect`, `memo`, `slot`, `list`, `attribute`, `property`, `setup` |
+| `counter.top()` | The elements re-rendered most, most first |
+| `counter.setups()` | The component setups that ran most, by function name |
+
+`counter.reset()` starts over, so you can measure a single interaction: reset, type one letter, read `counts()`. `counter.stop()` ends the count.
+
+`effect` counts every binding that ran again, whether it changed the page or not; `attribute` and `property` count only real writes. A keystroke that filters a list makes each option built check whether it still matches: that is expected. A `setup`, a `slot` or a `list` for a change that concerns a single row is worth a look.

@@ -164,4 +164,4 @@ Le groupe est un `role="radiogroup"`, nommé par `label` ou `labelledBy`, et cha
 
 En lecture seule, la note est un `role="img"` dont le nom est `valueLabel`, ses étoiles cachées au lecteur : il n'y a rien à manipuler.
 
-Avant que le script tourne, les boutons radio sont déjà là et la note de départ est cochée : la note part avec le formulaire. Choisie avant le script, elle est gardée, dessinée et signalée par `onValueChange` une fois la page hydratée.
+Avant que le script tourne, les boutons radio sont déjà là et la note de départ est cochée : la note part avec le formulaire. Choisie avant le script, elle est gardée, dessinée et signalée par `onValueChange` une fois la page hydratée. Une note contrôlée (`value` fourni) l'emporte sur ce choix, sauf si l'app le reprend comme valeur.

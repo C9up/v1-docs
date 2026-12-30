@@ -134,7 +134,7 @@ Past a few hundred turns, give the conversation as data to `MessageScrollerItems
 
 The scroller works the same as with `MessageScrollerItem`, built or not: it opens at the end (or at the start, or on the last anchored turn), follows a reply that grows while the reader is at the end, scrolls a new anchored turn to the top with the turn before it peeking, and `scrollToMessage` reaches a turn far off screen. A reader who scrolled up keeps the message they were reading when messages arrive below or when older ones are loaded above, at the top of the list too.
 
-`render` gets accessors, as `each` gives them: a turn is built once and follows its message as it changes, so a reply that streams in updates in place. Change `items` as a whole, with a new array: append to send, prepend to load the history, replace to open another conversation.
+`render` gets accessors, as `each` gives them: a turn is built once and follows its message as it changes, so a reply that streams in updates in place. Change `items` as a whole, with a new array: append to send, prepend to load the history, replace to open another conversation. A message that changes is a new object in that array (`{ ...turn, text }`), as `each` expects: a row is redrawn when its message is another object, so one changed in place keeps showing what it showed.
 
 The server sends the turns of the first screen, the last ones when the log opens at the end, without any `style` attribute. <kbd>Ctrl</kbd>+<kbd>F</kbd> only finds the turns that are built: keep `MessageScrollerItem` for a conversation short enough to be searched whole.
 

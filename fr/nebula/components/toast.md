@@ -377,7 +377,7 @@ Les minuteries s'arrêtent tant que le pointeur est sur les notifications, tant 
 
 | Touche | Action |
 |---|---|
-| <kbd>F6</kbd> | Place le focus dans la région, depuis n'importe où dans la page, et déploie la pile. |
+| <kbd>F6</kbd> | Place le focus dans la région, depuis n'importe où dans la page, champ de saisie compris, et déploie la pile. |
 | <kbd>Tab</kbd> | Depuis la région, la première notification ; puis chaque notification et ses boutons. |
 | <kbd>Maj</kbd> + <kbd>Tab</kbd> | Depuis la région, retour là où était le focus avant <kbd>F6</kbd>. |
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> | Sur l'action ou le bouton de fermeture, l'active. |

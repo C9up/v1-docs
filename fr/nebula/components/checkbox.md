@@ -142,6 +142,10 @@ Checkbox({ id: 'consent', name: 'consent', invalid: true })
 
 `invalid` pose `aria-invalid`, qui dessine la bordure dans la couleur destructive.
 
+### Saisi avant l'arrivée du script
+
+Sur une page rendue par le serveur, l'hydratation garde une case cochée avant que le script ne tourne. `onCheckedChange` est appelé avec cet état une fois la page hydratée. Avec un `checked` contrôlé, le choix de la personne l'emporte à ce moment-là ; la valeur que l'application donne ensuite le remplace.
+
 ## API
 
 ### Checkbox

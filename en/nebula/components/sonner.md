@@ -164,7 +164,7 @@ The region. Mount it once near the root; it shows the toasts addressed to its `i
 | `gap` | `number` | `14` | Space between fanned-out toasts, in px. |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | `system` follows the app's `dark` variant. |
 | `invert` | `boolean` | `false` | Swap the light and dark surfaces. |
-| `hotkey` | `string[]` | `['altKey', 'KeyT']` | `KeyboardEvent` keys and codes that reach the region. |
+| `hotkey` | `string[]` | `['altKey', 'KeyT']` | `KeyboardEvent` flags and codes that reach the region, `alt+t` by default. Exactly these keys. A shortcut without `altKey`, `ctrlKey` or `metaKey` does not fire while typing in a field. |
 | `offset` | `Offset` | `'24px'` | From the viewport's edges: a value, or `{ top, right, bottom, left }`. Each is set as that one property; a value the property refuses is ignored. |
 | `mobileOffset` | `Offset` | `'16px'` | The same, at 600 px wide and under. |
 | `dir` | `'rtl' \| 'ltr' \| 'auto'` | — | Writing direction of the region. |

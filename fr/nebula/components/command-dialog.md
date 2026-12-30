@@ -2,7 +2,7 @@
 
 La palette de commandes au sens où on l'entend d'habitude : une [Command](/fr/nebula/components/command) dans une fenêtre modale au-dessus de la page, ouverte par un raccourci clavier, congédiée par Échap ou un clic à l'extérieur. Rien de la palette n'est réécrit — le filtre, le surlignage et les touches sont ceux de `Command` — et ce composant n'ajoute que l'enveloppe modale et le raccourci.
 
-Le raccourci est facultatif mais intégré, parce que bien le lier est plus délicat qu'il n'y paraît. Il écoute le document en phase de capture, pour qu'un menu ou une boîte de dialogue déjà ouverts ne l'avalent pas ; il empêche l'action par défaut du navigateur, puisque ⌘K donne le focus à la barre de recherche dans plusieurs navigateurs ; et il bascule plutôt qu'il n'ouvre, si bien que la même combinaison ferme la palette.
+Le raccourci est facultatif mais intégré, parce que bien le lier est plus délicat qu'il n'y paraît. Il passe par `hotkey` d'aurora : il écoute toute la page, ignore un caractère en cours de composition, ne se répète pas tant que les touches sont tenues et disparaît avec le composant. Il empêche l'action par défaut du navigateur, puisque ⌘K donne le focus à la barre de recherche dans plusieurs navigateurs ; et il bascule plutôt qu'il n'ouvre, si bien que la même combinaison ferme la palette.
 
 La boîte de dialogue a un titre même quand aucun ne s'affiche. Une boîte de dialogue sans nom accessible est annoncée comme un simple « dialogue » ; le champ de recherche de la palette est l'indice visible, et le titre est là pour le lecteur d'écran.
 
@@ -32,22 +32,22 @@ CommandDialog({
     ${CommandList({ children: () => html`
       ${CommandEmpty({ children: 'Aucun résultat.' })}
       ${CommandGroup({ heading: 'Suggestions', children: () => html`
-        ${CommandItem({ value: 'calendar', children: html`${CalendarIcon()}<span>Calendrier</span>` })}
-        ${CommandItem({ value: 'emoji', children: html`<span>Chercher un emoji</span>` })}
-        ${CommandItem({ value: 'calculator', children: html`<span>Calculatrice</span>` })}
+        ${CommandItem({ value: 'calendar', textValue: 'Calendrier', children: html`${CalendarIcon()}<span>Calendrier</span>` })}
+        ${CommandItem({ value: 'emoji', textValue: 'Chercher un emoji', children: html`<span>Chercher un emoji</span>` })}
+        ${CommandItem({ value: 'calculator', textValue: 'Calculatrice', children: html`<span>Calculatrice</span>` })}
       ` })}
       ${CommandSeparator({})}
       ${CommandGroup({ heading: 'Réglages', children: () => html`
-        ${CommandItem({ value: 'profile', children: html`<span>Profil</span>${CommandShortcut({ children: '⌘P' })}` })}
-        ${CommandItem({ value: 'billing', children: html`<span>Facturation</span>${CommandShortcut({ children: '⌘B' })}` })}
-        ${CommandItem({ value: 'settings', children: html`<span>Réglages</span>${CommandShortcut({ children: '⌘S' })}` })}
+        ${CommandItem({ value: 'profile', textValue: 'Profil', children: html`<span>Profil</span>${CommandShortcut({ children: '⌘P' })}` })}
+        ${CommandItem({ value: 'billing', textValue: 'Facturation', children: html`<span>Facturation</span>${CommandShortcut({ children: '⌘B' })}` })}
+        ${CommandItem({ value: 'settings', textValue: 'Réglages', children: html`<span>Réglages</span>${CommandShortcut({ children: '⌘S' })}` })}
       ` })}
     ` })}
   `,
 })
 ```
 
-<kbd>⌘</kbd>+<kbd>J</kbd> ou <kbd>Ctrl</kbd>+<kbd>J</kbd> (`shortcut: 'j'`) l'ouvre et la ferme — l'un ou l'autre modificateur, sur toutes les plateformes, sans détecter le navigateur. `children` est un thunk, transmis tel quel à la `Command` qu'elle contient — voir [composition](/fr/nebula/composition).
+<kbd>⌘</kbd>+<kbd>J</kbd> ou <kbd>Ctrl</kbd>+<kbd>J</kbd> (`shortcut: 'j'`, soit `meta+j` et `ctrl+j` pour aurora) l'ouvre et la ferme — l'un ou l'autre modificateur, sur toutes les plateformes, sans détecter le navigateur. La combinaison est exacte : avec Maj ou Alt tenue en plus, il ne se passe rien. `children` est un thunk, transmis tel quel à la `Command` qu'elle contient — voir [composition](/fr/nebula/composition).
 
 ## Exemples
 
@@ -139,7 +139,7 @@ Le panneau est `role="dialog"` avec `aria-modal="true"`, nommé par son titre vi
 
 | Touche | Action |
 |---|---|
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + `shortcut` | Ouvrir ou fermer la palette, depuis n'importe où dans la page. |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + `shortcut` | Ouvrir ou fermer la palette (`meta+…` / `ctrl+…`), depuis n'importe où dans la page, champs compris. |
 | <kbd>Échap</kbd> | Fermer la palette. |
 | <kbd>Tab</kbd>, <kbd>Maj</kbd>+<kbd>Tab</kbd> | Parcourir les éléments focalisables du panneau sans en sortir. |
 | <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Surligner la correspondance suivante ou précédente. |

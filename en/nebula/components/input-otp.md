@@ -97,6 +97,10 @@ InputOTP({
 })
 ```
 
+### Before the script
+
+The boxes are real inputs, so a code can be typed before the page is hydrated. It is kept, and reported through `onValueChange` (and `onComplete` once full) when the script runs. A controlled code (`value` given) wins over what was typed, unless the app takes it as its value from `onValueChange`.
+
 ## API
 
 ### InputOTP

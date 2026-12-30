@@ -96,6 +96,10 @@ Switch({
 
 The browser has already moved the thumb when `onCheckedChange` runs. Writing the signal keeps it in step, and writing it back on failure is what moves the thumb back — leaving the signal untouched would leave the switch showing a setting that was never saved.
 
+### Typed before the script runs
+
+On a page the server rendered, hydration keeps a switch flipped before the script ran. `onCheckedChange` is called with it once the page is hydrated. With a controlled `checked`, the person's choice wins at that moment; the value the app gives afterwards replaces it.
+
 ## API
 
 ### Switch

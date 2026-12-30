@@ -90,7 +90,7 @@ TimeField({
 
 ## Avant le script
 
-Le serveur rend un `<input type="time">` natif avec les mêmes `id`, `name`, `value`, `min`, `max` et `step` (en secondes cette fois) : un formulaire envoie donc une heure avant que la page soit hydratée, ou si son script ne se charge jamais. Une fois monté, le composant met ses segments à la place et garde ce qui y avait été saisi ; si le focus s’y trouvait, il passe au premier segment.
+Le serveur rend un `<input type="time">` natif avec les mêmes `id`, `name`, `value`, `min`, `max` et `step` (en secondes cette fois) : un formulaire envoie donc une heure avant que la page soit hydratée, ou si son script ne se charge jamais. Une fois monté, le composant met ses segments à la place et garde ce qui y avait été saisi ; si le focus s’y trouvait, il passe au premier segment. Un champ contrôlé (`value` fourni) garde la valeur de l'app : l'heure saisie avant le script est signalée par `onValueChange`, et n'est affichée que si l'app la reprend comme valeur.
 
 ## API
 

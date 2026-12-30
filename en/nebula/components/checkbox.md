@@ -142,6 +142,10 @@ Checkbox({ id: 'consent', name: 'consent', invalid: true })
 
 `invalid` sets `aria-invalid`, which draws the border in the destructive colour.
 
+### Typed before the script runs
+
+On a page the server rendered, hydration keeps a tick made before the script ran. `onCheckedChange` is called with it once the page is hydrated. With a controlled `checked`, the person's choice wins at that moment; the value the app gives afterwards replaces it.
+
 ## API
 
 ### Checkbox

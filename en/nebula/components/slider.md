@@ -2,7 +2,7 @@
 
 Pick a number from a range by dragging a thumb along a track: a volume, an opacity, a budget.
 
-It has shadcn's parts — a muted track, the primary range filling it up to the value, a thumb — around a native `<input type="range">` laid transparent over the track, with one thumb. For one thumb the native control already brings the keyboard, the right role and value announcements, and touch behaviour that a rebuilt slider would have to get right on its own. There is no two-thumb range slider, and the slider is horizontal only; two sliders, or two number fields, cover a minimum and a maximum.
+It has shadcn's parts — a muted track, the primary range filling it up to the value, a thumb — around a native `<input type="range">` laid transparent over the track, with one thumb. For one thumb the native control already brings the keyboard, the right role and value announcements, and touch behaviour that a rebuilt slider would have to get right on its own. There is no two-thumb range slider; it lies horizontal or, with `orientation: "vertical"`, stands up. Two sliders, or two number fields, cover a minimum and a maximum.
 
 The range is an SVG `<rect>` moved by its `transform` attribute, as in [Progress](/en/nebula/components/progress): it is in the server's markup and no Content-Security-Policy blocks it. The price is the thumb, which can only be reached through two vendor pseudo-elements. Both are written out in full as literal classes — Tailwind finds classes by reading the file as text, so a variant assembled at runtime would generate no rule, and a browser drops a whole rule that names a pseudo-element it does not know, so the two cannot share one selector.
 
@@ -32,6 +32,8 @@ const volume = signal(50)
 
 Slider({ label: 'Volume', value: volume, onValueChange: (value) => volume(value) })
 ```
+
+A thumb moved before the page was hydrated is kept. On mount the slider takes its value and reports it through `onValueChange` then `onValueCommit`. A controlled slider follows its `value`: the moved thumb stays only if the app writes the reported value back.
 
 ## Examples
 

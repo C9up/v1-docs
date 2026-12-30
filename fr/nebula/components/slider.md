@@ -2,7 +2,7 @@
 
 Choisir un nombre dans une plage en faisant glisser un curseur le long d'une piste : un volume, une opacité, un budget.
 
-Il a les parties de shadcn — une piste discrète, la plage en couleur principale qui la remplit jusqu'à la valeur, un curseur — autour d'un `<input type="range">` natif posé, transparent, sur la piste, avec un seul curseur. Pour un seul curseur, le contrôle natif apporte déjà le clavier, le bon rôle et l'annonce des valeurs, et un comportement tactile qu'un slider reconstruit devrait réussir par ses propres moyens. Il n'y a pas de slider de plage à deux curseurs, et le slider est horizontal seulement ; deux sliders, ou deux champs numériques, couvrent un minimum et un maximum.
+Il a les parties de shadcn — une piste discrète, la plage en couleur principale qui la remplit jusqu'à la valeur, un curseur — autour d'un `<input type="range">` natif posé, transparent, sur la piste, avec un seul curseur. Pour un seul curseur, le contrôle natif apporte déjà le clavier, le bon rôle et l'annonce des valeurs, et un comportement tactile qu'un slider reconstruit devrait réussir par ses propres moyens. Il n'y a pas de slider de plage à deux curseurs ; il est horizontal ou, avec `orientation: "vertical"`, vertical. Deux sliders, ou deux champs numériques, couvrent un minimum et un maximum.
 
 La plage est un `<rect>` SVG déplacé par son attribut `transform`, comme dans [Progress](/fr/nebula/components/progress) : il est dans le balisage du serveur et aucune Content-Security-Policy ne le bloque. Le prix à payer, c'est le curseur, qu'on n'atteint qu'à travers deux pseudo-éléments propres à chaque moteur. Les deux sont écrits en entier, en classes littérales — Tailwind trouve les classes en lisant le fichier comme du texte, si bien qu'une variante assemblée à l'exécution ne produirait aucune règle, et un navigateur rejette toute une règle qui nomme un pseudo-élément qu'il ne connaît pas, si bien que les deux ne peuvent pas partager un sélecteur.
 
@@ -32,6 +32,8 @@ const volume = signal(50)
 
 Slider({ label: 'Volume', value: volume, onValueChange: (value) => volume(value) })
 ```
+
+Un curseur déplacé avant l'hydratation de la page est gardé. Au montage, le slider reprend sa valeur et la signale par `onValueChange` puis `onValueCommit`. Un slider contrôlé suit sa `value` : le curseur déplacé ne reste que si l'application réécrit la valeur signalée.
 
 ## Exemples
 

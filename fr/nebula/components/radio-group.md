@@ -130,6 +130,10 @@ FieldSet({
 })
 ```
 
+### Saisi avant l'arrivée du script
+
+Sur une page rendue par le serveur, l'hydratation garde un choix fait avant que le script ne tourne. `onValueChange` est appelé avec ce choix une fois la page hydratée. Avec une `value` contrôlée, le choix de la personne l'emporte à ce moment-là ; la valeur que l'application donne ensuite le remplace.
+
 ## API
 
 ### RadioGroup

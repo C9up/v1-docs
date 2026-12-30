@@ -142,6 +142,8 @@ Form({
 
 The server renders a plain `<input inputmode="decimal">` holding the raw number (`1234.5`) under `name`: it can be typed into, and a form posted before the script sends what was typed. Once the script runs, the field shows the formatted number, takes what was typed before it as its value, and hands `name` to a hidden input that posts the raw number. The − and + buttons need the script: they are greyed until it runs.
 
+A controlled field (`value` given) keeps the app's value: what was typed before the script is reported through `onValueChange`, and is shown only if the app takes it as its value. A text that reads as no number yet (a lone `-`) is left in the field.
+
 ## API
 
 | Prop | Type | Default | Description |

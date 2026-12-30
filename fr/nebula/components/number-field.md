@@ -146,6 +146,8 @@ Form({
 
 Le serveur rend un simple `<input inputmode="decimal">` qui contient le nombre brut (`1234.5`) sous `name` : on peut y taper, et un formulaire envoyé avant le script transmet ce qui a été tapé. Une fois le script chargé, le champ affiche le nombre formaté, prend pour valeur ce qui a été tapé entre-temps, et cède `name` à un champ caché qui envoie le nombre brut. Les boutons − et + ont besoin du script : ils restent grisés jusqu'à son arrivée.
 
+Un champ contrôlé (`value` fourni) garde la valeur de l'app : ce qui a été tapé avant le script est signalé par `onValueChange`, et n'est affiché que si l'app le reprend comme valeur. Un texte qui ne se lit pas encore comme un nombre (un `-` seul) reste dans le champ.
+
 ## API
 
 | Prop | Type | Défaut | Description |

@@ -96,6 +96,10 @@ Switch({
 
 Le navigateur a déjà déplacé le curseur quand `onCheckedChange` s'exécute. Écrire le signal le garde d'accord, et le réécrire en cas d'échec est ce qui ramène le curseur — laisser le signal intact laisserait l'interrupteur afficher un réglage qui n'a jamais été enregistré.
 
+### Saisi avant l'arrivée du script
+
+Sur une page rendue par le serveur, l'hydratation garde un interrupteur basculé avant que le script ne tourne. `onCheckedChange` est appelé avec cet état une fois la page hydratée. Avec un `checked` contrôlé, le choix de la personne l'emporte à ce moment-là ; la valeur que l'application donne ensuite le remplace.
+
 ## API
 
 ### Switch

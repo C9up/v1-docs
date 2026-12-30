@@ -161,4 +161,4 @@ The group is `role="radiogroup"`, named by `label` or `labelledBy`, and each val
 
 Read-only, the rating is `role="img"` with `valueLabel` as its name, its stars hidden from the reader: there is nothing to operate.
 
-Before the script runs, the radios are already there and the starting value is checked: the score posts with the form. Chosen before the script, it is kept, drawn and reported through `onValueChange` once the page is hydrated.
+Before the script runs, the radios are already there and the starting value is checked: the score posts with the form. Chosen before the script, it is kept, drawn and reported through `onValueChange` once the page is hydrated. A controlled score (`value` given) wins over that choice, unless the app takes it as its value.

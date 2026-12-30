@@ -90,7 +90,7 @@ TimeField({
 
 ## Before the script
 
-The server renders a native `<input type="time">` with the same `id`, `name`, `value`, `min`, `max` and `step` (in seconds there), so a form posts a time before the page is hydrated, or if its script never loads. Once mounted, the segments take its place and keep what was typed into it; focus, if it was there, moves to the first segment.
+The server renders a native `<input type="time">` with the same `id`, `name`, `value`, `min`, `max` and `step` (in seconds there), so a form posts a time before the page is hydrated, or if its script never loads. Once mounted, the segments take its place and keep what was typed into it; focus, if it was there, moves to the first segment. A controlled field (`value` given) keeps the app's value: the time typed before the script is reported through `onValueChange`, and is shown only if the app takes it as its value.
 
 ## API
 

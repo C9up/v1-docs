@@ -64,15 +64,38 @@ TagsInput({
 })
 ```
 
-When the suggestions come from a server, give `loadSuggestions` instead. It is called with the typed text from the first focus on, and an answer that arrives after a newer query has been sent is dropped. "Loading…" shows in the list until the answer arrives:
+When the suggestions come from a server, give `loadSuggestions` instead. It is called with the typed text from the first focus on, and with an `AbortSignal` as second argument: the signal is aborted once a newer query has been typed, or the field has gone, so give it to the request. An answer to an older query is dropped. "Loading…" shows in the list while a load runs, and a failed load offers nothing.
 
 ```ts
+// services/api.ts
+import { createApi } from '@c9up/aurora/api'
+
+export const api = createApi({})
+```
+
+```ts
+// services/tags.ts
+import { Service } from '@c9up/aurora/api'
+import { api } from './api.js'
+
+class TagService extends Service {
+  suggest(q: string, signal: AbortSignal) {
+    return this.api.get<string[]>('/tags', { query: { q }, signal })
+  }
+}
+
+export const tagService = new TagService(api)
+```
+
+```ts
+import { TagsInput } from '@c9up/nebula'
+import { tagService } from './services/tags.js'
+
 TagsInput({
-  label: 'Labels',
-  loadSuggestions: async (query) => {
-    const response = await fetch(`/labels?q=${encodeURIComponent(query)}`)
-    return response.json()
-  },
+  name: 'tags',
+  label: 'Tags',
+  // The signal aborts the request of a query that is out of date.
+  loadSuggestions: (query, { signal }) => tagService.suggest(query, signal),
 })
 ```
 
@@ -159,7 +182,7 @@ TagsInput({
 | `onError` | `(message: string \| undefined) => void` | — | The last refusal's message, and `undefined` once a tag is accepted or the field is typed into. |
 | `delimiters` | `readonly string[]` | `[',']` | What ends a tag as it is typed, besides Enter. A paste also splits on lines and tabs. |
 | `suggestions` | `Reactive<readonly string[]>` | — | Tags offered as the field is typed into. |
-| `loadSuggestions` | `(query: string) => Promise<readonly string[]>` | — | Loads the suggestions for the typed text. |
+| `loadSuggestions` | `(query: string, context: { signal: AbortSignal }) => Promise<readonly string[]>` | — | Loads the suggestions for the typed text. |
 | `addOnBlur` | `boolean` | `true` | Add the text left in the field when focus leaves it. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Focus left the field and its chips. |
 | `labels` | `Partial<TagsInputLabels>` | English | The texts below. |

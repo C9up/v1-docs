@@ -49,7 +49,7 @@ html`${Tree<Entry>({
 - `childrenOf(item)` rend les enfants du nœud : un tableau, une promesse de tableau, ou `null` (ou `undefined`) pour une feuille.
 - `textValue(item)` rend le texte du nœud, utilisé par la recherche au clavier, et affiché quand il n'y a pas de `render`.
 
-L'arbre n'appelle `childrenOf` que pour un nœud qu'il construit. Un accesseur pour `items` doit rendre le même tableau tant que les données ne changent pas.
+L'arbre n'appelle `childrenOf` que pour un nœud qu'il construit. Un accesseur pour `items` doit rendre le même tableau tant que les données ne changent pas. Un nœud qui change est un nouvel objet, comme `each` l'attend : une ligne se redessine quand son nœud est un autre objet, si bien qu'un nœud modifié sur place garde son ancien affichage.
 
 ## Des enfants qui se chargent
 

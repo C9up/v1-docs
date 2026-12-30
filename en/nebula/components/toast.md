@@ -377,7 +377,7 @@ The timers stop while the pointer is over the toasts, while the keyboard is in t
 
 | Key | Action |
 |---|---|
-| <kbd>F6</kbd> | Moves the focus to the region, from anywhere in the page, and spreads the stack out. |
+| <kbd>F6</kbd> | Moves the focus to the region, from anywhere in the page, a text field included, and spreads the stack out. |
 | <kbd>Tab</kbd> | From the region, the first toast; then each toast and its buttons. |
 | <kbd>Shift</kbd> + <kbd>Tab</kbd> | From the region, back to where the focus was before <kbd>F6</kbd>. |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | On the action or the close button, presses it. |

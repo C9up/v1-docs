@@ -88,6 +88,10 @@ Toutes les props d'[Input](/fr/nebula/components/input) sauf `type`. Le composan
 
 Sans `id`, le champ en reçoit un, que l'`aria-controls` de l'œil désigne.
 
+## Avant le script
+
+Un mot de passe tapé avant que la page soit hydratée reste dans le champ, et `onInput` en est averti. Avec `value` liée et sans `onInput` qui le range, le champ garde la saisie jusqu'à ce que cette valeur change.
+
 ## Sécurité
 
 - **Affiché, le champ est un champ texte.** Un navigateur peut garder la valeur d'un champ texte dans son historique de saisie. Le champ est donc masqué à nouveau dès que son formulaire est envoyé, avant que le navigateur ne le lise.

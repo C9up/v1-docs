@@ -36,7 +36,7 @@ Field({
       maxFiles: 4,
       maxSize: 5 * 1024 * 1024,
       description: 'Images, PDF or text, up to 5 MB each.',
-      upload: (file, { signal, onProgress }) => send(file, signal, onProgress),
+      upload: (file, options) => documentService.send(file, options),
       onError: (rejected) => error(rejected?.message),
     })}
     ${FieldError({ children: error })}
@@ -72,21 +72,41 @@ Without `multiple`, the dropzone holds one file, and a new one replaces it, as t
 - A rejection marks the file failed, with the error's `message` under its name, and shows a retry button that calls `upload` again.
 - A string the promise resolves to (an id, a URL) is posted with the form under the dropzone's `name`, in a hidden input. Once hydrated, the file input loses its `name`, so the files are not posted a second time.
 
+The signature fits Aurora's [`createApi` and `Service`](/en/guides/frontend/aurora/) as it stands: a method of a service passes `signal` and `onProgress` to `api.upload`, which measures the progress and aborts the request. The app writes no `FormData`, `fetch` or `XMLHttpRequest`.
+
 ```ts
-function send(file: File, signal: AbortSignal, onProgress: (fraction: number) => void): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const request = new XMLHttpRequest()
-    request.open('POST', '/uploads')
-    request.upload.onprogress = (event) => onProgress(event.loaded / event.total)
-    request.onload = () => (request.status < 300 ? resolve(request.responseText) : reject(new Error(request.statusText)))
-    request.onerror = () => reject(new Error('Network error'))
-    signal.addEventListener('abort', () => request.abort())
-    request.send(file)
-  })
-}
+// services/api.ts
+import { createApi } from '@c9up/aurora/api'
+
+export const api = createApi()
 ```
 
-`fetch` reports no upload progress, hence `XMLHttpRequest` here. All the files dropped at once upload together.
+```ts
+// services/document.ts
+import { Service } from '@c9up/aurora/api'
+import type { FileDropzoneUploadOptions } from '@c9up/nebula'
+import { api } from './api.js'
+
+class DocumentService extends Service {
+  prefix = 'document'
+
+  send(file: File, { signal, onProgress }: FileDropzoneUploadOptions) {
+    return this.api.upload('/documents', { file }, { signal, onUploadProgress: onProgress })
+  }
+}
+
+export const documentService = new DocumentService(api)
+```
+
+```ts
+FileDropzone({
+  multiple: true,
+  // A function, not the method itself, which would lose its `this`.
+  upload: (file, options) => documentService.send(file, options),
+})
+```
+
+To post an id or a URL with the form, resolve to that string: `.then((document) => document.id)`. All the files dropped at once upload together.
 
 ### In an Aurora form
 

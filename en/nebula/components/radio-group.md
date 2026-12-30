@@ -130,6 +130,10 @@ FieldSet({
 })
 ```
 
+### Typed before the script runs
+
+On a page the server rendered, hydration keeps a choice made before the script ran. `onValueChange` is called with it once the page is hydrated. With a controlled `value`, the person's choice wins at that moment; the value the app gives afterwards replaces it.
+
 ## API
 
 ### RadioGroup

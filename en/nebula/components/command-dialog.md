@@ -2,7 +2,7 @@
 
 The command palette people mean when they say "command palette": a [Command](/en/nebula/components/command) in a modal over the page, opened by a keyboard shortcut, dismissed by Escape or a click outside. Nothing about the palette is re-implemented — the filter, the highlight and the keys are `Command`'s — and this component adds only the modal shell and the shortcut.
 
-The shortcut is opt-in but built in, because binding it correctly is fiddlier than it looks. It listens on the document in the capture phase, so a menu or a dialog already open does not swallow it; it prevents the browser's default, since ⌘K focuses the search bar in several browsers; and it toggles rather than opens, so the same keystroke closes the palette.
+The shortcut is opt-in but built in, because binding it correctly is fiddlier than it looks. It goes through aurora's `hotkey`: it listens on the whole page, ignores a character being composed, does not repeat while the keys are held and is removed with the component. It prevents the browser's default, since ⌘K focuses the search bar in several browsers; and it toggles rather than opens, so the same keystroke closes the palette.
 
 The dialog has a title even when none shows. A dialog with no accessible name is announced as just "dialog"; the palette's search field is the visible affordance, and the title is there for the screen reader.
 
@@ -32,22 +32,22 @@ CommandDialog({
     ${CommandList({ children: () => html`
       ${CommandEmpty({ children: 'No results found.' })}
       ${CommandGroup({ heading: 'Suggestions', children: () => html`
-        ${CommandItem({ value: 'calendar', children: html`${CalendarIcon()}<span>Calendar</span>` })}
-        ${CommandItem({ value: 'emoji', children: html`<span>Search Emoji</span>` })}
-        ${CommandItem({ value: 'calculator', children: html`<span>Calculator</span>` })}
+        ${CommandItem({ value: 'calendar', textValue: 'Calendar', children: html`${CalendarIcon()}<span>Calendar</span>` })}
+        ${CommandItem({ value: 'emoji', textValue: 'Search Emoji', children: html`<span>Search Emoji</span>` })}
+        ${CommandItem({ value: 'calculator', textValue: 'Calculator', children: html`<span>Calculator</span>` })}
       ` })}
       ${CommandSeparator({})}
       ${CommandGroup({ heading: 'Settings', children: () => html`
-        ${CommandItem({ value: 'profile', children: html`<span>Profile</span>${CommandShortcut({ children: '⌘P' })}` })}
-        ${CommandItem({ value: 'billing', children: html`<span>Billing</span>${CommandShortcut({ children: '⌘B' })}` })}
-        ${CommandItem({ value: 'settings', children: html`<span>Settings</span>${CommandShortcut({ children: '⌘S' })}` })}
+        ${CommandItem({ value: 'profile', textValue: 'Profile', children: html`<span>Profile</span>${CommandShortcut({ children: '⌘P' })}` })}
+        ${CommandItem({ value: 'billing', textValue: 'Billing', children: html`<span>Billing</span>${CommandShortcut({ children: '⌘B' })}` })}
+        ${CommandItem({ value: 'settings', textValue: 'Settings', children: html`<span>Settings</span>${CommandShortcut({ children: '⌘S' })}` })}
       ` })}
     ` })}
   `,
 })
 ```
 
-<kbd>⌘</kbd>+<kbd>J</kbd> or <kbd>Ctrl</kbd>+<kbd>J</kbd> (`shortcut: 'j'`) opens and closes it — either modifier, on every platform, so nothing sniffs the user agent. `children` is a thunk, passed straight to the `Command` inside — see [composition](/en/nebula/composition).
+<kbd>⌘</kbd>+<kbd>J</kbd> or <kbd>Ctrl</kbd>+<kbd>J</kbd> (`shortcut: 'j'`, aurora's `meta+j` and `ctrl+j`) opens and closes it — either modifier, on every platform, so nothing sniffs the user agent. The combination is exact: with Shift or Alt held as well, it does nothing. `children` is a thunk, passed straight to the `Command` inside — see [composition](/en/nebula/composition).
 
 ## Examples
 
@@ -139,7 +139,7 @@ On open, focus goes to the search field rather than the first focusable element 
 
 | Key | Action |
 |---|---|
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + `shortcut` | Open or close the palette, from anywhere on the page. |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + `shortcut` | Open or close the palette (`meta+…` / `ctrl+…`), from anywhere on the page, fields included. |
 | <kbd>Escape</kbd> | Close the palette. |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | Cycle through the panel's focusable elements without leaving it. |
 | <kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd> | Highlight the next or previous match. |

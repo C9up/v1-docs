@@ -36,7 +36,7 @@ Field({
       maxFiles: 4,
       maxSize: 5 * 1024 * 1024,
       description: 'Images, PDF ou texte, 5 Mo au plus chacun.',
-      upload: (file, { signal, onProgress }) => send(file, signal, onProgress),
+      upload: (file, options) => documentService.send(file, options),
       onError: (rejected) => error(rejected?.message),
     })}
     ${FieldError({ children: error })}
@@ -72,21 +72,41 @@ Sans `multiple`, la zone contient un seul fichier, et un nouveau le remplace, co
 - Un rejet marque le fichier en échec, avec le `message` de l'erreur sous son nom, et affiche un bouton qui rappelle `upload`.
 - Une chaîne renvoyée par la promesse (un identifiant, une URL) est envoyée avec le formulaire sous le `name` de la zone, dans un champ caché. Une fois le script exécuté, le champ de fichier perd son `name`, pour que les fichiers ne soient pas envoyés une seconde fois.
 
+La signature convient telle quelle à [`createApi` et `Service`](/fr/guides/frontend/aurora/) d'Aurora : une méthode de service passe `signal` et `onProgress` à `api.upload`, qui mesure la progression et annule la requête. L'application n'écrit ni `FormData`, ni `fetch`, ni `XMLHttpRequest`.
+
 ```ts
-function send(file: File, signal: AbortSignal, onProgress: (fraction: number) => void): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const request = new XMLHttpRequest()
-    request.open('POST', '/uploads')
-    request.upload.onprogress = (event) => onProgress(event.loaded / event.total)
-    request.onload = () => (request.status < 300 ? resolve(request.responseText) : reject(new Error(request.statusText)))
-    request.onerror = () => reject(new Error('Erreur réseau'))
-    signal.addEventListener('abort', () => request.abort())
-    request.send(file)
-  })
-}
+// services/api.ts
+import { createApi } from '@c9up/aurora/api'
+
+export const api = createApi()
 ```
 
-`fetch` ne signale pas la progression d'un envoi, d'où `XMLHttpRequest` ici. Les fichiers déposés ensemble sont envoyés en même temps.
+```ts
+// services/document.ts
+import { Service } from '@c9up/aurora/api'
+import type { FileDropzoneUploadOptions } from '@c9up/nebula'
+import { api } from './api.js'
+
+class DocumentService extends Service {
+  prefix = 'document'
+
+  send(file: File, { signal, onProgress }: FileDropzoneUploadOptions) {
+    return this.api.upload('/documents', { file }, { signal, onUploadProgress: onProgress })
+  }
+}
+
+export const documentService = new DocumentService(api)
+```
+
+```ts
+FileDropzone({
+  multiple: true,
+  // Une fonction, et non la méthode elle-même, qui perdrait son `this`.
+  upload: (file, options) => documentService.send(file, options),
+})
+```
+
+Pour transmettre un identifiant ou une URL avec le formulaire, résolvez vers cette chaîne : `.then((document) => document.id)`. Les fichiers déposés ensemble sont envoyés en même temps.
 
 ### Dans un formulaire Aurora
 

@@ -69,6 +69,10 @@ Un champ en lecture seule peut encore recevoir le focus et être copié ; un cha
 
 [TextAreaField](/fr/nebula/components/form) relie un `Textarea` à une clé d'un `form()` d'Aurora, avec son libellé et son erreur.
 
+### Saisi avant l'arrivée du script
+
+Sur une page rendue par le serveur, l'hydratation garde ce que la personne a tapé avant que le script ne tourne, avec ou sans `value`. `onInput`, puis `onChange`, sont appelés avec ce texte une fois la page hydratée, pour que l'état de l'application le reprenne. Avec une `value` contrôlée, la saisie l'emporte à ce moment-là ; la valeur que l'application donne ensuite la remplace.
+
 ## API
 
 ### Textarea

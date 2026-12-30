@@ -121,6 +121,10 @@ Input({
 Input({ type: 'file', name: 'avatar' })
 ```
 
+### Typed before the script runs
+
+On a page the server rendered, hydration keeps what the person typed before the script ran, with or without `value`. `onInput`, then `onChange`, are called with it once the page is hydrated, so the app's state takes it. With a controlled `value`, what was typed wins at that moment; the value the app gives afterwards replaces it.
+
 ## API
 
 ### Input

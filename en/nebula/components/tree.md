@@ -49,7 +49,7 @@ html`${Tree<Entry>({
 - `childrenOf(item)` returns the node's children: an array, a promise of one, or `null` (or `undefined`) for a leaf.
 - `textValue(item)` returns the node's text, used by type-ahead, and shown when there is no `render`.
 
-The tree only ever calls `childrenOf` for a node it builds. An accessor for `items` must return the same array until the data changes.
+The tree only ever calls `childrenOf` for a node it builds. An accessor for `items` must return the same array until the data changes. A node that changes is a new object, as `each` expects: a row is redrawn when its node is another object, so one changed in place keeps showing what it showed.
 
 ## Children that load
 

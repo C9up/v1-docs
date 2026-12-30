@@ -88,6 +88,10 @@ Every [Input](/en/nebula/components/input) prop except `type`. The component set
 
 Without an `id`, the field gets one, which the eye's `aria-controls` names.
 
+## Before the script
+
+A password typed before the page is hydrated stays in the field, and `onInput` is told of it. With `value` bound and no `onInput` that stores it, the field keeps what was typed until that value changes.
+
 ## Safety
 
 - **Shown, the field is a text field.** A browser may keep a text field's value in its form history. So the field is hidden again the moment its form is submitted, before the browser reads it.

@@ -64,15 +64,38 @@ TagsInput({
 })
 ```
 
-Quand les suggestions viennent d'un serveur, passez plutôt `loadSuggestions`. Elle est appelée avec le texte tapé dès le premier focus, et une réponse qui arrive après l'envoi d'une recherche plus récente est ignorée. « Loading… » s'affiche dans la liste jusqu'à la réponse :
+Quand les suggestions viennent d’un serveur, passez plutôt `loadSuggestions`. Elle est appelée avec le texte tapé dès le premier focus, et avec un `AbortSignal` en second argument : le signal est abandonné dès qu’une recherche plus récente est tapée, ou que le champ disparaît, passez-le donc à la requête. La réponse à une recherche dépassée est ignorée. « Loading… » s’affiche dans la liste pendant un chargement, et un chargement en échec ne propose rien.
 
 ```ts
+// services/api.ts
+import { createApi } from '@c9up/aurora/api'
+
+export const api = createApi({})
+```
+
+```ts
+// services/tags.ts
+import { Service } from '@c9up/aurora/api'
+import { api } from './api.js'
+
+class TagService extends Service {
+  suggest(q: string, signal: AbortSignal) {
+    return this.api.get<string[]>('/tags', { query: { q }, signal })
+  }
+}
+
+export const tagService = new TagService(api)
+```
+
+```ts
+import { TagsInput } from '@c9up/nebula'
+import { tagService } from './services/tags.js'
+
 TagsInput({
-  label: 'Libellés',
-  loadSuggestions: async (query) => {
-    const response = await fetch(`/labels?q=${encodeURIComponent(query)}`)
-    return response.json()
-  },
+  name: 'tags',
+  label: 'Tags',
+  // Le signal abandonne la requête d’une recherche dépassée.
+  loadSuggestions: (query, { signal }) => tagService.suggest(query, signal),
 })
 ```
 
@@ -159,7 +182,7 @@ TagsInput({
 | `onError` | `(message: string \| undefined) => void` | — | Le message du dernier refus, puis `undefined` dès qu'une étiquette est acceptée ou qu'on tape dans le champ. |
 | `delimiters` | `readonly string[]` | `[',']` | Ce qui termine une étiquette pendant la saisie, en plus d'Entrée. Un collage se découpe aussi sur les lignes et les tabulations. |
 | `suggestions` | `Reactive<readonly string[]>` | — | Les étiquettes proposées pendant la saisie. |
-| `loadSuggestions` | `(query: string) => Promise<readonly string[]>` | — | Charge les suggestions pour le texte tapé. |
+| `loadSuggestions` | `(query: string, context: { signal: AbortSignal }) => Promise<readonly string[]>` | — | Charge les suggestions pour le texte tapé. |
 | `addOnBlur` | `boolean` | `true` | Ajouter le texte resté dans le champ quand le focus le quitte. |
 | `onBlur` | `(event: FocusEvent) => void` | — | Le focus a quitté le champ et ses puces. |
 | `labels` | `Partial<TagsInputLabels>` | anglais | Les textes ci-dessous. |

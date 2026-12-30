@@ -212,6 +212,8 @@ Combobox({
 
 Enter with nothing highlighted closes the popup and lets the form submit, as in a plain text field.
 
+Text typed in the field before the page is hydrated stays there and becomes the search. The chosen value is unchanged, so a `value` given by the app still decides the choice; emptying the field of a single choice clears it, as it does afterwards.
+
 ### Naming it
 
 Give the combobox a name. Its `id` goes on the input, which a [Label](/en/nebula/components/label)'s `for` or a [Field](/en/nebula/components/field)'s `FieldLabel` then names:

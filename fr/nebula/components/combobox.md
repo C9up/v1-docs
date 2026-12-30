@@ -212,6 +212,8 @@ Combobox({
 
 Entrée sans élément surligné ferme la fenêtre et laisse le formulaire partir, comme dans un champ de texte ordinaire.
 
+Le texte tapé dans le champ avant l’hydratation de la page y reste et devient la recherche. La valeur choisie ne change pas : une `value` passée par l’app décide toujours du choix ; vider le champ d’un choix unique l’efface, comme ensuite.
+
 ### Le nommer
 
 Donnez un nom au combobox. Son `id` va sur le champ, que nomme alors le `for` d'un [Label](/fr/nebula/components/label) ou le `FieldLabel` d'un [Field](/fr/nebula/components/field) :

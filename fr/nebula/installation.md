@@ -122,3 +122,25 @@ Les overlays utilisent les chaînes de classes de shadcn elles-mêmes : `animate
 Sans le paquet, ces classes ne sont pas émises. Les overlays s'ouvrent et se ferment alors sans animation. La fermeture marche toujours : une surface qui ne s'anime pas est retirée tout de suite, et une surface dont l'animation ne se termine jamais est retirée après un délai.
 
 nebula a d'abord écrit ses propres keyframes, appelées par des valeurs arbitraires comme `animate-[nebula-zoom-out_120ms]`. Tailwind compile une valeur arbitraire que les keyframes existent ou non. Une application sans la feuille avait alors des overlays qui ne finissaient jamais de se fermer : ils restaient dans la page, invisibles, et prenaient les clics. Un utilitaire enregistré n'est tout simplement pas émis, donc la même erreur ne retire que l'animation.
+
+## Voir ce qui se re-rend
+
+Aurora peut compter ce qu'une interaction fait ré-exécuter sur une page qui utilise nebula. Il faut `@c9up/aurora` 0.1.59 ou une version plus récente. Activez le compteur en développement, avant le premier rendu de l'application :
+
+```ts
+import { countRerenders } from '@c9up/aurora'
+
+const counter = import.meta.env.DEV ? countRerenders({ highlight: true }) : undefined
+```
+
+`highlight: true` entoure chaque élément au moment où il se re-rend. Après avoir utilisé la page, lisez les compteurs depuis la console ou le code :
+
+| Appel | Ce qu'il renvoie |
+|---|---|
+| `counter.counts()` | Le nombre de ré-exécutions par type : `effect`, `memo`, `slot`, `list`, `attribute`, `property`, `setup` |
+| `counter.top()` | Les éléments les plus re-rendus, du plus fréquent au moins fréquent |
+| `counter.setups()` | Les fonctions de mise en place de composant les plus exécutées, par nom |
+
+`counter.reset()` repart de zéro, ce qui permet de mesurer une seule interaction : remettez à zéro, tapez une lettre, lisez `counts()`. `counter.stop()` arrête le décompte.
+
+`effect` compte chaque liaison ré-exécutée, qu'elle ait modifié la page ou non ; `attribute` et `property` ne comptent que les écritures réelles. Une frappe qui filtre une liste amène chaque option construite à vérifier si elle correspond encore : c'est attendu. Un `setup`, un `slot` ou une `list` pour un changement qui ne concerne qu'une ligne mérite en revanche un coup d'œil.

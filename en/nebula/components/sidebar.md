@@ -2,7 +2,7 @@
 
 The application's navigation column, with two presentations from one definition — a sidebar is less a component than a layout decision that changes with the viewport. On a wide screen it is a column beside the content, collapsible to a strip of icons or out of sight. Below 768 px — or the provider's `mobileBreakpoint` — it is a [Sheet](/en/nebula/components/sheet) that slides over the page: a 16rem column on a phone leaves nothing for the content. The two presentations have separate states. The column's state is persisted. The sheet's state starts closed on every load and is never saved, so a column left open does not cover a phone's page.
 
-Whether it is open lives in a cookie, `nebula:sidebar`, kept for a year, not in `localStorage`. shadcn names its cookie `sidebar_state` and keeps it 7 days. nebula's name has a prefix so it cannot collide with a cookie the app sets itself, and a year because a layout choice is a lasting preference. Both have been nebula's from its first version, and renaming the cookie would reset every saved state. The server renders the shell, and only a cookie is readable there: with `localStorage` the sidebar would render expanded, then snap shut once the page hydrates, on every load. For the server to read it, list it in the cookies Aurora's `renderPage` may read — `cookies: ['nebula:sidebar']`. That state is one signal per cookie, shared by every sidebar part, so a trigger in a header outside the provider still works. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> toggles it, the convention of every editor that has a sidebar.
+Whether it is open lives in a cookie, `nebula:sidebar`, kept for a year, not in `localStorage`. shadcn names its cookie `sidebar_state` and keeps it 7 days. nebula's name has a prefix so it cannot collide with a cookie the app sets itself, and a year because a layout choice is a lasting preference. Both have been nebula's from its first version, and renaming the cookie would reset every saved state. The server renders the shell, and only a cookie is readable there: with `localStorage` the sidebar would render expanded, then snap shut once the page hydrates, on every load. For the server to read it, list it in the cookies Aurora's `renderPage` may read — `cookies: ['nebula:sidebar']`. That state is one signal per cookie, shared by every sidebar part, so a trigger in a header outside the provider still works. <kbd>Ctrl</kbd> + <kbd>B</kbd>, or <kbd>Cmd</kbd> + <kbd>B</kbd> on a Mac (`mod+b` and `ctrl+b`), toggles it, as in shadcn, the convention of every editor that has a sidebar.
 
 ```sh
 ream nebula:add sidebar
@@ -248,7 +248,7 @@ SidebarProvider({
 })
 ```
 
-Inside the provider, `SidebarTrigger`, `SidebarRail` and <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> go through the provider. On a wide screen, each one flips the state the column shows (the controlled `open` when you pass one), writes it to the cookie and passes it to `onOpenChange`. On a phone, they open and close the sheet, which does not call `onOpenChange`. The tooltips of collapsed entries follow `open`.
+Inside the provider, `SidebarTrigger`, `SidebarRail` and `mod+b` go through the provider. On a wide screen, each one flips the state the column shows (the controlled `open` when you pass one), writes it to the cookie and passes it to `onOpenChange`. On a phone, they open and close the sheet, which does not call `onOpenChange`. The tooltips of collapsed entries follow `open`.
 
 ### Reading the state
 
@@ -289,7 +289,7 @@ A trigger outside the provider flips this shared state. It has no provider to re
 
 ### Two sidebars on one page
 
-A second sidebar, such as an information panel on the right, gets its own provider with its own `cookie`. Each provider then keeps its own state: closing the panel leaves the menu open. List both cookies in `renderPage`: `cookies: ['nebula:sidebar', 'nebula:panel']`. Give `shortcut: false` to one of them, so <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> toggles only the other:
+A second sidebar, such as an information panel on the right, gets its own provider with its own `cookie`. Each provider then keeps its own state: closing the panel leaves the menu open. List both cookies in `renderPage`: `cookies: ['nebula:sidebar', 'nebula:panel']`. Give `shortcut: false` to one of them, so `mod+b` toggles only the other:
 
 ```ts
 SidebarProvider({
@@ -333,9 +333,9 @@ Holds the state and renders the wrapper (`flex min-h-svh w-full`) around the sid
 | `children` | `Parts` | — | The `Sidebar` and the page, built in `() =>`. |
 | `defaultOpen` | `boolean` | `true` | The starting state when there is no cookie yet. Only the first provider of a cookie sets it. |
 | `cookie` | `string` | `'nebula:sidebar'` | The cookie that keeps the state. A second sidebar on the page needs its own. Read once, at setup. |
-| `shortcut` | `boolean` | `true` | <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> toggles this provider. `false` turns the shortcut off, for a second sidebar. Read once, at setup. |
+| `shortcut` | `boolean` | `true` | `mod+b` toggles this provider. `false` turns the shortcut off, for a second sidebar. Read once, at setup. |
 | `open` | `Reactive<boolean>` | — | The state, controlled. |
-| `onOpenChange` | `(open: boolean) => void` | — | Called when the provider changes the column's state: `SidebarTrigger`, `SidebarRail` or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>B</kbd> on a wide screen, and `useSidebar().setOpen`. The mobile sheet has a state of its own and does not call it. |
+| `onOpenChange` | `(open: boolean) => void` | — | Called when the provider changes the column's state: `SidebarTrigger`, `SidebarRail` or `mod+b` on a wide screen, and `useSidebar().setOpen`. The mobile sheet has a state of its own and does not call it. |
 | `mobileBreakpoint` | `number` | `768` | The window width, in px, under which the column becomes a sheet. A nebula addition, for a sidebar in a frame narrower than the window, such as a docs preview. Under it the sheet works as usual. At any other value than `768`, the column no longer hides through the `md:` classes before the page hydrates. |
 | `class` | `Reactive<string>` | — | Merged into the wrapper's classes; where `--sidebar-width` and `--sidebar-width-icon` go. |
 
@@ -574,6 +574,6 @@ The trigger is a [Button](/en/nebula/components/button) named by its `label`. Th
 
 | Key | Action |
 |---|---|
-| <kbd>Cmd</kbd> + <kbd>B</kbd> / <kbd>Ctrl</kbd> + <kbd>B</kbd> | Toggles the sidebar, from anywhere on the page. A provider with `shortcut: false` ignores it. |
+| <kbd>Ctrl</kbd> + <kbd>B</kbd>, or <kbd>Cmd</kbd> + <kbd>B</kbd> on a Mac | Toggles the sidebar (`mod+b` and `ctrl+b`), from anywhere on the page, a field included, but not while an input method composes a character. A provider with `shortcut: false` ignores it. |
 
 The built-in texts are English; `label` and `closeLabel` on `Sidebar`, and `label` on `SidebarTrigger` and `SidebarRail`, replace them — see [languages](/en/nebula/languages).
