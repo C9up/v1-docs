@@ -64,6 +64,9 @@ Quelques composants prennent des données au lieu de parties :
 | `DataTable` | `columns`, `rows` |
 | `Agenda` | `columns`, `events` |
 | `Kanban` | `columns`, `cards` |
+| `Sortable` | `items` |
+| `PdfView` | `pages` |
+| `MessageQueue` | `items` |
 | `Questionnaire` | `questions` |
 | `PieceMap` | `groups` |
 | `Marker` | `icon`, `label` |

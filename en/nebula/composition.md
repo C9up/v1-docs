@@ -64,6 +64,9 @@ A few components take data instead of parts:
 | `DataTable` | `columns`, `rows` |
 | `Agenda` | `columns`, `events` |
 | `Kanban` | `columns`, `cards` |
+| `Sortable` | `items` |
+| `PdfView` | `pages` |
+| `MessageQueue` | `items` |
 | `Questionnaire` | `questions` |
 | `PieceMap` | `groups` |
 | `Marker` | `icon`, `label` |

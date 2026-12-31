@@ -115,6 +115,20 @@ const draft = signal('')
 PromptInput({ value: draft, onValueChange: draft, onSubmit, children: () => html`…` })
 ```
 
+### Les commandes
+
+[PromptInputCommands](/fr/nebula/components/prompt-input-commands) liste ce qu'un message peut appeler pendant que la personne tape `/`. Placez-le dans le formulaire :
+
+```ts
+PromptInput({
+  onSubmit: ({ text }) => send(text),
+  children: () => html`
+    ${PromptInputCommands({ commands: [{ name: 'relire', description: 'Lire les changements' }] })}
+    ${PromptInputTextarea({ label: 'Message' })}
+  `,
+})
+```
+
 ## API
 
 ### PromptInput

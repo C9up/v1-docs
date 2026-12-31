@@ -2,7 +2,7 @@
 
 `@c9up/nebula` ports the shadcn/ui set onto [Aurora](/en/guides/frontend/aurora/), organised as atomic design: the same markup, the same classes, the same behaviour, written for a runtime with no build step. The classes are those of shadcn's **radix-nova** style, the one its site shows.
 
-A hundred and thirty components across four layers, plus the headless behaviour layer that Radix provides to shadcn. Every component in shadcn's registry is here. Thirty-five more are not in shadcn's registry, and thirty are [AI Elements](#ai-elements-30): the twenty-one that shadcn ships as recipes, and nine more of Vercel's, all of them nebula components: [the scope page](/en/nebula/scope#beyond-shadcn-s-registry) lists them.
+A hundred and forty components across four layers, plus the headless behaviour layer that Radix provides to shadcn. Every component in shadcn's registry is here. Forty-three more are not in shadcn's registry, and thirty-two are [AI Elements](#ai-elements-32): the twenty-one that shadcn ships as recipes, nine more of Vercel's, and two of nebula's own, all of them nebula components: [the scope page](/en/nebula/scope#beyond-shadcn-s-registry) lists them.
 
 ## Two ways to use it
 
@@ -72,7 +72,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Toggle](/en/nebula/components/toggle) ·
 [VisuallyHidden](/en/nebula/components/visually-hidden)
 
-### Molecules (35)
+### Molecules (37)
 
 [Accordion](/en/nebula/components/accordion) ·
 [Alert](/en/nebula/components/alert) ·
@@ -83,6 +83,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [ButtonGroup](/en/nebula/components/button-group) ·
 [Card](/en/nebula/components/card) ·
 [CodeBlock](/en/nebula/components/code-block) ·
+[CodeEditor](/en/nebula/components/code-editor) ·
 [Collapsible](/en/nebula/components/collapsible) ·
 [CommitGraphCell](/en/nebula/components/commit-graph-cell) ·
 [Empty](/en/nebula/components/empty) ·
@@ -97,6 +98,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [PasswordInput](/en/nebula/components/password-input) ·
 [Picture](/en/nebula/components/picture) ·
 [PieceMap](/en/nebula/components/piece-map) ·
+[QrCode](/en/nebula/components/qr-code) ·
 [RadioGroup](/en/nebula/components/radio-group) ·
 [Rating](/en/nebula/components/rating) ·
 [Resizable](/en/nebula/components/resizable) ·
@@ -110,7 +112,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Trace](/en/nebula/components/trace) ·
 [Typography](/en/nebula/components/typography)
 
-### Organisms (38)
+### Organisms (43)
 
 [Agenda](/en/nebula/components/agenda) ·
 [AlertDialog](/en/nebula/components/alert-dialog) ·
@@ -134,17 +136,22 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [FileDropzone](/en/nebula/components/file-dropzone) ·
 [Form](/en/nebula/components/form) ·
 [HoverCard](/en/nebula/components/hover-card) ·
+[ImageView](/en/nebula/components/image-view) ·
 [Kanban](/en/nebula/components/kanban) ·
 [LogView](/en/nebula/components/log-view) ·
 [Menubar](/en/nebula/components/menubar) ·
 [MessageScroller](/en/nebula/components/message-scroller) ·
 [NavigationMenu](/en/nebula/components/navigation-menu) ·
+[PdfView](/en/nebula/components/pdf-view) ·
 [Popover](/en/nebula/components/popover) ·
 [Questionnaire](/en/nebula/components/questionnaire) ·
+[QuoteSelection](/en/nebula/components/quote-selection) ·
 [Select](/en/nebula/components/select) ·
 [Sheet](/en/nebula/components/sheet) ·
 [Sidebar](/en/nebula/components/sidebar) ·
 [Sonner](/en/nebula/components/sonner) ·
+[Sortable](/en/nebula/components/sortable) ·
+[TabBar](/en/nebula/components/tab-bar) ·
 [TagsInput](/en/nebula/components/tags-input) ·
 [Toast](/en/nebula/components/toast) ·
 [Tooltip](/en/nebula/components/tooltip) ·
@@ -157,9 +164,9 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [AuthLayout](/en/nebula/components/auth-layout) ·
 [SettingsLayout](/en/nebula/components/settings-layout)
 
-### AI Elements (30)
+### AI Elements (32)
 
-Chat, agent and tool-call patterns: shadcn's AI Elements, and nine more of Vercel's (Artifact, Canvas, GeneratedImage, MessageActions, MessageBranch, Node, OpenInChat, Shimmer, WebPreview), made nebula components.
+Chat, agent and tool-call patterns: shadcn's AI Elements, and nine more of Vercel's (Artifact, Canvas, GeneratedImage, MessageActions, MessageBranch, Node, OpenInChat, Shimmer, WebPreview), made nebula components. MessageQueue and PromptInputCommands are nebula's own.
 
 [Artifact](/en/nebula/components/artifact) ·
 [Canvas](/en/nebula/components/canvas) ·
@@ -174,11 +181,13 @@ Chat, agent and tool-call patterns: shadcn's AI Elements, and nine more of Verce
 [InlineCitation](/en/nebula/components/inline-citation) ·
 [MessageActions](/en/nebula/components/message-actions) ·
 [MessageBranch](/en/nebula/components/message-branch) ·
+[MessageQueue](/en/nebula/components/message-queue) ·
 [ModelSelector](/en/nebula/components/model-selector) ·
 [Node](/en/nebula/components/node) ·
 [OpenInChat](/en/nebula/components/open-in-chat) ·
 [Plan](/en/nebula/components/plan) ·
 [PromptInput](/en/nebula/components/prompt-input) ·
+[PromptInputCommands](/en/nebula/components/prompt-input-commands) ·
 [Queue](/en/nebula/components/queue) ·
 [Reasoning](/en/nebula/components/reasoning) ·
 [Shimmer](/en/nebula/components/shimmer) ·

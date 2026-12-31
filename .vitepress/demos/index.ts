@@ -42,7 +42,17 @@ import { STEPPER } from './stepper'
 import { TAGS_INPUT } from './tags-input'
 import { TEMPLATES } from './templates'
 import { TIME_FIELD } from './time-field'
+import { SORTABLE } from './sortable'
 import { TIMELINE } from './timeline'
+import { BADGE_TONES } from './badge-tones'
+import { CODE_EDITOR } from './code-editor'
+import { IMAGE_VIEW } from './image-view'
+import { MESSAGE_QUEUE } from './message-queue'
+import { PDF_VIEW } from './pdf-view'
+import { PROMPT_INPUT_COMMANDS } from './prompt-input-commands'
+import { QR_CODE } from './qr-code'
+import { QUOTE_SELECTION } from './quote-selection'
+import { TAB_BAR } from './tab-bar'
 
 export type { Demo, Lang } from './shared'
 
@@ -77,6 +87,16 @@ const DEMOS: Record<string, Demo> = {
   ...DATA_TABLE,
   ...DRAWER,
   ...KANBAN,
+  ...SORTABLE,
+  ...BADGE_TONES,
+  ...CODE_EDITOR,
+  ...IMAGE_VIEW,
+  ...MESSAGE_QUEUE,
+  ...PDF_VIEW,
+  ...PROMPT_INPUT_COMMANDS,
+  ...QR_CODE,
+  ...QUOTE_SELECTION,
+  ...TAB_BAR,
   ...NATIVE_SELECT_MARKER,
   ...QUESTIONNAIRE,
   ...RESIZABLE,

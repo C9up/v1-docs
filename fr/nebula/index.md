@@ -2,7 +2,7 @@
 
 `@c9up/nebula` porte l'ensemble shadcn/ui sur [Aurora](/fr/guides/frontend/aurora/), rangé en design atomique : même balisage, mêmes classes, même comportement, écrits pour un runtime sans étape de build. Les classes sont celles du style **radix-nova** de shadcn, celui que montre son site.
 
-Cent trente composants sur quatre couches, plus la couche de comportement sans habillage que Radix fournit à shadcn. Tous les composants du registre de shadcn sont là. Trente-cinq autres ne sont pas dans son registre, et trente sont des [AI Elements](#ai-elements-30) : les vingt et un que shadcn livre en recettes, et neuf autres de Vercel, tous devenus des composants nebula : [la page sur le périmètre](/fr/nebula/scope#au-dela-du-registre-de-shadcn) les liste.
+Cent quarante composants sur quatre couches, plus la couche de comportement sans habillage que Radix fournit à shadcn. Tous les composants du registre de shadcn sont là. Quarante-trois autres ne sont pas dans son registre, et trente-deux sont des [AI Elements](#ai-elements-32) : les vingt et un que shadcn livre en recettes, neuf autres de Vercel et deux propres à nebula, tous des composants nebula : [la page sur le périmètre](/fr/nebula/scope#au-dela-du-registre-de-shadcn) les liste.
 
 ## Deux façons de s'en servir
 
@@ -72,7 +72,7 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [Toggle](/fr/nebula/components/toggle) ·
 [VisuallyHidden](/fr/nebula/components/visually-hidden)
 
-### Molécules (35)
+### Molécules (37)
 
 [Accordion](/fr/nebula/components/accordion) ·
 [Alert](/fr/nebula/components/alert) ·
@@ -83,6 +83,7 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [ButtonGroup](/fr/nebula/components/button-group) ·
 [Card](/fr/nebula/components/card) ·
 [CodeBlock](/fr/nebula/components/code-block) ·
+[CodeEditor](/fr/nebula/components/code-editor) ·
 [Collapsible](/fr/nebula/components/collapsible) ·
 [CommitGraphCell](/fr/nebula/components/commit-graph-cell) ·
 [Empty](/fr/nebula/components/empty) ·
@@ -97,6 +98,7 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [PasswordInput](/fr/nebula/components/password-input) ·
 [Picture](/fr/nebula/components/picture) ·
 [PieceMap](/fr/nebula/components/piece-map) ·
+[QrCode](/fr/nebula/components/qr-code) ·
 [RadioGroup](/fr/nebula/components/radio-group) ·
 [Rating](/fr/nebula/components/rating) ·
 [Resizable](/fr/nebula/components/resizable) ·
@@ -110,7 +112,7 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [Trace](/fr/nebula/components/trace) ·
 [Typography](/fr/nebula/components/typography)
 
-### Organismes (38)
+### Organismes (43)
 
 [Agenda](/fr/nebula/components/agenda) ·
 [AlertDialog](/fr/nebula/components/alert-dialog) ·
@@ -134,17 +136,22 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [FileDropzone](/fr/nebula/components/file-dropzone) ·
 [Form](/fr/nebula/components/form) ·
 [HoverCard](/fr/nebula/components/hover-card) ·
+[ImageView](/fr/nebula/components/image-view) ·
 [Kanban](/fr/nebula/components/kanban) ·
 [LogView](/fr/nebula/components/log-view) ·
 [Menubar](/fr/nebula/components/menubar) ·
 [MessageScroller](/fr/nebula/components/message-scroller) ·
 [NavigationMenu](/fr/nebula/components/navigation-menu) ·
+[PdfView](/fr/nebula/components/pdf-view) ·
 [Popover](/fr/nebula/components/popover) ·
 [Questionnaire](/fr/nebula/components/questionnaire) ·
+[QuoteSelection](/fr/nebula/components/quote-selection) ·
 [Select](/fr/nebula/components/select) ·
 [Sheet](/fr/nebula/components/sheet) ·
 [Sidebar](/fr/nebula/components/sidebar) ·
 [Sonner](/fr/nebula/components/sonner) ·
+[Sortable](/fr/nebula/components/sortable) ·
+[TabBar](/fr/nebula/components/tab-bar) ·
 [TagsInput](/fr/nebula/components/tags-input) ·
 [Toast](/fr/nebula/components/toast) ·
 [Tooltip](/fr/nebula/components/tooltip) ·
@@ -157,9 +164,9 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [AuthLayout](/fr/nebula/components/auth-layout) ·
 [SettingsLayout](/fr/nebula/components/settings-layout)
 
-### AI Elements (30)
+### AI Elements (32)
 
-Les motifs de conversation, de travail d'agent et d'appels d'outils : les AI Elements de shadcn, et neuf autres de Vercel (Artifact, Canvas, GeneratedImage, MessageActions, MessageBranch, Node, OpenInChat, Shimmer, WebPreview), devenus des composants nebula.
+Les motifs de conversation, de travail d'agent et d'appels d'outils : les AI Elements de shadcn, et neuf autres de Vercel (Artifact, Canvas, GeneratedImage, MessageActions, MessageBranch, Node, OpenInChat, Shimmer, WebPreview), devenus des composants nebula. MessageQueue et PromptInputCommands sont propres à nebula.
 
 [Artifact](/fr/nebula/components/artifact) ·
 [Canvas](/fr/nebula/components/canvas) ·
@@ -174,11 +181,13 @@ Les motifs de conversation, de travail d'agent et d'appels d'outils : les AI Ele
 [InlineCitation](/fr/nebula/components/inline-citation) ·
 [MessageActions](/fr/nebula/components/message-actions) ·
 [MessageBranch](/fr/nebula/components/message-branch) ·
+[MessageQueue](/fr/nebula/components/message-queue) ·
 [ModelSelector](/fr/nebula/components/model-selector) ·
 [Node](/fr/nebula/components/node) ·
 [OpenInChat](/fr/nebula/components/open-in-chat) ·
 [Plan](/fr/nebula/components/plan) ·
 [PromptInput](/fr/nebula/components/prompt-input) ·
+[PromptInputCommands](/fr/nebula/components/prompt-input-commands) ·
 [Queue](/fr/nebula/components/queue) ·
 [Reasoning](/fr/nebula/components/reasoning) ·
 [Shimmer](/fr/nebula/components/shimmer) ·
