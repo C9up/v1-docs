@@ -224,3 +224,8 @@ import { getNamingStrategy } from '@c9up/atlas'
 const strategy = getNamingStrategy(AppUser)
 strategy.tableName('AppUser') // 'AppUser'
 ```
+
+Atlas works out the names of a class once and keeps them. To change a strategy
+after the class was used, assign a new one (`AppUser.namingStrategy = new
+OtherStrategy()`): modifying the object already in place has no effect on the
+names already worked out.

@@ -114,3 +114,21 @@ Actions:
 - lower `pool.min` / `pool.max`, or raise the server's limit
 - count the sessions every instance of the app opens: each pool connection
   holds one
+
+## A query fails just after the server closed the connection
+
+Cause: the server restarted, or closed the session, less than one second after
+the connection was last used. Atlas does not test a connection used that
+recently, so the next query meets the closed one and fails:
+
+- `E_ATLAS_QUERY_FAILED` with `terminating connection due to administrator
+  command` when PostgreSQL said it was closing the session
+- `E_ATLAS_CONNECTION_FAILED` when the connection broke without a word
+
+The query after it opens a new connection.
+
+Actions:
+
+- retry a read that failed this way
+- before retrying a write, check whether it was applied: the server may have run
+  it before the connection broke
