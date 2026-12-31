@@ -66,6 +66,7 @@ A few components take data instead of parts:
 | `Kanban` | `columns`, `cards` |
 | `Sortable` | `items` |
 | `PdfView` | `pages` |
+| `MapView` | `places` |
 | `MessageQueue` | `items` |
 | `Questionnaire` | `questions` |
 | `PieceMap` | `groups` |

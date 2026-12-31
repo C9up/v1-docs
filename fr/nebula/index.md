@@ -2,7 +2,7 @@
 
 `@c9up/nebula` porte l'ensemble shadcn/ui sur [Aurora](/fr/guides/frontend/aurora/), rangé en design atomique : même balisage, mêmes classes, même comportement, écrits pour un runtime sans étape de build. Les classes sont celles du style **radix-nova** de shadcn, celui que montre son site.
 
-Cent quarante composants sur quatre couches, plus la couche de comportement sans habillage que Radix fournit à shadcn. Tous les composants du registre de shadcn sont là. Quarante-trois autres ne sont pas dans son registre, et trente-deux sont des [AI Elements](#ai-elements-32) : les vingt et un que shadcn livre en recettes, neuf autres de Vercel et deux propres à nebula, tous des composants nebula : [la page sur le périmètre](/fr/nebula/scope#au-dela-du-registre-de-shadcn) les liste.
+Cent quarante et un composants sur quatre couches, plus la couche de comportement sans habillage que Radix fournit à shadcn. Tous les composants du registre de shadcn sont là. Quarante-quatre autres ne sont pas dans son registre, et trente-deux sont des [AI Elements](#ai-elements-32) : les vingt et un que shadcn livre en recettes, neuf autres de Vercel et deux propres à nebula, tous des composants nebula : [la page sur le périmètre](/fr/nebula/scope#au-dela-du-registre-de-shadcn) les liste.
 
 ## Deux façons de s'en servir
 
@@ -112,7 +112,7 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [Trace](/fr/nebula/components/trace) ·
 [Typography](/fr/nebula/components/typography)
 
-### Organismes (43)
+### Organismes (44)
 
 [Agenda](/fr/nebula/components/agenda) ·
 [AlertDialog](/fr/nebula/components/alert-dialog) ·
@@ -139,6 +139,7 @@ La règle est la composition, pas la complexité. Slider est un atome bien qu'in
 [ImageView](/fr/nebula/components/image-view) ·
 [Kanban](/fr/nebula/components/kanban) ·
 [LogView](/fr/nebula/components/log-view) ·
+[MapView](/fr/nebula/components/map-view) ·
 [Menubar](/fr/nebula/components/menubar) ·
 [MessageScroller](/fr/nebula/components/message-scroller) ·
 [NavigationMenu](/fr/nebula/components/navigation-menu) ·

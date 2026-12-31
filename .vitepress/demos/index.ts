@@ -47,6 +47,7 @@ import { TIMELINE } from './timeline'
 import { BADGE_TONES } from './badge-tones'
 import { CODE_EDITOR } from './code-editor'
 import { IMAGE_VIEW } from './image-view'
+import { MAP_VIEW } from './map-view'
 import { MESSAGE_QUEUE } from './message-queue'
 import { PDF_VIEW } from './pdf-view'
 import { PROMPT_INPUT_COMMANDS } from './prompt-input-commands'
@@ -91,6 +92,7 @@ const DEMOS: Record<string, Demo> = {
   ...BADGE_TONES,
   ...CODE_EDITOR,
   ...IMAGE_VIEW,
+  ...MAP_VIEW,
   ...MESSAGE_QUEUE,
   ...PDF_VIEW,
   ...PROMPT_INPUT_COMMANDS,

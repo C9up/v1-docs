@@ -66,6 +66,7 @@ Quelques composants prennent des données au lieu de parties :
 | `Kanban` | `columns`, `cards` |
 | `Sortable` | `items` |
 | `PdfView` | `pages` |
+| `MapView` | `places` |
 | `MessageQueue` | `items` |
 | `Questionnaire` | `questions` |
 | `PieceMap` | `groups` |

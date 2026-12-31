@@ -2,7 +2,7 @@
 
 `@c9up/nebula` ports the shadcn/ui set onto [Aurora](/en/guides/frontend/aurora/), organised as atomic design: the same markup, the same classes, the same behaviour, written for a runtime with no build step. The classes are those of shadcn's **radix-nova** style, the one its site shows.
 
-A hundred and forty components across four layers, plus the headless behaviour layer that Radix provides to shadcn. Every component in shadcn's registry is here. Forty-three more are not in shadcn's registry, and thirty-two are [AI Elements](#ai-elements-32): the twenty-one that shadcn ships as recipes, nine more of Vercel's, and two of nebula's own, all of them nebula components: [the scope page](/en/nebula/scope#beyond-shadcn-s-registry) lists them.
+A hundred and forty-one components across four layers, plus the headless behaviour layer that Radix provides to shadcn. Every component in shadcn's registry is here. Forty-four more are not in shadcn's registry, and thirty-two are [AI Elements](#ai-elements-32): the twenty-one that shadcn ships as recipes, nine more of Vercel's, and two of nebula's own, all of them nebula components: [the scope page](/en/nebula/scope#beyond-shadcn-s-registry) lists them.
 
 ## Two ways to use it
 
@@ -112,7 +112,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Trace](/en/nebula/components/trace) ·
 [Typography](/en/nebula/components/typography)
 
-### Organisms (43)
+### Organisms (44)
 
 [Agenda](/en/nebula/components/agenda) ·
 [AlertDialog](/en/nebula/components/alert-dialog) ·
@@ -139,6 +139,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [ImageView](/en/nebula/components/image-view) ·
 [Kanban](/en/nebula/components/kanban) ·
 [LogView](/en/nebula/components/log-view) ·
+[MapView](/en/nebula/components/map-view) ·
 [Menubar](/en/nebula/components/menubar) ·
 [MessageScroller](/en/nebula/components/message-scroller) ·
 [NavigationMenu](/en/nebula/components/navigation-menu) ·
