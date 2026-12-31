@@ -499,6 +499,9 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-atlas-migration-invalid"></span>`E_ATLAS_MIGRATION_INVALID` | 500 | A migration file does not default-export a class. |
 | <span id="e-atlas-migration-duplicate"></span>`E_ATLAS_MIGRATION_DUPLICATE` | 500 | Two migration files share a name. |
 | <span id="e-atlas-migration-compile-empty"></span>`E_ATLAS_MIGRATION_COMPILE_EMPTY` | 500 | A migration compiled to no SQL statement. |
+| <span id="e-atlas-unsupported-db-administration"></span>`E_ATLAS_UNSUPPORTED_DB_ADMINISTRATION` | 500 | `db:create` or `db:drop` cannot work on this connection: its URL does not parse, its scheme is not PostgreSQL, MySQL or SQLite, or it is an in-memory SQLite database. |
+| <span id="e-atlas-missing-database-name"></span>`E_ATLAS_MISSING_DATABASE_NAME` | 500 | `db:create` or `db:drop` found no database name in the connection's URL. |
+| <span id="e-atlas-invalid-database-name"></span>`E_ATLAS_INVALID_DATABASE_NAME` | 500 | `db:create` or `db:drop` refuses the database name: letters, digits, `_` and `-` only, 63 characters at most. |
 | <span id="e-rollback-disabled-in-production"></span>`E_ROLLBACK_DISABLED_IN_PRODUCTION` | 500 | A rollback, reset, refresh, fresh or wipe in production without `--force`. |
 | <span id="e-atlas-dry-run-write"></span>`E_ATLAS_DRY_RUN_WRITE` | 500 | A migration tried to write while running under `dryRun()`. |
 | <span id="e-defer-requires-transaction"></span>`E_DEFER_REQUIRES_TRANSACTION` | 500 | A migration uses `this.defer()` on an adapter without an interactive `transaction()`. |

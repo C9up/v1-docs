@@ -78,6 +78,8 @@ ream migration:unlock       # libère un verrou laissé par un run interrompu
 ream make:migration <nom>   # génère une migration horodatée
 ream db:wipe                # supprime toutes les tables, table de suivi comprise
 ream db:seed                # exécute les seeders
+ream db:create              # créer la base de la connexion
+ream db:drop                # la supprimer (demande confirmation en production)
 ream make:seeder <nom>
 ream make:factory <Model>
 ream schema:dump            # exporte le schéma en .sql + manifeste

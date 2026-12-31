@@ -3,13 +3,11 @@
 These pages show what the benchmarks measure, how they are run, and the numbers they gave. Every number comes from a result file committed in `labs/benchmarks/results/`. Nothing is rounded by hand, and no number comes from a run that is not committed. A result that goes against Ream is shown like the others.
 
 - [Micro-benchmarks](/en/benchmarks/micro): fifteen pairs, one `@c9up` package against the AdonisJS package that does the same job, then metrics, tokens, mail, images and PDF against the usual Node libraries, and aurora against Solid and Preact.
-- [HTTP application](/en/benchmarks/http): the same small app written for Ream and for AdonisJS v7, under load.
+- [HTTP application](/en/benchmarks/http): the same small app written for Ream, AdonisJS v7, Fastify, Express, NestJS and bare `node:http`, under load.
 
 ## Status of the results
 
-The results were taken on **iapod**, a dedicated host that was not fully idle. The one-minute load average before each run was between 0.70 and 1.88 for the micro-benchmarks (0.19 to 1.20 for images and PDF, 1.09 to 1.72 for logging, metrics, tokens, queues, server-sent events and Inertia pages), and between 1.71 and 2.13 for the HTTP runs. Each suite was run twice and both passes are shown, with the gap between them. A new pass on a machine with no other work is still to do. Until then, read differences of a few percent as approximate.
-
-The results of the other HTTP frameworks (Fastify, Express, NestJS, `node:http`) are not measured yet. The HTTP page has a section for them.
+The results were taken on **iapod**, a dedicated host that was not fully idle. The one-minute load average before each run was between 0.70 and 1.88 for the micro-benchmarks (0.19 to 1.20 for images and PDF, 1.09 to 1.72 for logging, metrics, tokens, queues, server-sent events and Inertia pages, 1.18 and 1.45 for the database), and 1.24 and 1.53 for the HTTP runs. Each suite was run twice and both passes are shown, with the gap between them. A new pass on a machine with no other work is still to do. Until then, read differences of a few percent as approximate.
 
 ## How to read the numbers
 
@@ -53,19 +51,19 @@ For the HTTP suite, the load tool is autocannon 9.0.0, the protocol is described
 
 ### Gap between two passes
 
-Over the 124 case and library pairs of the micro-benchmarks, 105 differ by 5 % or less between their two passes, 122 by 10 % or less, and 123 by 15 % or less. Images and PDF are counted apart: 1.5 % at most. So are the new inker numbers: 2.8 % at most. So are the 54 pairs of the aurora suites: 47 are at 15 % or less, and the seven others are named under their table. The suites `logger`, `metrics`, `tokens`, `queue`, `broadcast` and `pages`, taken later, hold 56 pairs: 48 at 5 % or less, 52 at 10 % or less, 53 at 15 % or less, and the three others are named under their table. The 124 pairs still count the first run of `logger`, which the later one replaces in the tables.
+Over the 124 case and library pairs of the micro-benchmarks, 105 differ by 5 % or less between their two passes, 122 by 10 % or less, and 123 by 15 % or less. Images and PDF are counted apart: 1.5 % at most. So are the new inker numbers: 2.8 % at most. So are the 54 pairs of the aurora suites: 47 are at 15 % or less, and the seven others are named under their table. The suites `logger`, `metrics`, `tokens`, `queue`, `broadcast` and `pages`, taken later, hold 56 pairs: 48 at 5 % or less, 52 at 10 % or less, 53 at 15 % or less, and the three others are named under their table. The 14 pairs of `database`, taken again later, are at 2.2 % at most. The 124 pairs still count the first runs of `logger` and `database`, which the later ones replace in the tables.
 
 The protocol sets the tolerance at 15 %. Among the 124 pairs, one is above it: the miss path of `@c9up/echo` (getOrSet on a missing key, then delete), with 19.4 %. The protocol says that a suite whose passes exceed the tolerance is not published. It is shown here with its spread, and a new pass is needed before the number can be considered firm. The held-lock case of `@adonisjs/lock` (13.4 %) is inside the tolerance.
 
-For the HTTP app, the two passes differ by at most 1.2 % on any endpoint and server.
+For the HTTP app, the two passes differ by at most 2.5 % on any endpoint and server.
 
 ## Versions
 
-Only published versions are named. The images, PDF, aurora, inker, logging, metrics, queues, server-sent events and Inertia pages tables are the exception: they measure the code of the next release, as the [micro-benchmarks page](/en/benchmarks/micro) says. These are the versions in the committed lockfiles.
+Only published versions are named. The images, PDF, aurora, inker, logging, metrics, queues, server-sent events and Inertia pages tables are the exception: they measure the code of the next release, as the [micro-benchmarks page](/en/benchmarks/micro) says. The database table and the HTTP tables were measured on the packages built from the release commits of the versions below. The other versions are those of the committed lockfiles.
 
 | Role | Package | Version |
 |---|---|---|
-| Ream, micro | `@c9up/echo`, `@c9up/atlas`, `@c9up/chronos`, `@c9up/atom`, `@c9up/sigil`, `@c9up/rosetta`, `@c9up/blackhole`, `@c9up/eclipse`, `@c9up/spectrum`, `@c9up/archive`, `@c9up/inker`, `@c9up/rune` | 0.2.7, 0.3.28, 0.1.19, 0.1.19, 0.1.22, 0.3.13, 0.1.32, 0.1.8, sources after 0.1.22, 0.1.23, sources after 0.1.26, 0.2.7 (same order) |
+| Ream, micro | `@c9up/echo`, `@c9up/atlas`, `@c9up/chronos`, `@c9up/atom`, `@c9up/sigil`, `@c9up/rosetta`, `@c9up/blackhole`, `@c9up/eclipse`, `@c9up/spectrum`, `@c9up/archive`, `@c9up/inker`, `@c9up/rune` | 0.2.7, 0.3.30, 0.1.19, 0.1.19, 0.1.22, 0.3.13, 0.1.32, 0.1.8, sources after 0.1.22, 0.1.23, sources after 0.1.26, 0.2.7 (same order) |
 | AdonisJS, micro | `@adonisjs/cache` (with `bentocache` 1.6.1), `@adonisjs/lucid`, `luxon`, `big.js`, `@adonisjs/hash` (with `argon2` 0.44.0, `bcrypt` 6.0.0), `@adonisjs/i18n` (with `@adonisjs/core` 7.7.2), `@adonisjs/limiter`, `@adonisjs/lock` (with `@verrou/core` 0.5.2), `@adonisjs/logger` (with `pino` 10.4.0), `@adonisjs/drive` (with `flydrive` 2.2.0), `edge.js`, `@vinejs/vine` | 2.1.0, 22.5.1, 3.7.2, 7.0.1, 10.1.1, 3.0.2, 3.1.0, 2.1.1, 7.1.1, 4.0.0, 6.5.3, 4.4.0 (same order) |
 | Ream, mail, images and PDF | `@c9up/goldstone`, `@c9up/prism`, `@c9up/vellum` | 0.1.2, source after 0.1.9, source after 0.1.11 (same order) |
 | Ream, metrics to Inertia pages | `@c9up/parsec`, `@c9up/warden`, `@c9up/bay`, `@c9up/relay`, `@c9up/ream`, `@c9up/photon` | sources after 0.1.7, 0.2.9, sources after 0.2.9, 0.1.30, sources after 0.2.35, sources after 0.1.29 (same order) |
@@ -73,8 +71,11 @@ Only published versions are named. The images, PDF, aurora, inker, logging, metr
 | Interface suites | `@c9up/aurora`, `solid-js`, `preact`, `preact-render-to-string`, `@preact/signals-core` | sources after 0.1.57, 1.9.21, 11.3.0, 6.8.4, 1.15.0 (same order), Chromium of Playwright 1.63.0 |
 | Node libraries | `mailparser`, `sharp`, `pdfkit` | 3.15.6, 0.35.6, 0.21.0 (same order) |
 | Database driver | `pg` | 8.23.1 |
-| HTTP, Ream | `@c9up/ream`, `@c9up/atlas`, `@c9up/rune`, `@c9up/blackhole`, `@c9up/ream-cli` | 0.2.35, 0.3.28, 0.2.7, 0.1.32, 0.3.25 |
+| HTTP, Ream | `@c9up/ream`, `@c9up/atlas`, `@c9up/rune`, `@c9up/blackhole`, `@c9up/ream-cli` | 0.2.37, 0.3.30, 0.2.8, 0.1.33, 0.3.25 |
 | HTTP, AdonisJS | `@adonisjs/core`, `@adonisjs/http-server`, `@adonisjs/lucid`, `@vinejs/vine` | 7.7.2, 9.4.1, 22.5.1, 4.4.0 |
+| HTTP, Fastify | `fastify`, `@fastify/postgres`, `@fastify/helmet`, `ajv` | 5.12.10, 6.1.3, 13.2.1, 8.20.0 |
+| HTTP, Express | `express`, `helmet`, `zod`, `@prisma/client` | 5.3.0, 9.0.0, 4.6.7, 7.10.1 |
+| HTTP, NestJS | `@nestjs/core` (both adapters at the same version), `@nestjs/typeorm`, `typeorm`, `class-validator`, `class-transformer` | 12.7.3, 12.0.3, 1.1.4, 0.15.1, 0.5.1 |
 | HTTP, load generator | `autocannon` | 9.0.0 |
 
 The native engines of `@c9up/atlas`, `@c9up/atom`, `@c9up/chronos`, `@c9up/sigil`, `@c9up/inker`, `@c9up/rune` and `@c9up/goldstone` are installed at the same version as their package (for example `@c9up/rune-linux-x64-gnu` 0.2.7).

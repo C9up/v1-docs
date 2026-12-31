@@ -2,7 +2,7 @@
 
 Quinze paires, puis cinq suites face aux bibliothèques Node usuelles et quatre face à Solid et Preact. Dans chaque paire, un paquet `@c9up` est mesuré face au paquet AdonisJS qui fait le même travail, ou à la bibliothèque sur laquelle ce paquet repose, sur la même entrée, avec le même résultat attendu. Le protocole et la machine sont décrits dans la [vue d'ensemble](/fr/benchmarks/).
 
-Les tableaux sont générés à partir du résumé committé, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-15/SUMMARY.md` pour les images et les PDF, `results/iapod-78-16/SUMMARY.md` pour aurora, `results/iapod-78-17/SUMMARY.md` pour inker, `results/iapod-78-21/SUMMARY.md` pour la journalisation, les métriques, les jetons, les files de tâches et les événements envoyés par le serveur, `results/iapod-78-22/SUMMARY.md` pour les pages Inertia), qui est construit à partir des deux fichiers bruts de chaque suite. Colonnes : **Passage A** et **Passage B** sont les médianes des deux passes (temps par opération) ; **Écart** est la différence entre les deux passes ; **Moyenne** est la moyenne des deux médianes, que le rapport utilise ; **Résultat** donne le sens de chaque ligne par rapport à la ligne la plus rapide de son cas.
+Les tableaux sont générés à partir du résumé committé, `labs/benchmarks/results/iapod/SUMMARY.md` (`results/iapod-78-26-release/SUMMARY.md` pour la base de données, `results/iapod-78-15/SUMMARY.md` pour les images et les PDF, `results/iapod-78-16/SUMMARY.md` pour aurora, `results/iapod-78-17/SUMMARY.md` pour inker, `results/iapod-78-21/SUMMARY.md` pour la journalisation, les métriques, les jetons, les files de tâches et les événements envoyés par le serveur, `results/iapod-78-22/SUMMARY.md` pour les pages Inertia), qui est construit à partir des deux fichiers bruts de chaque suite. Colonnes : **Passage A** et **Passage B** sont les médianes des deux passes (temps par opération) ; **Écart** est la différence entre les deux passes ; **Moyenne** est la moyenne des deux médianes, que le rapport utilise ; **Résultat** donne le sens de chaque ligne par rapport à la ligne la plus rapide de son cas.
 
 Les résultats défavorables sont dans les tableaux, avec le même poids que les autres. Sous chaque tableau, une ligne liste les cas où le paquet `@c9up` est plus lent et ceux où il est plus rapide. Les noms des cas sont ceux de la suite, en anglais, tels qu'ils figurent dans le résumé committé.
 
@@ -75,22 +75,22 @@ BENCH_PG_URL=postgres://user:password@host:port/database taskset -c 2 npm run be
 <!-- table:database -->
 | Cas | Bibliothèque | Passage A | Passage B | Écart | Moyenne | Résultat |
 |---|---|---:|---:|---:|---:|---|
-| find one row by primary key | @c9up/atlas | 822,78 µs | 786,92 µs | 4,6 % | 804,85 µs | 1,25x plus lent |
-| find one row by primary key | @adonisjs/lucid | 650,57 µs | 637,85 µs | 2,0 % | 644,21 µs | le plus rapide |
-| where + order + limit 50 (indexed filter, models hydrated) | @c9up/atlas | 4,09 ms | 3,98 ms | 2,8 % | 4,03 ms | le plus rapide |
-| where + order + limit 50 (indexed filter, models hydrated) | @adonisjs/lucid | 4,53 ms | 4,48 ms | 1,0 % | 4,51 ms | 1,12x plus lent |
-| joined query (posts INNER JOIN authors), 50 rows | @c9up/atlas | 3,50 ms | 3,52 ms | 0,6 % | 3,51 ms | 1,05x plus lent |
-| joined query (posts INNER JOIN authors), 50 rows | @adonisjs/lucid | 3,34 ms | 3,35 ms | 0,4 % | 3,34 ms | le plus rapide |
-| relation: 50 posts with preload(author) | @c9up/atlas | 5,51 ms | 5,30 ms | 3,9 % | 5,41 ms | le plus rapide |
-| relation: 50 posts with preload(author) | @adonisjs/lucid | 6,26 ms | 6,22 ms | 0,7 % | 6,24 ms | 1,15x plus lent |
-| relation: 10 authors with preload(posts), 1000 posts | @c9up/atlas | 11,94 ms | 11,83 ms | 0,9 % | 11,88 ms | le plus rapide |
-| relation: 10 authors with preload(posts), 1000 posts | @adonisjs/lucid | 17,27 ms | 17,04 ms | 1,4 % | 17,15 ms | 1,44x plus lent |
-| update one row (find, set, save) | @c9up/atlas | 8,36 ms | 8,32 ms | 0,5 % | 8,34 ms | le plus rapide |
-| update one row (find, set, save) | @adonisjs/lucid | 8,33 ms | 8,36 ms | 0,3 % | 8,35 ms | 1,00x plus lent |
-| insert one row, then delete it | @c9up/atlas | 16,69 ms | 16,73 ms | 0,2 % | 16,71 ms | 1,00x plus lent |
-| insert one row, then delete it | @adonisjs/lucid | 16,67 ms | 16,64 ms | 0,2 % | 16,65 ms | le plus rapide |
+| find one row by primary key | @c9up/atlas | 512,02 µs | 510,80 µs | 0,2 % | 511,41 µs | le plus rapide |
+| find one row by primary key | @adonisjs/lucid | 833,34 µs | 836,30 µs | 0,4 % | 834,82 µs | 1,63x plus lent |
+| where + order + limit 50 (indexed filter, models hydrated) | @c9up/atlas | 3,00 ms | 2,94 ms | 2,0 % | 2,97 ms | le plus rapide |
+| where + order + limit 50 (indexed filter, models hydrated) | @adonisjs/lucid | 4,73 ms | 4,78 ms | 1,0 % | 4,75 ms | 1,60x plus lent |
+| joined query (posts INNER JOIN authors), 50 rows | @c9up/atlas | 3,17 ms | 3,10 ms | 2,2 % | 3,14 ms | le plus rapide |
+| joined query (posts INNER JOIN authors), 50 rows | @adonisjs/lucid | 3,41 ms | 3,34 ms | 2,0 % | 3,38 ms | 1,08x plus lent |
+| relation: 50 posts with preload(author) | @c9up/atlas | 4,28 ms | 4,30 ms | 0,5 % | 4,29 ms | le plus rapide |
+| relation: 50 posts with preload(author) | @adonisjs/lucid | 7,87 ms | 7,82 ms | 0,6 % | 7,84 ms | 1,83x plus lent |
+| relation: 10 authors with preload(posts), 1000 posts | @c9up/atlas | 5,71 ms | 5,63 ms | 1,4 % | 5,67 ms | le plus rapide |
+| relation: 10 authors with preload(posts), 1000 posts | @adonisjs/lucid | 17,06 ms | 17,14 ms | 0,5 % | 17,10 ms | 3,02x plus lent |
+| update one row (find, set, save) | @c9up/atlas | 8,32 ms | 8,33 ms | 0,2 % | 8,32 ms | le plus rapide |
+| update one row (find, set, save) | @adonisjs/lucid | 8,36 ms | 8,36 ms | 0,0 % | 8,36 ms | 1,00x plus lent |
+| insert one row, then delete it | @c9up/atlas | 16,64 ms | 16,64 ms | 0,0 % | 16,64 ms | le plus rapide |
+| insert one row, then delete it | @adonisjs/lucid | 16,70 ms | 16,70 ms | 0,0 % | 16,70 ms | 1,00x plus lent |
 
-Cas où le paquet `@c9up` est plus lent : find one row by primary key (1,25x plus lent); joined query (posts INNER JOIN authors), 50 rows (1,05x plus lent); insert one row, then delete it (1,00x plus lent). Cas où il est plus rapide : where + order + limit 50 (indexed filter, models hydrated); relation: 50 posts with preload(author); relation: 10 authors with preload(posts), 1000 posts; update one row (find, set, save).
+Cas où le paquet `@c9up` est plus lent : aucun. Cas où il est plus rapide : find one row by primary key; where + order + limit 50 (indexed filter, models hydrated); joined query (posts INNER JOIN authors), 50 rows; relation: 50 posts with preload(author); relation: 10 authors with preload(posts), 1000 posts; update one row (find, set, save); insert one row, then delete it. L'écart de la mise à jour et de l'insertion-suppression est inférieur à 1 % : PostgreSQL y prend presque tout le temps.
 <!-- /table:database -->
 
 ## Dates : `@c9up/chronos` contre `luxon`
@@ -450,7 +450,7 @@ Au-dessus de la tolérance de 15 %, donc approximatifs : 200 B to 1 client, unti
 
 `@c9up/ream` 0.2.35, même ordre : 111,90 µs ; 105,15 µs ; 25,14 ms ; 21,60 ms ; 67,60 ms ; 62,88 ms.
 
-Avec `@c9up/ream` jusqu'à la 0.2.35, des événements envoyés en rafale, sans s'attendre les uns les autres, pouvaient arriver chez un client dans le désordre. La prochaine version garde l'ordre.
+Avec `@c9up/ream` jusqu'à la 0.2.35, des événements envoyés en rafale, sans s'attendre les uns les autres, pouvaient arriver chez un client dans le désordre. Depuis la 0.2.36, l'ordre est gardé.
 
 ## Pages Inertia : `@c9up/photon` contre `@adonisjs/inertia`
 

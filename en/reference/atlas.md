@@ -218,6 +218,8 @@ There is no JavaScript fallback. Without the binaries, the first query throws `E
 | `migration:unlock` | Clear a stuck migration lock. |
 | `db:wipe` | Drop every table, the migrations table included. |
 | `db:seed` | Run seeders (`--files=A,B`, `--connection=name`). |
+| `db:create` | Create the connection's database (`--connection=name`). Does nothing when it already exists. |
+| `db:drop` | Drop the connection's database (`--connection=name`). In production it asks first, unless `--force`. |
 | `make:migration` | Scaffold a timestamped migration. |
 | `make:outbox-migration` | Scaffold the migration of the outbox tables (`--tenant`, `--connection`). |
 | `make:seeder` | Scaffold a seeder. |
@@ -434,6 +436,9 @@ Each code is a class of the `errors` namespace (`import { errors } from '@c9up/a
 | [`E_ATLAS_MIGRATION_INVALID`](/en/reference/errors#e-atlas-migration-invalid) | A migration file does not default-export a class. |
 | [`E_ATLAS_MIGRATION_DUPLICATE`](/en/reference/errors#e-atlas-migration-duplicate) | Two migration files share a name. |
 | [`E_ATLAS_MIGRATION_COMPILE_EMPTY`](/en/reference/errors#e-atlas-migration-compile-empty) | A migration compiled to no SQL statement. |
+| [`E_ATLAS_UNSUPPORTED_DB_ADMINISTRATION`](/en/reference/errors#e-atlas-unsupported-db-administration) | `db:create` or `db:drop` cannot work on this connection: its URL does not parse, its scheme is not PostgreSQL, MySQL or SQLite, or it is an in-memory SQLite database. |
+| [`E_ATLAS_MISSING_DATABASE_NAME`](/en/reference/errors#e-atlas-missing-database-name) | `db:create` or `db:drop` found no database name in the connection's URL. |
+| [`E_ATLAS_INVALID_DATABASE_NAME`](/en/reference/errors#e-atlas-invalid-database-name) | `db:create` or `db:drop` refuses the database name: letters, digits, `_` and `-` only, 63 characters at most. |
 | [`E_UNABLE_ACQUIRE_LOCK`](/en/reference/errors#e-unable-acquire-lock) | Another run holds the migration lock. Wait for it, or clear a stale lock with `migration:unlock`. |
 | [`E_UNABLE_RELEASE_LOCK`](/en/reference/errors#e-unable-release-lock) | The run succeeded, but its migration lock had been cleared under it (`migration:unlock` during the run), so another run may have migrated at the same time. |
 | [`E_ROLLBACK_DISABLED_IN_PRODUCTION`](/en/reference/errors#e-rollback-disabled-in-production) | A rollback, reset, refresh, fresh or wipe in production without `--force`. |

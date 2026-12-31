@@ -72,6 +72,8 @@ ream migration:unlock       # clear a lock a crashed run left behind
 ream make:migration <name>  # scaffold a timestamped migration
 ream db:wipe                # drop every table, migrations table included
 ream db:seed                # run the seeders
+ream db:create              # create the connection's database
+ream db:drop                # drop it (asks first in production)
 ream make:seeder <name>
 ream make:factory <Model>
 ream schema:dump            # dump the schema to .sql + manifest
