@@ -233,6 +233,8 @@ L'en-tête CSRF (`X-XSRF-TOKEN`, tiré du cookie `XSRF-TOKEN`) part sur les requ
 | `motionDriver` / `setMotionDriver` | fonction | Le pilote sur lequel tournent les valeurs de mouvement ; un renderer natif installe le sien. |
 | `readMotionStyle` | fonction | `readMotionStyle(value: unknown): MotionStyle`. |
 | `MotionStyle` | interface | `{ opacity?; translateX?; translateY?; scale?; visible? }`, les valeurs que pilote `motion=${…}`. Toute autre lève `E_AURORA_INVALID_MOTION`. |
+| `StyleBinding` | interface | L'objet que prend `style=${…}`. Tout autre contenu lève `E_AURORA_INVALID_STYLE`. |
+| `STYLE_PHASES` | constante | La phase que touche chaque propriété d'un objet de style : `"draw"` ou `"layout"`. |
 | `TimingOptions` | interface | `{ duration?: number; loop?: boolean; yoyo?: boolean }`. |
 | `SpringOptions` | interface | `{ stiffness?: number; damping?: number; mass?: number }`. |
 | `MotionDriver`, `MotionTrack` | type | |
@@ -481,6 +483,7 @@ Le sous-ensemble sans hôte de `@c9up/aurora` : `html`, `isTemplateResult`, `com
 | [`E_AURORA_VISITS_NEED_PHOTON`](/fr/reference/errors#e-aurora-visits-need-photon) | `visits` est activé et `@c9up/photon` est absent ou trop ancien. |
 | [`E_AURORA_VISIT_PROPS`](/fr/reference/errors#e-aurora-visit-props) | Avec `visits` activé, les props d'une page n'étaient pas un objet. |
 | [`E_AURORA_INVALID_MOTION`](/fr/reference/errors#e-aurora-invalid-motion) | `motion=${…}` n'était pas un objet de valeurs de mouvement, ou nommait une propriété que le mouvement ne pilote pas. |
+| [`E_AURORA_INVALID_STYLE`](/fr/reference/errors#e-aurora-invalid-style) | Un objet `style=${{ … }}` nommait une propriété inconnue, ou lui donnait une valeur qu'elle n'accepte pas. |
 | [`E_AURORA_REACTIVE_CYCLE`](/fr/reference/errors#e-aurora-reactive-cycle) | Des effets se sont relancés sans fin dans une même mise à jour. |
 | [`E_AURORA_VISIT_NO_PAGE_DATA`](/fr/reference/errors#e-aurora-visit-no-page-data) | Avec `visits` actif, la page ne porte aucun script de données exploitable (`script[data-aurora-page]`) pour démarrer. |
 | [`E_AURORA_VISIT_CROSS_ORIGIN_MODULE`](/fr/reference/errors#e-aurora-visit-cross-origin-module) | Avec `visits` actif, l'URL d'un module de page n'est pas sur l'origine de la page. |

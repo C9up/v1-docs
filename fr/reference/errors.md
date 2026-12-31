@@ -680,6 +680,7 @@ native en `cause`.
 | <span id="e-aurora-visits-need-photon"></span>`E_AURORA_VISITS_NEED_PHOTON` | 500 | `visits` est activé mais `@c9up/photon` n'est pas installé, ou trop ancien (le protocole pour aurora est là depuis 0.1.25). |
 | <span id="e-aurora-visit-props"></span>`E_AURORA_VISIT_PROPS` | 500 | Avec `visits`, les props d'une page (props partagées comprises) n'étaient pas un objet, comme le `page.props` du protocole l'exige. |
 | <span id="e-aurora-invalid-motion"></span>`E_AURORA_INVALID_MOTION` | 500 | `motion=${…}` n'était pas un objet de valeurs animées, ou nommait une propriété que l'animation ne pilote pas (rotation, couleur). |
+| <span id="e-aurora-invalid-style"></span>`E_AURORA_INVALID_STYLE` | 500 | Un objet `style=${{ … }}` nommait une propriété inconnue, ou lui donnait une valeur qu'elle n'accepte pas. |
 | <span id="e-aurora-reactive-cycle"></span>`E_AURORA_REACTIVE_CYCLE` | 500 | Des effets se sont relancés sans fin au cours d'une même mise à jour : l'un écrit ce que lui-même, ou un effet qu'il déclenche, lit. |
 | <span id="e-aurora-internal"></span>`E_AURORA_INTERNAL` | 500 | Un invariant interne d'aurora a cassé : toujours un bug d'aurora. |
 | <span id="e-aurora-visit-no-page-data"></span>`E_AURORA_VISIT_NO_PAGE_DATA` | 500 | Avec `visits` actif, la page ne porte aucun script de données exploitable (`script[data-aurora-page][type="application/json"]`) pour démarrer. |

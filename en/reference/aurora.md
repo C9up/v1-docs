@@ -233,6 +233,8 @@ The CSRF header (`X-XSRF-TOKEN` from the `XSRF-TOKEN` cookie) is sent on same-or
 | `motionDriver` / `setMotionDriver` | function | The driver motion values run on; a native renderer installs its own. |
 | `readMotionStyle` | function | `readMotionStyle(value: unknown): MotionStyle`. |
 | `MotionStyle` | interface | `{ opacity?; translateX?; translateY?; scale?; visible? }`, the values `motion=${…}` drives. Anything else throws `E_AURORA_INVALID_MOTION`. |
+| `StyleBinding` | interface | The object `style=${…}` takes. Anything else in it throws `E_AURORA_INVALID_STYLE`. |
+| `STYLE_PHASES` | constant | The phase each property of a style object touches: `"draw"` or `"layout"`. |
 | `TimingOptions` | interface | `{ duration?: number; loop?: boolean; yoyo?: boolean }`. |
 | `SpringOptions` | interface | `{ stiffness?: number; damping?: number; mass?: number }`. |
 | `MotionDriver`, `MotionTrack` | type | |
@@ -481,6 +483,7 @@ The host-free subset of `@c9up/aurora`: `html`, `isTemplateResult`, `component`,
 | [`E_AURORA_VISITS_NEED_PHOTON`](/en/reference/errors#e-aurora-visits-need-photon) | `visits` is on and `@c9up/photon` is missing or too old. |
 | [`E_AURORA_VISIT_PROPS`](/en/reference/errors#e-aurora-visit-props) | With `visits` on, a page's props were not an object. |
 | [`E_AURORA_INVALID_MOTION`](/en/reference/errors#e-aurora-invalid-motion) | `motion=${…}` was not an object of motion values, or named a property motion cannot drive. |
+| [`E_AURORA_INVALID_STYLE`](/en/reference/errors#e-aurora-invalid-style) | A `style=${{ … }}` object named an unknown property, or gave one a value it does not take. |
 | [`E_AURORA_REACTIVE_CYCLE`](/en/reference/errors#e-aurora-reactive-cycle) | Effects kept re-running each other in one update. |
 | [`E_AURORA_VISIT_NO_PAGE_DATA`](/en/reference/errors#e-aurora-visit-no-page-data) | With `visits` on, the page carries no usable page data script (`script[data-aurora-page]`) to boot from. |
 | [`E_AURORA_VISIT_CROSS_ORIGIN_MODULE`](/en/reference/errors#e-aurora-visit-cross-origin-module) | With `visits` on, a page module's URL is not on the page's own origin. |

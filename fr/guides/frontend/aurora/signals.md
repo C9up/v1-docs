@@ -9,6 +9,7 @@ Ce guide couvre les signaux, les effets et les mémos :
 - Des ids qui survivent à l'hydratation — `uid`, `resetIds`, `byId`
 - Contexte — `createContext`, `provide`, `inject`
 - Valeurs animées — `MotionValue`, `motion`, `scroll-y`
+- Objets de style — `style=${{ … }}`
 
 ## Signaux — `signal`, `effect`, `memo`
 
@@ -322,3 +323,42 @@ fichier de composant tourne dans le navigateur et sur un téléphone
 - La rotation et la couleur ne sont pas prises en charge, sur aucun hôte.
 - Côté serveur, rien de `motion` ni de `scroll-y` n'est écrit ; le client les
   lie à l'hydratation.
+
+### Objets de style — `style=${{ … }}`
+
+`style=${…}` accepte un objet aussi bien qu'une chaîne. Chaque valeur est liée à
+sa propre propriété, et la propriété dit quelle part de la page un changement
+touche :
+
+```js
+const y = new MotionValue(0)
+
+html`
+  <header style=${{
+    opacity: y.interpolate([0, 200], [1, 0.2]), // redessiné, hors du thread JS
+    backgroundColor: () => (dirty() ? '#fef3c7' : '#ffffff'), // redessiné
+    height: () => (open() ? 120 : 64), // remis en page
+  }}>…</header>
+  <main scroll-y=${y}>…</main>`
+```
+
+| Phase | Propriétés | Quand la valeur change |
+|---|---|---|
+| dessin | `opacity`, `translateX`, `translateY`, `scale`, `visible`, `backgroundColor`, `borderColor`, `borderRadius` | L'élément est redessiné, rien n'est remis en page. |
+| mise en page | `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `top`, `right`, `bottom`, `left`, `padding` et `margin` (et chaque côté : `paddingTop`…), `gap` | La mise en page est refaite, puis le dessin. Aucun élément n'est reconstruit. |
+
+- Une valeur est une constante, ou bien un signal ou une fonction, suivis chacun
+  à part. Lisez le signal dans la fonction, pas en construisant l'objet :
+  `opacity: o()` ne change jamais.
+- `opacity`, `translateX`, `translateY`, `scale` et `visible` acceptent aussi une
+  `MotionValue` ou une de ses interpolations, animée comme avec `motion=${…}`.
+- Un nombre est en px (dp sur un téléphone). Une propriété de mise en page accepte
+  aussi un pourcentage (`'50%'`), et `'auto'` là où CSS l'accepte. `null` laisse la
+  propriété aux classes.
+- `translateX` et `translateY` sont une seule propriété CSS, `translate` : un
+  changement de l'une écrit les deux.
+- Le serveur écrit les valeurs telles qu'elles sont à ce moment, valeurs animées
+  comprises.
+- Tout le reste lève `E_AURORA_INVALID_STYLE` : une propriété inconnue (la `color`
+  du texte et la rotation en font partie), une autre unité, `padding` à côté de
+  `paddingTop`. Une chaîne écrit toujours n'importe quel CSS : `style="…"`.

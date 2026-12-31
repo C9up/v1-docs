@@ -9,6 +9,7 @@ This guide covers signals, effects and memos:
 - Ids that survive hydration — `uid`, `resetIds`, `byId`
 - Context — `createContext`, `provide`, `inject`
 - Motion values — `MotionValue`, `motion`, `scroll-y`
+- Style objects — `style=${{ … }}`
 
 ## Signals — `signal`, `effect`, `memo`
 
@@ -315,3 +316,40 @@ the browser and on a phone ([orbit](/en/mobile/gestures-and-motion#motion)).
 - Rotation and colour are not supported, on either host.
 - On the server nothing of `motion` or `scroll-y` is written; the client binds
   them when it hydrates.
+
+### Style objects — `style=${{ … }}`
+
+`style=${…}` takes an object as well as a string. Each value is bound to its own
+property, and the property says how much of the page a change touches:
+
+```js
+const y = new MotionValue(0)
+
+html`
+  <header style=${{
+    opacity: y.interpolate([0, 200], [1, 0.2]), // drawn again, off the JS thread
+    backgroundColor: () => (dirty() ? '#fef3c7' : '#ffffff'), // drawn again
+    height: () => (open() ? 120 : 64), // laid out again
+  }}>…</header>
+  <main scroll-y=${y}>…</main>`
+```
+
+| Phase | Properties | When the value changes |
+|---|---|---|
+| draw | `opacity`, `translateX`, `translateY`, `scale`, `visible`, `backgroundColor`, `borderColor`, `borderRadius` | The element is drawn again, nothing is laid out. |
+| layout | `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `top`, `right`, `bottom`, `left`, `padding` and `margin` (and each side: `paddingTop`…), `gap` | The layout runs again, then drawing. No element is rebuilt. |
+
+- A value is a constant, or a signal or a function, followed on its own. Read
+  the signal in the function, not while building the object: `opacity: o()`
+  never changes.
+- `opacity`, `translateX`, `translateY`, `scale` and `visible` also take a
+  `MotionValue` or an interpolation of one, animated as with `motion=${…}`.
+- A number is in px (dp on a phone). A layout property also takes a percentage
+  (`'50%'`), and `'auto'` where CSS has it. `null` leaves the property to the
+  classes.
+- `translateX` and `translateY` are one CSS property, `translate`: a change of
+  either writes both.
+- The server writes the values as they are at that time, motion values included.
+- Anything else throws `E_AURORA_INVALID_STYLE`: an unknown property (text
+  `color` and rotation among them), another unit, `padding` beside
+  `paddingTop`. A string still sets any CSS: `style="…"`.

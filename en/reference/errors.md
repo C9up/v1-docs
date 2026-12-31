@@ -677,6 +677,7 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-aurora-visits-need-photon"></span>`E_AURORA_VISITS_NEED_PHOTON` | 500 | `visits` is on but `@c9up/photon` is not installed, or too old (0.1.25 and later speak the protocol for aurora). |
 | <span id="e-aurora-visit-props"></span>`E_AURORA_VISIT_PROPS` | 500 | With `visits` on, a page's props (shared ones merged in) were not an object, as the protocol's `page.props` must be. |
 | <span id="e-aurora-invalid-motion"></span>`E_AURORA_INVALID_MOTION` | 500 | `motion=${…}` was not an object of motion values, or named a property motion cannot drive (rotation, colour). |
+| <span id="e-aurora-invalid-style"></span>`E_AURORA_INVALID_STYLE` | 500 | A `style=${{ … }}` object named an unknown property, or gave one a value it does not take. |
 | <span id="e-aurora-reactive-cycle"></span>`E_AURORA_REACTIVE_CYCLE` | 500 | Effects kept re-running each other in one update: one writes what it, or an effect it triggers, reads. |
 | <span id="e-aurora-internal"></span>`E_AURORA_INTERNAL` | 500 | An invariant inside aurora broke: always a bug in aurora itself. |
 | <span id="e-aurora-visit-no-page-data"></span>`E_AURORA_VISIT_NO_PAGE_DATA` | 500 | With `visits` on, the page carries no usable page data script (`script[data-aurora-page][type="application/json"]`) to boot from. |
