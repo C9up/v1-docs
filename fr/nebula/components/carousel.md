@@ -22,8 +22,8 @@ import {
 
 Carousel({
   class: 'w-full max-w-[12rem] sm:max-w-xs',
-    label: 'Carrousel',
-    roleDescription: 'carrousel',
+  label: 'Carrousel',
+  roleDescription: 'carrousel',
   children: () => html`
     ${CarouselContent({
       children: Array.from({ length: 5 }, (_unused, index) =>
@@ -246,7 +246,7 @@ Ce que reçoit `setApi`, et ce que `useCarousel()` renvoie à une partie placée
 | `selectedIndex` | `ReadSignal<number>` | La diapositive qui commence la vue, à partir de 0. |
 | `count` | `ReadSignal<number>` | Le nombre de diapositives de la bande. |
 | `canScrollPrev`, `canScrollNext` | `ReadSignal<boolean>` | Si la bande peut défiler en arrière ou en avant. Les flèches les lisent. |
-| `scrollTo(index)` | `(index: number) => void` | Fait défiler pour que la diapositive `index` commence la vue. Un index hors limites est ramené dans les bornes. |
+| `scrollTo(index, jump?)` | `(index: number, jump?: boolean) => void` | Fait défiler pour que le cran `index` commence la vue. Un index hors limites est ramené dans les bornes ; `jump` saute l'animation. |
 | `scrollPrev()`, `scrollNext()` | `() => void` | Une diapositive en arrière ou en avant, comme les flèches. |
 | `onSelect(listener)` | `(listener: (index: number) => void) => () => void` | Appelle `listener` à chaque changement de diapositive sélectionnée. Renvoie de quoi le retirer. |
 | `snapCount` | `ReadSignal<number>` | Le nombre de crans de la bande. `slidesToScroll` et la fin de la bande les déterminent : il peut être inférieur à `count`. |
@@ -254,7 +254,6 @@ Ce que reçoit `setApi`, et ce que `useCarousel()` renvoie à une partie placée
 | `selectedScrollSnap()` | `() => number` | Le nom d'embla pour le cran sélectionné, à partir de 0. |
 | `scrollSnapList()` | `() => number[]` | La place de chaque cran le long de la bande, de 0 à 1. Sa `length` est le nombre de crans. |
 | `on(event, listener)`, `off(event, listener)` | `(event: 'select' \| 'settle', listener: (api: CarouselApi) => void) => CarouselApi` | Les écouteurs d'embla : `select` quand le cran sélectionné change, `settle` quand la bande s'arrête. |
-| `scrollTo(index, jump?)` | `(index: number, jump?: boolean) => void` | `jump` saute l'animation. |
 | `play()`, `stop()` | `() => void` | Démarre ou arrête le défilement automatique (sans effet sans la prop `autoplay`). |
 
 ### CarouselContent

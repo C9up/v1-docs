@@ -8,6 +8,7 @@ import {
   ChartLegend,
   ChartTooltipContent,
   PieChart,
+  PolarScatterChart,
   RadarChart,
   RadialChart,
 } from '@c9up/nebula'
@@ -94,6 +95,31 @@ const radial = (lang: Lang): TemplateResult =>
     config: config(lang),
     centerValue: (925).toLocaleString(locale(lang)),
     centerLabel: say(lang, 'Visitors', 'Visiteurs'),
+    locale: locale(lang),
+  })}`
+
+/** A radar disc: the nearer the centre, the sooner the deadline. */
+const scatter = (lang: Lang): TemplateResult =>
+  html`${PolarScatterChart({
+    label: say(lang, 'Upcoming deadlines', 'Échéances à venir'),
+    data: [
+      { name: say(lang, 'Rent', 'Loyer'), angle: 20, distance: 0.1, kind: 'home' },
+      { name: say(lang, 'Boiler service', 'Entretien de la chaudière'), angle: 75, distance: 0.55, kind: 'home' },
+      { name: say(lang, 'Tax return', 'Déclaration d’impôts'), angle: 140, distance: 0.8, kind: 'admin' },
+      { name: say(lang, 'Passport renewal', 'Renouvellement du passeport'), angle: 205, distance: 0.95, kind: 'admin' },
+      { name: say(lang, 'Insurance', 'Assurance'), angle: 260, distance: 0.35, kind: 'admin' },
+      { name: say(lang, 'Chimney sweep', 'Ramonage'), angle: 320, distance: 0.65, kind: 'home' },
+    ],
+    series: [
+      { key: 'home', label: say(lang, 'Home', 'Maison') },
+      { key: 'admin', label: say(lang, 'Admin', 'Administratif') },
+    ],
+    angleKey: 'angle',
+    radiusKey: 'distance',
+    labelKey: 'name',
+    seriesKey: 'kind',
+    ringLabels: lang === 'fr' ? ['7 j', '30 j', '3 mois', '6 mois'] : ['7 d', '30 d', '3 mo', '6 mo'],
+    sweep: true,
     locale: locale(lang),
   })}`
 
@@ -195,6 +221,7 @@ export const CHART: Record<string, Demo> = {
   'chart-donut': donut,
   'chart-radar': radar,
   'chart-radial': radial,
+  'chart-scatter': scatter,
   'chart-horizontal': horizontal,
   'chart-stacked-bars': stackedBars,
   'chart-stacked-area': stackedArea,

@@ -124,7 +124,7 @@ CommandDialog({
 | `defaultOpen` | `boolean` | `false` | The starting state when `open` is absent. |
 | `onOpenChange` | `(open: boolean) => void` | — | Every request to open or close. |
 | `onSelect` | `(value: string) => void` | — | Called with the chosen item's `value`, before the dialog closes. |
-| `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Passed to the `Command` — see [its filter](/en/nebula/components/command#your-own-filter). |
+| `filter` | `(candidate: CommandCandidate, query: string) => boolean \| number` | fuzzy `commandScore` | Passed to the `Command` — see [its filter](/en/nebula/components/command#your-own-filter). |
 | `title` | `Child` | `'Command Palette'` | The dialog's accessible name. |
 | `label` | `Reactive<string>` | `'Command menu'` | The search field's accessible name, passed to the `Command`. |
 | `description` | `Child` | `'Search for a command to run...'` | Read after the title. Always visually hidden. |

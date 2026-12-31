@@ -137,7 +137,16 @@ NativeSelect({
 })
 ```
 
-La `value` du select parvient aux parties : une option dont la `value` lui est égale est marquée `selected`, y compris dans le HTML serveur, si bien qu'un select prérempli écrit par parties montre le bon choix avant tout script. Une option peut aussi porter `selected` elle-même.
+La `value` du select atteint les parties quelle que soit l'écriture de `children` — un template, un tableau ou une fonction, groupes compris : une option dont la `value` lui est égale est marquée `selected`, dans le HTML du serveur aussi, si bien qu'un select prérempli écrit en parties montre le bon choix avant tout script. Une option peut aussi porter `selected` elle-même.
+
+### Invalide, et de droite à gauche
+
+Comme chez shadcn, `aria-invalid` et `dir` sont posés sur le `<select>`. `dir` retourne aussi le contrôle, pour que le chevron reste du côté que le texte laisse libre.
+
+```ts
+NativeSelect({ 'aria-invalid': 'true', options: [{ value: '', label: 'État d’erreur' }] })
+NativeSelect({ dir: 'rtl', options: [{ value: '', label: 'اختر الحالة' }] })
+```
 
 ### Dans un Field
 
@@ -185,6 +194,8 @@ Sur une page rendue par le serveur, l'hydratation garde un choix fait avant que 
 | `disabled` | `Reactive<boolean>` | `false` | Pose le `disabled` natif. |
 | `required` | `Reactive<boolean>` | `false` | Pose le `required` natif. |
 | `invalid` | `Reactive<boolean>` | — | Pose `aria-invalid="true"`, qui dessine la bordure dans la couleur destructive. |
+| `aria-invalid` | `Reactive<boolean \| 'true' \| 'false'>` | — | L'écriture shadcn de `invalid`. |
+| `dir` | `Reactive<'ltr' \| 'rtl' \| 'auto'>` | — | Le sens d'écriture du `<select>` et de son chevron. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Pose `aria-describedby`. |
 | `size` | `Reactive<'sm' \| 'default'>` | `'default'` | `'sm'` donne un contrôle plus bas, pour une barre d'outils ou un filtre de tableau. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier dans les classes du `<select>`. Pour changer la largeur du contrôle, utiliser `wrapperClass`. |

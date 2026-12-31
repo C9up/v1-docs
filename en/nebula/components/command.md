@@ -126,6 +126,16 @@ Command({
 })
 ```
 
+The signature is not cmdk's `filter(value, search, keywords)`, on purpose. In cmdk, `value` is the text being matched. Here `value` identifies the item and the text matched is `textValue`, so the filter receives the candidate with both. To reuse a filter written for cmdk, pass it the one it expects:
+
+```ts
+Command({
+  // `textValue` for a filter that reads the label, `value` for one that looks the item up.
+  filter: (candidate, query) => cmdkFilter(candidate.textValue, query, [...candidate.keywords]),
+  children: () => html`…`,
+})
+```
+
 ### One handler for every item
 
 Each item runs its own `onSelect`; the palette's `onSelect` then receives the item's `value`. Use the second when the items are data:
@@ -291,8 +301,11 @@ A long list of options, given as data; only those in view are built. Generic: `C
 
 ### CommandSeparator
 
+A rule between groups or items. It is hidden while the field holds a query, as cmdk's: what it separated is filtered and sorted. This holds with `shouldFilter={false}` too.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `alwaysRender` | `boolean` | `false` | Stays during a search. A separator has no score, so while the items are sorted it stands above them. |
 | `class` | `Reactive<string>` | — | Merged into the rule's classes. |
 
 ### CommandShortcut
@@ -315,6 +328,8 @@ A long list of options, given as data; only those in view are built. Generic: `C
 ## Accessibility
 
 The field is `role="combobox"` with `aria-controls` pointing at the list and `aria-activedescendant` at the highlighted item. The field takes its name from `label` on `Command`, through a hidden `<label>`. The list is `role="listbox"`, named by its own `label`. Each item `role="option"` with `aria-selected="true"` on the highlighted one. A group is `role="group"`. Filtered-out items and empty groups are `hidden`, so they leave the accessibility tree too.
+
+An option of `CommandItems` scrolled out of view by hand is no longer in the document: `aria-activedescendant` is removed until it is built again. It stays the highlighted one, so <kbd>Enter</kbd> runs it and the arrows go on from it, scrolling back to it.
 
 The options of `CommandItems` carry `aria-setsize`, the number of its options the query keeps, and `aria-posinset`, their place among them: a screen reader announces "12 of 5,000" although a dozen exist. Its headings are text, `role="presentation"`, as `CommandGroup`'s.
 

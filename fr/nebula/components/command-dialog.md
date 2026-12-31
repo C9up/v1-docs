@@ -124,7 +124,7 @@ CommandDialog({
 | `defaultOpen` | `boolean` | `false` | L'état de départ quand `open` est absente. |
 | `onOpenChange` | `(open: boolean) => void` | — | Chaque demande d'ouverture ou de fermeture. |
 | `onSelect` | `(value: string) => void` | — | Appelée avec la `value` de l'élément choisi, avant la fermeture. |
-| `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Transmise à la `Command` — voir [son filtre](/fr/nebula/components/command#votre-propre-filtre). |
+| `filter` | `(candidate: CommandCandidate, query: string) => boolean \| number` | `commandScore` approximatif | Transmise à la `Command` — voir [son filtre](/fr/nebula/components/command#votre-propre-filtre). |
 | `title` | `Child` | `'Command Palette'` | Le nom accessible de la boîte de dialogue. |
 | `label` | `Reactive<string>` | `'Command menu'` | Le nom accessible du champ de recherche, transmis à la `Command`. |
 | `description` | `Child` | `'Search for a command to run...'` | Lue après le titre. Toujours masquée visuellement. |

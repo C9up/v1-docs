@@ -235,7 +235,7 @@ DataTable<Task>({
 })
 ```
 
-`group` is the header over a column, or the headers over it from the outermost to the innermost. The header then has one row per level; neighbouring columns with the same group share one cell that spans them (`colspan`, `scope="colgroup"`), and a column's own header spans down to the last row (`rowspan`). A column with no group sits alone in the first row and spans the whole header, and so does the checkbox column. Only neighbours merge: two columns with the same group that something separates get a cell each, and a hidden column or a pinned one leaves or joins its group's run.
+`group` is the header over a column, or the headers over it from the outermost to the innermost. The header then has one row per level; neighbouring columns with the same group share one cell that spans them (`colspan`, `scope="colgroup"`), and a column's own header spans down to the last row (`rowspan`). A column with no group sits alone in the first row and spans the whole header, and so does the checkbox column. Only neighbours merge: two columns with the same group that something separates get a cell each, and a hidden column or a pinned one leaves or joins its group's run. A group whose columns are not all pinned to the same side is cut at the pinned edge, one cell over each part, each with the group's name, so the part over the pinned columns stays with them.
 
 ### Pinned columns
 
@@ -253,7 +253,7 @@ DataTable<Task>({
 })
 ```
 
-`pin: 'left' | 'right'` pins a column at first, and `pinnable` puts a small menu in its header — Pin left, Pin right, Unpin — so the user chooses. Pinned columns move to their edge, as in TanStack Table (the left ones first, in the order they were pinned), and stay in place when the table scrolls sideways, in the header and in the rows, with the header's own vertical stickiness and the checkbox column: it sticks too, before the left columns, as soon as one is pinned.
+`pin: 'left' | 'right'` pins a column at first, and `pinnable` puts a small menu in its header — Pin left, Pin right, Unpin — so the user chooses. Pinned columns move to their edge, as in TanStack Table (the left ones first, in the order they were pinned), and stay in place when the table scrolls sideways, in the header and in the rows, with the header's own vertical stickiness and the checkbox column: it sticks too, before the left columns, as soon as one is pinned. After a choice in the menu, the focus is back on the same column's menu button, at its new place.
 
 The offsets are the widths of the columns pinned before: the table measures them by script and hands them to the cells as custom properties, never as a `style` attribute in the HTML the server sends. Before the script runs the pinned columns are ordinary cells and the box scrolls natively. Up to eight columns per edge stick. Pinned cells are opaque (`bg-background`), so they hide what scrolls under them.
 
@@ -280,7 +280,7 @@ DataTable<Task>({
 })
 ```
 
-A column with `facet` gets a button in the toolbar, as shadcn's "tasks" example: a dashed button that opens a list of the column's values with the number of rows each has, several chosen at once, and shows what is chosen as badges (a count past two). Within a column the values are alternatives (`todo` or `done`); between columns and with the filter box they combine (`and`). The counts follow the other filters: they are what each value would show given everything else, and a column's own choice does not shape its own counts. A value that no row has stays in the list with a count of `0`.
+A column with `facet` gets a button in the toolbar, as shadcn's "tasks" example: a dashed button that opens a list of the column's values with the number of rows each has, several chosen at once, and shows what is chosen as badges (a count past two). Within a column the values are alternatives (`todo` or `done`); between columns and with the filter box they combine (`and`). The counts follow the other filters: they are what each value would show given everything else, and a column's own choice does not shape its own counts. A value that no row has stays in the list with a count of `0`. When the rows are only a page of the whole (`manualFiltering` or `manualPagination`), a facet without `counts` shows no number.
 
 `facet: true` lists the distinct values of the property named by the column's `key`, sorted. Give an object to choose: `title` (the button's name, by default the column's `menuLabel`, its header when that is text, or its `key`), `value` (`(row) => string | string[]`, for a row with several tags), `options` (`{ value, label }`, in the order shown, including values no row has) and `counts` (see [server mode](#server-mode)). The list is a popover, not a menu, which would close at each choice. A Reset button shows while a filter is on, and Clear filters empties one column.
 
@@ -320,7 +320,7 @@ DataTable<Task>({
 The three `manual*` props are TanStack's: each hands one step to you. The table keeps owning the state and reports it — `onStateChange` gets `{ sorting, filters, page, pageSize }` after every change the user makes, and `onSortingChange`, `onFiltersChange` and `onPageChange` get one piece each. Load the rows there. A new filter returns to page 1.
 
 - `manualSorting`: the rows come sorted; the table draws the sort (the chevron, `aria-sort`) and does not apply it.
-- `manualFiltering`: the rows come filtered. The filter box shows when `filterPlaceholder` is given (there is no `filterMatch` to say it); the facets list `options` and, since the rows are only a page, take their numbers from `facet.counts` — a `Record<string, number>`, or an accessor of one — that the server computes.
+- `manualFiltering`: the rows come filtered. The filter box shows when `filterPlaceholder` is given (there is no `filterMatch` to say it); the facets list `options` and, since the rows are only a page, take their numbers from `facet.counts` — a `Record<string, number>`, or an accessor of one — that the server computes; without it no number shows.
 - `manualPagination`: the rows are the current page, not sliced again. `pageSize` and `rowCount` give the page count; the page is kept when the rows change, since they change at every page. Without `rowCount`, the table has one page.
 - `loading` sets `aria-busy="true"` on the `<table>` and dims it. Keep the old rows in place until the new ones arrive, so the table does not flash empty.
 
@@ -378,7 +378,7 @@ A key left out of `paginationLabels` keeps its English default. The words the ta
 | `selectRowLabel` | `(row: Row) => string` | `` `Select row ${key}` `` | A row checkbox's accessible name. |
 | `paginationLabels` | `Partial<PaginationLabels>` | the [Pagination](/en/nebula/components/pagination#paginationlabels) defaults | The pager's words. |
 | `onSelectionChange` | `(keys: readonly string[]) => void` | — | The selected keys, after every change. |
-| `selectionSummary` | `(selected: number, total: number) => Child` | — | With `selectable`, a line under the table counting the selected rows among those the filter keeps. |
+| `selectionSummary` | `(selected: number, total: number) => Child` | — | With `selectable`, a line under the table counting the selected rows among those the filter keeps; with `manualPagination`, every chosen key, those of the other pages included, even if the current filters leave their rows out. |
 | `pagination` | `'numbered' \| 'simple'` | `'numbered'` | The page links, or a Previous and a Next button. |
 | `columnsLabel` | `string` | `'Columns'` | The button of the columns menu, shown once a column is `hideable`. |
 | `emptyMessage` | `Child` | `'No results.'` | Shown across the table when no row is left. |

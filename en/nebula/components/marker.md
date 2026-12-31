@@ -59,7 +59,7 @@ Marker({ variant: 'muted', label: 'Edited', rules: true, align: 'center' })
 
 ### shadcn's markup, as parts
 
-The parts reproduce shadcn's examples as they are written:
+shadcn's examples are written with the same parts, except the one using `asChild`, below:
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -72,7 +72,32 @@ Marker({
 Marker({ variant: 'separator', children: MarkerContent({ children: 'Conversation compacted' }) })
 ```
 
-`icon` and `label` stay: they build the same two parts. shadcn's `asChild` is not implemented — nebula has no `asChild` anywhere; put the link or button inside `MarkerContent` instead.
+`icon` and `label` stay: they build the same two parts.
+
+### As a link or a button
+
+shadcn's `marker-link-button` passes `asChild`, which nebula has nowhere. Write the element yourself and give it `markerVariants`, with the two parts inside: the link or the button is then the marker. It carries no role of its own, being a link or a button already.
+
+<Demo name="marker-link-button" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { GitBranchIcon, MarkerContent, MarkerIcon, RefreshCcwIcon, markerVariants, sonnerToast } from '@c9up/nebula'
+
+html`
+  <a href="#links-and-buttons" data-slot="marker" class="${markerVariants()}">
+    ${MarkerIcon({ children: GitBranchIcon() })}${MarkerContent({ children: 'View the pull request' })}
+  </a>
+  <button
+    type="button"
+    data-slot="marker"
+    class="${markerVariants({ class: 'transition-colors hover:text-foreground' })}"
+    @click="${() => sonnerToast('You clicked the revert button')}"
+  >
+    ${MarkerIcon({ children: RefreshCcwIcon() })}${MarkerContent({ children: 'Revert this change' })}
+  </button>
+`
+```
 
 ### Between turns
 
@@ -100,6 +125,7 @@ html`
 | `align` | `Reactive<'center' \| 'start'>` | `'start'` | Where the label sits. |
 | `rules` | `boolean` | `false` with a `label`, `true` without | Draw a rule either side of the label. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
+| `role` | `'status' \| 'separator' \| 'none'` | `'status'` with text, else `'separator'` | `'none'` when what holds the marker already says what it is, such as a heading. |
 | `contentClass` | `Reactive<string>` | — | On the `MarkerContent` that holds `label`. |
 | `dataSlot` | `string` | `'marker'` | The `data-slot`. A component built on the marker renames it. |
 

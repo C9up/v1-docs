@@ -59,7 +59,7 @@ Marker({ variant: 'muted', label: 'Modifié', rules: true, align: 'center' })
 
 ### Le balisage de shadcn, en parties
 
-Les parties reproduisent les exemples de shadcn tels qu'ils sont écrits :
+Les exemples de shadcn s'écrivent avec les mêmes parties, sauf celui qui utilise `asChild`, plus bas :
 
 ```ts
 import { html } from '@c9up/aurora'
@@ -72,7 +72,32 @@ Marker({
 Marker({ variant: 'separator', children: MarkerContent({ children: 'Conversation compactée' }) })
 ```
 
-`icon` et `label` restent : ils construisent les deux mêmes parties. L'`asChild` de shadcn n'est pas implémenté — nebula n'en a nulle part ; mettez le lien ou le bouton dans `MarkerContent`.
+`icon` et `label` restent : ils construisent les deux mêmes parties.
+
+### En lien ou en bouton
+
+`marker-link-button` de shadcn passe `asChild`, que nebula n'a nulle part. Écrivez l'élément vous-même et donnez-lui `markerVariants`, avec les deux parties dedans : le lien ou le bouton est alors le marker. Il ne porte pas de rôle propre, étant déjà un lien ou un bouton.
+
+<Demo name="marker-link-button" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { GitBranchIcon, MarkerContent, MarkerIcon, RefreshCcwIcon, markerVariants, sonnerToast } from '@c9up/nebula'
+
+html`
+  <a href="#links-and-buttons" data-slot="marker" class="${markerVariants()}">
+    ${MarkerIcon({ children: GitBranchIcon() })}${MarkerContent({ children: 'Voir la pull request' })}
+  </a>
+  <button
+    type="button"
+    data-slot="marker"
+    class="${markerVariants({ class: 'transition-colors hover:text-foreground' })}"
+    @click="${() => sonnerToast('Vous avez cliqué sur le bouton d’annulation')}"
+  >
+    ${MarkerIcon({ children: RefreshCcwIcon() })}${MarkerContent({ children: 'Annuler ce changement' })}
+  </button>
+`
+```
 
 ### Entre les tours
 
@@ -100,6 +125,7 @@ html`
 | `align` | `Reactive<'center' \| 'start'>` | `'start'` | La place du libellé. |
 | `rules` | `boolean` | `false` avec un `label`, `true` sans | Dessine un filet de chaque côté du libellé. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
+| `role` | `'status' \| 'separator' \| 'none'` | `'status'` avec du texte, sinon `'separator'` | `'none'` quand ce qui contient le marqueur dit déjà ce que c'est, comme un titre. |
 | `contentClass` | `Reactive<string>` | — | Sur le `MarkerContent` qui tient `label`. |
 | `dataSlot` | `string` | `'marker'` | Le `data-slot`. Un composant construit sur le marqueur le renomme. |
 

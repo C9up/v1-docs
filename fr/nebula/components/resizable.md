@@ -107,7 +107,7 @@ ResizablePanelGroup({
 
 <Demo name="resizable-collapse" />
 
-Un volet `collapsible` se replie à sa `collapsedSize` (0 par défaut) quand on le tire assez loin sous son `minSize` : par défaut, la moitié de la distance entre `minSize` et `collapsedSize` ; `collapsedThreshold` la change. Il se rouvre, à son `minSize`, quand on le ramène au-delà de la même distance. <kbd>Entrée</kbd> sur une poignée, ou un double-clic dessus, replie le volet repliable à côté d'elle, ou le rouvre s'il est replié ; <kbd>Début</kbd> replie le volet qui précède la poignée. Sur une poignée sans volet repliable à côté, un double-clic remet les deux volets à leur taille par défaut (`disableDoubleClick` le coupe).
+Un volet `collapsible` se replie à sa `collapsedSize` (0 par défaut) quand on le tire assez loin sous son `minSize` : par défaut, la moitié de la distance entre `minSize` et `collapsedSize` ; `collapsedThreshold` la change. Il se rouvre, à son `minSize`, quand on le ramène au-delà de la même distance. <kbd>Entrée</kbd> sur une poignée, ou un double-clic dessus, replie le volet repliable à côté d'elle, ou le rouvre s'il est replié. Il reprend la taille qu'il avait ; quand elle n'est pas connue, comme après un rechargement qui l'a restauré replié, il prend son `defaultSize`, ou son `minSize` s'il démarre replié. <kbd>Début</kbd> replie le volet qui précède la poignée. Sur une poignée sans volet repliable à côté, un double-clic remet les deux volets à leur taille par défaut (`disableDoubleClick` le coupe).
 
 `onCollapse` et `onExpand` sont appelées quand l'état change, quelle qu'en soit la cause. `panelRef` rend la poignée impérative du volet :
 
@@ -249,14 +249,14 @@ Le volet porte `data-state="collapsed"` ou `"expanded"`.
 
 ## Accessibilité
 
-Chaque poignée est un séparateur de fenêtre : `role="separator"`, focalisable (`tabindex="0"`), avec `aria-valuenow` — la part du volet qui la précède, arrondie — entre `aria-valuemin` et `aria-valuemax` (la plus petite et la plus grande part que ce volet peut recevoir, les autres étant à leur minimum) et `aria-controls` qui pointe vers ce volet. Son `aria-orientation` est celle du trait lui-même : `vertical` dans un groupe horizontal, où la ligne se tient debout. L'anneau de focus est dessiné sur `:focus-visible`. Une poignée désactivée est `aria-disabled` et sort de l'ordre de tabulation.
+Chaque poignée est un séparateur de fenêtre : `role="separator"`, focalisable (`tabindex="0"`), avec `aria-valuenow` — la part du volet qui la précède, arrondie — entre `aria-valuemin` et `aria-valuemax` (les tailles où <kbd>Début</kbd> et <kbd>Fin</kbd> l'amènent, compte tenu des bornes des autres volets) et `aria-controls` qui pointe vers ce volet. Son `aria-orientation` est celle du trait lui-même : `vertical` dans un groupe horizontal, où la ligne se tient debout. L'anneau de focus est dessiné sur `:focus-visible`. Une poignée désactivée est `aria-disabled` et sort de l'ordre de tabulation.
 
 | Touche | Action |
 |---|---|
 | <kbd>←</kbd> / <kbd>→</kbd> | Dans un groupe horizontal, déplace la poignée de 5 points (l'inverse dans une page de droite à gauche). |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | Dans un groupe vertical, déplace la poignée de 5 points vers le haut ou le bas. |
-| <kbd>Début</kbd> | Réduit le volet qui précède la poignée à sa plus petite part, soit sa taille repliée s'il se replie. |
-| <kbd>Fin</kbd> | Agrandit le volet qui précède la poignée à sa plus grande part. |
+| <kbd>Début</kbd> | Réduit le volet qui précède la poignée à la plus petite part que les autres volets permettent, soit sa taille repliée s'il se replie. |
+| <kbd>Fin</kbd> | Agrandit le volet qui précède la poignée à la plus grande part que les autres volets permettent, en repliant ceux qui le suivent s'ils se replient. |
 | <kbd>Entrée</kbd> | Replie, ou rouvre, le volet repliable à côté de la poignée. |
 
 Le nom du séparateur est en anglais par défaut ; `label` le remplace — voir [langues](/fr/nebula/languages).

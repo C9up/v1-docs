@@ -130,7 +130,7 @@ html`<pre class="${cn(scrollAreaClasses, 'max-h-96 rounded-md bg-muted p-4 text-
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | L'axe que suit la barre. Une barre d'un axe que la zone coupe laisse cet axe défiler. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 
-La zone dessine la barre de chaque axe qu'elle fait défiler, sauf si vous placez vous-même un `ScrollBar` de cette orientation. La barre est `aria-hidden` : elle double ce que le défilement dit déjà.
+La zone dessine la barre de chaque axe qu'elle fait défiler, sauf si vous placez vous-même un `ScrollBar` de cette orientation. Un `ScrollBar` peut arriver et repartir avec le contenu, par exemple une fois un tableau chargé. La barre est `aria-hidden` : elle double ce que le défilement dit déjà.
 
 ### Les parties
 
@@ -157,4 +157,4 @@ Le pouce suit la taille totale de la liste quand elle grandit ou est mesurée.
 
 ## Accessibilité
 
-Le défilement est celui du navigateur : la molette, le toucher, et les touches de défilement — flèches, <kbd>Page préc.</kbd>, <kbd>Page suiv.</kbd>, <kbd>Espace</kbd>, <kbd>Début</kbd>, <kbd>Fin</kbd> — dès que le focus est dans la zone. Le composant ne gère lui-même aucune touche et n'ajoute aucun rôle. Une fois monté, il donne `tabindex="0"` à la zone visible tant qu'il y a quelque chose à faire défiler, si bien que le clavier l'atteint même quand elle ne contient que du texte ; avant l'exécution du script, cela dépend des navigateurs qui rendent d'eux-mêmes les conteneurs défilants focalisables. Les barres dessinées ne sont pas des arrêts de tabulation et sont masquées aux lecteurs d'écran. Sur un écran tactile, les barres ne prennent aucun toucher : le défilement et son inertie restent ceux du navigateur. Quand la zone elle-même a le focus, elle dessine un anneau sur `:focus-visible`, comme le viewport de shadcn.
+Le défilement est celui du navigateur : la molette, le toucher, et les touches de défilement — flèches, <kbd>Page préc.</kbd>, <kbd>Page suiv.</kbd>, <kbd>Espace</kbd>, <kbd>Début</kbd>, <kbd>Fin</kbd> — dès que le focus est dans la zone. Le composant ne gère lui-même aucune touche et n'ajoute aucun rôle. Une fois monté, il donne `tabindex="0"` à la zone visible tant qu'il y a quelque chose à faire défiler sur un axe qui a une barre, si bien que le clavier l'atteint même quand elle ne contient que du texte ; avant l'exécution du script, cela dépend des navigateurs qui rendent d'eux-mêmes les conteneurs défilants focalisables. Les barres dessinées ne sont pas des arrêts de tabulation et sont masquées aux lecteurs d'écran. Sur un écran tactile, les barres ne prennent aucun toucher : le défilement et son inertie restent ceux du navigateur. Quand la zone elle-même a le focus, elle dessine un anneau sur `:focus-visible`, comme le viewport de shadcn.

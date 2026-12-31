@@ -153,6 +153,7 @@ function server(lang: Lang): TemplateResult {
   const loading = signal(true)
   const page = signal(1)
   const calls = signal(0)
+  const statusCounts = signal<Record<string, number>>({})
 
   function load(state: { sorting: { key: string; direction: 'asc' | 'desc' } | null; filters: { query: string; facets: Readonly<Record<string, readonly string[]>> }; page: number }): void {
     loading(true)
@@ -160,6 +161,10 @@ function server(lang: Lang): TemplateResult {
     setTimeout(() => {
       const needle = state.filters.query.trim().toLowerCase()
       let found = everything.filter((task) => needle === '' || task.title.toLowerCase().includes(needle))
+      // Counted over the text filter, before the status facet narrows the rows.
+      const counts: Record<string, number> = {}
+      for (const task of found) counts[task.status] = (counts[task.status] ?? 0) + 1
+      statusCounts(counts)
       for (const [key, values] of Object.entries(state.filters.facets)) {
         if (values.length === 0) continue
         found = found.filter((task) => values.includes(String(Reflect.get(task, key))))
@@ -216,11 +221,7 @@ function server(lang: Lang): TemplateResult {
           facet: {
             title: say(lang, 'Status', 'Statut'),
             options: (['todo', 'in progress', 'done', 'canceled'] as const).map((value) => ({ value, label: label(lang, value) })),
-            counts: () => {
-              const counts: Record<string, number> = {}
-              for (const task of everything) counts[task.status] = (counts[task.status] ?? 0) + 1
-              return counts
-            },
+            counts: statusCounts,
           },
         },
         { key: 'estimate', header: say(lang, 'Hours', 'Heures'), class: 'w-24 text-right' },

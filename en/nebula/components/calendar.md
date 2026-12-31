@@ -88,7 +88,7 @@ Calendar({
 
 <Demo name="calendar-multiple" />
 
-A click picks a day or drops it, and `onValuesChange` receives the whole list, in click order. `values` and `defaultValues` hold it the way `value` and `defaultValue` hold a day. react-day-picker names the limits on the count `min` and `max`; here those two already bound the dates, as they do on [DatePicker](/en/nebula/components/date-picker), so the counts are `minSelected` and `maxSelected`. At `maxSelected` the days not picked are disabled; at `minSelected` a picked day stays.
+A click picks a day or drops it, and `onValuesChange` receives the whole list, in click order. `values` and `defaultValues` hold it the way `value` and `defaultValue` hold a day. react-day-picker names the limits on the count `min` and `max`; here those two already bound the dates, as they do on [DatePicker](/en/nebula/components/date-picker), so the counts are `minSelected` and `maxSelected`. At `maxSelected` the days not picked are disabled, and the keyboard moves between the picked ones; at `minSelected` a picked day stays.
 
 ### A day of your own
 
@@ -108,7 +108,7 @@ Calendar({
 
 <Demo name="calendar-day-button" />
 
-`components.DayButton` replaces the button in every cell, as in react-day-picker and shadcn; the "price under the day" example is the code above, with weekends at a different price. It receives `day` (`{ date, displayMonth, outside }`), `modifiers` (`selected`, `today`, `outside`, `disabled`, `focused`, `range_start`, `range_middle`, `range_end`), the event handlers, `tabIndex`, `ariaLabel` and `locale`. The modifiers are read live: read them inside a template accessor, and they follow the selection. `CalendarDayButton` is the default button; pass it the props whole, with your own `children`, and the focus ring, range band and keyboard keep working. Text under the number is dimmed and small through `[&>span]` on the button.
+`components.DayButton` replaces the button in every cell, as in react-day-picker and shadcn; the "price under the day" example is the code above, with weekends at a different price. It receives `day` (`{ date, displayMonth, outside }`), `modifiers` (`selected`, `today`, `outside`, `disabled`, `focused`, `range_start`, `range_middle`, `range_end`), the event handlers, `tabIndex`, `ariaLabel` and `locale`. The modifiers are read live: read them inside a template accessor, and they follow the selection. `CalendarDayButton` is the default button; pass it the props whole, with your own `children`, and the focus ring, range band and keyboard keep working. A button of your own that does not go through `CalendarDayButton` has to carry `tabIndex` as its `tabindex`, call `onFocus`, `onBlur` and `onClick`, honour `disabled`, and set a `data-cursor` attribute while `tabIndex` reads `0`: the calendar finds the day to focus by it, and the arrows move nothing without it. Text under the number is dimmed and small through `[&>span]` on the button.
 
 ### Ruling days out
 
@@ -125,7 +125,7 @@ Calendar({
 })
 ```
 
-`disabled` also takes react-day-picker's matchers, alone or in a list: a `Date`, a list of dates, a span `{ from, to }` (ends included), `{ before }`, `{ after }`, `{ after, before }` (strictly between), `{ dayOfWeek: [0, 6] }` and a function:
+`disabled` also takes react-day-picker's matchers, alone or in a list: a `Date`, a list of dates, a span `{ from, to }` (ends included, in either order), `{ before }`, `{ after }`, `{ after, before }` (strictly between), `{ dayOfWeek: [0, 6] }` and a function:
 
 ```ts
 Calendar({
@@ -245,7 +245,7 @@ The span rules live in the same file as pure functions — `nextRange(current, d
 
 With several months, each month is its own grid, labelled by its own heading. The days form a `role="grid"` labelled by the month heading, and that heading is `aria-live="polite"`, so paging announces the new month. Weekday headers are `role="columnheader"`, written in two letters and named by the full weekday. Each day is a `role="gridcell"` holding a `<button>` named by its full date in `locale` ("Saturday, 14 March 2026"), with `aria-selected` on the chosen days and `aria-current="date"` on today; a ruled-out day is a disabled button. The month arrows and the dropdowns carry their `labels`.
 
-One day is in the tab order, so <kbd>Tab</kbd> leaves the grid instead of walking through thirty-one buttons. It is the keyboard cursor while the cursor's month is on screen, and the first day of the month shown otherwise. The cursor starts where the first month does: on `defaultValue`, `defaultRange.from` or `defaultMonth`, else today; a `value` alone does not move it. Arrowing across a month boundary pages the grid, and focus follows the cursor. The month arrows and the dropdowns page the view without moving the cursor.
+One day is in the tab order, so <kbd>Tab</kbd> leaves the grid instead of walking through thirty-one buttons. It is the keyboard cursor while the cursor's month is on screen and its day can be chosen, and otherwise the first day on screen that can; a month with no such day has no day in the tab order. The cursor starts where the first month does: on `defaultValue`, `defaultRange.from` or `defaultMonth`, else today; a `value` alone does not move it. Arrowing across a month boundary pages the grid, and focus follows the cursor. The month arrows and the dropdowns page the view without moving the cursor.
 
 | Key | Action |
 |---|---|
@@ -254,6 +254,8 @@ One day is in the tab order, so <kbd>Tab</kbd> leaves the grid instead of walkin
 | <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Same day, previous / next month, clamped to the month's length. |
 | <kbd>Home</kbd> / <kbd>End</kbd> | First / last day of the week. |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Chooses the focused day. |
+
+A disabled day cannot take the focus, so the keys pass over it, as in react-day-picker. The arrows go on in the same direction, by day or by week, through a whole disabled month if need be. <kbd>Home</kbd> and <kbd>End</kbd> stop on the enabled day nearest the end of the week. <kbd>Page Up</kbd> and <kbd>Page Down</kbd> take the nearest enabled day of the month they reach, or of a later one when the whole month is disabled (up to twelve months). Where there is nothing to reach, past `min` or `max` for instance, the focus stays where it is.
 
 In range mode the keyboard gets no preview: the span appears on <kbd>Enter</kbd>, since a band following the cursor would announce a selection that has not happened.
 

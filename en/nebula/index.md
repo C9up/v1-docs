@@ -2,7 +2,7 @@
 
 `@c9up/nebula` ports the shadcn/ui set onto [Aurora](/en/guides/frontend/aurora/), organised as atomic design: the same markup, the same classes, the same behaviour, written for a runtime with no build step. The classes are those of shadcn's **radix-nova** style, the one its site shows.
 
-A hundred and twenty-nine components across four layers, plus the headless behaviour layer that Radix provides to shadcn. Every component in shadcn's registry is here. Thirty-four more are not in shadcn's registry, and thirty are [AI Elements](#ai-elements-30): the twenty-one that shadcn ships as recipes, and nine more of Vercel's, all of them nebula components: [the scope page](/en/nebula/scope#beyond-shadcn-s-registry) lists them.
+A hundred and thirty components across four layers, plus the headless behaviour layer that Radix provides to shadcn. Every component in shadcn's registry is here. Thirty-five more are not in shadcn's registry, and thirty are [AI Elements](#ai-elements-30): the twenty-one that shadcn ships as recipes, and nine more of Vercel's, all of them nebula components: [the scope page](/en/nebula/scope#beyond-shadcn-s-registry) lists them.
 
 ## Two ways to use it
 
@@ -72,7 +72,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Toggle](/en/nebula/components/toggle) ·
 [VisuallyHidden](/en/nebula/components/visually-hidden)
 
-### Molecules (34)
+### Molecules (35)
 
 [Accordion](/en/nebula/components/accordion) ·
 [Alert](/en/nebula/components/alert) ·
@@ -104,6 +104,7 @@ The rule is composition, not complexity. Slider is an atom though it is interact
 [Table](/en/nebula/components/table) ·
 [Tabs](/en/nebula/components/tabs) ·
 [TimeField](/en/nebula/components/time-field) ·
+[Timeline](/en/nebula/components/timeline) ·
 [ToggleGroup](/en/nebula/components/toggle-group) ·
 [Toolbar](/en/nebula/components/toolbar) ·
 [Trace](/en/nebula/components/trace) ·

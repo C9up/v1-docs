@@ -170,7 +170,7 @@ copyButton.addEventListener('click', () => {
 
 A toast with `positionerProps` is not part of the stack. It sits next to its `anchor`, above it by default, with the same positioning as the popovers: it flips to the other side when its own does not fit, slides along the edge to stay `collisionPadding` (5 px) clear of the screen, and follows the anchor when the page scrolls or resizes. It keeps what any toast has: the `timeout`, `onClose`, `update`, `close` and the exit animation. Without an `anchor`, it sits at the bottom centre.
 
-As in Base UI, give anchored toasts a manager of their own, with their own `Toaster`: the stack's `limit` and the pause on hover are those of a stack. `side` is `'top'`, `'bottom'`, `'left'`, `'right'`, `'inline-start'` or `'inline-end'`.
+As in Base UI, give anchored toasts a manager of their own, with their own `Toaster`: in the manager of a stack, an anchored toast counts toward its `limit`, hidden past it like any other, and pauses with it on hover. `side` is `'top'`, `'bottom'`, `'left'`, `'right'`, `'inline-start'` or `'inline-end'`.
 
 ### Your own layout
 

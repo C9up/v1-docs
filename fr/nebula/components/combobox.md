@@ -291,7 +291,7 @@ ${Combobox({
 
 <Demo name="combobox-typeahead" :min-height="340" />
 
-Avec le champ dans la fenêtre, un déclencheur fermé qui a le focus choisit en tapant, comme le fait un [Select](/fr/nebula/components/select). Une lettre choisit le premier élément actif dont le libellé commence par elle ; la même lettre encore passe au suivant, en bouclant ; les lettres tapées dans la même seconde s'ajoutent (`ca` va à *Canada*). La fenêtre ne s'ouvre pas. Les touches avec modificateur et la saisie par IME sont ignorées, et <kbd>Espace</kbd> ne compte qu'au milieu d'une recherche. Cela marche avec une seule valeur ; avec `multiple`, ou fenêtre ouverte, ces touches ne font rien.
+Avec le champ dans la fenêtre, un déclencheur fermé qui a le focus choisit en tapant, comme le fait un [Select](/fr/nebula/components/select). Une lettre choisit le premier élément actif dont le libellé commence par elle ; la même lettre encore passe au suivant, en bouclant ; les lettres tapées dans la même seconde s'ajoutent (`ca` va à *Canada*). La fenêtre ne s'ouvre pas. La lettre est cherchée parmi toutes les options, celles de `ComboboxItems` non construites comprises, dans l'ordre où elles sont écrites, quelle qu'ait été la dernière recherche dans la fenêtre. Les touches avec modificateur et la saisie par IME sont ignorées, et <kbd>Espace</kbd> ne compte qu'au milieu d'une recherche. Cela marche avec une seule valeur ; avec `multiple`, ou fenêtre ouverte, ces touches ne font rien.
 
 ### Longues listes
 

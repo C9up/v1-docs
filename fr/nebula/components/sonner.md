@@ -99,7 +99,7 @@ const id = toast.loading('Enregistrement…')
 toast.success('Enregistré', { id })
 ```
 
-`toast.dismiss()` sans id ferme toutes les notifications, `toast.getToasts()` liste celles qui sont à l'écran, la plus récente d'abord, et `toast.getHistory()` liste toutes celles qui ont été émises, fermées comprises, la plus ancienne d'abord. Une mise à jour garde sa place dans l'historique ; une fois fermées, seules les 100 dernières sont gardées, et une notification encore à l'écran n'est jamais retirée. Les deux renvoient une copie.
+`toast.dismiss()` sans id ferme toutes les notifications, `toast.getToasts()` liste celles qui sont à l'écran et `toast.getHistory()` liste toutes celles qui ont été émises, fermées comprises, l'une et l'autre de la plus ancienne à la plus récente. Une mise à jour garde sa place dans l'historique ; une fois fermées, seules les 100 dernières sont gardées, et une notification encore à l'écran n'est jamais retirée. Les deux renvoient une copie.
 
 ### Suivre une promesse
 
@@ -113,7 +113,7 @@ const { id, unwrap } = toast.promise(save(form), {
 const saved = await unwrap()   // la valeur, ou le rejet rendu à l'appelant
 ```
 
-Une seule notification passe de `loading` à `success` ou `error`. Une étape est un message, une fonction de l'issue (éventuellement asynchrone), ou `{ message, ...options }`. Une réponse HTTP dont `ok` vaut `false` est signalée via `error`, avec `HTTP error! status: <code>`. Quand aucune étape ne dit ce qui s'est passé, la notification de chargement est fermée. `finally` s'exécute une fois la promesse réglée. `work` peut aussi être une fonction qui renvoie la promesse.
+Une seule notification passe de `loading` à `success` ou `error`. Une étape est un message, une fonction de l'issue (éventuellement asynchrone), ou `{ message, ...options }`. Une réponse HTTP dont `ok` vaut `false` est signalée via `error`, avec `HTTP error! status: <code>`. Quand aucune étape ne dit ce qui s'est passé, la notification de chargement est fermée, là où sonner la change en une notification d'erreur vide. `finally` s'exécute une fois la promesse réglée. `work` peut aussi être une fonction qui renvoie la promesse.
 
 `toast.promise` renvoie `{ id, unwrap }`. C'est le seul écart conservé avec sonner, qui renvoie l'id auquel `unwrap` est greffé (`Object.assign(id, { unwrap })`, ou seulement `{ unwrap }` sans étape `loading`). Un nombre ou une chaîne ne peut pas porter de méthode sans être encapsulé dans un objet qui n'est plus `===` à l'id : `toast.dismiss(result)` et `id === autre` cesseraient de fonctionner ; `{ id, unwrap }` a une seule forme, avec ou sans étape `loading`. Le reste suit la signature actuelle de sonner : les étapes `loading`, `success`, `error`, `description` et `finally`, une étape sous forme de fonction asynchrone, les étapes `{ message, ...options }`, les erreurs HTTP et `work` sous forme de fonction.
 
@@ -185,7 +185,7 @@ La région. Montez-la une fois près de la racine ; elle affiche les notificatio
 | `toast.custom(render: (id) => Child, options?)` | `ToastId` | Votre propre contenu, sans habillage. |
 | `toast.promise(work, data?)` | `{ id, unwrap }` | Une seule notification pour toute la vie d'un appel asynchrone. |
 | `toast.dismiss(id?)` | `ToastId \| undefined` | Fermer une notification, ou toutes sans id. |
-| `toast.getToasts()` | `ToastT[]` | Les notifications à l'écran, la plus récente d'abord. |
+| `toast.getToasts()` | `ToastT[]` | Les notifications à l'écran, la plus ancienne d'abord. |
 | `toast.getHistory()` | `ToastT[]` | Toutes les notifications émises, fermées comprises, la plus ancienne d'abord. Garde les 100 dernières une fois fermées. |
 
 ### Options d'une notification
@@ -218,6 +218,6 @@ La région est une `<section>` nommée d'après son raccourci (`"Notifications a
 | <kbd>Alt</kbd>+<kbd>T</kbd> | Déploie la pile et déplace le focus dans la région. `hotkey` la change. |
 | <kbd>Escape</kbd> | Focus dans la région, ré-empile la pile. |
 | <kbd>Tab</kbd> | Atteint chaque notification, puis sa croix de fermeture et ses boutons, des `<button>` natifs. |
-| <kbd>Escape</kbd> ou <kbd>Suppr</kbd> | Sur une notification qui a le focus, la ferme : l'équivalent clavier du balayage. Sans effet sur une notification `dismissible: false`. |
+| <kbd>Escape</kbd> ou <kbd>Suppr</kbd> | Sur une notification qui a le focus, la ferme : l'équivalent clavier du balayage. Sans effet sur une notification `dismissible: false`, ni depuis un champ placé dans une notification, où ces touches modifient le texte. |
 
 Survoler la pile, appuyer dessus, ou un onglet masqué suspendent tous les minuteurs ; chacun reprend avec le temps qu'il lui restait. La croix de fermeture — jamais affichée sur une notification `loading` ou personnalisée — s'appelle `"Close toast"`, ce que `toastOptions.closeButtonAriaLabel` remplace.

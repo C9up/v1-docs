@@ -126,6 +126,16 @@ Command({
 })
 ```
 
+La signature n'est volontairement pas le `filter(value, search, keywords)` de cmdk. Chez cmdk, `value` est le texte comparé. Ici, `value` identifie l'élément et le texte comparé est `textValue` : le filtre reçoit donc le candidat, qui porte les deux. Pour réutiliser un filtre écrit pour cmdk, passez-lui celui qu'il attend :
+
+```ts
+Command({
+  // `textValue` pour un filtre qui lit le libellé, `value` pour un filtre qui retrouve l'élément.
+  filter: (candidate, query) => cmdkFilter(candidate.textValue, query, [...candidate.keywords]),
+  children: () => html`…`,
+})
+```
+
 ### Un seul gestionnaire pour tous les éléments
 
 Chaque élément exécute son propre `onSelect` ; le `onSelect` de la palette reçoit ensuite la `value` de l'élément. Servez-vous du second quand les éléments sont des données :
@@ -291,8 +301,11 @@ Une longue liste d'options, données en données ; seules les options visibles s
 
 ### CommandSeparator
 
+Un filet entre des groupes ou des éléments. Il est masqué tant que le champ contient une recherche, comme chez cmdk : ce qu'il séparait est filtré et trié. C'est vrai aussi avec `shouldFilter={false}`.
+
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
+| `alwaysRender` | `boolean` | `false` | Reste pendant une recherche. Un séparateur n'a pas de score : tant que les éléments sont triés, il se place au-dessus d'eux. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du filet. |
 
 ### CommandShortcut
@@ -315,6 +328,8 @@ Une longue liste d'options, données en données ; seules les options visibles s
 ## Accessibilité
 
 Le champ est `role="combobox"`, avec `aria-controls` qui pointe vers la liste et `aria-activedescendant` vers l'élément surligné. Le champ prend son nom du `label` de `Command`, par un `<label>` masqué. La liste est `role="listbox"`, nommée par son propre `label`. Chaque élément `role="option"`, avec `aria-selected="true"` sur celui qui est surligné. Un groupe est `role="group"`. Les éléments filtrés et les groupes vides sont `hidden` : ils quittent aussi l'arbre d'accessibilité.
+
+Une option de `CommandItems` sortie de la vue par un défilement à la main n'est plus dans le document : `aria-activedescendant` est retiré jusqu'à ce qu'elle soit reconstruite. Elle reste l'option surlignée : <kbd>Entrée</kbd> l'exécute et les flèches repartent d'elle, en revenant à sa place.
 
 Les options de `CommandItems` portent `aria-setsize`, le nombre de ses options que garde la recherche, et `aria-posinset`, leur place parmi elles : un lecteur d'écran annonce « 12 sur 5 000 » alors qu'une douzaine existent. Ses titres sont du texte, `role="presentation"`, comme ceux de `CommandGroup`.
 

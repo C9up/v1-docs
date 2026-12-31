@@ -170,7 +170,7 @@ copyButton.addEventListener('click', () => {
 
 Une notification avec `positionerProps` ne fait pas partie de la pile. Elle se place près de son `anchor`, au-dessus par défaut, avec le même positionnement que les popovers : elle passe de l'autre côté quand le sien ne tient pas, glisse le long du bord pour rester à `collisionPadding` (5 px) de l'écran, et suit l'ancre quand la page défile ou change de taille. Elle garde ce que toute notification a : le `timeout`, `onClose`, `update`, `close` et l'animation de sortie. Sans `anchor`, elle se place en bas au centre.
 
-Comme dans Base UI, donnez aux notifications ancrées un manager à part, avec leur propre `Toaster` : la `limit` de la pile et la pause au survol sont celles d'une pile. `side` vaut `'top'`, `'bottom'`, `'left'`, `'right'`, `'inline-start'` ou `'inline-end'`.
+Comme dans Base UI, donnez aux notifications ancrées un manager à part, avec leur propre `Toaster` : dans le manager d'une pile, une notification ancrée compte dans sa `limit`, cachée au-delà comme les autres, et se met en pause avec elle au survol. `side` vaut `'top'`, `'bottom'`, `'left'`, `'right'`, `'inline-start'` ou `'inline-end'`.
 
 ### Votre propre mise en page
 

@@ -137,7 +137,16 @@ NativeSelect({
 })
 ```
 
-The select's `value` reaches the parts: an option whose `value` equals it is marked `selected`, in the server HTML too, so a pre-filled select written as parts shows the right choice before any script runs. An option can also carry `selected` itself.
+The select's `value` reaches the parts however `children` is written — a template, an array or a function, groups included: an option whose `value` equals it is marked `selected`, in the server HTML too, so a pre-filled select written as parts shows the right choice before any script runs. An option can also carry `selected` itself.
+
+### Invalid, and right to left
+
+As in shadcn, `aria-invalid` and `dir` are set on the `<select>`. `dir` also turns the control, so the chevron stays on the side the text leaves free.
+
+```ts
+NativeSelect({ 'aria-invalid': 'true', options: [{ value: '', label: 'Error state' }] })
+NativeSelect({ dir: 'rtl', options: [{ value: '', label: 'اختر الحالة' }] })
+```
 
 ### In a Field
 
@@ -185,6 +194,8 @@ On a page the server rendered, hydration keeps a choice made before the script r
 | `disabled` | `Reactive<boolean>` | `false` | Sets the native `disabled`. |
 | `required` | `Reactive<boolean>` | `false` | Sets the native `required`. |
 | `invalid` | `Reactive<boolean>` | — | Sets `aria-invalid="true"`, which draws the border in the destructive colour. |
+| `aria-invalid` | `Reactive<boolean \| 'true' \| 'false'>` | — | shadcn's spelling of `invalid`. |
+| `dir` | `Reactive<'ltr' \| 'rtl' \| 'auto'>` | — | The writing direction of the `<select>` and its chevron. |
 | `describedBy` | `Reactive<string \| undefined>` | — | Sets `aria-describedby`. |
 | `size` | `Reactive<'sm' \| 'default'>` | `'default'` | `'sm'` is a shorter control, for toolbars and table filters. |
 | `class` | `Reactive<string>` | — | Merged into the `<select>`'s classes, last. To change the control's width, use `wrapperClass`. |

@@ -113,17 +113,17 @@ const questions: Question[] = [
 
 ### Required, and skipping
 
-A question with `required: true` keeps the reader on it until it is answered: Next shows the reason under the question instead of moving on. Every other question has a Skip button beside Next, which moves on without recording anything. Back is disabled on the first question. `skippable: false` removes Skip everywhere:
+A question with `required: true` keeps the reader on it until it is answered: Next shows the reason under the question instead of moving on. Every other question has a Skip button beside Next, which drops the answer given there and moves on. Back is disabled on the first question. `skippable: false` removes Skip everywhere:
 
 ```ts
 Questionnaire({ questions, skippable: false, onComplete: (answers) => save(answers) })
 ```
 
-A text answer of only spaces counts as unanswered; a `multiple` question is answered once one box is ticked.
+A text answer of only spaces counts as unanswered; a `multiple` question is answered once one box is ticked. A field whose text the browser refuses (an ill-formed e-mail, a number out of bounds) also keeps the reader on the question, required or not, and shows the browser's own message.
 
 ### Reading the answers
 
-An answer is a `string` for `single` and `text`, and a `readonly string[]` for `multiple`. A question never answered has no entry at all. Skip records nothing and erases nothing: an answer given before going back keeps its entry, and one cleared by the reader stays as `''` or `[]`:
+An answer is a `string` for `single` and `text`, and a `readonly string[]` for `multiple`. A question with no answer has no entry: never answered, skipped, or emptied by the reader. Only the questions of the path walked are there:
 
 ```ts
 import type { Answers } from '@c9up/nebula'
@@ -137,7 +137,7 @@ function summarise(answers: Answers): string {
 
 ### Saving as the reader goes
 
-`onAnswerChange` is called on every change — each keystroke in a text answer, each tick — with the question's `id` and the whole answer:
+`onAnswerChange` is called on every change — each keystroke in a text answer, each tick — with the question's `id` and the whole answer (`''` or `[]` once emptied):
 
 ```ts
 Questionnaire({
@@ -193,7 +193,7 @@ const questions: Question[] = [
 ]
 ```
 
-`next` is a string (always that id), a `Record<answerValue, id>`, or `(answer, answers) => id | null | undefined`; `null` or `undefined` falls back to the following question. The counter and the progress bar follow the path the answers give: "Question 1 of 2" becomes "Question 1 of 3" the moment an answer calls for another question, and Back retraces the questions actually visited. `onComplete` receives the answers of the path only — a question left out by `when` after being answered is dropped. A `next` that loops back is cut at the first repeat.
+`next` is a string (always that id), a `Record<answerValue, id>`, or `(answer, answers) => id | null | undefined`; `null` or `undefined` falls back to the following question. The counter and the progress bar follow the path the answers give: "Question 1 of 2" becomes "Question 1 of 3" the moment an answer calls for another question, and Back retraces the questions actually visited. `when`, `next`, the counter, `onComplete` and the posted form only see the answers of the path walked: go back, change an answer, and what was answered on the branch left behind counts for nothing — it comes back if the reader takes that branch again. A `next` that loops back is cut at the first repeat.
 
 ### More kinds of question
 
@@ -256,9 +256,44 @@ Questionnaire({
 
 Write the items as plain siblings: they register in the order written, and an item inside an accessor that adds or removes it would shift the path. Content passed to a part is a function (`() => html...`), because the parts find the questionnaire through the context the root provides while it builds them.
 
+### Answers given by the markup, or held by the app
+
+`defaultChecked` on a choice and `defaultValue` on a field are the answers the survey starts with. `checked` and `value` (a value or a signal) are held by the app: the control shows what they say, and a change the app does not follow is reverted. `onChange` receives the native event — a choice's `change`, a field's `input`; on a choice, `preventDefault()` leaves the answer as it was.
+
+```ts
+const plan = signal('team')
+
+QuestionnaireChoice({
+  value: 'team',
+  checked: () => plan() === 'team',
+  onChange: () => plan('team'),
+  children: 'Team',
+})
+
+QuestionnaireInput({ defaultValue: 'Zurich', 'aria-label': 'City' })
+```
+
+`form.reset()`, or a reset button, brings back the defaults, forgets the other answers and the skips, and returns to the first question.
+
+### A choice and a free field
+
+An item can hold both, for an "Other" answer. In a single item the last one used is the answer: typing unchecks the choice, picking a choice leaves the text in the field but out of the answer. In a `multiple` item both count, the text last. An empty field posts nothing once script runs. Write the field after the choices.
+
+### Knowing the items before they render
+
+`items` is the list shadcn's root takes: `{ name, disabled?, required?, choices?: { value, disabled? }[] }`. Its order is the order of the survey, the counter counts its items even before they are written, a shortcut follows a choice's place in `choices`, and an item written but left out of the list is not part of the survey.
+
+```ts
+Questionnaire({
+  items: [{ name: 'plan', choices: [{ value: 'free' }, { value: 'team' }] }, { name: 'why' }],
+  shortcuts: 'letters',
+  children: () => html`...`,
+})
+```
+
 ### Without script
 
-Before its script runs — slow network, blocked or failed script — the questionnaire is a normal form: every question is rendered, each control carries its question's name and a native `required`, and one Submit button posts it. Set `action` and `method` and it works on a page with no script at all. Once script runs it shows one question at a time, checks the required ones itself (the form turns `novalidate`), and posts the answers as hidden fields.
+Before its script runs — slow network, blocked or failed script — the questionnaire is a normal form: every question is rendered, each control carries its question's name, and one Submit button posts it. A native `required` is set only where every path asks the question: not on one with a `when`, nor on one a `next` can jump over, which would block the sending. In an item that has choices and a free field, both post under the item's name, the field even when it is empty: on the server, read all the values and drop the empty ones. That item has no native `required`. Set `action` and `method` and it works on a page with no script at all. Once script runs it shows one question at a time, checks the required ones itself (the form turns `novalidate`), and posts each answer once, as a hidden field.
 
 ```ts
 Questionnaire({ questions, action: '/survey', method: 'post' })
@@ -268,7 +303,7 @@ Give `onComplete` and the submission is handled in the page; leave it out and th
 
 ### Keyboard shortcuts
 
-`shortcuts: 'letters'` (or `'numbers'`) draws a badge beside each choice of the shown question and picks the choice on its key. <kbd>Enter</kbd> in a field, or on a picked choice, moves on; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd> advances from anywhere in the item.
+`shortcuts: 'letters'` (or `'numbers'`) draws a badge beside each choice of the shown question and picks the choice on its key. <kbd>Enter</kbd> in a field, or on a picked choice, moves on; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd> advances from anywhere in the item. When the question changes, the focus goes to the new one; when Next is blocked, to its field or first choice.
 
 ### Holding the shown question
 
@@ -288,6 +323,7 @@ The same component takes either `questions` (the array form) or `children` (the 
 |---|---|---|---|
 | `questions` | `readonly Question[]` | — | The questions, in order. Read once. Leave it out and write `children`. |
 | `children` | `Slot` | — | The parts, written by hand, in place of `questions`. |
+| `items` | `readonly QuestionnaireItemDefinition[]` | — | The items known before they render: order, membership, shortcuts. Read once. |
 | `onComplete` | `(answers: Answers) => void` | — | Called when the survey is finished, with the answers on the path taken. It handles the submission; without it the form posts. |
 | `onAnswerChange` | `(id: string, answer: Answer) => void` | — | Called on every change to an answer. |
 | `item` | `Reactive<string \| undefined>` | — | The id of the question shown, when you hold it. |
@@ -357,9 +393,9 @@ Each part is a component with `class?: Reactive<string>` and a `data-slot`; thos
 | `QuestionnaireTitle` | `questionnaire-title` | `children` | The prompt, an `<h2>` in the `<legend>`; an asterisk if required. |
 | `QuestionnaireDescription` | `questionnaire-description` | `children` | Text under the title. |
 | `QuestionnaireChoices` | `questionnaire-choices` | `children` | The group of choices. |
-| `QuestionnaireChoice` | `questionnaire-choice` | `value`, `disabled`, `onChange`, `children` | One card over a radio, or a checkbox when the item is `multiple`. |
+| `QuestionnaireChoice` | `questionnaire-choice` | `value`, `checked`, `defaultChecked`, `disabled`, `onChange`, `children` | One card over a radio, or a checkbox when the item is `multiple`. |
 | `QuestionnaireChoiceDescription` | `questionnaire-choice-description` | `children` | Detail under a choice, linked by `aria-describedby`. |
-| `QuestionnaireInput` | `questionnaire-input` | `type`, `placeholder`, `min`, `max`, `step`, `autocomplete`, `disabled`, `multiline`, `rows` | A text-like field for the item. |
+| `QuestionnaireInput` | `questionnaire-input` | `type`, `value`, `defaultValue`, `onChange`, `aria-label`, `placeholder`, `min`, `max`, `step`, `autocomplete`, `disabled`, `multiline`, `rows` | A text-like field for the item. |
 | `QuestionnaireError` | `questionnaire-error` | `children` | The `role="alert"` paragraph; says why a blocked Next is blocked. |
 | `QuestionnaireActions` | `questionnaire-actions` | `children` | The row of buttons. |
 | `QuestionnairePrevious`, `QuestionnaireSkip`, `QuestionnaireNext`, `QuestionnaireSubmit` | `questionnaire-previous` ... | `children` (the label), `size`, `variant`, `disabled`, `onClick` | The buttons. Skip shows only on a skippable item, Next not on the last, Submit only on the last. `onClick`'s `preventDefault()` keeps the questionnaire where it is. |
@@ -374,6 +410,6 @@ The reason a required question blocks is a `role="alert"` paragraph, empty until
 
 The keyboard is that of the native controls — the arrow keys move between the radios of a question, <kbd>Space</kbd> toggles a checkbox, <kbd>Tab</kbd> moves between them and the buttons — plus <kbd>Enter</kbd> in a field or on a choice to move on, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd> anywhere in the question, and, with `shortcuts`, one key per choice.
 
-The radios of a question carry a name minted for that questionnaire once script runs, so two questionnaires on one page never share a radio group. A form around the questionnaire still gets every answer: each is a hidden field named by its question `id`.
+Once script runs, the radios of a question carry a name minted for that questionnaire, so two questionnaires on one page never share a radio group, and they are detached from the form (`form=""`): what the form posts is one hidden field per answer, named by its question `id`, in a form around the questionnaire too.
 
 The button texts, the bar's name, the counter and the blocking message (`requiredLabel`) are props — see [languages](/en/nebula/languages).

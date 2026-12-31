@@ -99,7 +99,7 @@ const id = toast.loading('Saving…')
 toast.success('Saved', { id })
 ```
 
-`toast.dismiss()` with no id dismisses every toast, `toast.getToasts()` lists those on screen, newest first, and `toast.getHistory()` lists every toast raised, dismissed ones included, oldest first. An update keeps its place in the history; once dismissed, only the last 100 are kept, and a toast still on screen is never dropped. Both return a copy.
+`toast.dismiss()` with no id dismisses every toast, `toast.getToasts()` lists those on screen and `toast.getHistory()` lists every toast raised, dismissed ones included, both oldest first. An update keeps its place in the history; once dismissed, only the last 100 are kept, and a toast still on screen is never dropped. Both return a copy.
 
 ### Following a promise
 
@@ -113,7 +113,7 @@ const { id, unwrap } = toast.promise(save(form), {
 const saved = await unwrap()   // the value, or the rejection handed back
 ```
 
-One toast goes from `loading` to `success` or `error`. A stage is a message, a function of the outcome (which may be async), or `{ message, ...options }`. An HTTP response whose `ok` is `false` is reported through `error`, with `HTTP error! status: <code>`. When no stage says what happened, the loading toast is dismissed. `finally` runs once the promise settles. `work` may also be a function returning the promise.
+One toast goes from `loading` to `success` or `error`. A stage is a message, a function of the outcome (which may be async), or `{ message, ...options }`. An HTTP response whose `ok` is `false` is reported through `error`, with `HTTP error! status: <code>`. When no stage says what happened, the loading toast is dismissed, where sonner turns it into an empty error toast. `finally` runs once the promise settles. `work` may also be a function returning the promise.
 
 `toast.promise` returns `{ id, unwrap }`. This is the one kept difference from sonner, which returns the id with `unwrap` grafted on (`Object.assign(id, { unwrap })`, or just `{ unwrap }` with no `loading` stage). A number or a string cannot carry a method without being boxed into an object that is no longer `===` to the id, so `toast.dismiss(result)` and `id === other` would stop working; `{ id, unwrap }` has one shape whether or not there is a `loading` stage. Everything else follows sonner's current signature: the `loading`, `success`, `error`, `description` and `finally` stages, an async stage function, `{ message, ...options }` stages, HTTP errors and `work` as a function.
 
@@ -185,7 +185,7 @@ The region. Mount it once near the root; it shows the toasts addressed to its `i
 | `toast.custom(render: (id) => Child, options?)` | `ToastId` | Your own content, unstyled. |
 | `toast.promise(work, data?)` | `{ id, unwrap }` | One toast for the life of an async call. |
 | `toast.dismiss(id?)` | `ToastId \| undefined` | Dismiss one toast, or every toast with no id. |
-| `toast.getToasts()` | `ToastT[]` | The toasts on screen, newest first. |
+| `toast.getToasts()` | `ToastT[]` | The toasts on screen, oldest first. |
 | `toast.getHistory()` | `ToastT[]` | Every toast raised, dismissed ones included, oldest first. Keeps the last 100 once dismissed. |
 
 ### Toast options
@@ -218,6 +218,6 @@ The region is a `<section>` named after the hotkey (`"Notifications alt+T"`), an
 | <kbd>Alt</kbd>+<kbd>T</kbd> | Fans the stack out and moves focus into the region. `hotkey` changes it. |
 | <kbd>Escape</kbd> | With focus in the region, piles the stack back up. |
 | <kbd>Tab</kbd> | Reaches each toast, then its close cross and buttons, native `<button>`s. |
-| <kbd>Escape</kbd> or <kbd>Delete</kbd> | On a focused toast, dismisses it, the keyboard's equivalent of a swipe. Does nothing on a `dismissible: false` toast. |
+| <kbd>Escape</kbd> or <kbd>Delete</kbd> | On a focused toast, dismisses it, the keyboard's equivalent of a swipe. Does nothing on a `dismissible: false` toast, nor from a field inside a toast, where the keys edit the text. |
 
 Hovering the stack, pressing on it, and a hidden tab hold every timer; each resumes with the time it had left. The close cross — never shown on a `loading` or a custom toast — is named `"Close toast"`, which `toastOptions.closeButtonAriaLabel` replaces.

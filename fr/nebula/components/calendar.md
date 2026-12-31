@@ -95,7 +95,7 @@ Calendar({
 
 <Demo name="calendar-multiple" />
 
-Un clic choisit un jour ou le retire, et `onValuesChange` reçoit toute la liste, dans l'ordre des clics. `values` et `defaultValues` la portent comme `value` et `defaultValue` portent un jour. react-day-picker nomme `min` et `max` les bornes sur le nombre ; ici ces deux-là bornent déjà les dates, comme sur [DatePicker](/fr/nebula/components/date-picker), donc le nombre se règle par `minSelected` et `maxSelected`. À `maxSelected`, les jours non choisis sont désactivés ; à `minSelected`, un jour choisi reste.
+Un clic choisit un jour ou le retire, et `onValuesChange` reçoit toute la liste, dans l'ordre des clics. `values` et `defaultValues` la portent comme `value` et `defaultValue` portent un jour. react-day-picker nomme `min` et `max` les bornes sur le nombre ; ici ces deux-là bornent déjà les dates, comme sur [DatePicker](/fr/nebula/components/date-picker), donc le nombre se règle par `minSelected` et `maxSelected`. À `maxSelected`, les jours non choisis sont désactivés et le clavier passe d'un jour choisi à l'autre ; à `minSelected`, un jour choisi reste.
 
 ### Un jour sur mesure
 
@@ -115,7 +115,7 @@ Calendar({
 
 <Demo name="calendar-day-button" />
 
-`components.DayButton` remplace le bouton de chaque case, comme dans react-day-picker et shadcn ; l'exemple « prix sous le jour » est le code ci-dessus, avec un autre prix le week-end. Il reçoit `day` (`{ date, displayMonth, outside }`), `modifiers` (`selected`, `today`, `outside`, `disabled`, `focused`, `range_start`, `range_middle`, `range_end`), les gestionnaires d'événements, `tabIndex`, `ariaLabel` et `locale`. Les modifiers se lisent en direct : lisez-les dans un accesseur de gabarit et ils suivent la sélection. `CalendarDayButton` est le bouton par défaut ; passez-lui les props en entier, avec vos propres `children`, et l'anneau de focus, la bande de période et le clavier continuent de marcher. Le texte sous le nombre est petit et atténué par `[&>span]` sur le bouton.
+`components.DayButton` remplace le bouton de chaque case, comme dans react-day-picker et shadcn ; l'exemple « prix sous le jour » est le code ci-dessus, avec un autre prix le week-end. Il reçoit `day` (`{ date, displayMonth, outside }`), `modifiers` (`selected`, `today`, `outside`, `disabled`, `focused`, `range_start`, `range_middle`, `range_end`), les gestionnaires d'événements, `tabIndex`, `ariaLabel` et `locale`. Les modifiers se lisent en direct : lisez-les dans un accesseur de gabarit et ils suivent la sélection. `CalendarDayButton` est le bouton par défaut ; passez-lui les props en entier, avec vos propres `children`, et l'anneau de focus, la bande de période et le clavier continuent de marcher. Un bouton à vous qui ne passe pas par `CalendarDayButton` doit reprendre `tabIndex` dans `tabindex`, appeler `onFocus`, `onBlur` et `onClick`, respecter `disabled`, et porter un attribut `data-cursor` tant que `tabIndex` vaut `0` : le calendrier retrouve par lui le jour à mettre au focus, et les flèches ne déplacent rien sans lui. Le texte sous le nombre est petit et atténué par `[&>span]` sur le bouton.
 
 ### Exclure des jours
 
@@ -134,7 +134,7 @@ Calendar({
 
 `min` et `max` comparent des jours, pas des instants — `new Date()` à 15 h autorise encore aujourd'hui. Un jour exclu est grisé et ne peut être ni cliqué ni choisi au clavier.
 
-`disabled` accepte aussi les matchers de react-day-picker, seuls ou en liste : une `Date`, une liste de dates, un intervalle `{ from, to }` (bornes comprises), `{ before }`, `{ after }`, `{ after, before }` (strictement entre les deux), `{ dayOfWeek: [0, 6] }` et une fonction :
+`disabled` accepte aussi les matchers de react-day-picker, seuls ou en liste : une `Date`, une liste de dates, un intervalle `{ from, to }` (bornes comprises, dans l'ordre qu'on veut), `{ before }`, `{ after }`, `{ after, before }` (strictement entre les deux), `{ dayOfWeek: [0, 6] }` et une fonction :
 
 ```ts
 Calendar({
@@ -252,7 +252,7 @@ Les règles de période vivent dans le même fichier sous forme de fonctions pur
 
 Avec plusieurs mois, chaque mois est sa propre grille, nommée par son propre titre. Les jours forment un `role="grid"` nommé par le titre du mois, et ce titre est `aria-live="polite"` : changer de mois annonce le nouveau. Les en-têtes de jours sont `role="columnheader"`, écrits en deux lettres et nommés par le jour complet. Chaque jour est une `role="gridcell"` qui contient un `<button>` nommé par sa date complète dans la `locale` (« samedi 14 mars 2026 »), avec `aria-selected` sur les jours choisis et `aria-current="date"` sur aujourd'hui ; un jour exclu est un bouton désactivé. Les flèches de mois et les listes portent leurs `labels`.
 
-Un seul jour est dans l'ordre de tabulation : <kbd>Tab</kbd> quitte donc la grille au lieu de parcourir trente et un boutons. C'est le curseur clavier tant que son mois est affiché, sinon le premier jour du mois affiché. Le curseur part de là où s'ouvre le premier mois : `defaultValue`, `defaultRange.from` ou `defaultMonth`, sinon aujourd'hui ; une `value` seule ne le déplace pas. Quand le clavier franchit la limite d'un mois, la grille affiche ce mois, et le focus suit le curseur. Les flèches de mois et les listes changent la vue sans déplacer le curseur.
+Un seul jour est dans l'ordre de tabulation : <kbd>Tab</kbd> quitte donc la grille au lieu de parcourir trente et un boutons. C'est le curseur clavier tant que son mois est affiché et que son jour peut être choisi, sinon le premier jour affiché qui peut l'être ; un mois sans aucun jour de ce genre n'a pas de jour dans l'ordre de tabulation. Le curseur part de là où s'ouvre le premier mois : `defaultValue`, `defaultRange.from` ou `defaultMonth`, sinon aujourd'hui ; une `value` seule ne le déplace pas. Quand le clavier franchit la limite d'un mois, la grille affiche ce mois, et le focus suit le curseur. Les flèches de mois et les listes changent la vue sans déplacer le curseur.
 
 | Touche | Action |
 |---|---|
@@ -261,6 +261,8 @@ Un seul jour est dans l'ordre de tabulation : <kbd>Tab</kbd> quitte donc la gril
 | <kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd> | Même jour, mois précédent / suivant, ramené à la longueur du mois. |
 | <kbd>Début</kbd> / <kbd>Fin</kbd> | Premier / dernier jour de la semaine. |
 | <kbd>Entrée</kbd> / <kbd>Espace</kbd> | Choisit le jour qui a le focus. |
+
+Un jour désactivé ne peut pas recevoir le focus : les touches passent donc par-dessus, comme dans react-day-picker. Les flèches continuent dans le même sens, de jour en jour ou de semaine en semaine, à travers tout un mois désactivé s'il le faut. <kbd>Début</kbd> et <kbd>Fin</kbd> s'arrêtent sur le jour actif le plus proche du bout de la semaine. <kbd>Page préc.</kbd> et <kbd>Page suiv.</kbd> prennent le jour actif le plus proche dans le mois atteint, ou dans un mois plus loin quand tout le mois est désactivé (jusqu'à douze mois). Quand il n'y a rien à atteindre, au-delà de `min` ou de `max` par exemple, le focus reste où il est.
 
 En mode période, le clavier n'a pas d'aperçu : la période apparaît à <kbd>Entrée</kbd>, car une bande qui suivrait le curseur annoncerait une sélection qui n'a pas eu lieu.
 

@@ -291,7 +291,7 @@ ${Combobox({
 
 <Demo name="combobox-typeahead" :min-height="340" />
 
-With the input inside the popup, a closed trigger that has focus picks by typing, as a [Select](/en/nebula/components/select) does. A letter picks the first enabled item whose label starts with it; the same letter again goes to the next one, wrapping around; letters typed within a second add up (`ca` goes to *Canada*). The popup does not open. Modifier keys and IME input are ignored, and <kbd>Space</kbd> only counts in the middle of a search. It works with one value; with `multiple`, or while the popup is open, the keys do nothing.
+With the input inside the popup, a closed trigger that has focus picks by typing, as a [Select](/en/nebula/components/select) does. A letter picks the first enabled item whose label starts with it; the same letter again goes to the next one, wrapping around; letters typed within a second add up (`ca` goes to *Canada*). The popup does not open. The letters are looked for among every option, those of `ComboboxItems` not built included, in the order written, whatever was last searched in the popup. Modifier keys and IME input are ignored, and <kbd>Space</kbd> only counts in the middle of a search. It works with one value; with `multiple`, or while the popup is open, the keys do nothing.
 
 ### Long lists
 

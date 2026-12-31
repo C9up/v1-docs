@@ -241,7 +241,7 @@ DataTable<Task>({
 })
 ```
 
-`group` est l'en-tête au-dessus d'une colonne, ou les en-têtes au-dessus d'elle, du plus extérieur au plus intérieur. L'en-tête a alors une ligne par niveau ; les colonnes voisines qui ont le même groupe partagent une cellule qui les couvre (`colspan`, `scope="colgroup"`), et l'en-tête propre d'une colonne descend jusqu'à la dernière ligne (`rowspan`). Une colonne sans groupe tient seule dans la première ligne et couvre tout l'en-tête, comme la colonne des cases à cocher. Seules les voisines fusionnent : deux colonnes du même groupe que quelque chose sépare ont chacune leur cellule, et une colonne masquée ou épinglée quitte ou rejoint la suite de son groupe.
+`group` est l'en-tête au-dessus d'une colonne, ou les en-têtes au-dessus d'elle, du plus extérieur au plus intérieur. L'en-tête a alors une ligne par niveau ; les colonnes voisines qui ont le même groupe partagent une cellule qui les couvre (`colspan`, `scope="colgroup"`), et l'en-tête propre d'une colonne descend jusqu'à la dernière ligne (`rowspan`). Une colonne sans groupe tient seule dans la première ligne et couvre tout l'en-tête, comme la colonne des cases à cocher. Seules les voisines fusionnent : deux colonnes du même groupe que quelque chose sépare ont chacune leur cellule, et une colonne masquée ou épinglée quitte ou rejoint la suite de son groupe. Un groupe dont les colonnes ne sont pas toutes épinglées du même côté est coupé à la frontière des colonnes épinglées, une cellule au-dessus de chaque partie, chacune avec le nom du groupe : la partie qui couvre les colonnes épinglées reste avec elles.
 
 ### Colonnes épinglées
 
@@ -259,7 +259,7 @@ DataTable<Task>({
 })
 ```
 
-`pin: 'left' | 'right'` épingle une colonne au départ, et `pinnable` met un petit menu dans son en-tête — Épingler à gauche, Épingler à droite, Désépingler — pour que l'utilisateur choisisse. Les colonnes épinglées passent à leur bord, comme dans TanStack Table (celles de gauche d'abord, dans l'ordre où elles ont été épinglées), et restent en place quand le tableau défile sur le côté, dans l'en-tête comme dans les lignes, en gardant l'en-tête collant en hauteur ; la colonne des cases à cocher colle aussi, avant celles de gauche, dès qu'une colonne l'est.
+`pin: 'left' | 'right'` épingle une colonne au départ, et `pinnable` met un petit menu dans son en-tête — Épingler à gauche, Épingler à droite, Désépingler — pour que l'utilisateur choisisse. Les colonnes épinglées passent à leur bord, comme dans TanStack Table (celles de gauche d'abord, dans l'ordre où elles ont été épinglées), et restent en place quand le tableau défile sur le côté, dans l'en-tête comme dans les lignes, en gardant l'en-tête collant en hauteur ; la colonne des cases à cocher colle aussi, avant celles de gauche, dès qu'une colonne l'est. Après un choix dans le menu, le focus revient au bouton de menu de la même colonne, à sa nouvelle place.
 
 Les décalages sont les largeurs des colonnes épinglées avant elle : le tableau les mesure par script et les donne aux cellules sous forme de propriétés CSS personnalisées, jamais comme un attribut `style` dans le HTML que le serveur envoie. Avant l'exécution du script, les colonnes épinglées sont des cellules ordinaires et la boîte défile nativement. Jusqu'à huit colonnes par bord collent. Les cellules épinglées sont opaques (`bg-background`) : elles cachent ce qui défile dessous.
 
@@ -286,7 +286,7 @@ DataTable<Task>({
 })
 ```
 
-Une colonne avec `facet` reçoit un bouton dans la barre d'outils, comme l'exemple « tasks » de shadcn : un bouton en pointillés qui ouvre la liste des valeurs de la colonne avec le nombre de lignes de chacune, plusieurs choix à la fois, et montre ce qui est choisi en pastilles (un décompte au-delà de deux). Dans une colonne, les valeurs sont des alternatives (`todo` ou `done`) ; entre colonnes, et avec la zone de filtre, elles se combinent (et). Les nombres suivent les autres filtres : ce que chaque valeur montrerait compte tenu de tout le reste, et le choix d'une colonne ne modifie pas ses propres nombres. Une valeur qu'aucune ligne n'a reste dans la liste avec un nombre `0`.
+Une colonne avec `facet` reçoit un bouton dans la barre d'outils, comme l'exemple « tasks » de shadcn : un bouton en pointillés qui ouvre la liste des valeurs de la colonne avec le nombre de lignes de chacune, plusieurs choix à la fois, et montre ce qui est choisi en pastilles (un décompte au-delà de deux). Dans une colonne, les valeurs sont des alternatives (`todo` ou `done`) ; entre colonnes, et avec la zone de filtre, elles se combinent (et). Les nombres suivent les autres filtres : ce que chaque valeur montrerait compte tenu de tout le reste, et le choix d'une colonne ne modifie pas ses propres nombres. Une valeur qu'aucune ligne n'a reste dans la liste avec un nombre `0`. Quand les lignes ne sont qu'une page de l'ensemble (`manualFiltering` ou `manualPagination`), une facette sans `counts` n'affiche aucun nombre.
 
 `facet: true` liste les valeurs distinctes de la propriété nommée par la `key` de la colonne, triées. Donnez un objet pour choisir : `title` (le nom du bouton, par défaut le `menuLabel` de la colonne, son en-tête s'il est du texte, sinon sa `key`), `value` (`(row) => string | string[]`, pour une ligne à plusieurs étiquettes), `options` (`{ value, label }`, dans l'ordre affiché, valeurs sans ligne comprises) et `counts` (voir le [mode serveur](#mode-serveur)). La liste est un popover, pas un menu, qui se fermerait à chaque choix. Un bouton Reset s'affiche tant qu'un filtre est actif, et Clear filters vide une colonne.
 
@@ -326,7 +326,7 @@ DataTable<Task>({
 Les trois props `manual*` sont celles de TanStack : chacune vous confie une étape. Le tableau reste propriétaire de l'état et l'annonce — `onStateChange` reçoit `{ sorting, filters, page, pageSize }` après chaque changement de l'utilisateur, et `onSortingChange`, `onFiltersChange` et `onPageChange` en reçoivent chacun un morceau. C'est là qu'on charge les lignes. Un nouveau filtre revient à la page 1.
 
 - `manualSorting` : les lignes arrivent triées ; le tableau dessine le tri (le chevron, `aria-sort`) sans l'appliquer.
-- `manualFiltering` : les lignes arrivent filtrées. La zone de filtre s'affiche quand `filterPlaceholder` est donné (il n'y a pas de `filterMatch` pour le dire) ; les facettes listent leurs `options` et, les lignes n'étant qu'une page, prennent leurs nombres dans `facet.counts` — un `Record<string, number>`, ou un accesseur qui en rend un — que calcule le serveur.
+- `manualFiltering` : les lignes arrivent filtrées. La zone de filtre s'affiche quand `filterPlaceholder` est donné (il n'y a pas de `filterMatch` pour le dire) ; les facettes listent leurs `options` et, les lignes n'étant qu'une page, prennent leurs nombres dans `facet.counts` — un `Record<string, number>`, ou un accesseur qui en rend un — que calcule le serveur ; sans lui, aucun nombre ne s'affiche.
 - `manualPagination` : les lignes sont la page courante, elles ne sont pas redécoupées. `pageSize` et `rowCount` donnent le nombre de pages ; la page est conservée quand les lignes changent, puisqu'elles changent à chaque page. Sans `rowCount`, le tableau n'a qu'une page.
 - `loading` pose `aria-busy="true"` sur le `<table>` et l'atténue. Gardez les anciennes lignes en place jusqu'à l'arrivée des nouvelles, pour que le tableau ne clignote pas vide.
 
@@ -384,7 +384,7 @@ Une clé absente de `paginationLabels` garde son défaut anglais. Les mots que l
 | `selectRowLabel` | `(row: Row) => string` | `` `Select row ${key}` `` | Le nom accessible de la case d'une ligne. |
 | `paginationLabels` | `Partial<PaginationLabels>` | les défauts de [Pagination](/fr/nebula/components/pagination#paginationlabels) | Les mots de la pagination. |
 | `onSelectionChange` | `(keys: readonly string[]) => void` | — | Les clés sélectionnées, après chaque changement. |
-| `selectionSummary` | `(selected: number, total: number) => Child` | — | Avec `selectable`, une ligne sous le tableau qui compte les lignes choisies parmi celles que garde le filtre. |
+| `selectionSummary` | `(selected: number, total: number) => Child` | — | Avec `selectable`, une ligne sous le tableau qui compte les lignes choisies parmi celles que garde le filtre ; avec `manualPagination`, toutes les clés choisies, celles des autres pages comprises, même si les filtres actuels écartent leurs lignes. |
 | `pagination` | `'numbered' \| 'simple'` | `'numbered'` | Les liens de page, ou un bouton Précédent et un bouton Suivant. |
 | `columnsLabel` | `string` | `'Columns'` | Le bouton du menu des colonnes, affiché dès qu'une colonne est `hideable`. |
 | `emptyMessage` | `Child` | `'No results.'` | Affiché sur toute la largeur quand il ne reste aucune ligne. |

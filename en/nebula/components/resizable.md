@@ -107,7 +107,7 @@ ResizablePanelGroup({
 
 <Demo name="resizable-collapse" />
 
-A `collapsible` panel snaps to its `collapsedSize` (0 by default) when it is dragged far enough below its `minSize`: by default, half the distance between `minSize` and `collapsedSize`; `collapsedThreshold` changes that. It opens again, at its `minSize`, when dragged back past the same distance. <kbd>Enter</kbd> on a handle, or a double-click on it, collapses the collapsible panel next to it, or opens it if it is collapsed; <kbd>Home</kbd> collapses the panel before the handle. On a handle with nothing collapsible next to it, a double-click puts the two panels back to their default sizes (`disableDoubleClick` turns that off).
+A `collapsible` panel snaps to its `collapsedSize` (0 by default) when it is dragged far enough below its `minSize`: by default, half the distance between `minSize` and `collapsedSize`; `collapsedThreshold` changes that. It opens again, at its `minSize`, when dragged back past the same distance. <kbd>Enter</kbd> on a handle, or a double-click on it, collapses the collapsible panel next to it, or opens it if it is collapsed. It goes back to the size it had; when that is not known, as after a reload that restored it collapsed, it takes its `defaultSize`, or its `minSize` if it starts collapsed. <kbd>Home</kbd> collapses the panel before the handle. On a handle with nothing collapsible next to it, a double-click puts the two panels back to their default sizes (`disableDoubleClick` turns that off).
 
 `onCollapse` and `onExpand` are called when the state changes, however it changes. `panelRef` hands back the panel's imperative handle:
 
@@ -249,14 +249,14 @@ The panel carries `data-state="collapsed"` or `"expanded"`.
 
 ## Accessibility
 
-Each handle is a window splitter: `role="separator"`, focusable (`tabindex="0"`), with `aria-valuenow` — the share of the panel before it, rounded — between `aria-valuemin` and `aria-valuemax` (the smallest and largest that panel can be given, with the others at their minimum) and `aria-controls` pointing to that panel. Its `aria-orientation` is the divider's own: `vertical` in a horizontal group, where the line stands upright. The focus ring is drawn on `:focus-visible`. A disabled handle is `aria-disabled` and leaves the tab order.
+Each handle is a window splitter: `role="separator"`, focusable (`tabindex="0"`), with `aria-valuenow` — the share of the panel before it, rounded — between `aria-valuemin` and `aria-valuemax` (the sizes <kbd>Home</kbd> and <kbd>End</kbd> bring it to, given the bounds of the other panels) and `aria-controls` pointing to that panel. Its `aria-orientation` is the divider's own: `vertical` in a horizontal group, where the line stands upright. The focus ring is drawn on `:focus-visible`. A disabled handle is `aria-disabled` and leaves the tab order.
 
 | Key | Action |
 |---|---|
 | <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | In a horizontal group, moves the handle 5 points (the reverse in a right-to-left page). |
 | <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> | In a vertical group, moves the handle 5 points up or down. |
-| <kbd>Home</kbd> | Shrinks the panel before the handle to its smallest share, which is its collapsed size when it collapses. |
-| <kbd>End</kbd> | Grows the panel before the handle to its largest share. |
+| <kbd>Home</kbd> | Shrinks the panel before the handle to the smallest share the other panels allow, which is its collapsed size when it collapses. |
+| <kbd>End</kbd> | Grows the panel before the handle to the largest share the other panels allow, collapsing the collapsible ones after it. |
 | <kbd>Enter</kbd> | Collapses, or opens, the collapsible panel next to the handle. |
 
 The divider's name is English by default; `label` replaces it — see [languages](/en/nebula/languages).

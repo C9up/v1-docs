@@ -130,7 +130,7 @@ html`<pre class="${cn(scrollAreaClasses, 'max-h-96 rounded-md bg-muted p-4 text-
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | The axis the bar follows. A bar of an axis the area clips lets that axis scroll. |
 | `class` | `Reactive<string>` | — | Merged last. |
 
-The area draws the bar of each axis it scrolls unless you place a `ScrollBar` of that orientation yourself. The bar is `aria-hidden`: it duplicates what scrolling already says.
+The area draws the bar of each axis it scrolls unless you place a `ScrollBar` of that orientation yourself. A `ScrollBar` may come and go with the content, such as once a table has loaded. The bar is `aria-hidden`: it duplicates what scrolling already says.
 
 ### Parts
 
@@ -157,4 +157,4 @@ The thumb follows the list's total size as it grows or is measured.
 
 ## Accessibility
 
-Scrolling is the browser's own: the wheel, touch, and the scroll keys — arrows, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Space</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> — once focus is inside the area. The component handles no key itself and adds no role. Once mounted, it gives the viewport `tabindex="0"` while there is something to scroll, so the keyboard reaches it even when it holds only text; before the script runs, that is left to browsers that make scroll containers focusable on their own. The drawn bars are not tab stops and are hidden from screen readers. On a touch screen the bars take no touch, so scrolling and its momentum stay the browser's. When the area itself has focus, it draws a ring on `:focus-visible`, as shadcn's viewport does.
+Scrolling is the browser's own: the wheel, touch, and the scroll keys — arrows, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Space</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> — once focus is inside the area. The component handles no key itself and adds no role. Once mounted, it gives the viewport `tabindex="0"` while there is something to scroll along an axis that has a bar, so the keyboard reaches it even when it holds only text; before the script runs, that is left to browsers that make scroll containers focusable on their own. The drawn bars are not tab stops and are hidden from screen readers. On a touch screen the bars take no touch, so scrolling and its momentum stay the browser's. When the area itself has focus, it draws a ring on `:focus-visible`, as shadcn's viewport does.

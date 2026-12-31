@@ -1,6 +1,6 @@
 # Chart
 
-Des graphiques en courbes, en aires et en barres dessinés en SVG intégré, sur un axe de catégories, de nombres ou de dates et un axe numérique, plus des graphiques en secteurs, en anneau, en radar et en radial. Les barres peuvent être groupées, empilées, ramenées à 100 % ou couchées, et les aires peuvent être empilées. Les parties du graphique de shadcn (`ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend`, `ChartLegendContent`) portent les mêmes noms. Double axe, sélection de plage, chandeliers, cartes de chaleur et entonnoirs restent le travail d'une bibliothèque de graphiques. Voir le [périmètre](/fr/nebula/scope).
+Des graphiques en courbes, en aires et en barres dessinés en SVG intégré, sur un axe de catégories, de nombres ou de dates et un axe numérique, plus des graphiques en secteurs, en anneau, en radar, en radial et en nuage de points polaire. Les barres peuvent être groupées, empilées, ramenées à 100 % ou couchées, et les aires peuvent être empilées. Les parties du graphique de shadcn (`ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend`, `ChartLegendContent`) portent les mêmes noms. Double axe, sélection de plage, chandeliers, cartes de chaleur et entonnoirs restent le travail d'une bibliothèque de graphiques. Voir le [périmètre](/fr/nebula/scope).
 
 Les couleurs viennent de `--chart-1` … `--chart-5` : un graphique change de thème avec le reste du système de design au lieu de transporter sa propre palette. L'axe des valeurs est gradué par pas ronds — 1, 2, 2,5 ou 5 fois une puissance de dix — et part de zéro sauf indication contraire ; les barres, toujours, puisqu'une barre dont l'axe part de la plus petite valeur exagère chaque écart.
 
@@ -250,7 +250,46 @@ ChartContainer({ config, children: Chart({ /* … */ config }) })
 
 `ChartConfig` donne à chaque série un `label`, une `icon` et soit une `color`, soit un `theme` (`{ light, dark }`). `Chart`, `PieChart`, `RadarChart` et `RadialChart` prennent la même `config` : elle nomme et colore les séries, la `color` propre à une série garde la priorité. `ChartContainer` pose `--color-<clé>` pour chaque entrée et suit le thème de la page (`.dark`). Là où shadcn écrit un élément `<style>`, nebula utilise `light-dark()` dans un attribut SVG et pose les propriétés personnalisées par le CSSOM, car une Content-Security-Policy stricte bloque les styles en ligne. Contrairement au contexte React de shadcn, `config` se passe explicitement à chaque partie.
 
-`ChartTooltipContent` et `ChartLegendContent` sont le contenu de l'infobulle et de la légende. On peut les utiliser seuls, ou les donner à sa propre infobulle, comme dans shadcn. `ChartTooltip` positionne son contenu sur le tracé, à `x` et `y` pour cent, et bascule de côté près d'un bord.
+Chaque graphique est lui-même construit sur `ChartContainer` : `var(--color-desktop)` y vaut donc la couleur configurée.
+
+`ChartTooltipContent` et `ChartLegendContent` sont le contenu de l'infobulle et de la légende. On peut les utiliser seuls, ou les donner à sa propre infobulle, comme dans shadcn. `ChartTooltip` positionne son contenu sur le tracé, à `x` et `y` exprimés en parts de celui-ci (0 à 1), bascule de côté près d'un bord, et trace un repère vertical à `x`, sauf avec `cursor: false`.
+
+L'infobulle propre à un graphique reçoit, par la prop `tooltip`, ce que shadcn écrit sur `<ChartTooltip>` : `cursor: false` retire le repère (ligne ou bande) sous le pointeur, et `content` remplace le corps.
+
+```ts
+Chart({
+  /* … */
+  tooltip: {
+    cursor: false,
+    content: (props) => ChartTooltipContent({ ...props, indicator: 'line', hideLabel: true }),
+  },
+})
+```
+
+`formatter` écrit une ligne entière et il est appelé comme dans shadcn, `formatter(value, name, item, index, item.payload)` : `name` est la clé de la série (ou le nom du secteur) et `item.payload` la donnée. Un trou ne lui est pas passé ; sa ligne se lit `—`.
+
+### Nuage de points polaire
+
+<Demo name="chart-scatter" />
+
+```ts
+PolarScatterChart({
+  label: 'Échéances à venir',
+  data: [{ name: 'Déclaration d’impôts', angle: 40, distance: 0.8, kind: 'admin' }],
+  series: [{ key: 'admin', label: 'Administratif' }, { key: 'home', label: 'Maison' }],
+  angleKey: 'angle',
+  radiusKey: 'distance',
+  labelKey: 'name',
+  seriesKey: 'kind',
+  rings: [0.25, 0.5, 0.75, 1],
+  ringLabels: ['7 j', '30 j', '3 mois', '6 mois'],
+  sweep: true,
+})
+```
+
+Ce graphique n'existe pas chez shadcn : il place des points libres sur un disque, chacun par un angle (en degrés, dans le sens horaire depuis le haut) et une distance de `0` (centre) à `1` (bord). Une distance hors de cet intervalle est ramenée dans le disque ; un point sans angle ou distance finis, ou d'une série inconnue, est écarté. Chaque série a sa forme en plus de sa couleur. `sweep` fait tourner un secteur sur le disque : c'est une animation CSS, sans style en ligne, retirée sous `prefers-reduced-motion`.
+
+Les flèches parcourent les points par angle, puis du centre vers le bord.
 
 ### Suivre des données
 
@@ -291,13 +330,15 @@ html`${() => Chart({ label: 'Visiteurs par mois', categoryKey: 'month', data: li
 | `locale` | `string` | celle de l'environnement | La langue des formateurs par défaut. |
 | `roleDescription` | `string` | `'chart'` | Ce qu'un lecteur d'écran appelle le tracé. |
 | `keyboardHint` | `string` | `'Arrow keys read each category.'` | Comment un lecteur d'écran apprend à lire le tracé. |
+| `summary` | `string` | généré, en anglais | Ce qu'un lecteur d'écran apprend du contenu du graphique. |
+| `tooltip` | `ChartTooltipOptions` | — | `cursor: false`, et `content` pour remplacer le corps de l'infobulle. |
 | `config` | `ChartConfig` | — | Nomme et colore les séries par clé. La `color` d'une série garde la priorité. |
 | `stacked` | `boolean` | `false` | Empile barres et aires. |
 | `stackOffset` | `'none' \| 'expand'` | `'none'` | `'expand'` ramène chaque pile à 100 %. |
 | `curve` | `'linear' \| 'monotone' \| 'step'` | `'linear'` | Comment ligne et aire relient leurs points. |
 | `xAxis` | `'category' \| 'number' \| 'time'` | `'category'` | Place les points selon leur valeur. Pas pour les barres. |
 | `dots` | `boolean` | `false` | Marque chaque valeur d'une ligne ou d'une aire. |
-| `layout` | `'horizontal' \| 'vertical'` | `'horizontal'` | `'vertical'` dessine des barres horizontales. |
+| `layout` | `'horizontal' \| 'vertical'` | `'horizontal'` | `'vertical'` dessine des barres horizontales. Pour `type: 'bar'` seulement ; ignoré sinon. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes du `<figure>`. |
 
 `ChartDatum` vaut `Record<string, string | number | Date | null | undefined>`, `ChartCategory` vaut `string | number | Date`, et `ChartBound` vaut `number | 'auto'`.
@@ -326,7 +367,7 @@ html`${() => Chart({ label: 'Visiteurs par mois', categoryKey: 'month', data: li
 | `labels` | `false \| 'value' \| 'name'` | `false` | Texte autour du dessin. |
 | `highlight` | `string` | — | Le nom d'un secteur sorti. |
 | `legend` | `boolean` | `true` | Liste les secteurs. |
-| `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `class` | comme `Chart` | | |
+| `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `summary`, `tooltip`, `class` | comme `Chart` | | |
 
 ### RadarChart
 
@@ -339,7 +380,7 @@ html`${() => Chart({ label: 'Visiteurs par mois', categoryKey: 'month', data: li
 | `levels` | `number` | `4` | Nombre d'anneaux. |
 | `dots` | `boolean` | `false` | Marque chaque valeur. |
 | `filled` | `boolean` | `true` | Remplit les polygones. |
-| `legend`, `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `class` | comme `Chart` | | |
+| `legend`, `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `summary`, `tooltip`, `class` | comme `Chart` | | |
 
 ### RadialChart
 
@@ -355,14 +396,33 @@ html`${() => Chart({ label: 'Visiteurs par mois', categoryKey: 'month', data: li
 | `labels` | `false \| 'value' \| 'name'` | `false` | Texte à côté de chaque anneau. |
 | `centerValue`, `centerLabel` | `string` | — | Texte au centre. |
 | `legend` | `boolean` | s'il y a plus d'un anneau | Liste les anneaux. |
+| `formatValue`, `locale`, `roleDescription`, `keyboardHint`, `summary`, `tooltip`, `class` | comme `Chart` | | |
+
+### PolarScatterChart
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `data` | `readonly ChartDatum[]` | — | Une donnée par point. |
+| `series` | `readonly ChartSeries[]` | — | Les groupes de points, chacun avec sa forme et sa couleur. |
+| `angleKey` | `string` | — | L'angle, en degrés, dans le sens horaire depuis le haut. |
+| `radiusKey` | `string` | — | La distance, de `0` (centre) à `1` (bord). |
+| `labelKey` | `string` | — | Le nom du point, lu par les lecteurs d'écran. |
+| `seriesKey` | `string` | `'series'` | La clé de la série du point ; facultative avec une seule série. |
+| `label` | `string` | — | Nom accessible et légende du tableau. |
+| `rings` | `readonly number[]` | `[0.25, 0.5, 0.75, 1]` | La position des anneaux, de `0` à `1`. |
+| `ringLabels` | `readonly string[]` | — | Ce qui est écrit sur chaque anneau. |
+| `grid` | `'circle' \| 'none'` | `'circle'` | `'none'` ne trace ni anneau ni libellé. |
+| `sweep` | `boolean` | `false` | Un secteur qui tourne. |
+| `formatValue` | `(value: number) => string` | un pourcentage | Écrit une distance. |
+| `config`, `legend`, `locale`, `roleDescription`, `keyboardHint`, `summary`, `tooltip`, `class` | comme `Chart` | | |
 
 ### Parties
 
 | Partie | Props |
 |---|---|
 | `ChartContainer` | `config`, `id`, `class`, `children` |
-| `ChartTooltip` | `x`, `y`, `active`, `content`, `class` |
-| `ChartTooltipContent` | `payload`, `label`, `config`, `indicator` (`'dot' \| 'line' \| 'dashed'`), `hideLabel`, `hideIndicator`, `labelFormatter`, `labelClassName`, `formatter`, `formatValue`, `color`, `nameKey`, `labelKey`, `class` |
+| `ChartTooltip` | `x`, `y`, `active`, `cursor`, `content`, `class` |
+| `ChartTooltipContent` | `active`, `payload`, `label`, `config`, `indicator` (`'dot' \| 'line' \| 'dashed'`), `hideLabel`, `hideIndicator`, `labelFormatter`, `labelClassName`, `formatter`, `formatValue`, `color`, `nameKey`, `labelKey`, `class` |
 | `ChartLegend` | les props de `ChartLegendContent`, plus `content` |
 | `ChartLegendContent` | `payload`, `config`, `hideIcon`, `nameKey`, `verticalAlign` (`'top' \| 'bottom'`), `class` |
 
@@ -381,7 +441,7 @@ html`${() => Chart({ label: 'Visiteurs par mois', categoryKey: 'month', data: li
 
 ## Accessibilité
 
-Le graphique est un `<figure>`. Ses dessins sont `aria-hidden` ; le tracé qui les entoure est un `role="group"` focalisable avec `aria-roledescription` (`roleDescription`), nommé par `label` et décrit par `keyboardHint`. Le `<figcaption>` contient un `<table>` visuellement masqué avec les mêmes nombres : `label` comme légende, les catégories en en-têtes de ligne, une colonne par série sous son `label`. L'intitulé de la première colonne est `categoryKey` tel quel : une clé qui se lit comme un mot (`month`) passe mieux qu'une abréviation. Les pastilles de couleur de la légende sont `aria-hidden` ; ses libellés sont du texte simple.
+Le graphique est un `<figure>`. Ses dessins sont `aria-hidden` ; le tracé qui les entoure est un `role="group"` focalisable avec `aria-roledescription` (`roleDescription`), nommé par `label` et décrit par `summary` puis `keyboardHint`. Le résumé généré donne le type de graphique, le nombre de points et, pour chaque série, sa plus petite et sa plus grande valeur (le total pour un graphique en secteurs) ; il est en anglais : donnez `summary` sur une page dans une autre langue. Les deux sont dans le HTML du serveur. Le `<figcaption>` contient un `<table>` visuellement masqué avec les mêmes nombres : `label` comme légende, les catégories en en-têtes de ligne, une colonne par série sous son `label`. L'intitulé de la première colonne est `categoryKey` tel quel : une clé qui se lit comme un mot (`month`) passe mieux qu'une abréviation. Les pastilles de couleur de la légende sont `aria-hidden` ; ses libellés sont du texte simple.
 
 | Touche | Action |
 |---|---|
@@ -394,11 +454,16 @@ La catégorie désignée — au clavier ou au pointeur — reçoit un repère et
 
 ## Pas seulement par la couleur
 
-Les séries se distinguent par autre chose que la teinte : la légende et l'infobulle donnent à chaque série sa petite forme (carré, rond, triangle, losange, croix, barre) à côté de son nom, écrit en texte. Le tableau et la zone vocale nomment chaque valeur. Les secteurs sont séparés par un trait de la couleur du fond, et `labels` écrit noms ou valeurs sur le dessin lui-même. Les graphiques en secteurs, radar et radial suivent le même clavier que `Chart` (flèches, <kbd>Début</kbd>, <kbd>Fin</kbd>, <kbd>Échap</kbd>), en bouclant, et ont aussi un tableau masqué ; celui des secteurs a une colonne de part.
+Dès qu'il y a plus d'une série, le dessin lui-même les distingue sans la teinte : chaque courbe, bord d'aire ou polygone de radar après le premier a son tiret, chaque barre, secteur et anneau son motif, et chaque point sa forme (rond, carré, triangle, losange, croix, triangle renversé). Les points d'un nuage prennent la forme de leur série. La légende et l'infobulle dessinent chaque entrée de la même façon, à côté de son nom. La première série garde l'aspect uni : un graphique à une seule série est dessiné comme celui de shadcn. Au-delà de six, tirets, motifs et formes recommencent. Le tableau et la zone vocale nomment chaque valeur, et `labels` écrit noms ou valeurs sur un graphique en secteurs ou radial.
+
+Les graphiques en secteurs, radar, radial et en nuage polaire suivent le même clavier que `Chart` (flèches, <kbd>Début</kbd>, <kbd>Fin</kbd>, <kbd>Échap</kbd>), en bouclant, et ont aussi un tableau masqué ; celui des secteurs a une colonne de part.
 
 ## Limites
 
 - Pas de dégradés, d'étiquettes de point personnalisées, de couleurs par barre au-delà de `config`, de styles de barre active, de double axe ni de sélection de plage.
 - Un axe numérique ou temporel vaut pour les lignes et les aires ; les barres gardent une place par catégorie.
 - Le contexte se passe explicitement (prop `config`), pas par un contexte à la React.
-- `ChartTooltip` est un conteneur de positionnement, pas un `Tooltip` de Recharts : les graphiques construisent leur infobulle avec lui.
+- `ChartTooltip` est un conteneur de positionnement, pas un `Tooltip` de Recharts : les graphiques construisent leur infobulle avec lui. Son `cursor` est un booléen, une ligne verticale ; Recharts accepte aussi un élément ou des attributs SVG. Sur un graphique, le repère est tracé sous les données et se coupe par `tooltip.cursor`.
+- `ChartTooltipContent` se dessine sauf avec `active: false`, là où celui de Recharts exige `active` à vrai. Ses entrées acceptent un `label`, écrit quand `config` ne nomme rien, et un `mark`, la façon de dessiner la pastille.
+- Pas de `ChartStyle` : un élément `<style>` est bloqué par une Content-Security-Policy stricte. `chartStyleVariables(config, theme)` rend les mêmes propriétés personnalisées.
+- `ChartContainer` enveloppe le graphique de l'intérieur : chez shadcn, `<BarChart>` est un enfant que l'on écrit ; `Chart` dessine lui-même son conteneur.

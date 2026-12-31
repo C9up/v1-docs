@@ -237,7 +237,7 @@ What `setApi` receives, and what `useCarousel()` returns to a part inside a `Car
 | `selectedIndex` | `ReadSignal<number>` | The slide at the start of the view, from 0. |
 | `count` | `ReadSignal<number>` | How many slides the strip holds. |
 | `canScrollPrev`, `canScrollNext` | `ReadSignal<boolean>` | Whether the strip can scroll back or forward. The arrows read these. |
-| `scrollTo(index)` | `(index: number) => void` | Scrolls so that slide `index` starts the view. Out-of-range indexes are clamped. |
+| `scrollTo(index, jump?)` | `(index: number, jump?: boolean) => void` | Scrolls so that snap `index` starts the view. Out-of-range indexes are clamped; `jump` skips the animation. |
 | `scrollPrev()`, `scrollNext()` | `() => void` | One slide back or forward, as the arrows do. |
 | `onSelect(listener)` | `(listener: (index: number) => void) => () => void` | Calls `listener` on each change of the selected slide. Returns what removes it. |
 | `snapCount` | `ReadSignal<number>` | How many snaps the strip has. `slidesToScroll` and the end of the strip shape them, so it can be below `count`. |
@@ -245,7 +245,6 @@ What `setApi` receives, and what `useCarousel()` returns to a part inside a `Car
 | `selectedScrollSnap()` | `() => number` | Embla's name for the selected snap, from 0. |
 | `scrollSnapList()` | `() => number[]` | Each snap's place along the strip, from 0 to 1. Its `length` is the number of snaps. |
 | `on(event, listener)`, `off(event, listener)` | `(event: 'select' \| 'settle', listener: (api: CarouselApi) => void) => CarouselApi` | Embla's listeners: `select` when the selected snap changes, `settle` when the strip comes to rest. |
-| `scrollTo(index, jump?)` | `(index: number, jump?: boolean) => void` | `jump` skips the animation. |
 | `play()`, `stop()` | `() => void` | Start or stop the autoplay (a no-op without the `autoplay` prop). |
 
 ### CarouselContent

@@ -41,6 +41,7 @@ import { STEPPER } from './stepper'
 import { TAGS_INPUT } from './tags-input'
 import { TEMPLATES } from './templates'
 import { TIME_FIELD } from './time-field'
+import { TIMELINE } from './timeline'
 
 export type { Demo, Lang } from './shared'
 
@@ -66,6 +67,7 @@ const DEMOS: Record<string, Demo> = {
   ...STEPPER,
   ...TAGS_INPUT,
   ...TIME_FIELD,
+  ...TIMELINE,
   ...CALENDAR,
   ...CAROUSEL,
   ...CHART,
