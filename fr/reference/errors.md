@@ -1122,6 +1122,7 @@ Levées par `@c9up/helix-plugin-ream`.
 | <span id="e-nebula-unknown-component"></span>`E_NEBULA_UNKNOWN_COMPONENT` | 500 | `nebula add` a reçu un composant que le registre ne contient pas. |
 | <span id="e-nebula-unknown-adapter"></span>`E_NEBULA_UNKNOWN_ADAPTER` | 500 | `configure --adapter` a nommé un adaptateur autre que `tailwind`, `unocss` ou `css`. |
 | <span id="e-nebula-invalid-token"></span>`E_NEBULA_INVALID_TOKEN` | 500 | Une entrée de `tokens` ou `darkTokens` dans `config/nebula.ts` est refusée : son nom n'est pas une propriété CSS personnalisée, une autre clé la définit déjà, ou sa valeur pourrait fermer la déclaration (`;`, `{`, `}`, un commentaire, un saut de ligne…). Rien n'est écrit. |
+| <span id="e-nebula-qr-text-too-long"></span>`E_NEBULA_QR_TEXT_TOO_LONG` | 500 | Le texte d'un `QrCode` ne tient pas dans le plus grand symbole à son niveau (`level`). L'erreur porte `length` et `limit`, en octets UTF-8, et `level`. |
 
 ## Erreurs Neutrino
 
