@@ -2,7 +2,7 @@
 
 The palette: type to filter, arrows to move, Enter to run. It is a list you place anywhere — in a page, a popover, a sidebar. [CommandDialog](/en/nebula/components/command-dialog) puts it in a modal opened by a shortcut. To pick a value in a form, use [Combobox](/en/nebula/components/combobox).
 
-Filtering happens without re-rendering. Each item registers itself as it is built, then hides itself when the query stops matching it: rebuilding the list on every keystroke would lose the DOM the highlight and the scroll position live in. A group hides itself the same way once none of its own items are showing, so a heading is never shown without items.
+Filtering happens without re-rendering. Each item registers itself as it is built, then hides itself when the query stops matching it: rebuilding the list on every keystroke would lose the DOM the highlight and the scroll position live in. A group hides itself the same way once none of its own items are showing, so a heading is never shown without items. The best matches go to the top the same way, by their CSS `order`, never by moving the DOM.
 
 The arrows never take focus out of the search field. The list is a `listbox` whose options are pointed at rather than focused, which lets a screen reader read each result as the arrows pass over it while typing keeps working.
 
@@ -10,7 +10,7 @@ The arrows never take focus out of the search field. The list is a `listbox` who
 ream nebula:add command
 ```
 
-Organism · `organisms/Command.ts` · `primitives/virtualList.ts`
+Organism · `organisms/Command.ts` · `lib/commandScore.ts` · `primitives/virtualList.ts`
 
 ## Usage
 
@@ -76,29 +76,52 @@ Command({
 
 `CommandShortcut` only displays the keys: bind the real shortcut yourself.
 
-### What the filter matches
+### Fuzzy search
 
-An item matches when its text contains the query, ignoring case. The text is `children` when it is a string; when `children` is markup — a shortcut beside the label, an icon — give `textValue`, or the item is matched on its `value`. `keywords` adds terms the label does not contain:
+<Demo name="command-fuzzy" :min-height="360" />
+
+The search is fuzzy, as cmdk's: the typed letters must appear in the item's text in that order, not next to each other. `nf` finds *New file*, `fmt` finds *Format document*. The items are sorted by how well they match, best first, and a group goes where its best item goes. The score is cmdk's `command-score`:
+
+- a letter right after the previous one, or at the start of a word, costs almost nothing; a jump inside a word costs more, and each skipped letter a little more;
+- a different case costs a hair; two swapped letters are forgiven;
+- `keywords` count as part of the text.
+
+An item's text is `children` when it is a string; when `children` is markup — a shortcut beside the label, an icon — give `textValue`, or the item is matched on its `value`. `keywords` adds terms the label does not contain:
 
 ```ts
 CommandItem({ value: 'open', children: 'Open folder', keywords: ['directory'] })
 ```
 
-Typing `directory` finds *Open folder*. The match is a plain substring, not a fuzzy score, and the items keep their order.
+Typing `directory` finds *Open folder*. The score is available on its own, `commandScore(text, query, keywords?)`, from 0 (no match) to 1 (the same text).
+
+The sort moves the items without rebuilding them: each item, group and `CommandItems` takes its place through its CSS `order`, so the highlight and the scroll position are never lost. The arrows, <kbd>Home</kbd> and <kbd>End</kbd> walk the sorted order, and the first match is the highlighted one.
+
+| Prop of `Command` | Effect |
+|---|---|
+| `shouldFilter={false}` | Neither filters nor sorts: the list is left as given, for a palette that filters its own options. |
+| `shouldSort={false}` | Filters, but the items keep their order. |
+| `matching="substring"` | The built-in match is a plain substring of the text or a keyword, ignoring case, in the items' order. |
+| `filter` | Your own, see below. |
+
+### Marking the letters found
+
+`highlight` marks the letters of the query that the item's text matched, in a `<span data-slot="command-match">` of their own. It applies to an item whose `children` is a string, and to the text of `CommandItems` options written without `render` (an option with `render` draws its own). The marked text sits in one wrapper, so the accessible name stays the item's text, read in one piece.
+
+<Demo name="command-fuzzy-items" :min-height="380" />
 
 ### Your own filter
 
-`filter` replaces the built-in one. It receives the item's `value`, `textValue` and `keywords` and the query, and says whether the item stays. `defaultFilter` is exported, so a filter of your own can prepare its input and hand over — here, one that ignores accents, so `cafe` finds *Café*:
+`filter` replaces the built-in one. It receives the item's `value`, `textValue` and `keywords` and the query. A number is a score, as cmdk's `filter`: 0 hides the item, and the higher it is the closer to the top the item goes. A boolean keeps or hides the item and leaves the order alone. `defaultFilter` (the substring match) is exported, and so is `commandScore`:
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Command, defaultFilter } from '@c9up/nebula'
+import { Command, commandScore } from '@c9up/nebula'
 
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 
+// Fuzzy, ignoring accents: `cafe` finds Café.
 Command({
-  filter: (candidate, query) =>
-    defaultFilter({ ...candidate, textValue: fold(candidate.textValue), keywords: candidate.keywords.map(fold) }, fold(query)),
+  filter: (candidate, query) => commandScore(fold(candidate.textValue), fold(query), candidate.keywords.map(fold)),
   children: () => html`…`,
 })
 ```
@@ -181,7 +204,7 @@ Items written one by one with `CommandItem` are all built: each registers with t
 
 The palette still filters, counts and runs every option, built or not. The arrows, <kbd>Home</kbd> and <kbd>End</kbd> scroll the list to the option they highlight, which builds it; after each keystroke in the field, the list goes back to the first match. `group` gives each option a heading: options that follow one another under the same heading share it, and a heading with no match left is dropped. A heading stays at the top of the list while its options scroll under it, and the next one pushes it out. Each option is measured once built, so an option on two lines takes its height; `itemHeight` is only the guess for those not yet seen.
 
-`CommandItems` can follow `CommandItem`s and `CommandGroup`s in the same list: the arrows walk from one to the other, in the order they are written. Its options share the palette's `filter`, `loop` and `onSelect`.
+`CommandItems` can follow `CommandItem`s and `CommandGroup`s in the same list: the arrows walk from one to the other, in the order they are written. Its options share the palette's `filter`, `loop` and `onSelect`, and are sorted by score with the rest: its groups go in order of their best option. Sorting 5,000 options costs a couple of milliseconds a keystroke (checked under 16 ms in Chromium).
 
 ## API
 
@@ -191,7 +214,11 @@ The palette still filters, counts and runs every option, built or not. The arrow
 |---|---|---|---|
 | `children` | `Parts` | — | The input and the list. |
 | `label` | `Reactive<string>` | `'Command menu'` | The search field's accessible name. A screen reader reads it; it is never shown. |
-| `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Says whether an item survives the query. |
+| `filter` | `(candidate: CommandCandidate, query: string) => boolean \| number` | fuzzy `commandScore` | A score (0 hides, higher goes first) or a boolean (keeps or hides, order unchanged). |
+| `shouldFilter` | `boolean` | `true` | `false`: no filtering and no sorting, the list is left as given (cmdk's `shouldFilter`). |
+| `shouldSort` | `boolean` | `true` | `false`: filter only, the items keep their order. |
+| `matching` | `'fuzzy' \| 'substring'` | `'fuzzy'` | How the built-in filter matches. `'substring'` is the plain match, in the items' order. |
+| `highlight` | `boolean` | `false` | Marks the letters matched in an item's text (`data-slot="command-match"`). |
 | `loop` | `boolean` | `false` | The arrows wrap from the last match to the first and back. |
 | `onSelect` | `(value: string) => void` | — | Called with the `value` of any item run, after the item's own `onSelect`. |
 | `class` | `Reactive<string>` | — | Merged into the root's classes. |
@@ -275,9 +302,13 @@ A long list of options, given as data; only those in view are built. Generic: `C
 | `children` | `Slot` | — | The keys, right-aligned in the item. Display only. |
 | `class` | `Reactive<string>` | — | Merged into its classes. |
 
+### commandScore
+
+`commandScore(text: string, query: string, keywords?: readonly string[]): number` — cmdk's `command-score`: 0 for no match, up to 1 for the same text. It is what `Command` sorts by.
+
 ### defaultFilter
 
-`defaultFilter(candidate: CommandCandidate, query: string): boolean` — the built-in filter. An empty query matches everything; otherwise the item matches when its `textValue` or one of its `keywords` contains the query, ignoring case.
+`defaultFilter(candidate: CommandCandidate, query: string): boolean` — the substring filter, what `matching="substring"` uses. An empty query matches everything; otherwise the item matches when its `textValue` or one of its `keywords` contains the query, ignoring case.
 
 `CommandCandidate` is `{ readonly value: string; readonly textValue: string; readonly keywords: readonly string[] }`.
 

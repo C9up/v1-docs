@@ -2,7 +2,7 @@
 
 La palette : on tape pour filtrer, les flèches pour se déplacer, Entrée pour exécuter. C'est une liste que l'on place n'importe où — dans une page, un popover, une barre latérale. [CommandDialog](/fr/nebula/components/command-dialog) la met dans une fenêtre modale ouverte par un raccourci. Pour choisir une valeur dans un formulaire, utilisez [Combobox](/fr/nebula/components/combobox).
 
-Le filtrage se fait sans nouveau rendu. Chaque élément s'enregistre au moment où il est construit, puis se masque quand la recherche cesse de lui correspondre : reconstruire la liste à chaque frappe perdrait le DOM où vivent le surlignage et la position de défilement. Un groupe se masque de la même façon dès qu'aucun de ses propres éléments n'est affiché, si bien qu'un intitulé n'est jamais affiché sans éléments.
+Le filtrage se fait sans nouveau rendu. Chaque élément s'enregistre au moment où il est construit, puis se masque quand la recherche cesse de lui correspondre : reconstruire la liste à chaque frappe perdrait le DOM où vivent le surlignage et la position de défilement. Un groupe se masque de la même façon dès qu'aucun de ses propres éléments n'est affiché, si bien qu'un intitulé n'est jamais affiché sans éléments. Les meilleures correspondances montent de la même façon, par leur `order` CSS, sans jamais déplacer le DOM.
 
 Les flèches ne font jamais sortir le focus du champ de recherche. La liste est une `listbox` dont les options sont désignées plutôt que focalisées : un lecteur d'écran lit chaque résultat au passage des flèches, et la saisie continue de fonctionner.
 
@@ -10,7 +10,7 @@ Les flèches ne font jamais sortir le focus du champ de recherche. La liste est 
 ream nebula:add command
 ```
 
-Organisme · `organisms/Command.ts` · `primitives/virtualList.ts`
+Organisme · `organisms/Command.ts` · `lib/commandScore.ts` · `primitives/virtualList.ts`
 
 ## Utilisation
 
@@ -76,29 +76,52 @@ Command({
 
 `CommandShortcut` ne fait qu'afficher les touches : liez le vrai raccourci vous-même.
 
-### Ce que le filtre compare
+### Recherche approximative
 
-Un élément correspond quand son texte contient la recherche, sans tenir compte de la casse. Ce texte est `children` quand c'est une chaîne ; quand `children` est du balisage — un raccourci à côté du libellé, une icône — donnez `textValue`, sinon l'élément est comparé sur sa `value`. `keywords` ajoute des termes que le libellé ne contient pas :
+<Demo name="command-fuzzy" :min-height="360" />
+
+La recherche est approximative, comme celle de cmdk : les lettres tapées doivent apparaître dans le texte de l'élément dans cet ordre, sans être côte à côte. `nf` trouve *Nouveau fichier*, `fmt` trouve *Format document*. Les éléments sont triés par qualité de correspondance, le meilleur d'abord, et un groupe va là où va son meilleur élément. Le score est celui de `command-score` de cmdk :
+
+- une lettre juste après la précédente, ou au début d'un mot, ne coûte presque rien ; un saut au milieu d'un mot coûte plus, et chaque lettre sautée un peu plus ;
+- une casse différente coûte très peu ; deux lettres permutées sont pardonnées ;
+- les `keywords` comptent comme une partie du texte.
+
+Le texte d'un élément est `children` quand c'est une chaîne ; quand `children` est du balisage — un raccourci à côté du libellé, une icône — donnez `textValue`, sinon l'élément est comparé sur sa `value`. `keywords` ajoute des termes que le libellé ne contient pas :
 
 ```ts
 CommandItem({ value: 'open', children: 'Ouvrir un dossier', keywords: ['répertoire'] })
 ```
 
-Taper `répertoire` trouve *Ouvrir un dossier*. La comparaison cherche une sous-chaîne, sans score approximatif, et les éléments gardent leur ordre.
+Taper `répertoire` trouve *Ouvrir un dossier*. Le score est aussi disponible seul, `commandScore(texte, recherche, keywords?)`, de 0 (aucune correspondance) à 1 (le même texte).
+
+Le tri déplace les éléments sans les reconstruire : chaque élément, groupe et `CommandItems` prend sa place par son `order` CSS, si bien que le surlignage et la position de défilement ne se perdent jamais. Les flèches, <kbd>Début</kbd> et <kbd>Fin</kbd> suivent l'ordre trié, et la première correspondance est l'élément surligné.
+
+| Prop de `Command` | Effet |
+|---|---|
+| `shouldFilter={false}` | Ni filtre ni tri : la liste reste telle que donnée, pour une palette qui filtre ses options elle-même. |
+| `shouldSort={false}` | Filtre, mais les éléments gardent leur ordre. |
+| `matching="substring"` | La correspondance intégrée est une simple sous-chaîne du texte ou d'un mot-clé, sans tenir compte de la casse, dans l'ordre des éléments. |
+| `filter` | Le vôtre, voir ci-dessous. |
+
+### Surligner les lettres trouvées
+
+`highlight` marque les lettres de la recherche que le texte de l'élément a trouvées, dans un `<span data-slot="command-match">` à part. Il s'applique à un élément dont `children` est une chaîne, et au texte des options de `CommandItems` écrites sans `render` (une option avec `render` dessine elle-même son contenu). Le texte marqué tient dans un seul conteneur : le nom accessible reste le texte de l'élément, lu d'un seul tenant.
+
+<Demo name="command-fuzzy-items" :min-height="380" />
 
 ### Votre propre filtre
 
-`filter` remplace le filtre intégré. Il reçoit la `value`, le `textValue` et les `keywords` de l'élément ainsi que la recherche, et dit si l'élément reste. `defaultFilter` est exporté : un filtre à vous peut préparer ses entrées puis lui passer la main — ici, un filtre qui ignore les accents, pour que `cafe` trouve *Café* :
+`filter` remplace le filtre intégré. Il reçoit la `value`, le `textValue` et les `keywords` de l'élément ainsi que la recherche. Un nombre est un score, comme le `filter` de cmdk : 0 masque l'élément, et plus il est grand, plus l'élément monte. Un booléen garde ou masque l'élément et laisse l'ordre tranquille. `defaultFilter` (la correspondance par sous-chaîne) est exporté, ainsi que `commandScore` :
 
 ```ts
 import { html } from '@c9up/aurora'
-import { Command, defaultFilter } from '@c9up/nebula'
+import { Command, commandScore } from '@c9up/nebula'
 
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 
+// Approximatif, sans tenir compte des accents : `cafe` trouve Café.
 Command({
-  filter: (candidate, query) =>
-    defaultFilter({ ...candidate, textValue: fold(candidate.textValue), keywords: candidate.keywords.map(fold) }, fold(query)),
+  filter: (candidate, query) => commandScore(fold(candidate.textValue), fold(query), candidate.keywords.map(fold)),
   children: () => html`…`,
 })
 ```
@@ -181,7 +204,7 @@ Les éléments écrits un à un avec `CommandItem` sont tous construits : chacun
 
 La palette filtre, compte et exécute toujours toutes les options, construites ou non. Les flèches, <kbd>Home</kbd> et <kbd>End</kbd> font défiler la liste jusqu'à l'option qu'elles surlignent, ce qui la construit ; après chaque frappe dans le champ, la liste revient à la première correspondance. `group` donne un titre à chaque option : les options qui se suivent sous le même titre le partagent, et un titre sans plus aucune correspondance disparaît. Un titre reste en haut de la liste pendant que ses options défilent dessous, et le suivant le pousse. Chaque option est mesurée une fois construite : une option sur deux lignes prend sa hauteur, et `itemHeight` n'est que l'estimation de celles pas encore vues.
 
-`CommandItems` peut suivre des `CommandItem` et des `CommandGroup` dans la même liste : les flèches passent des uns aux autres, dans l'ordre où ils sont écrits. Ses options partagent le `filter`, le `loop` et le `onSelect` de la palette.
+`CommandItems` peut suivre des `CommandItem` et des `CommandGroup` dans la même liste : les flèches passent des uns aux autres, dans l'ordre où ils sont écrits. Ses options partagent le `filter`, le `loop` et le `onSelect` de la palette, et sont triées par score avec le reste : ses groupes se rangent selon leur meilleure option. Trier 5 000 options coûte quelques millisecondes par frappe (mesuré sous 16 ms dans Chromium).
 
 ## API
 
@@ -191,7 +214,11 @@ La palette filtre, compte et exécute toujours toutes les options, construites o
 |---|---|---|---|
 | `children` | `Parts` | — | Le champ et la liste. |
 | `label` | `Reactive<string>` | `'Command menu'` | Le nom accessible du champ de recherche. Un lecteur d'écran le lit ; il n'est jamais affiché. |
-| `filter` | `(candidate: CommandCandidate, query: string) => boolean` | `defaultFilter` | Dit si un élément survit à la recherche. |
+| `filter` | `(candidate: CommandCandidate, query: string) => boolean \| number` | `commandScore` approximatif | Un score (0 masque, plus grand passe devant) ou un booléen (garde ou masque, ordre inchangé). |
+| `shouldFilter` | `boolean` | `true` | `false` : ni filtre ni tri, la liste reste telle que donnée (le `shouldFilter` de cmdk). |
+| `shouldSort` | `boolean` | `true` | `false` : filtre seulement, les éléments gardent leur ordre. |
+| `matching` | `'fuzzy' \| 'substring'` | `'fuzzy'` | Comment le filtre intégré compare. `'substring'` est la correspondance simple, dans l'ordre des éléments. |
+| `highlight` | `boolean` | `false` | Marque les lettres trouvées dans le texte d'un élément (`data-slot="command-match"`). |
 | `loop` | `boolean` | `false` | Les flèches passent de la dernière correspondance à la première, et inversement. |
 | `onSelect` | `(value: string) => void` | — | Appelée avec la `value` de tout élément exécuté, après le `onSelect` de l'élément lui-même. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la racine. |
@@ -275,9 +302,13 @@ Une longue liste d'options, données en données ; seules les options visibles s
 | `children` | `Slot` | — | Les touches, alignées à droite dans l'élément. Affichage seulement. |
 | `class` | `Reactive<string>` | — | Fusionnée dans ses classes. |
 
+### commandScore
+
+`commandScore(text: string, query: string, keywords?: readonly string[]): number` — le `command-score` de cmdk : 0 pour aucune correspondance, jusqu'à 1 pour le même texte. C'est ce par quoi `Command` trie.
+
 ### defaultFilter
 
-`defaultFilter(candidate: CommandCandidate, query: string): boolean` — le filtre intégré. Une recherche vide trouve tout ; sinon l'élément correspond quand son `textValue` ou l'un de ses `keywords` contient la recherche, sans tenir compte de la casse.
+`defaultFilter(candidate: CommandCandidate, query: string): boolean` — le filtre par sous-chaîne, ce qu'utilise `matching="substring"`. Une recherche vide trouve tout ; sinon l'élément correspond quand son `textValue` ou l'un de ses `keywords` contient la recherche, sans tenir compte de la casse.
 
 `CommandCandidate` vaut `{ readonly value: string; readonly textValue: string; readonly keywords: readonly string[] }`.
 

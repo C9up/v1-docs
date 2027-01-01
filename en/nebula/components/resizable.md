@@ -1,8 +1,10 @@
 # Resizable
 
-Two panes and a divider between them, dragged with the pointer or moved with the keyboard. The split is one number — the first pane's share, in percent — driving both panes through `flex-basis`: with one source of truth the two panes can never disagree about their sizes. The share is written through the CSSOM rather than as a `style` attribute, which a Content-Security-Policy without `'unsafe-inline'` blocks; the server writes no such property, so until the page hydrates both panes split the room evenly. The handle captures the pointer while it drags, so a fast drag that outruns the few-pixel divider keeps going instead of dropping.
+Any number of panes with a draggable handle between each pair, moved with the pointer, a finger or the keyboard. It follows `react-resizable-panels` the way shadcn wraps it (`Group`, `Panel`, `Separator`, under the names `ResizablePanelGroup`, `ResizablePanel` and `ResizableHandle`): `defaultSize`, `minSize` and `maxSize` on every panel, a panel that collapses, groups that nest, a layout that is kept between visits and rendered by the server.
 
-Two panes, not any number: a deliberate difference from shadcn, whose resizable groups distribute sizes across any count of panels, persist them, and collapse a panel to zero. A third `ResizablePanel` in a group has no share of its own; nest a group inside a pane for three. Nothing is persisted either — `onResize` reports every new split, and you store it where you like.
+The layout is one list of percentages that adds up to 100, and each panel is `flex: <size> 1 0px`, so the sizes share what the handles leave. Dragging a handle grows the panel before it at the expense of the ones after it, one after the other as each reaches its `minSize` (and the other way round). The handle captures the pointer while it drags, so a fast drag, or a finger, that outruns the few-pixel divider keeps going; `touch-action` is off on it so the page does not scroll instead, and on a touch screen its hit area is wider than the line you see.
+
+The size is written through the CSSOM rather than as a `style` attribute, which a Content-Security-Policy without `'unsafe-inline'` blocks. The server writes each panel's share as a `grow-N` class instead, so the layout it renders is already the right one before any script runs (see [A layout from the server](#a-layout-from-the-server)).
 
 The group fills its container (`h-full w-full`): give the container — or the group's `class` — a size.
 
@@ -50,56 +52,123 @@ ResizablePanelGroup({
 })
 ```
 
-`children` is `Parts`: the panels and the handle register with the group, so they are built inside `() =>` — see [composition](/en/nebula/composition).
+`children` is `Parts`: the panels and the handles register with the group, so they are built inside `() =>` — see [composition](/en/nebula/composition). Put a handle between two panels, always: N panels take N−1 handles.
 
 ## Examples
 
-### Vertical
+### Three panels
+
+<Demo name="resizable-three" />
+
+Every panel has its own bounds. A panel with no `defaultSize` takes an equal share of what the others leave. A panel that is pushed to its `minSize` stops giving room and the next one gives instead, so one drag can move several panels.
 
 ```ts
 ResizablePanelGroup({
-  direction: 'vertical',
   class: 'h-96 rounded-lg border',
   children: () => html`
-    ${ResizablePanel({ children: 'Query' })}
-    ${ResizableHandle({})}
-    ${ResizablePanel({ children: 'Results' })}
+    ${ResizablePanel({ defaultSize: 25, minSize: 15, children: fileTree })}
+    ${ResizableHandle({ withHandle: true })}
+    ${ResizablePanel({ defaultSize: 50, minSize: 20, children: editor })}
+    ${ResizableHandle({ withHandle: true })}
+    ${ResizablePanel({ defaultSize: 25, minSize: 15, children: preview })}
   `,
 })
 ```
 
-The arrow keys follow the axis: left and right on a horizontal group, up and down on a vertical one.
+### Nested groups
+
+<Demo name="resizable-nested" />
+
+A group nested in a panel has its own layout and its own handles: a handle moves the panels of its group and never the parent's, so it cannot overflow onto it. Give the nested group a direction of its own.
+
+```ts
+ResizablePanelGroup({
+  orientation: 'vertical',
+  class: 'h-96 rounded-lg border',
+  children: () => html`
+    ${ResizablePanel({
+      defaultSize: 65,
+      children: ResizablePanelGroup({
+        orientation: 'horizontal',
+        children: () => html`
+          ${ResizablePanel({ defaultSize: 30, minSize: 15, children: fileTree })}
+          ${ResizableHandle({ withHandle: true })}
+          ${ResizablePanel({ defaultSize: 70, children: editor })}
+        `,
+      }),
+    })}
+    ${ResizableHandle({ withHandle: true })}
+    ${ResizablePanel({ defaultSize: 35, minSize: 15, children: terminal })}
+  `,
+})
+```
+
+### Collapsing a panel
+
+<Demo name="resizable-collapse" />
+
+A `collapsible` panel snaps to its `collapsedSize` (0 by default) when it is dragged far enough below its `minSize`: by default, half the distance between `minSize` and `collapsedSize`; `collapsedThreshold` changes that. It opens again, at its `minSize`, when dragged back past the same distance. <kbd>Enter</kbd> on a handle, or a double-click on it, collapses the collapsible panel next to it, or opens it if it is collapsed; <kbd>Home</kbd> collapses the panel before the handle. On a handle with nothing collapsible next to it, a double-click puts the two panels back to their default sizes (`disableDoubleClick` turns that off).
+
+`onCollapse` and `onExpand` are called when the state changes, however it changes. `panelRef` hands back the panel's imperative handle:
+
+```ts
+let sidebar: ResizablePanelHandle | undefined
+
+ResizablePanelGroup({
+  children: () => html`
+    ${ResizablePanel({
+      defaultSize: 30,
+      minSize: 20,
+      collapsible: true,
+      panelRef: (handle) => { sidebar = handle },
+      onCollapse: () => setOpen(false),
+      onExpand: () => setOpen(true),
+      children: nav,
+    })}
+    ${ResizableHandle({ withHandle: true })}
+    ${ResizablePanel({ defaultSize: 70, children: page })}
+  `,
+})
+
+sidebar?.collapse()
+sidebar?.expand()   // back to the size it had
+sidebar?.resize('40%')
+```
 
 ### Starting size and bounds
 
-`defaultSize` is the first pane's share at first render; `minSize` and `maxSize` bound it, for the pointer and the keyboard alike. A `defaultSize` outside the bounds is clamped into them.
+`defaultSize` is the panel's share at first render; `minSize` and `maxSize` bound it for the pointer, the keyboard and the imperative API alike. A number is a percentage here (`30` and `'30%'` are the same). In a group of exactly two panels that set no bounds, the first panel's share stays between 10 and 90 percent, as in earlier releases.
+
+### Remembering the layout
+
+`autoSaveId` keeps the layout in `localStorage` under `nebula:resizable:<id>` once a change is done (a drag released, a key pressed, a call made), and the group reads it back on the next visit. `storage` replaces `localStorage` with anything that has `getItem` and `setItem`. A saved layout of another length, or one that does not parse, is ignored.
 
 ```ts
 ResizablePanelGroup({
-  defaultSize: 25,
-  minSize: 15,
-  maxSize: 40,
+  autoSaveId: 'editor',
   class: 'h-96 rounded-lg border',
   children: () => html`
-    ${ResizablePanel({ children: fileTree })}
+    ${ResizablePanel({ defaultSize: 30, children: fileTree })}
     ${ResizableHandle({})}
-    ${ResizablePanel({ children: editor })}
+    ${ResizablePanel({ defaultSize: 70, children: editor })}
   `,
 })
 ```
 
-### Remembering the split
+### A layout from the server
 
-`onResize` receives each new percentage — on every pointer move of a drag and on every arrow, <kbd>Home</kbd> or <kbd>End</kbd> press. A cookie keeps it across pages and, once its name is in the `cookies` list Aurora's `renderPage` may read, lets the server render the same split the browser will:
+`localStorage` does not exist on the server, so a saved layout would show up after hydration, as a jump. A cookie does exist there: save the layout in one, read it back on the server and pass it as `defaultLayout` (an array in panel order, or a record by panel `id`). The server then renders the right shares — as `grow-N` classes, rounded to a whole percent, never as a `style` attribute — and the client refines them to the exact values.
+
+`onLayout` gives the sizes as an array in panel order on every change, which is the shape the cookie wants:
 
 ```ts
 import { cookieState, jsonCookie } from '@c9up/aurora'
 
-const split = cookieState('editor-split', 30, jsonCookie(30))
+const layout = cookieState<number[]>('editor-layout', [30, 70], jsonCookie([30, 70]))
 
 ResizablePanelGroup({
-  defaultSize: split(),
-  onResize: split,
+  defaultLayout: layout(),
+  onLayout: (sizes) => layout(sizes),
   class: 'h-96 rounded-lg border',
   children: () => html`
     ${ResizablePanel({ children: fileTree })}
@@ -109,31 +178,18 @@ ResizablePanelGroup({
 })
 ```
 
-`defaultSize` is read once, at setup, so `split()` is read there on purpose: the group owns the size from then on.
+Once its name is in the `cookies` list Aurora's `renderPage` may read, the server renders the same split the browser will. `defaultLayout` is read once, when the group is built.
 
-### Three panes
+### Reading and setting the layout
 
-A group nested in the second pane splits it again. Each handle moves the split of the group it belongs to:
+`groupRef` hands back `getLayout()` (a record by panel `id`, or by index) and `setLayout()` (an array or a record).
 
 ```ts
-ResizablePanelGroup({
-  class: 'h-[32rem] rounded-lg border',
-  children: () => html`
-    ${ResizablePanel({ children: fileTree })}
-    ${ResizableHandle({})}
-    ${ResizablePanel({
-      children: ResizablePanelGroup({
-        direction: 'vertical',
-        defaultSize: 70,
-        children: () => html`
-          ${ResizablePanel({ children: editor })}
-          ${ResizableHandle({})}
-          ${ResizablePanel({ children: terminal })}
-        `,
-      }),
-    })}
-  `,
-})
+let group: ResizableGroupHandle | undefined
+
+ResizablePanelGroup({ groupRef: (handle) => { group = handle }, children: () => panels })
+
+group?.setLayout([20, 30, 50])
 ```
 
 ## API
@@ -142,24 +198,44 @@ ResizablePanelGroup({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `Parts` | — | Two `ResizablePanel`s with a `ResizableHandle` between them, built in `() =>`. |
-| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or one above the other. Read once. |
-| `orientation` | `'horizontal' \| 'vertical'` | — | shadcn's name for `direction`, which it overrides when both are given. |
-| `defaultSize` | `number` | `50` | The first pane's share at first render, in percent. Read once. |
-| `minSize` | `number` | `10` | The smallest share the first pane can be given. |
-| `maxSize` | `number` | `90` | The largest share the first pane can be given. |
-| `onResize` | `(percent: number) => void` | — | Called with each new share, already clamped. |
+| `children` | `Parts` | — | The panels and the handles between them, built in `() =>`. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or one above the other. shadcn's name. Read once. |
+| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | The earlier name for `orientation`, which overrides it when both are given. |
+| `defaultLayout` | `number[] \| Record<string, number>` | — | The layout to start from, by position or by panel `id`. Read from a cookie to render the same layout on the server. |
+| `autoSaveId` | `string` | — | Keeps the layout in `storage` under this key. |
+| `storage` | `{ getItem, setItem }` | `localStorage` | Where `autoSaveId` saves. |
+| `onLayout` | `(sizes: number[]) => void` | — | Called on each change, with the sizes in panel order. |
+| `onLayoutChange` | `(layout: Record<string, number>) => void` | — | Called on each change, by panel `id` (its index when it has none), on every pointer move of a drag. |
+| `onLayoutChanged` | `(layout, meta: { isUserInteraction }) => void` | — | Called once a change is done: after a drag is released, a key, an imperative call. The one to save from. |
+| `groupRef` | `(handle: ResizableGroupHandle) => void` | — | Receives `getLayout()` and `setLayout()`. |
+| `disabled` | `boolean` | `false` | Freezes every handle. |
+| `id` | `string` | generated | The group's `id`. |
+| `defaultSize` | `number` | — | Two-pane API: the first panel's share. |
+| `minSize` | `number` | `10` in a group of two, else `0` | Two-pane API: the first panel's smallest share. |
+| `maxSize` | `number` | `90` in a group of two, else `100` | Two-pane API: the first panel's largest share. |
+| `onResize` | `(percent: number) => void` | — | Two-pane API: the first panel's share, on every change. |
 | `class` | `Reactive<string>` | — | Merged last, so a conflicting utility wins. |
 
 ### ResizablePanel
 
-The first panel in a group takes the share; the second takes the rest.
-
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `defaultSize` | ``number \| `${number}%` `` | — | This pane's share at first render, as shadcn sets it on the panel: `50` or `'50%'`. Read on the first pane only, when the group sets no `defaultSize`; the second takes the rest. |
-| `children` | `Slot` | — | The pane's content. It is clipped (`overflow-hidden`): put a [ScrollArea](/en/nebula/components/scroll-area) inside for content that scrolls. |
+| `children` | `Slot` | — | The panel's content. It is clipped (`overflow-hidden`): put a [ScrollArea](/en/nebula/components/scroll-area) inside for content that scrolls. |
+| `defaultSize` | ``number \| `${number}%` `` | equal share | The panel's share at first render, in percent. |
+| `minSize` | ``number \| `${number}%` `` | `0` | The smallest share. |
+| `maxSize` | ``number \| `${number}%` `` | `100` | The largest share. |
+| `collapsible` | `boolean` | `false` | Snaps to `collapsedSize` when dragged far enough below `minSize`. |
+| `collapsedSize` | ``number \| `${number}%` `` | `0` | The share it keeps when collapsed. |
+| `collapsedThreshold` | ``number \| `${number}%` `` | half of `minSize − collapsedSize` | How far past `minSize` a drag collapses it, or past `collapsedSize` opens it again. |
+| `onCollapse` | `() => void` | — | Called when it collapses. |
+| `onExpand` | `() => void` | — | Called when it opens again. |
+| `onResize` | `(size, id, previous) => void` | — | Called when its size changes, with `{ asPercentage, inPixels }` as react-resizable-panels v4 gives it. |
+| `panelRef` | `(handle: ResizablePanelHandle) => void` | — | Receives `collapse()`, `expand()`, `resize(size)`, `getSize()`, `isCollapsed()`. |
+| `id` | `string` | generated | Names the panel in `defaultLayout` and in layout records, and is the element's `id` that `aria-controls` points to. |
+| `disabled` | `boolean` | `false` | No resize reaches it, directly or through a neighbour. |
 | `class` | `Reactive<string>` | — | Merged last. |
+
+The panel carries `data-state="collapsed"` or `"expanded"`.
 
 ### ResizableHandle
 
@@ -167,17 +243,29 @@ The first panel in a group takes the share; the second takes the rest.
 |---|---|---|---|
 | `withHandle` | `boolean` | `false` | Draws a grip on the divider. |
 | `label` | `string` | `'Resize panes'` | The divider's accessible name. |
+| `disabled` | `boolean` | `false` | Keeps this handle from moving anything. |
+| `disableDoubleClick` | `boolean` | `false` | A double-click will not collapse a panel or reset the two. |
 | `class` | `Reactive<string>` | — | Merged last. |
 
 ## Accessibility
 
-The divider is `role="separator"` and takes focus (`tabindex="0"`), with `aria-valuenow` — the first pane's share, rounded — between `aria-valuemin` and `aria-valuemax`. Its `aria-orientation` is the divider's own: `vertical` in a horizontal group, where the line stands upright. The focus ring is drawn on `:focus-visible`. A divider that only answered the pointer would leave a keyboard user no way to resize at all.
+Each handle is a window splitter: `role="separator"`, focusable (`tabindex="0"`), with `aria-valuenow` — the share of the panel before it, rounded — between `aria-valuemin` and `aria-valuemax` (the smallest and largest that panel can be given, with the others at their minimum) and `aria-controls` pointing to that panel. Its `aria-orientation` is the divider's own: `vertical` in a horizontal group, where the line stands upright. The focus ring is drawn on `:focus-visible`. A disabled handle is `aria-disabled` and leaves the tab order.
 
 | Key | Action |
 |---|---|
-| <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | In a horizontal group, moves the divider 5 points left or right. |
-| <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> | In a vertical group, moves the divider 5 points up or down. |
-| <kbd>Home</kbd> | Shrinks the first pane to `minSize`. |
-| <kbd>End</kbd> | Grows the first pane to `maxSize`. |
+| <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | In a horizontal group, moves the handle 5 points (the reverse in a right-to-left page). |
+| <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> | In a vertical group, moves the handle 5 points up or down. |
+| <kbd>Home</kbd> | Shrinks the panel before the handle to its smallest share, which is its collapsed size when it collapses. |
+| <kbd>End</kbd> | Grows the panel before the handle to its largest share. |
+| <kbd>Enter</kbd> | Collapses, or opens, the collapsible panel next to the handle. |
 
 The divider's name is English by default; `label` replaces it — see [languages](/en/nebula/languages).
+
+## Differences from react-resizable-panels
+
+- A number is a percentage, in every prop. react-resizable-panels v4 reads a number as pixels and a string without a unit as a percentage; here, pixel and `rem` sizes are not supported.
+- `onCollapse` and `onExpand` are v2's props; v4 dropped them and has `onResize` only. Both exist here.
+- `autoSaveId` and `storage` are v2's; v4 has `useDefaultLayout` with `defaultLayout` and `onLayoutChanged`. Both ways exist here. The saved layout is a plain array of percentages under `nebula:resizable:<id>`, not react-resizable-panels' own format.
+- Server rendering is a class per whole percent (0 to 100), not an exact value, until the client writes the exact one.
+- A group's panels are fixed once it is built: a panel added or removed later is not tracked.
+- No `groupResizeBehavior`, snap points, or separator overlay previews.

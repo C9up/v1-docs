@@ -1,8 +1,8 @@
 # DataTable
 
-A table with sorting, filtering, paging and row selection, built on the [Table](/en/nebula/components/table) parts. It covers the four features data tables are actually used for, and nothing else: no column grouping, pinning or faceted filters. Without `pageSize`, it builds only the rows in view, so ten thousand rows scroll as lightly as twenty.
+A table with sorting, filtering, paging and row selection, built on the [Table](/en/nebula/components/table) parts. It covers sorting, filtering, paging and selection, and what shadcn's examples draw from TanStack Table besides: [grouped column headers](#grouped-headers), [pinned columns](#pinned-columns), [faceted filters](#faceted-filters) and a [server mode](#server-mode). Without `pageSize`, it builds only the rows in view, so ten thousand rows scroll as lightly as twenty.
 
-Everything happens on an in-memory array: sorting compares values, the filter scans rows, paging slices. That holds tens of thousands of rows — the browser builds only those in view — but every row still has to be loaded, and beyond that the work belongs on the server — so rather than growing a half-server-side mode, the component stays client-side. A server-paged list is a [Table](/en/nebula/components/table) and a [Pagination](/en/nebula/components/pagination) composed by hand; see [scope](/en/nebula/scope).
+By default everything happens on an in-memory array: sorting compares values, the filter scans rows, paging slices. That holds tens of thousands of rows — the browser builds only those in view — but every row still has to be loaded. Beyond that the work belongs on the server: `manualSorting`, `manualFiltering` and `manualPagination` hand each step to you, the table reports the state to load, and you give it the rows and their `rowCount`. See [server mode](#server-mode).
 
 `DataTable` is a generic function, `DataTable<Row>(props)`, so `cell`, `sortValue` and `filterMatch` receive your own row type rather than a record of unknowns.
 
@@ -10,7 +10,7 @@ Everything happens on an in-memory array: sorting compares values, the filter sc
 ream nebula:add data-table
 ```
 
-Organism · `organisms/DataTable.ts` · [Button](/en/nebula/components/button), [Checkbox](/en/nebula/components/checkbox), [DropdownMenu](/en/nebula/components/dropdown-menu), [Input](/en/nebula/components/input), [Pagination](/en/nebula/components/pagination), [Table](/en/nebula/components/table)
+Organism · `organisms/DataTable.ts` · [Button](/en/nebula/components/button), [Badge](/en/nebula/components/badge), [Checkbox](/en/nebula/components/checkbox), [DropdownMenu](/en/nebula/components/dropdown-menu), [Input](/en/nebula/components/input), [Pagination](/en/nebula/components/pagination), [Popover](/en/nebula/components/popover), [Table](/en/nebula/components/table)
 
 ## Usage
 
@@ -216,6 +216,116 @@ DataTable<Member>({
 
 Rows are kept by `rowKey`, through aurora's [`each`](/en/guides/frontend/aurora/signals#lists-—-each). A row whose key is still there keeps its element, along with an open menu, the focus or the hover inside it, and moves when the sort or the page changes its place. Its cells are redrawn when its element is a different object; a re-read that returns the same objects redraws nothing.
 
+### Grouped headers
+
+<Demo name="data-table-groups" />
+
+```ts
+DataTable<Task>({
+  columns: [
+    { key: 'id', header: 'ID' },
+    { key: 'title', header: 'Title', group: 'Task' },
+    { key: 'owner', header: 'Owner', group: 'Task' },
+    { key: 'status', header: 'Status', group: ['Progress', 'State'] },
+    { key: 'priority', header: 'Priority', group: ['Progress', 'State'] },
+    { key: 'estimate', header: 'Hours', group: 'Progress' },
+  ],
+  rows: tasks,
+  rowKey: (task) => task.id,
+})
+```
+
+`group` is the header over a column, or the headers over it from the outermost to the innermost. The header then has one row per level; neighbouring columns with the same group share one cell that spans them (`colspan`, `scope="colgroup"`), and a column's own header spans down to the last row (`rowspan`). A column with no group sits alone in the first row and spans the whole header, and so does the checkbox column. Only neighbours merge: two columns with the same group that something separates get a cell each, and a hidden column or a pinned one leaves or joins its group's run.
+
+### Pinned columns
+
+<Demo name="data-table-pinning" :min-height="420" />
+
+```ts
+DataTable<Task>({
+  columns: [
+    { key: 'id', header: 'ID', pin: 'left', pinnable: true },
+    { key: 'title', header: 'Title', pinnable: true },
+    { key: 'estimate', header: 'Hours', pin: 'right', pinnable: true },
+  ],
+  rows: tasks,
+  rowKey: (task) => task.id,
+})
+```
+
+`pin: 'left' | 'right'` pins a column at first, and `pinnable` puts a small menu in its header — Pin left, Pin right, Unpin — so the user chooses. Pinned columns move to their edge, as in TanStack Table (the left ones first, in the order they were pinned), and stay in place when the table scrolls sideways, in the header and in the rows, with the header's own vertical stickiness and the checkbox column: it sticks too, before the left columns, as soon as one is pinned.
+
+The offsets are the widths of the columns pinned before: the table measures them by script and hands them to the cells as custom properties, never as a `style` attribute in the HTML the server sends. Before the script runs the pinned columns are ordinary cells and the box scrolls natively. Up to eight columns per edge stick. Pinned cells are opaque (`bg-background`), so they hide what scrolls under them.
+
+Control the pinning with `columnPinning` (`{ left: string[], right: string[] }`, by column key) and `onColumnPinningChange`.
+
+### Faceted filters
+
+<Demo name="data-table-facets" :min-height="420" />
+
+```ts
+DataTable<Task>({
+  columns: [
+    { key: 'title', header: 'Title' },
+    {
+      key: 'status',
+      header: 'Status',
+      facet: { options: [{ value: 'todo', label: 'To do' }, { value: 'done', label: 'Done' }] },
+    },
+    { key: 'priority', header: 'Priority', facet: true },
+  ],
+  rows: tasks,
+  rowKey: (task) => task.id,
+  pageSize: 10,
+})
+```
+
+A column with `facet` gets a button in the toolbar, as shadcn's "tasks" example: a dashed button that opens a list of the column's values with the number of rows each has, several chosen at once, and shows what is chosen as badges (a count past two). Within a column the values are alternatives (`todo` or `done`); between columns and with the filter box they combine (`and`). The counts follow the other filters: they are what each value would show given everything else, and a column's own choice does not shape its own counts. A value that no row has stays in the list with a count of `0`.
+
+`facet: true` lists the distinct values of the property named by the column's `key`, sorted. Give an object to choose: `title` (the button's name, by default the column's `menuLabel`, its header when that is text, or its `key`), `value` (`(row) => string | string[]`, for a row with several tags), `options` (`{ value, label }`, in the order shown, including values no row has) and `counts` (see [server mode](#server-mode)). The list is a popover, not a menu, which would close at each choice. A Reset button shows while a filter is on, and Clear filters empties one column.
+
+### Server mode
+
+<Demo name="data-table-server" :min-height="460" />
+
+```ts
+const rows = signal<readonly Task[]>([])
+const count = signal(0)
+const loading = signal(false)
+const page = signal(1)
+
+DataTable<Task>({
+  columns,
+  rows,
+  rowKey: (task) => task.id,
+  pageSize: 20,
+  manualSorting: true,
+  manualFiltering: true,
+  manualPagination: true,
+  rowCount: count,
+  loading,
+  page,
+  filterPlaceholder: 'Filter tasks…',
+  onStateChange: async ({ sorting, filters, page: next, pageSize }) => {
+    loading(true)
+    const result = await fetchTasks({ sorting, filters, page: next, pageSize })
+    rows(result.rows)
+    count(result.total)
+    page(next)
+    loading(false)
+  },
+})
+```
+
+The three `manual*` props are TanStack's: each hands one step to you. The table keeps owning the state and reports it — `onStateChange` gets `{ sorting, filters, page, pageSize }` after every change the user makes, and `onSortingChange`, `onFiltersChange` and `onPageChange` get one piece each. Load the rows there. A new filter returns to page 1.
+
+- `manualSorting`: the rows come sorted; the table draws the sort (the chevron, `aria-sort`) and does not apply it.
+- `manualFiltering`: the rows come filtered. The filter box shows when `filterPlaceholder` is given (there is no `filterMatch` to say it); the facets list `options` and, since the rows are only a page, take their numbers from `facet.counts` — a `Record<string, number>`, or an accessor of one — that the server computes.
+- `manualPagination`: the rows are the current page, not sliced again. `pageSize` and `rowCount` give the page count; the page is kept when the rows change, since they change at every page. Without `rowCount`, the table has one page.
+- `loading` sets `aria-busy="true"` on the `<table>` and dims it. Keep the old rows in place until the new ones arrive, so the table does not flash empty.
+
+To own the state yourself, control it: `sorting` (`{ key, direction } | null`), `filters` (`{ query, facets }`) and `page` (from 1) take a value or an accessor, with `defaultSorting` and `defaultFilters` for the start. A controlled value is the one that shows; the table calls back and waits for you to set it. Server mode and virtual scrolling go together (without `pageSize`, the rows given are the ones scrolled), and so do the selection — kept by `rowKey` across pages — and `rowCount`, which the selection summary uses as its total.
+
 ### In another language
 
 ```ts
@@ -241,7 +351,7 @@ DataTable<Member>({
 })
 ```
 
-A key left out of `paginationLabels` keeps its English default.
+A key left out of `paginationLabels` keeps its English default. The words the table adds — the pin menu, the facet buttons — are in `labels`: `pinLeft`, `pinRight`, `unpin`, `columnMenu` (the pin button's name, before the column's), `clearFilters`, `reset` and `selected` (`(count) => string`, the badge past two choices).
 
 ## API
 
@@ -251,7 +361,7 @@ A key left out of `paginationLabels` keeps its English default.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `columns` | `readonly Column<Row>[]` | — | The columns, in order. Read once, at setup. |
+| `columns` | `readonly DataTableColumn<Row>[]` | — | The columns, in order. Read once, at setup. |
 | `rows` | `Reactive<readonly Row[]>` | — | The rows, or an accessor for rows that change. |
 | `rowKey` | `(row: Row) => string` | — | A stable identity per row — what the selection holds, and what keeps a row's element across changes. |
 | `pageSize` | `number` | — | Rows per page. Omit to show every row, in a box that scrolls, and no pager. |
@@ -272,9 +382,28 @@ A key left out of `paginationLabels` keeps its English default.
 | `pagination` | `'numbered' \| 'simple'` | `'numbered'` | The page links, or a Previous and a Next button. |
 | `columnsLabel` | `string` | `'Columns'` | The button of the columns menu, shown once a column is `hideable`. |
 | `emptyMessage` | `Child` | `'No results.'` | Shown across the table when no row is left. |
+| `labels` | `Partial<DataTableLabels>` | English | The words the table adds: `pinLeft`, `pinRight`, `unpin`, `columnMenu`, `clearFilters`, `reset`, `selected`. |
+| `manualSorting` | `boolean` | `false` | The rows come sorted: report the sort, do not apply it. |
+| `manualFiltering` | `boolean` | `false` | The rows come filtered: report the filters, do not apply them. Shows the filter box with `filterPlaceholder`. |
+| `manualPagination` | `boolean` | `false` | The rows are the current page: report the page, do not slice. Needs `pageSize` and `rowCount`. |
+| `rowCount` | `Reactive<number>` | — | The rows the server holds for the current filters: the page count, `aria-rowcount` and the selection summary's total. |
+| `loading` | `Reactive<boolean>` | `false` | Sets `aria-busy` on the table and dims it. |
+| `sorting` | `Reactive<DataTableSort \| null>` | — | The sort, controlled: `{ key, direction: 'asc' \| 'desc' }`, or `null`. |
+| `defaultSorting` | `DataTableSort \| null` | `null` | The sort at first, when not controlled. |
+| `onSortingChange` | `(sorting: DataTableSort \| null) => void` | — | After the user changes the sort. |
+| `filters` | `Reactive<DataTableFilters>` | — | The filters, controlled: `{ query: string, facets: Record<string, string[]> }`. |
+| `defaultFilters` | `DataTableFilters` | none | The filters at first, when not controlled. |
+| `onFiltersChange` | `(filters: DataTableFilters) => void` | — | After the user changes the filter box or a facet. |
+| `page` | `Reactive<number>` | — | The page, from 1, controlled. |
+| `onPageChange` | `(page: number) => void` | — | After the page changes. |
+| `columnPinning` | `Reactive<DataTableColumnPinning>` | — | The pinned columns, controlled: `{ left, right }`, by key. |
+| `onColumnPinningChange` | `(pinning: DataTableColumnPinning) => void` | — | After the user pins or unpins a column. |
+| `onStateChange` | `(state: DataTableState) => void` | — | After the sort, the filters or the page change: `{ sorting, filters, page, pageSize }`. The place to load rows in server mode. |
 | `class` | `string` | — | Merged into the root's classes. |
 
 ### Column
+
+`DataTableColumn<Row>` extends `Column<Row>` with the last four fields. A plain `Column<Row>` is accepted as it is.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -286,6 +415,10 @@ A key left out of `paginationLabels` keeps its English default.
 | `hideable` | `boolean` | `false` | Lists the column in the columns menu, where it can be hidden. |
 | `menuLabel` | `string` | `key` | The column's name in the columns menu. |
 | `class` | `string` | — | Classes for the column's header and cells. |
+| `group` | `string \| readonly string[]` | — | The header over the column, or the headers from the outermost to the innermost. See [grouped headers](#grouped-headers). |
+| `pin` | `'left' \| 'right'` | — | Pinned to an edge at first. |
+| `pinnable` | `boolean` | `false` | Puts a menu in the header that pins the column left or right, or unpins it. |
+| `facet` | `true \| DataTableFacet<Row>` | — | A faceted filter over the column's values: `{ title?, value?, options?, counts? }`. See [faceted filters](#faceted-filters). |
 
 ## Accessibility
 
@@ -297,8 +430,10 @@ A sortable header holds a button that sorts, and carries `aria-sort` — `none`,
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Sorts by the focused header. |
 | <kbd>Space</kbd> | Toggles the focused checkbox. |
 
-Without `pageSize`, the `<table>` carries `aria-rowcount`, the rows of the whole table with its header, and each row its `aria-rowindex`: a screen reader announces "row 4,000 of 10,001" although twenty rows exist. A row scrolled far out of view is taken out of the page, with the focus if it held it.
+Without `pageSize`, the `<table>` carries `aria-rowcount`, the rows of the whole table with its header (every row of it, when the header is grouped), and each row its `aria-rowindex`: a screen reader announces "row 4,000 of 10,001" although twenty rows exist. A row scrolled far out of view is taken out of the page, with the focus if it held it.
 
-The numbered pager's links carry no `href`, which leaves them out of the tab order; `pagination: 'simple'` pages with two buttons the keyboard reaches. A server-paged table is composed from [Table](/en/nebula/components/table) and [Pagination](/en/nebula/components/pagination), with an `href` on each page link.
+A group header is a `<th scope="colgroup">` with its `colspan`, so a screen reader reads a column with the groups over it. The pin menu's button is named by `labels.columnMenu` and the column's name, and the facet lists are groups named by the column's title, each value a checkbox with its count after it. Pinning leaves the order of the cells in the DOM as the order on screen, so reading and Tab follow it. While `loading`, the `<table>` is `aria-busy`.
+
+The numbered pager's links carry no `href`, which leaves them out of the tab order; `pagination: 'simple'` pages with two buttons the keyboard reaches. A server-paged table that wants real links is composed from [Table](/en/nebula/components/table) and [Pagination](/en/nebula/components/pagination), with an `href` on each page link.
 
 The filter placeholder and name, the checkbox names, the empty message and the pager's words are built-in English; the props above replace them — see [languages](/en/nebula/languages).

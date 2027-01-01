@@ -1,8 +1,10 @@
 # Resizable
 
-Deux volets et un séparateur entre eux, qu'on tire au pointeur ou qu'on déplace au clavier. Le partage est un seul nombre — la part du premier volet, en pourcentage — qui pilote les deux volets par `flex-basis` : avec une seule source de vérité, les deux volets ne peuvent jamais être en désaccord sur leur taille. La part passe par le CSSOM plutôt que par un attribut `style`, qu'une Content-Security-Policy sans `'unsafe-inline'` bloque ; le serveur n'écrit pas cette propriété, si bien qu'avant l'hydratation les deux volets se partagent la place à parts égales. La poignée capture le pointeur pendant qu'elle glisse, si bien qu'un geste rapide qui sort du séparateur, large de quelques pixels, continue au lieu de lâcher.
+Autant de volets qu'on veut, avec une poignée à tirer entre chaque paire, qu'on déplace au pointeur, au doigt ou au clavier. Il suit `react-resizable-panels` tel que shadcn l'enveloppe (`Group`, `Panel`, `Separator`, sous les noms `ResizablePanelGroup`, `ResizablePanel` et `ResizableHandle`) : `defaultSize`, `minSize` et `maxSize` sur chaque volet, un volet qui se replie, des groupes qui s'imbriquent, une disposition gardée entre deux visites et rendue par le serveur.
 
-Deux volets, pas un nombre quelconque : une différence voulue avec shadcn, dont les groupes redimensionnables répartissent des tailles entre autant de panneaux qu'on veut, les mémorisent et replient un panneau à zéro. Un troisième `ResizablePanel` dans un groupe n'a pas de part à lui ; imbriquez un groupe dans un volet pour en avoir trois. Rien n'est mémorisé non plus — `onResize` signale chaque nouveau partage, et vous le rangez où vous voulez.
+La disposition est une liste de pourcentages dont la somme fait 100, et chaque volet est `flex: <taille> 1 0px` : les tailles se partagent ce que les poignées laissent. Tirer une poignée agrandit le volet qui la précède aux dépens de ceux qui la suivent, l'un après l'autre à mesure que chacun atteint son `minSize` (et inversement). La poignée capture le pointeur pendant qu'elle glisse, si bien qu'un geste rapide, ou un doigt, qui sort du séparateur large de quelques pixels continue ; `touch-action` y est coupé pour que la page ne défile pas à la place, et sur un écran tactile sa zone de prise est plus large que le trait visible.
+
+La taille passe par le CSSOM plutôt que par un attribut `style`, qu'une Content-Security-Policy sans `'unsafe-inline'` bloque. Le serveur écrit à la place la part de chaque volet sous forme de classe `grow-N`, si bien que la disposition qu'il rend est déjà la bonne avant qu'aucun script ne s'exécute (voir [Une disposition venue du serveur](#une-disposition-venue-du-serveur)).
 
 Le groupe remplit son conteneur (`h-full w-full`) : donnez une taille au conteneur — ou à la `class` du groupe.
 
@@ -50,90 +52,144 @@ ResizablePanelGroup({
 })
 ```
 
-`children` est de type `Parts` : les volets et la poignée s'inscrivent auprès du groupe, ils sont donc construits dans `() =>` — voir [composition](/fr/nebula/composition).
+`children` est de type `Parts` : les volets et les poignées s'inscrivent auprès du groupe, ils sont donc construits dans `() =>` — voir [composition](/fr/nebula/composition). Mettez toujours une poignée entre deux volets : N volets prennent N−1 poignées.
 
 ## Exemples
 
-### Vertical
+### Trois volets
+
+<Demo name="resizable-three" />
+
+Chaque volet a ses propres bornes. Un volet sans `defaultSize` prend une part égale de ce que les autres laissent. Un volet poussé à son `minSize` cesse de céder de la place et le suivant en cède à sa place : un seul geste peut donc déplacer plusieurs volets.
 
 ```ts
 ResizablePanelGroup({
-  direction: 'vertical',
   class: 'h-96 rounded-lg border',
   children: () => html`
-    ${ResizablePanel({ children: 'Requête' })}
-    ${ResizableHandle({})}
-    ${ResizablePanel({ children: 'Résultats' })}
+    ${ResizablePanel({ defaultSize: 25, minSize: 15, children: arbre })}
+    ${ResizableHandle({ withHandle: true })}
+    ${ResizablePanel({ defaultSize: 50, minSize: 20, children: editeur })}
+    ${ResizableHandle({ withHandle: true })}
+    ${ResizablePanel({ defaultSize: 25, minSize: 15, children: apercu })}
   `,
 })
 ```
 
-Les flèches suivent l'axe : gauche et droite sur un groupe horizontal, haut et bas sur un groupe vertical.
+### Groupes imbriqués
+
+<Demo name="resizable-nested" />
+
+Un groupe imbriqué dans un volet a sa propre disposition et ses propres poignées : une poignée déplace les volets de son groupe et jamais ceux du parent, elle ne peut donc pas déborder sur lui. Donnez au groupe imbriqué une direction à lui.
+
+```ts
+ResizablePanelGroup({
+  orientation: 'vertical',
+  class: 'h-96 rounded-lg border',
+  children: () => html`
+    ${ResizablePanel({
+      defaultSize: 65,
+      children: ResizablePanelGroup({
+        orientation: 'horizontal',
+        children: () => html`
+          ${ResizablePanel({ defaultSize: 30, minSize: 15, children: arbre })}
+          ${ResizableHandle({ withHandle: true })}
+          ${ResizablePanel({ defaultSize: 70, children: editeur })}
+        `,
+      }),
+    })}
+    ${ResizableHandle({ withHandle: true })}
+    ${ResizablePanel({ defaultSize: 35, minSize: 15, children: terminal })}
+  `,
+})
+```
+
+### Replier un volet
+
+<Demo name="resizable-collapse" />
+
+Un volet `collapsible` se replie à sa `collapsedSize` (0 par défaut) quand on le tire assez loin sous son `minSize` : par défaut, la moitié de la distance entre `minSize` et `collapsedSize` ; `collapsedThreshold` la change. Il se rouvre, à son `minSize`, quand on le ramène au-delà de la même distance. <kbd>Entrée</kbd> sur une poignée, ou un double-clic dessus, replie le volet repliable à côté d'elle, ou le rouvre s'il est replié ; <kbd>Début</kbd> replie le volet qui précède la poignée. Sur une poignée sans volet repliable à côté, un double-clic remet les deux volets à leur taille par défaut (`disableDoubleClick` le coupe).
+
+`onCollapse` et `onExpand` sont appelées quand l'état change, quelle qu'en soit la cause. `panelRef` rend la poignée impérative du volet :
+
+```ts
+let barre: ResizablePanelHandle | undefined
+
+ResizablePanelGroup({
+  children: () => html`
+    ${ResizablePanel({
+      defaultSize: 30,
+      minSize: 20,
+      collapsible: true,
+      panelRef: (handle) => { barre = handle },
+      onCollapse: () => setOuvert(false),
+      onExpand: () => setOuvert(true),
+      children: nav,
+    })}
+    ${ResizableHandle({ withHandle: true })}
+    ${ResizablePanel({ defaultSize: 70, children: page })}
+  `,
+})
+
+barre?.collapse()
+barre?.expand()   // retour à la taille qu'il avait
+barre?.resize('40%')
+```
 
 ### Taille de départ et bornes
 
-`defaultSize` est la part du premier volet au premier rendu ; `minSize` et `maxSize` la bornent, au pointeur comme au clavier. Un `defaultSize` hors des bornes y est ramené.
+`defaultSize` est la part du volet au premier rendu ; `minSize` et `maxSize` la bornent pour le pointeur, le clavier et l'API impérative. Un nombre est un pourcentage ici (`30` et `'30%'` sont équivalents). Dans un groupe d'exactement deux volets qui ne posent aucune borne, la part du premier reste entre 10 et 90 %, comme dans les versions précédentes.
+
+### Mémoriser la disposition
+
+`autoSaveId` garde la disposition dans `localStorage`, sous `nebula:resizable:<id>`, une fois un changement terminé (un geste relâché, une touche pressée, un appel fait), et le groupe la relit à la visite suivante. `storage` remplace `localStorage` par tout objet qui a `getItem` et `setItem`. Une disposition sauvée d'une autre longueur, ou qui ne se lit pas, est ignorée.
 
 ```ts
 ResizablePanelGroup({
-  defaultSize: 25,
-  minSize: 15,
-  maxSize: 40,
+  autoSaveId: 'editeur',
   class: 'h-96 rounded-lg border',
   children: () => html`
-    ${ResizablePanel({ children: fileTree })}
+    ${ResizablePanel({ defaultSize: 30, children: arbre })}
     ${ResizableHandle({})}
-    ${ResizablePanel({ children: editor })}
+    ${ResizablePanel({ defaultSize: 70, children: editeur })}
   `,
 })
 ```
 
-### Mémoriser le partage
+### Une disposition venue du serveur
 
-`onResize` reçoit chaque nouveau pourcentage — à chaque mouvement du pointeur pendant un glissement et à chaque flèche, <kbd>Début</kbd> ou <kbd>Fin</kbd>. Un cookie le garde d'une page à l'autre et, une fois son nom dans la liste `cookies` que le `renderPage` d'Aurora a le droit de lire, permet au serveur de rendre le même partage que le navigateur :
+`localStorage` n'existe pas côté serveur : une disposition sauvée n'apparaîtrait qu'après l'hydratation, d'un saut. Un cookie, lui, y existe : sauvez la disposition dans un cookie, relisez-le côté serveur et passez-le en `defaultLayout` (un tableau dans l'ordre des volets, ou un objet par `id` de volet). Le serveur rend alors les bonnes parts — en classes `grow-N`, arrondies au pour cent, jamais en attribut `style` — et le client les affine à la valeur exacte.
+
+`onLayout` donne les tailles en tableau, dans l'ordre des volets, à chaque changement : c'est la forme qu'attend le cookie.
 
 ```ts
 import { cookieState, jsonCookie } from '@c9up/aurora'
 
-const split = cookieState('editor-split', 30, jsonCookie(30))
+const layout = cookieState<number[]>('editor-layout', [30, 70], jsonCookie([30, 70]))
 
 ResizablePanelGroup({
-  defaultSize: split(),
-  onResize: split,
+  defaultLayout: layout(),
+  onLayout: (sizes) => layout(sizes),
   class: 'h-96 rounded-lg border',
   children: () => html`
-    ${ResizablePanel({ children: fileTree })}
+    ${ResizablePanel({ children: arbre })}
     ${ResizableHandle({})}
-    ${ResizablePanel({ children: editor })}
+    ${ResizablePanel({ children: editeur })}
   `,
 })
 ```
 
-`defaultSize` n'est lu qu'une fois, à la construction : `split()` y est donc lu exprès, et le groupe tient la taille ensuite.
+Dès que son nom figure dans la liste `cookies` que `renderPage` d'Aurora peut lire, le serveur rend le même partage que le navigateur. `defaultLayout` est lu une fois, à la construction du groupe.
 
-### Trois volets
+### Lire et poser la disposition
 
-Un groupe imbriqué dans le second volet le partage à nouveau. Chaque poignée déplace le partage du groupe auquel elle appartient :
+`groupRef` rend `getLayout()` (un objet par `id` de volet, ou par index) et `setLayout()` (un tableau ou un objet).
 
 ```ts
-ResizablePanelGroup({
-  class: 'h-[32rem] rounded-lg border',
-  children: () => html`
-    ${ResizablePanel({ children: fileTree })}
-    ${ResizableHandle({})}
-    ${ResizablePanel({
-      children: ResizablePanelGroup({
-        direction: 'vertical',
-        defaultSize: 70,
-        children: () => html`
-          ${ResizablePanel({ children: editor })}
-          ${ResizableHandle({})}
-          ${ResizablePanel({ children: terminal })}
-        `,
-      }),
-    })}
-  `,
-})
+let groupe: ResizableGroupHandle | undefined
+
+ResizablePanelGroup({ groupRef: (handle) => { groupe = handle }, children: () => volets })
+
+groupe?.setLayout([20, 30, 50])
 ```
 
 ## API
@@ -142,24 +198,44 @@ ResizablePanelGroup({
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `children` | `Parts` | — | Deux `ResizablePanel` séparés par un `ResizableHandle`, construits dans `() =>`. |
-| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | Côte à côte, ou l'un au-dessus de l'autre. Lue une fois. |
-| `orientation` | `'horizontal' \| 'vertical'` | — | Le nom shadcn de `direction`, qui l'emporte quand les deux sont donnés. |
-| `defaultSize` | `number` | `50` | La part du premier volet au premier rendu, en pourcentage. Lue une fois. |
-| `minSize` | `number` | `10` | La plus petite part que peut recevoir le premier volet. |
-| `maxSize` | `number` | `90` | La plus grande part que peut recevoir le premier volet. |
-| `onResize` | `(percent: number) => void` | — | Appelée avec chaque nouvelle part, déjà bornée. |
+| `children` | `Parts` | — | Les volets et les poignées entre eux, construits dans `() =>`. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Côte à côte, ou l'un au-dessus de l'autre. Le nom shadcn. Lue une fois. |
+| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | L'ancien nom d'`orientation`, qui l'emporte quand les deux sont donnés. |
+| `defaultLayout` | `number[] \| Record<string, number>` | — | La disposition de départ, par position ou par `id` de volet. À lire d'un cookie pour rendre la même disposition côté serveur. |
+| `autoSaveId` | `string` | — | Garde la disposition dans `storage` sous cette clé. |
+| `storage` | `{ getItem, setItem }` | `localStorage` | Où `autoSaveId` sauve. |
+| `onLayout` | `(sizes: number[]) => void` | — | Appelée à chaque changement, avec les tailles dans l'ordre des volets. |
+| `onLayoutChange` | `(layout: Record<string, number>) => void` | — | Appelée à chaque changement, par `id` de volet (son index à défaut), à chaque mouvement du pointeur d'un geste. |
+| `onLayoutChanged` | `(layout, meta: { isUserInteraction }) => void` | — | Appelée une fois le changement terminé : geste relâché, touche, appel impératif. C'est celle d'où sauver. |
+| `groupRef` | `(handle: ResizableGroupHandle) => void` | — | Reçoit `getLayout()` et `setLayout()`. |
+| `disabled` | `boolean` | `false` | Fige toutes les poignées. |
+| `id` | `string` | généré | L'`id` du groupe. |
+| `defaultSize` | `number` | — | API à deux volets : la part du premier. |
+| `minSize` | `number` | `10` à deux volets, sinon `0` | API à deux volets : la plus petite part du premier. |
+| `maxSize` | `number` | `90` à deux volets, sinon `100` | API à deux volets : la plus grande part du premier. |
+| `onResize` | `(percent: number) => void` | — | API à deux volets : la part du premier, à chaque changement. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier : une utilitaire en conflit l'emporte. |
 
 ### ResizablePanel
 
-Le premier volet d'un groupe prend la part ; le second prend le reste.
-
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `defaultSize` | ``number \| `${number}%` `` | — | La part de ce volet au premier rendu, posée sur le volet comme le fait shadcn : `50` ou `'50%'`. Lue sur le premier volet seulement, quand le groupe n'a pas de `defaultSize` ; le second prend le reste. |
 | `children` | `Slot` | — | Le contenu du volet. Il est coupé (`overflow-hidden`) : placez une [ScrollArea](/fr/nebula/components/scroll-area) dedans pour un contenu qui défile. |
+| `defaultSize` | ``number \| `${number}%` `` | part égale | La part du volet au premier rendu, en pourcentage. |
+| `minSize` | ``number \| `${number}%` `` | `0` | La plus petite part. |
+| `maxSize` | ``number \| `${number}%` `` | `100` | La plus grande part. |
+| `collapsible` | `boolean` | `false` | Se replie à `collapsedSize` quand on le tire assez loin sous `minSize`. |
+| `collapsedSize` | ``number \| `${number}%` `` | `0` | La part qu'il garde replié. |
+| `collapsedThreshold` | ``number \| `${number}%` `` | moitié de `minSize − collapsedSize` | De combien un geste doit dépasser `minSize` pour le replier, ou `collapsedSize` pour le rouvrir. |
+| `onCollapse` | `() => void` | — | Appelée quand il se replie. |
+| `onExpand` | `() => void` | — | Appelée quand il se rouvre. |
+| `onResize` | `(size, id, previous) => void` | — | Appelée quand sa taille change, avec `{ asPercentage, inPixels }` comme le donne react-resizable-panels v4. |
+| `panelRef` | `(handle: ResizablePanelHandle) => void` | — | Reçoit `collapse()`, `expand()`, `resize(size)`, `getSize()`, `isCollapsed()`. |
+| `id` | `string` | généré | Nomme le volet dans `defaultLayout` et dans les objets de disposition ; c'est l'`id` de l'élément que vise `aria-controls`. |
+| `disabled` | `boolean` | `false` | Aucun redimensionnement ne l'atteint, directement ou par un voisin. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
+
+Le volet porte `data-state="collapsed"` ou `"expanded"`.
 
 ### ResizableHandle
 
@@ -167,17 +243,29 @@ Le premier volet d'un groupe prend la part ; le second prend le reste.
 |---|---|---|---|
 | `withHandle` | `boolean` | `false` | Dessine une prise sur le séparateur. |
 | `label` | `string` | `'Resize panes'` | Le nom accessible du séparateur. |
+| `disabled` | `boolean` | `false` | Empêche cette poignée de déplacer quoi que ce soit. |
+| `disableDoubleClick` | `boolean` | `false` | Un double-clic ne replie aucun volet et ne remet pas les deux à zéro. |
 | `class` | `Reactive<string>` | — | Fusionnée en dernier. |
 
 ## Accessibilité
 
-Le séparateur est `role="separator"` et prend le focus (`tabindex="0"`), avec `aria-valuenow` — la part du premier volet, arrondie — entre `aria-valuemin` et `aria-valuemax`. Son `aria-orientation` est celle du trait lui-même : `vertical` dans un groupe horizontal, où la ligne se tient debout. L'anneau de focus est dessiné sur `:focus-visible`. Un séparateur qui ne répondrait qu'au pointeur ne laisserait à un utilisateur du clavier aucun moyen de redimensionner.
+Chaque poignée est un séparateur de fenêtre : `role="separator"`, focalisable (`tabindex="0"`), avec `aria-valuenow` — la part du volet qui la précède, arrondie — entre `aria-valuemin` et `aria-valuemax` (la plus petite et la plus grande part que ce volet peut recevoir, les autres étant à leur minimum) et `aria-controls` qui pointe vers ce volet. Son `aria-orientation` est celle du trait lui-même : `vertical` dans un groupe horizontal, où la ligne se tient debout. L'anneau de focus est dessiné sur `:focus-visible`. Une poignée désactivée est `aria-disabled` et sort de l'ordre de tabulation.
 
 | Touche | Action |
 |---|---|
-| <kbd>←</kbd> / <kbd>→</kbd> | Dans un groupe horizontal, déplace le séparateur de 5 points vers la gauche ou la droite. |
-| <kbd>↑</kbd> / <kbd>↓</kbd> | Dans un groupe vertical, déplace le séparateur de 5 points vers le haut ou le bas. |
-| <kbd>Début</kbd> | Réduit le premier volet à `minSize`. |
-| <kbd>Fin</kbd> | Agrandit le premier volet jusqu'à `maxSize`. |
+| <kbd>←</kbd> / <kbd>→</kbd> | Dans un groupe horizontal, déplace la poignée de 5 points (l'inverse dans une page de droite à gauche). |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | Dans un groupe vertical, déplace la poignée de 5 points vers le haut ou le bas. |
+| <kbd>Début</kbd> | Réduit le volet qui précède la poignée à sa plus petite part, soit sa taille repliée s'il se replie. |
+| <kbd>Fin</kbd> | Agrandit le volet qui précède la poignée à sa plus grande part. |
+| <kbd>Entrée</kbd> | Replie, ou rouvre, le volet repliable à côté de la poignée. |
 
 Le nom du séparateur est en anglais par défaut ; `label` le remplace — voir [langues](/fr/nebula/languages).
+
+## Différences avec react-resizable-panels
+
+- Un nombre est un pourcentage, dans toutes les props. react-resizable-panels v4 lit un nombre comme des pixels et une chaîne sans unité comme un pourcentage ; ici, les tailles en pixels et en `rem` ne sont pas prises en charge.
+- `onCollapse` et `onExpand` sont les props de la v2 ; la v4 les a retirées et n'a que `onResize`. Les deux existent ici.
+- `autoSaveId` et `storage` sont ceux de la v2 ; la v4 a `useDefaultLayout` avec `defaultLayout` et `onLayoutChanged`. Les deux voies existent ici. La disposition sauvée est un simple tableau de pourcentages sous `nebula:resizable:<id>`, pas le format propre de react-resizable-panels.
+- Le rendu serveur est une classe par pour cent entier (0 à 100), pas une valeur exacte, jusqu'à ce que le client écrive la valeur exacte.
+- Les volets d'un groupe sont figés une fois le groupe construit : un volet ajouté ou retiré plus tard n'est pas suivi.
+- Pas de `groupResizeBehavior`, de points d'accroche ni d'aperçus par superposition du séparateur.

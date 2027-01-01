@@ -102,7 +102,7 @@ La bande devient une colonne plafonnée à `max-h-96`, les flèches passent au-d
 
 ### Lire la diapositive courante
 
-`setApi` vous donne l'API du carrousel une fois, pendant sa mise en place. Ses `selectedIndex` et `count` sont des signaux : un compteur tient en un accesseur.
+`setApi` vous donne l'API du carrousel une fois, quand il est monté et mesuré. Ses `selectedIndex` et `count` sont des signaux : un compteur tient en un accesseur.
 
 <Demo name="carousel-api" />
 
@@ -152,6 +152,74 @@ Un signal sert aussi de setter : `setApi: api` range directement l'API. Une part
 
 La diapositive sélectionnée est celle qui commence la vue. Les flèches et `scrollNext()` la déplacent tout de suite ; un glisser, une molette ou un balayage la déplacent quand la bande s'arrête. Avec plusieurs diapositives par vue, les dernières ne commencent jamais la vue : `selectedIndex` s'arrête avant `count - 1`.
 
+### Options
+
+`opts` reprend les options d'embla qu'une bande défilante peut honorer. Elle est lue une fois.
+
+| Option | Effet |
+|---|---|
+| `loop` | La dernière diapositive enchaîne sur la première, et inversement, sans retour visible. |
+| `align` | Où se place la diapositive sélectionnée dans la vue : `'start'` (défaut), `'center'` ou `'end'`. Elle règle `snap-start`, `snap-center` ou `snap-end` sur les diapositives. |
+| `slidesToScroll` | Combien de diapositives une flèche fait avancer : un nombre, ou `'auto'` pour autant qu'il en tient dans la vue. |
+| `startIndex` | Le cran affiché au départ, sans animation. |
+| `dragFree` | Pas d'accroche : la bande s'arrête où le geste finit, et la sélection suit. |
+
+Un cran est un endroit où la bande s'arrête. Il y en a un toutes les `slidesToScroll` diapositives et, sans `loop`, ceux qui dépasseraient la fin de la bande sont fondus dans le dernier atteignable, comme embla les élague : cinq diapositives dans une vue de trois ont trois crans, et `selectedIndex` monte jusqu'à 2 (`snapCount` vaut 3, `count` vaut 5).
+
+### Boucle
+
+<Demo name="carousel-loop" />
+
+```ts
+Carousel({ opts: { loop: true }, children: () => html`…` })
+```
+
+Une fois le script lancé, la bande est entourée d'une copie des diapositives de chaque côté. Ces copies sont `aria-hidden` et `inert` : un lecteur d'écran ne les rencontre jamais. Une flèche au-delà de la dernière diapositive défile dans la copie de la première ; quand le défilement s'arrête, la bande saute d'un tour vers la vraie diapositive, ce qui a exactement le même aspect : la bande ne revient jamais en arrière sur toute sa longueur. Sans script, c'est la bande à accroche simple, sans copies, avec les deux flèches à ses bords.
+
+Limites : les copies sont prises une fois, au montage du carrousel, une diapositive ajoutée plus tard n'est donc pas bouclée, et une copie est un instantané de sa diapositive : un écouteur ou un texte réactif dans une diapositive ne tourne pas dans la copie.
+
+### Lecture automatique
+
+<Demo name="carousel-autoplay" />
+
+```ts
+import { Carousel, CarouselContent, CarouselNext, CarouselPlayPause, CarouselPrevious } from '@c9up/nebula'
+
+Carousel({
+  opts: { loop: true },
+  autoplay: { delay: 2500 },
+  children: () => html`
+    ${CarouselContent({ children: slides })}
+    ${CarouselPrevious()}
+    ${CarouselNext()}
+    ${CarouselPlayPause()}
+  `,
+})
+```
+
+La bande avance d'un pas toutes les `delay` millisecondes (4000 par défaut), de la fin vers la première diapositive, ou en faisant le tour de la boucle. Elle se retient, puis reprend, tant que le pointeur est sur le carrousel (`pauseOnHover`) ou que le focus y est (`pauseOnFocus`). Un appui sur la bande ou une touche fléchée l'arrête pour de bon (`stopOnInteraction`), jusqu'à ce que `CarouselPlayPause` ou `api.play()` la relance. Sous `prefers-reduced-motion: reduce`, elle ne démarre jamais, et s'arrête si la préférence s'active. Elle attend tant que la page est cachée.
+
+Ajoutez toujours un `CarouselPlayPause` : un contenu qui bouge tout seul doit pouvoir être arrêté (WCAG 2.2.2). Son nom dit ce que fait l'appui (« Pause autoplay », puis « Start autoplay »).
+
+### L'exemple d'API de shadcn
+
+L'exemple `carousel-api` de shadcn fonctionne tel quel, avec les noms de méthodes d'embla :
+
+<Demo name="carousel-embla-api" />
+
+```ts
+Carousel({
+  setApi: (api) => {
+    count(api.scrollSnapList().length)
+    current(api.selectedScrollSnap() + 1)
+    api.on('select', () => current(api.selectedScrollSnap() + 1))
+  },
+  children: () => html`…`,
+})
+```
+
+`setApi` est appelé une fois le carrousel monté et mesuré : `scrollSnapList()` contient donc déjà les crans.
+
 ## API
 
 ### Carousel
@@ -162,7 +230,9 @@ La diapositive sélectionnée est celle qui commence la vue. Les flèches et `sc
 | `label` | `string` | `'Carousel'` | Le nom accessible de la région. |
 | `roleDescription` | `string` | `'carousel'` | Comment un lecteur d'écran appelle la région. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | L'axe de défilement, et les touches fléchées qui le font avancer. |
-| `setApi` | `(api: CarouselApi) => void` | — | Reçoit l'API du carrousel une fois, pendant sa mise en place. |
+| `opts` | `CarouselOptions` | — | Les options d'embla, lues une fois : `loop`, `align` (`'start' \| 'center' \| 'end'`), `slidesToScroll` (un nombre ou `'auto'`), `startIndex`, `dragFree`. |
+| `autoplay` | `boolean \| number \| CarouselAutoplayOptions` | — | Défile tout seul : `true`, un délai en millisecondes, ou `{ delay, pauseOnHover, pauseOnFocus, stopOnInteraction, playOnInit, stopOnLastSnap }` (par défaut `4000`, `true`, `true`, `true`, `true`, `false`). Ne démarre jamais sous `prefers-reduced-motion`. |
+| `setApi` | `(api: CarouselApi) => void` | — | Reçoit l'API du carrousel une fois, quand il est prêt (monté et mesuré). |
 | `announcement` | `(position: number, count: number) => string` | `` `Slide ${position} of ${count}` `` | Ce que dit la région live quand la diapositive sélectionnée change. `position` compte à partir de 1. |
 | `class` | `Reactive<string>` | — | Fusionnée dans les classes de la région. |
 
@@ -179,6 +249,13 @@ Ce que reçoit `setApi`, et ce que `useCarousel()` renvoie à une partie placée
 | `scrollTo(index)` | `(index: number) => void` | Fait défiler pour que la diapositive `index` commence la vue. Un index hors limites est ramené dans les bornes. |
 | `scrollPrev()`, `scrollNext()` | `() => void` | Une diapositive en arrière ou en avant, comme les flèches. |
 | `onSelect(listener)` | `(listener: (index: number) => void) => () => void` | Appelle `listener` à chaque changement de diapositive sélectionnée. Renvoie de quoi le retirer. |
+| `snapCount` | `ReadSignal<number>` | Le nombre de crans de la bande. `slidesToScroll` et la fin de la bande les déterminent : il peut être inférieur à `count`. |
+| `isPlaying` | `ReadSignal<boolean>` | Si le défilement automatique est actif. Un survol ou le focus le retient sans l'éteindre. |
+| `selectedScrollSnap()` | `() => number` | Le nom d'embla pour le cran sélectionné, à partir de 0. |
+| `scrollSnapList()` | `() => number[]` | La place de chaque cran le long de la bande, de 0 à 1. Sa `length` est le nombre de crans. |
+| `on(event, listener)`, `off(event, listener)` | `(event: 'select' \| 'settle', listener: (api: CarouselApi) => void) => CarouselApi` | Les écouteurs d'embla : `select` quand le cran sélectionné change, `settle` quand la bande s'arrête. |
+| `scrollTo(index, jump?)` | `(index: number, jump?: boolean) => void` | `jump` saute l'animation. |
+| `play()`, `stop()` | `() => void` | Démarre ou arrête le défilement automatique (sans effet sans la prop `autoplay`). |
 
 ### CarouselContent
 
@@ -205,11 +282,25 @@ Ce que reçoit `setApi`, et ce que `useCarousel()` renvoie à une partie placée
 | `size` | `ButtonVariants['size']` | `'icon-sm'` | La taille de bouton de la flèche. |
 | `class` | `Reactive<string>` | — | Fusionnée après les classes du bouton et le placement. |
 
+### CarouselPlayPause
+
+Le bouton qui arrête et relance le défilement automatique. Il reste caché tant que le script n'a pas tourné (sans script rien ne défile) et il est désactivé sous `prefers-reduced-motion`.
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `pauseLabel` | `string` | `'Pause autoplay'` | Son nom pendant que le carrousel défile. |
+| `playLabel` | `string` | `'Start autoplay'` | Son nom quand il est arrêté. |
+| `variant` | `ButtonVariants['variant']` | `'outline'` | La variante du bouton. |
+| `size` | `ButtonVariants['size']` | `'icon-sm'` | La taille du bouton. |
+| `class` | `Reactive<string>` | — | Fusionnée après les classes du bouton et le placement (au-dessus de la bande, à droite). |
+
 ## Accessibilité
 
 La racine est `role="region"` avec `aria-roledescription="carousel"` et un `aria-label` tiré de `label`. Chaque diapositive est `role="group"` avec `aria-roledescription="slide"` et un `aria-label` comme « 3 of 7 ». Les flèches sont des `<button>` natifs nommés par `label`, désactivés au début et à la fin de la bande, d'après la position de défilement.
 
 Quand la diapositive sélectionnée change, une région live invisible (`aria-live="polite"`) dit « Slide 2 of 5 », comme le demande le motif carrousel de WAI-ARIA pour un carrousel qui ne tourne pas tout seul. Le défilement ne déplace pas le focus et ne change pas le balisage : rien d'autre ne serait annoncé. La région est vide au chargement, rien n'est donc lu avant le premier changement.
+
+Tant que le carrousel défile, la région live est `aria-live="off"` : une nouvelle diapositive toutes les quelques secondes couvrirait la voix du lecteur. Elle redevient polie dès qu'un survol ou le focus retient la rotation, et quand la rotation s'arrête : la diapositive courante n'est donc annoncée que lorsqu'une personne la déplace. `CarouselPlayPause` est un `<button>` natif nommé par ce qu'il fait ; il est désactivé sous `prefers-reduced-motion`, où rien ne défile.
 
 Le conteneur défilant prend le focus (`tabindex="0"`) : la bande peut être atteinte et défiler au clavier même sans les flèches.
 

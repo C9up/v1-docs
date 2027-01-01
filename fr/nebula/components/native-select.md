@@ -105,6 +105,40 @@ html`${() =>
   })}`
 ```
 
+### Écrit par parties
+
+`NativeSelectOption` et `NativeSelectOptGroup` sont les parties de shadcn : elles rendent un `<option>` et un `<optgroup>` natifs, écrits en `children` du select. `options` reste accepté ; donnez l'un ou l'autre, ou les deux (les entrées de `options` viennent d'abord).
+
+<Demo name="native-select-parts" />
+
+```ts
+import { html } from '@c9up/aurora'
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from '@c9up/nebula'
+
+NativeSelect({
+  name: 'timezone',
+  children: () => html`
+    ${NativeSelectOption({ value: '', children: 'Choisir un fuseau' })}
+    ${NativeSelectOptGroup({
+      label: 'Europe',
+      children: () => html`
+        ${NativeSelectOption({ value: 'Europe/Zurich', children: 'Zurich' })}
+        ${NativeSelectOption({ value: 'Europe/Paris', children: 'Paris' })}
+      `,
+    })}
+    ${NativeSelectOptGroup({
+      label: 'Amérique',
+      children: () => html`
+        ${NativeSelectOption({ value: 'America/New_York', children: 'New York' })}
+        ${NativeSelectOption({ value: 'America/Chicago', disabled: true, children: 'Chicago' })}
+      `,
+    })}
+  `,
+})
+```
+
+La `value` du select parvient aux parties : une option dont la `value` lui est égale est marquée `selected`, y compris dans le HTML serveur, si bien qu'un select prérempli écrit par parties montre le bon choix avant tout script. Une option peut aussi porter `selected` elle-même.
+
 ### Dans un Field
 
 ```ts
@@ -138,7 +172,8 @@ Field({
 
 | Prop | Type | Défaut | Description |
 |---|---|---|---|
-| `options` | `readonly NativeSelectOption[]` | — | Obligatoire. Les entrées, dans l'ordre. Lu une fois, à la construction. |
+| `options` | `readonly NativeSelectOption[]` | — | Les entrées, dans l'ordre. Lu une fois, à la construction. Facultatif avec `children`. |
+| `children` | `Slot` | — | Des parties `NativeSelectOption` et `NativeSelectOptGroup`, après les entrées de `options`. |
 | `id` | `string` | — | L'`id` du `<select>` — ce que vise un `<label for>`. |
 | `name` | `string` | — | Le nom sous lequel la valeur est envoyée. |
 | `value` | `Reactive<string \| undefined>` | — | La valeur choisie. Absente, le navigateur garde le choix. |
@@ -153,6 +188,15 @@ Field({
 | `onValueChange` | `(value: string, event: Event) => void` | — | Le `change` natif, avec la valeur choisie. |
 
 `NativeSelectOption` vaut `{ value: string; label: string; disabled?: boolean; group?: string }` — `group` place l'option sous un `<optgroup>` portant ce libellé.
+
+### NativeSelectOption, NativeSelectOptGroup
+
+| Partie | Props |
+|---|---|
+| `NativeSelectOption` | `value?: string`, `label?: string`, `disabled?: Reactive<boolean>`, `selected?: Reactive<boolean>`, `class?`, `children?: Slot` (le texte) |
+| `NativeSelectOptGroup` | `label?: string`, `disabled?: Reactive<boolean>`, `class?`, `children?: Slot` (les options) |
+
+Le `data-slot` vaut `native-select-option` et `native-select-optgroup`. Le type `NativeSelectOption` (une entrée de `options`) et le composant du même nom vivent côte à côte ; importez-le une fois, servez-vous-en comme de l'un ou de l'autre.
 
 ### nativeSelectClasses
 
