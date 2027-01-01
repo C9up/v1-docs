@@ -25,6 +25,7 @@ Each code is a class of the `errors` export, the same in the browser and on a ph
 |---|---|
 | [`E_ORBIT_CLIPBOARD_UNAVAILABLE`](/en/reference/errors#e-orbit-clipboard-unavailable) | There is no clipboard to reach: the server, a page that is not a secure context, or an app built without the native module. |
 | [`E_ORBIT_CLIPBOARD_DENIED`](/en/reference/errors#e-orbit-clipboard-denied) | The platform refused: no permission, or the page or app was not in focus. |
+| [`E_ORBIT_CLIPBOARD_TOO_LARGE`](/en/reference/errors#e-orbit-clipboard-too-large) | On a phone, the clipboard holds a file (a `content://` item) of more than 1,048,576 characters of text: `readText` stops reading there rather than load it whole. |
 
 ## See also
 

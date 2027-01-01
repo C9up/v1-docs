@@ -415,6 +415,7 @@ Levées par `@c9up/archive`. La route de fichiers signés répond ses refus en J
 | <span id="e-archive-prefix-mismatch"></span>`E_ARCHIVE_PREFIX_MISMATCH` | 500 | `createSignedRouteHandler()` a reçu un préfixe différent du `routeBasePath` du disque : aucune URL signée ne l'atteindrait. |
 | <span id="e-archive-visibility-corrupt"></span>`E_ARCHIVE_VISIBILITY_CORRUPT` | 500 | L'enregistrement de visibilité d'un fichier est illisible ; archive refuse de traiter le fichier comme public. |
 | <span id="e-archive-visibility-move-failed"></span>`E_ARCHIVE_VISIBILITY_MOVE_FAILED` | 500 | `move()` a déplacé le fichier mais n'a pas pu écrire sa visibilité à la cible. |
+| <span id="e-archive-move-incomplete"></span>`E_ARCHIVE_MOVE_INCOMPLETE` | 500 | `move()` sur S3 ou GCS a copié le fichier mais n'a pas pu supprimer la source : les deux objets existent. L'erreur de la suppression est dans `cause`. Corrigez-la (souvent un droit de suppression manquant), puis supprimez la source ou relancez le déplacement. |
 | <span id="e-archive-invalid-move-options"></span>`E_ARCHIVE_INVALID_MOVE_OPTIONS` | 500 | `moveToDisk()` a reçu des options inutilisables. |
 | <span id="e-archive-multipart-not-macroable"></span>`E_ARCHIVE_MULTIPART_NOT_MACROABLE` | 500 | Le `@c9up/ream` installé n'a pas de `MultipartFile` macroable : les fichiers envoyés ne peuvent pas recevoir `moveToDisk()`. |
 | <span id="e-archive-request-timeout"></span>`E_ARCHIVE_REQUEST_TIMEOUT` | 500 | Le fournisseur de stockage n'a pas répondu, ou s'est figé pendant la lecture du corps, dans le délai d'inactivité. |
@@ -1194,6 +1195,7 @@ Levées par `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-invalid-color"></span>`E_ORBIT_INVALID_COLOR` | 500 | Une couleur qu'orbit ne sait pas lire. |
 | <span id="e-orbit-insecure-image-url"></span>`E_ORBIT_INSECURE_IMAGE_URL` | 500 | `<img src>` en http simple : les images ne se chargent qu'en https. Levée pour une adresse écrite dans le template ; pour une adresse venue des données, l'image n'affiche rien et l'erreur va à `onError` de `mount`. |
 | <span id="e-orbit-image-source"></span>`E_ORBIT_IMAGE_SOURCE` | 500 | `<img src>` avec un schéma qui n'est pas une source d'image (`data:`, `javascript:`…), sans schéma (`//hote/a.png`) ou une URL `file:` qui ne se décode pas. Levée ou signalée comme `E_ORBIT_INSECURE_IMAGE_URL`. |
+| <span id="e-orbit-link-scheme"></span>`E_ORBIT_LINK_SCHEME` | 500 | Un lien d'une page serveur quitte le serveur pour un schéma autre que `https`, `http`, `mailto`, `tel` ou `sms`. |
 | <span id="e-orbit-duplicate-key"></span>`E_ORBIT_DUPLICATE_KEY` | 500 | Deux éléments d'une liste `each` partagent une clé. |
 | <span id="e-orbit-no-screen"></span>`E_ORBIT_NO_SCREEN` | 500 | `useScreen()` dans un composant qu'aucun écran d'une pile n'a construit. |
 | <span id="e-orbit-stack-shown"></span>`E_ORBIT_STACK_SHOWN` | 500 | Une même pile placée à deux endroits : une pile s'affiche une fois. |
@@ -1209,9 +1211,12 @@ Levées par `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-invalid-decoder-input"></span>`E_ORBIT_INVALID_DECODER_INPUT` | 500 | `TextDecoder.decode` a reçu autre chose qu'un `ArrayBuffer` ou une vue sur l'un d'eux. Une `TypeError`, comme l'API native. |
 | <span id="e-orbit-invalid-encoded-data"></span>`E_ORBIT_INVALID_ENCODED_DATA` | 500 | Un `TextDecoder` `fatal` a rencontré des octets qui ne sont pas de l'UTF-8 valide. Une `TypeError`, comme l'API native. |
 | <span id="e-orbit-no-module"></span>`E_ORBIT_NO_MODULE` | 500 | `nativeModule` (`@c9up/orbit/modules`) n'a trouvé aucun registre de modules, l'app ne tournant pas sur l'hôte natif d'orbit, ou aucun module de ce nom, son paquet n'étant pas dans les dépendances de l'app. |
+| <span id="e-orbit-module"></span>`E_ORBIT_MODULE` | 500 | Un module natif a échoué sans donner de code ; le message est celui du module. Une simple `Error` avec ce `code`, pas une classe de `errors`. |
+| <span id="e-orbit-module-gone"></span>`E_ORBIT_MODULE_GONE` | 500 | Le runtime natif qui avait construit ce module n'existe plus (l'app a été rechargée) : l'appel n'atteint rien. Une simple `Error` avec ce `code`, pas une classe de `errors`. |
 | <span id="e-orbit-internal"></span>`E_ORBIT_INTERNAL` | 500 | Un invariant interne d'orbit a cédé : un bug d'orbit. |
 | <span id="e-orbit-tree-too-deep"></span>`E_ORBIT_TREE_TOO_DEEP` | 500 | Les vues s'imbriquent sur plus de 100 niveaux : l'hôte calcule la mise en page sur la pile du fil JS et refuse donc la transmission avant la mise en page. Ce qu'elle portait est renvoyé avec la suivante. |
 | <span id="e-orbit-svg-value"></span>`E_ORBIT_SVG_VALUE` | 500 | Une valeur d'un `<svg>` que l'hôte ne sait pas lire (une longueur `NaN`, des données de chemin, `points` ou `transform` illisibles). Cette forme est laissée de côté et le reste est dessiné ; passée à `onError` de `mount`, jamais levée. |
+| <span id="e-orbit-native"></span>`E_ORBIT_NATIVE` | 500 | Le côté Android de l'hôte a levé une exception en mesurant un texte ou en appliquant une transmission. Le reste de la transmission est conservé ; passée à `onError` de `mount`, jamais levée. |
 
 ## Erreurs Orbit Camera
 
@@ -1235,6 +1240,7 @@ Levées par `@c9up/orbit-clipboard`, les mêmes dans le navigateur et sur un té
 |------|------|-------------|
 | <span id="e-orbit-clipboard-unavailable"></span>`E_ORBIT_CLIPBOARD_UNAVAILABLE` | 500 | Aucun presse-papiers accessible : le serveur, une page non sécurisée, ou une app construite sans le module natif. |
 | <span id="e-orbit-clipboard-denied"></span>`E_ORBIT_CLIPBOARD_DENIED` | 500 | La plateforme a refusé : pas de permission, ou la page ou l'app n'avait pas le focus. |
+| <span id="e-orbit-clipboard-too-large"></span>`E_ORBIT_CLIPBOARD_TOO_LARGE` | 500 | Sur un téléphone, le presse-papiers contient un fichier (un élément `content://`) de plus de 1 048 576 caractères de texte : `readText` arrête la lecture là plutôt que de le charger en entier. |
 
 ## Erreurs Orbit Secure Store
 

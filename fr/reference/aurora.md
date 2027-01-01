@@ -235,6 +235,10 @@ L'en-tête CSRF (`X-XSRF-TOKEN`, tiré du cookie `XSRF-TOKEN`) part sur les requ
 | `MotionStyle` | interface | `{ opacity?; translateX?; translateY?; scale?; visible? }`, les valeurs que pilote `motion=${…}`. Toute autre lève `E_AURORA_INVALID_MOTION`. |
 | `StyleBinding` | interface | L'objet que prend `style=${…}`. Tout autre contenu lève `E_AURORA_INVALID_STYLE`. |
 | `STYLE_PHASES` | constante | La phase que touche chaque propriété d'un objet de style : `"draw"` ou `"layout"`. |
+| `isStyleObject` | fonction | `isStyleObject(value: unknown): value is object` : indique si une valeur de `style=${…}` est un objet de style, et non le texte de l'attribut. |
+| `readStyleObject` | fonction | `readStyleObject(value: object): StyleEntry[]` : les propriétés d'un objet de style, dans l'ordre, sans celles qui sont indéfinies. Lève `E_AURORA_INVALID_STYLE`. Pour un renderer. |
+| `checkStyleValue` | fonction | `checkStyleValue(key: StyleKey, value: unknown): number \| string \| null` : la valeur actuelle d'une propriété, vérifiée ; `null` laisse la propriété aux classes. Pour un renderer. |
+| `isMotionKey` | fonction | `isMotionKey(key: StyleKey): key is MotionKey` : indique si une valeur de mouvement peut piloter cette propriété. |
 | `TimingOptions` | interface | `{ duration?: number; loop?: boolean; yoyo?: boolean }`. |
 | `SpringOptions` | interface | `{ stiffness?: number; damping?: number; mass?: number }`. |
 | `MotionDriver`, `MotionTrack` | type | |

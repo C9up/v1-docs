@@ -28,6 +28,8 @@ export default defineConfig({
 
 `language` est une autre option : `'js'` ou `'ts'`, ce que `ream nebula:add` copie quand le dossier des composants ne contient ni l'un ni l'autre. Voir [Posséder la source](/fr/nebula/owning-the-source). `tokens` et `darkTokens` changent les couleurs et le rayon : voir [Changer les jetons](#changer-les-jetons).
 
+Un outil qui lit ce fichier peut utiliser les mêmes fonctions que la commande de nebula, toutes exportées par `@c9up/nebula` : `resolveConfig(config)` complète les chemins manquants avec `defaultPaths`, `layers` liste les quatre couches de composants, et `isLayer(value)` indique si une chaîne en nomme une.
+
 | Adaptateur | Ce qu'il fait | Ce que vous installez |
 |---|---|---|
 | `tailwind` | Tailwind v4, configuré en CSS. Ce que shadcn vise lui-même. | `tailwindcss @tailwindcss/cli tw-animate-css` |
@@ -120,6 +122,16 @@ Plusieurs de ces reprises sont **plus étroites** que ce qu'elles remplacent. [L
 Les overlays utilisent les chaînes de classes de shadcn elles-mêmes : `animate-in`, `fade-out-0`, `zoom-in-95`, `slide-in-from-right`. Elles viennent de `tw-animate-css` sous Tailwind et de `unocss-preset-animations` sous UnoCSS. La feuille générée importe le paquet, et `configure()` le liste parmi les paquets à installer. L'adaptateur `css` n'a besoin de rien : `nebula.css` les contient déjà.
 
 Sans le paquet, ces classes ne sont pas émises. Les overlays s'ouvrent et se ferment alors sans animation. La fermeture marche toujours : une surface qui ne s'anime pas est retirée tout de suite, et une surface dont l'animation ne se termine jamais est retirée après un délai.
+
+Pour donner le même mouvement à une surface à vous, utilisez les chaînes de classes qu'exporte `@c9up/nebula`. La surface doit porter `data-state="open"` ou `"closed"`.
+
+| Export | Mouvement |
+|---|---|
+| `zoomInOut` | Un fondu et une mise à l'échelle depuis 95 %, comme les popovers, les menus et les dialogues. |
+| `fadeInOut` | Un fondu seul, comme les fonds de dialogue. |
+| `slideFrom(side)` | Un fondu et un court glissement depuis `'top'`, `'right'`, `'bottom'` ou `'left'`, comme `Sheet`. |
+
+Les trois coupent l'animation quand l'utilisateur demande moins de mouvement.
 
 nebula a d'abord écrit ses propres keyframes, appelées par des valeurs arbitraires comme `animate-[nebula-zoom-out_120ms]`. Tailwind compile une valeur arbitraire que les keyframes existent ou non. Une application sans la feuille avait alors des overlays qui ne finissaient jamais de se fermer : ils restaient dans la page, invisibles, et prenaient les clics. Un utilitaire enregistré n'est tout simplement pas émis, donc la même erreur ne retire que l'animation.
 

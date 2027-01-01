@@ -222,6 +222,7 @@ The string tokens are typed on `ContainerBindings` once `@c9up/archive` is impor
 | [`E_ARCHIVE_PREFIX_MISMATCH`](/en/reference/errors#e-archive-prefix-mismatch) | `createSignedRouteHandler()` got a prefix other than the disk's `routeBasePath`. |
 | [`E_ARCHIVE_VISIBILITY_CORRUPT`](/en/reference/errors#e-archive-visibility-corrupt) | A file's visibility record cannot be read. |
 | [`E_ARCHIVE_VISIBILITY_MOVE_FAILED`](/en/reference/errors#e-archive-visibility-move-failed) | `move()` moved the file but could not write its visibility. |
+| [`E_ARCHIVE_MOVE_INCOMPLETE`](/en/reference/errors#e-archive-move-incomplete) | `move()` on S3 or GCS copied the file but could not delete the source, so both objects exist. The delete's error is the `cause`. Fix it (often a missing delete permission), then delete the source or retry the move. |
 | [`E_ARCHIVE_INVALID_MOVE_OPTIONS`](/en/reference/errors#e-archive-invalid-move-options) | `moveToDisk()` got options it cannot use. |
 | [`E_ARCHIVE_MULTIPART_NOT_MACROABLE`](/en/reference/errors#e-archive-multipart-not-macroable) | The installed ream cannot receive `moveToDisk()`. |
 | [`E_ARCHIVE_REQUEST_TIMEOUT`](/en/reference/errors#e-archive-request-timeout) | The storage provider stayed silent past `requestTimeoutMs`. |

@@ -235,6 +235,10 @@ The CSRF header (`X-XSRF-TOKEN` from the `XSRF-TOKEN` cookie) is sent on same-or
 | `MotionStyle` | interface | `{ opacity?; translateX?; translateY?; scale?; visible? }`, the values `motion=${…}` drives. Anything else throws `E_AURORA_INVALID_MOTION`. |
 | `StyleBinding` | interface | The object `style=${…}` takes. Anything else in it throws `E_AURORA_INVALID_STYLE`. |
 | `STYLE_PHASES` | constant | The phase each property of a style object touches: `"draw"` or `"layout"`. |
+| `isStyleObject` | function | `isStyleObject(value: unknown): value is object`: whether a `style=${…}` value is a style object, not the attribute's text. |
+| `readStyleObject` | function | `readStyleObject(value: object): StyleEntry[]`: the properties of a style object, in order, without the undefined ones. Throws `E_AURORA_INVALID_STYLE`. For a renderer. |
+| `checkStyleValue` | function | `checkStyleValue(key: StyleKey, value: unknown): number \| string \| null`: a property's value now, checked; `null` leaves the property to the classes. For a renderer. |
+| `isMotionKey` | function | `isMotionKey(key: StyleKey): key is MotionKey`: whether a motion value may drive this property. |
 | `TimingOptions` | interface | `{ duration?: number; loop?: boolean; yoyo?: boolean }`. |
 | `SpringOptions` | interface | `{ stiffness?: number; damping?: number; mass?: number }`. |
 | `MotionDriver`, `MotionTrack` | type | |

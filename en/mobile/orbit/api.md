@@ -249,9 +249,12 @@ A package's native module, from JS: a Kotlin class extending `com.c9up.orbit.mod
 |---|---|
 | [`E_ORBIT_NO_HOST`](/en/reference/errors#e-orbit-no-host) | `mount` ran before `useHost`, or `run` found no orbit host: an app not built by `ream android:*` (`@c9up/orbit/app`), or a `NativeOrbit` module that is not orbit's (`@c9up/orbit/react-native`). |
 | [`E_ORBIT_NO_MODULE`](/en/reference/errors#e-orbit-no-module) | `nativeModule` found no module registry (the app does not run on orbit's native host), or no module of that name (its package is not in the app's dependencies). |
+| [`E_ORBIT_MODULE`](/en/reference/errors#e-orbit-module) | A native module failed without giving a code of its own; the message is the module's. A plain `Error` with this `code`, not a class of `errors`. |
+| [`E_ORBIT_MODULE_GONE`](/en/reference/errors#e-orbit-module-gone) | The native runtime that built this module is gone (the app reloaded): the call reaches nothing. A plain `Error` with this `code`, not a class of `errors`. |
 | [`E_ORBIT_COMMIT_FAILED`](/en/reference/errors#e-orbit-commit-failed) | The native host refused a commit; the message carries its report. What the commit carried is sent again with the next one. |
 | [`E_ORBIT_TREE_TOO_DEEP`](/en/reference/errors#e-orbit-tree-too-deep) | The views nest more than 100 levels deep: the host refuses the commit before it lays it out. |
 | [`E_ORBIT_SVG_VALUE`](/en/reference/errors#e-orbit-svg-value) | A value of an `<svg>` the host cannot read (a `NaN` length, unreadable path data, `points` or `transform`). That shape is left out (path data and `points` are drawn up to the error) and the rest drawn. Reported to `onError`, never thrown. |
+| [`E_ORBIT_NATIVE`](/en/reference/errors#e-orbit-native) | The Android side of the host threw while it measured a text or applied a commit. The rest of the commit stands; reported to `mount`'s `onError`, never thrown. |
 | [`E_ORBIT_UNSUPPORTED_ELEMENT`](/en/reference/errors#e-orbit-unsupported-element) | An element has no native mapping (`select`, `canvas`, or `text` or a gradient inside an `svg`). |
 | [`E_ORBIT_BLOCK_IN_TEXT`](/en/reference/errors#e-orbit-block-in-text) | A block element sits inside text. |
 | [`E_ORBIT_INVALID_MOTION`](/en/reference/errors#e-orbit-invalid-motion) | `motion=${…}` is not an object of motion values. |
@@ -259,6 +262,7 @@ A package's native module, from JS: a Kotlin class extending `com.c9up.orbit.mod
 | [`E_ORBIT_INVALID_COLOR`](/en/reference/errors#e-orbit-invalid-color) | A colour orbit cannot read. |
 | [`E_ORBIT_INSECURE_IMAGE_URL`](/en/reference/errors#e-orbit-insecure-image-url) | `<img src>` uses plain http. Thrown for an address written in the template; for one from data (`src=${…}`) the image shows nothing and the error goes to `onError`. |
 | [`E_ORBIT_IMAGE_SOURCE`](/en/reference/errors#e-orbit-image-source) | `<img src>` uses a scheme that is not an image source (`data:`, `javascript:`…), a scheme-relative address (`//host/a.png`) or a `file:` URL that does not decode. Thrown or reported as `E_ORBIT_INSECURE_IMAGE_URL` is. |
+| [`E_ORBIT_LINK_SCHEME`](/en/reference/errors#e-orbit-link-scheme) | A server page's link leaves the server for a scheme other than `https`, `http`, `mailto`, `tel` or `sms`. |
 | [`E_ORBIT_DUPLICATE_KEY`](/en/reference/errors#e-orbit-duplicate-key) | Two elements of an `each` list share a key. |
 | [`E_ORBIT_NO_SCREEN`](/en/reference/errors#e-orbit-no-screen) | `useScreen()` runs in a component no screen built. |
 | [`E_ORBIT_STACK_SHOWN`](/en/reference/errors#e-orbit-stack-shown) | One stack is put in two places. |

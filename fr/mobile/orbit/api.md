@@ -249,9 +249,12 @@ Le module natif d'un paquet, depuis le JS : une classe Kotlin qui étend `com.c9
 |---|---|
 | [`E_ORBIT_NO_HOST`](/fr/reference/errors#e-orbit-no-host) | `mount` s'exécute avant `useHost`, ou `run` n'a trouvé aucun hôte d'orbit : une app non construite par `ream android:*` (`@c9up/orbit/app`), ou un module `NativeOrbit` qui n'est pas celui d'orbit (`@c9up/orbit/react-native`). |
 | [`E_ORBIT_NO_MODULE`](/fr/reference/errors#e-orbit-no-module) | `nativeModule` n'a trouvé aucun registre de modules (l'app ne tourne pas sur l'hôte natif d'orbit), ou aucun module de ce nom (son paquet n'est pas dans les dépendances de l'app). |
+| [`E_ORBIT_MODULE`](/fr/reference/errors#e-orbit-module) | Un module natif a échoué sans donner de code ; le message est celui du module. Une simple `Error` avec ce `code`, pas une classe de `errors`. |
+| [`E_ORBIT_MODULE_GONE`](/fr/reference/errors#e-orbit-module-gone) | Le runtime natif qui avait construit ce module n'existe plus (l'app a été rechargée) : l'appel n'atteint rien. Une simple `Error` avec ce `code`, pas une classe de `errors`. |
 | [`E_ORBIT_COMMIT_FAILED`](/fr/reference/errors#e-orbit-commit-failed) | L'hôte natif a refusé un commit ; le message porte son rapport. Ce que portait le commit est renvoyé avec le suivant. |
 | [`E_ORBIT_TREE_TOO_DEEP`](/fr/reference/errors#e-orbit-tree-too-deep) | Les vues s'imbriquent sur plus de 100 niveaux : l'hôte refuse le commit avant la mise en page. |
 | [`E_ORBIT_SVG_VALUE`](/fr/reference/errors#e-orbit-svg-value) | Une valeur d'un `<svg>` que l'hôte ne sait pas lire (une longueur `NaN`, des données de chemin, `points` ou `transform` illisibles). Cette forme est laissée de côté (un chemin et `points` sont dessinés jusqu'à l'erreur) et le reste est dessiné. Passée à `onError`, jamais levée. |
+| [`E_ORBIT_NATIVE`](/fr/reference/errors#e-orbit-native) | Le côté Android de l'hôte a levé une exception en mesurant un texte ou en appliquant une transmission. Le reste de la transmission est conservé ; passée à `onError` de `mount`, jamais levée. |
 | [`E_ORBIT_UNSUPPORTED_ELEMENT`](/fr/reference/errors#e-orbit-unsupported-element) | Un élément n'a pas d'équivalent natif (`select`, `canvas`, ou `text` ou un dégradé dans un `svg`). |
 | [`E_ORBIT_BLOCK_IN_TEXT`](/fr/reference/errors#e-orbit-block-in-text) | Un élément bloc se trouve dans du texte. |
 | [`E_ORBIT_INVALID_MOTION`](/fr/reference/errors#e-orbit-invalid-motion) | `motion=${…}` n'est pas un objet de valeurs de mouvement. |
@@ -259,6 +262,7 @@ Le module natif d'un paquet, depuis le JS : une classe Kotlin qui étend `com.c9
 | [`E_ORBIT_INVALID_COLOR`](/fr/reference/errors#e-orbit-invalid-color) | Une couleur qu'orbit ne sait pas lire. |
 | [`E_ORBIT_INSECURE_IMAGE_URL`](/fr/reference/errors#e-orbit-insecure-image-url) | `<img src>` utilise http en clair. Levée pour une adresse écrite dans le template ; pour une adresse venue des données (`src=${…}`), l'image n'affiche rien et l'erreur va à `onError`. |
 | [`E_ORBIT_IMAGE_SOURCE`](/fr/reference/errors#e-orbit-image-source) | `<img src>` utilise un schéma qui n'est pas une source d'image (`data:`, `javascript:`…), une adresse sans schéma (`//hote/a.png`) ou une URL `file:` qui ne se décode pas. Levée ou signalée comme `E_ORBIT_INSECURE_IMAGE_URL`. |
+| [`E_ORBIT_LINK_SCHEME`](/fr/reference/errors#e-orbit-link-scheme) | Un lien d'une page serveur quitte le serveur pour un schéma autre que `https`, `http`, `mailto`, `tel` ou `sms`. |
 | [`E_ORBIT_DUPLICATE_KEY`](/fr/reference/errors#e-orbit-duplicate-key) | Deux éléments d'une liste `each` partagent une clé. |
 | [`E_ORBIT_NO_SCREEN`](/fr/reference/errors#e-orbit-no-screen) | `useScreen()` s'exécute dans un composant qu'aucun écran n'a construit. |
 | [`E_ORBIT_STACK_SHOWN`](/fr/reference/errors#e-orbit-stack-shown) | Une même pile est placée à deux endroits. |

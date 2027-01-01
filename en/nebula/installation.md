@@ -28,6 +28,8 @@ export default defineConfig({
 
 `language` is another option: `'js'` or `'ts'`, what `ream nebula:add` copies when the components folder holds neither. See [Owning the source](/en/nebula/owning-the-source). `tokens` and `darkTokens` change the colours and the radius: see [Changing the tokens](#changing-the-tokens).
 
+A tool that reads this file can use the same helpers as nebula's own command, all exported by `@c9up/nebula`: `resolveConfig(config)` fills in the missing paths from `defaultPaths`, `layers` lists the four component layers, and `isLayer(value)` tells whether a string names one.
+
 | Adapter | What it does | You install |
 |---|---|---|
 | `tailwind` | Tailwind v4, configured in CSS. What shadcn itself targets. | `tailwindcss @tailwindcss/cli tw-animate-css` |
@@ -120,6 +122,16 @@ Several of these are **narrower** than what they replace. [The exact list](/en/n
 Overlays use shadcn's own class strings: `animate-in`, `fade-out-0`, `zoom-in-95`, `slide-in-from-right`. They come from `tw-animate-css` under Tailwind and from `unocss-preset-animations` under UnoCSS. The generated stylesheet imports the package, and `configure()` lists it among the packages to install. The `css` adapter needs nothing: `nebula.css` already holds them.
 
 Without the package, those classes are not emitted. Overlays then open and close with no animation. Closing still works: a surface that is not animating is removed at once, and one whose animation never ends is removed after a deadline.
+
+To give a surface of your own the same motion, use the class strings `@c9up/nebula` exports. The surface must carry `data-state="open"` or `"closed"`.
+
+| Export | Motion |
+|---|---|
+| `zoomInOut` | A fade and a scale from 95%, as on popovers, menus and dialogs. |
+| `fadeInOut` | A fade alone, as on backdrops. |
+| `slideFrom(side)` | A fade and a short slide from `'top'`, `'right'`, `'bottom'` or `'left'`, as on `Sheet`. |
+
+All three turn the animation off when the user asks for reduced motion.
 
 nebula once wrote its own keyframes, used through arbitrary values such as `animate-[nebula-zoom-out_120ms]`. Tailwind compiles an arbitrary value whether the keyframes exist or not. An app without the stylesheet then had overlays that never finished closing: they stayed in the page, invisible, and caught the clicks. A registered utility is simply not emitted, so the same mistake only removes the animation.
 

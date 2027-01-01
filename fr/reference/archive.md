@@ -222,6 +222,7 @@ Les jetons texte sont typés sur `ContainerBindings` dès que `@c9up/archive` es
 | [`E_ARCHIVE_PREFIX_MISMATCH`](/fr/reference/errors#e-archive-prefix-mismatch) | `createSignedRouteHandler()` a reçu un préfixe différent du `routeBasePath` du disque. |
 | [`E_ARCHIVE_VISIBILITY_CORRUPT`](/fr/reference/errors#e-archive-visibility-corrupt) | L'enregistrement de visibilité d'un fichier est illisible. |
 | [`E_ARCHIVE_VISIBILITY_MOVE_FAILED`](/fr/reference/errors#e-archive-visibility-move-failed) | `move()` a déplacé le fichier sans pouvoir écrire sa visibilité. |
+| [`E_ARCHIVE_MOVE_INCOMPLETE`](/fr/reference/errors#e-archive-move-incomplete) | `move()` sur S3 ou GCS a copié le fichier mais n'a pas pu supprimer la source : les deux objets existent. L'erreur de la suppression est dans `cause`. Corrigez-la (souvent un droit de suppression manquant), puis supprimez la source ou relancez le déplacement. |
 | [`E_ARCHIVE_INVALID_MOVE_OPTIONS`](/fr/reference/errors#e-archive-invalid-move-options) | `moveToDisk()` a reçu des options inutilisables. |
 | [`E_ARCHIVE_MULTIPART_NOT_MACROABLE`](/fr/reference/errors#e-archive-multipart-not-macroable) | La version de ream installée ne peut pas recevoir `moveToDisk()`. |
 | [`E_ARCHIVE_REQUEST_TIMEOUT`](/fr/reference/errors#e-archive-request-timeout) | Le fournisseur de stockage est resté muet au-delà de `requestTimeoutMs`. |

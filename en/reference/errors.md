@@ -413,6 +413,7 @@ Raised by `@c9up/archive`. The signed-file route answers its refusals as JSON wi
 | <span id="e-archive-prefix-mismatch"></span>`E_ARCHIVE_PREFIX_MISMATCH` | 500 | `createSignedRouteHandler()` was given a prefix that differs from the disk's `routeBasePath`, so no signed URL could reach it. |
 | <span id="e-archive-visibility-corrupt"></span>`E_ARCHIVE_VISIBILITY_CORRUPT` | 500 | A file's visibility record cannot be read; archive refuses to treat the file as public. |
 | <span id="e-archive-visibility-move-failed"></span>`E_ARCHIVE_VISIBILITY_MOVE_FAILED` | 500 | `move()` moved the file but could not write its visibility at the target. |
+| <span id="e-archive-move-incomplete"></span>`E_ARCHIVE_MOVE_INCOMPLETE` | 500 | `move()` on S3 or GCS copied the file but could not delete the source, so both objects exist. The delete's error is the `cause`. Fix it (often a missing delete permission), then delete the source or retry the move. |
 | <span id="e-archive-invalid-move-options"></span>`E_ARCHIVE_INVALID_MOVE_OPTIONS` | 500 | `moveToDisk()` was given options it cannot use. |
 | <span id="e-archive-multipart-not-macroable"></span>`E_ARCHIVE_MULTIPART_NOT_MACROABLE` | 500 | The installed `@c9up/ream` has no macroable `MultipartFile`, so uploads cannot be given `moveToDisk()`. |
 | <span id="e-archive-request-timeout"></span>`E_ARCHIVE_REQUEST_TIMEOUT` | 500 | The storage provider did not answer, or stalled while its body was read, within the idle timeout. |
@@ -1191,6 +1192,7 @@ Raised by `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-invalid-color"></span>`E_ORBIT_INVALID_COLOR` | 500 | A colour orbit cannot read. |
 | <span id="e-orbit-insecure-image-url"></span>`E_ORBIT_INSECURE_IMAGE_URL` | 500 | `<img src>` over plain http: images are fetched over https only. Thrown for an address written in the template; for one from data, that image shows nothing and the error goes to `mount`'s `onError`. |
 | <span id="e-orbit-image-source"></span>`E_ORBIT_IMAGE_SOURCE` | 500 | `<img src>` with a scheme that is not an image source (`data:`, `javascript:`…), with no scheme (`//host/a.png`) or a `file:` URL that does not decode. Thrown or reported as `E_ORBIT_INSECURE_IMAGE_URL` is. |
+| <span id="e-orbit-link-scheme"></span>`E_ORBIT_LINK_SCHEME` | 500 | A server page's link leaves the server for a scheme other than `https`, `http`, `mailto`, `tel` or `sms`. |
 | <span id="e-orbit-duplicate-key"></span>`E_ORBIT_DUPLICATE_KEY` | 500 | Two elements of an `each` list share a key. |
 | <span id="e-orbit-no-screen"></span>`E_ORBIT_NO_SCREEN` | 500 | `useScreen()` in a component no screen of a stack built. |
 | <span id="e-orbit-stack-shown"></span>`E_ORBIT_STACK_SHOWN` | 500 | One stack put in two places: a stack is shown once. |
@@ -1206,9 +1208,12 @@ Raised by `@c9up/helix-plugin-ream`.
 | <span id="e-orbit-invalid-decoder-input"></span>`E_ORBIT_INVALID_DECODER_INPUT` | 500 | `TextDecoder.decode` was given something that is not an `ArrayBuffer` or a view on one. A `TypeError`, as the native API raises. |
 | <span id="e-orbit-invalid-encoded-data"></span>`E_ORBIT_INVALID_ENCODED_DATA` | 500 | A `fatal` `TextDecoder` met bytes that are not valid UTF-8. A `TypeError`, as the native API raises. |
 | <span id="e-orbit-no-module"></span>`E_ORBIT_NO_MODULE` | 500 | `nativeModule` (`@c9up/orbit/modules`) found no module registry, as the app does not run on orbit's native host, or no module of that name, as its package is not in the app's dependencies. |
+| <span id="e-orbit-module"></span>`E_ORBIT_MODULE` | 500 | A native module failed without giving a code of its own; the message is the module's. A plain `Error` with this `code`, not a class of `errors`. |
+| <span id="e-orbit-module-gone"></span>`E_ORBIT_MODULE_GONE` | 500 | The native runtime that built this module is gone (the app reloaded): the call reaches nothing. A plain `Error` with this `code`, not a class of `errors`. |
 | <span id="e-orbit-internal"></span>`E_ORBIT_INTERNAL` | 500 | An invariant inside orbit broke: a bug in orbit. |
 | <span id="e-orbit-tree-too-deep"></span>`E_ORBIT_TREE_TOO_DEEP` | 500 | The views nest more than 100 levels deep: the host lays the tree out on the JS thread's stack, so it refuses the commit before layout. What the commit carried is sent again with the next one. |
 | <span id="e-orbit-svg-value"></span>`E_ORBIT_SVG_VALUE` | 500 | A value of an `<svg>` the host cannot read (a `NaN` length, unreadable path data, `points` or `transform`). That shape is left out and the rest drawn; reported to `mount`'s `onError`, never thrown. |
+| <span id="e-orbit-native"></span>`E_ORBIT_NATIVE` | 500 | The Android side of the host threw while it measured a text or applied a commit. The rest of the commit stands; reported to `mount`'s `onError`, never thrown. |
 
 ## Orbit Camera Errors
 
@@ -1232,6 +1237,7 @@ Raised by `@c9up/orbit-clipboard`, the same in the browser and on a phone.
 |------|------|-------------|
 | <span id="e-orbit-clipboard-unavailable"></span>`E_ORBIT_CLIPBOARD_UNAVAILABLE` | 500 | No clipboard to reach: the server, an insecure page, or an app built without the native module. |
 | <span id="e-orbit-clipboard-denied"></span>`E_ORBIT_CLIPBOARD_DENIED` | 500 | The platform refused: no permission, or the page or app was not in focus. |
+| <span id="e-orbit-clipboard-too-large"></span>`E_ORBIT_CLIPBOARD_TOO_LARGE` | 500 | On a phone, the clipboard holds a file (a `content://` item) of more than 1,048,576 characters of text: `readText` stops reading there rather than load it whole. |
 
 ## Orbit Secure Store Errors
 
