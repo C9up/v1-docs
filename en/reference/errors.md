@@ -1184,10 +1184,12 @@ Raised by `@c9up/helix-plugin-ream`.
 | Code | HTTP | Description |
 |------|------|-------------|
 | <span id="e-orbit-no-host"></span>`E_ORBIT_NO_HOST` | 500 | `mount` ran before `useHost` gave orbit a native host, or `run` found no orbit host: an app not built by `ream android:*`, or a `NativeOrbit` module that is not orbit's. |
+| <span id="e-orbit-not-mounted"></span>`E_ORBIT_NOT_MOUNTED` | 500 | `overlay()` runs before `mount()`. |
 | <span id="e-orbit-commit-failed"></span>`E_ORBIT_COMMIT_FAILED` | 500 | The native host refused a commit; the message carries its report. What the commit carried is sent again with the next one; a scheduled commit's refusal goes to `mount`'s `onError`. |
-| <span id="e-orbit-unsupported-element"></span>`E_ORBIT_UNSUPPORTED_ELEMENT` | 500 | An element with no native mapping (`select`, `canvas`, or `text` / a gradient inside an `svg`). |
+| <span id="e-orbit-unsupported-element"></span>`E_ORBIT_UNSUPPORTED_ELEMENT` | 500 | An element with no native mapping (`canvas`, `<select multiple>`, or `text` / a gradient inside an `svg`). |
 | <span id="e-orbit-block-in-text"></span>`E_ORBIT_BLOCK_IN_TEXT` | 500 | A block element inside text: native text holds only inline runs. |
 | <span id="e-orbit-invalid-motion"></span>`E_ORBIT_INVALID_MOTION` | 500 | `motion=${…}` was not an object of motion values. |
+| <span id="e-orbit-invalid-haptic"></span>`E_ORBIT_INVALID_HAPTIC` | 500 | `haptic` is not a kind of feedback: `light`, `medium`, `heavy`, `selection`, `success`, `warning` or `error`. |
 | <span id="e-orbit-invalid-scroll-binding"></span>`E_ORBIT_INVALID_SCROLL_BINDING` | 500 | `scroll-y=${…}` was not a motion value. |
 | <span id="e-orbit-invalid-color"></span>`E_ORBIT_INVALID_COLOR` | 500 | A colour orbit cannot read. |
 | <span id="e-orbit-insecure-image-url"></span>`E_ORBIT_INSECURE_IMAGE_URL` | 500 | `<img src>` over plain http: images are fetched over https only. Thrown for an address written in the template; for one from data, that image shows nothing and the error goes to `mount`'s `onError`. |

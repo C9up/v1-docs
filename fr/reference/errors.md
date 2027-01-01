@@ -1187,10 +1187,12 @@ Levées par `@c9up/helix-plugin-ream`.
 | Code | HTTP | Description |
 |------|------|-------------|
 | <span id="e-orbit-no-host"></span>`E_ORBIT_NO_HOST` | 500 | `mount` a tourné avant que `useHost` donne à orbit un hôte natif, ou `run` n'a trouvé aucun hôte d'orbit : une app non construite par `ream android:*`, ou un module `NativeOrbit` qui n'est pas celui d'orbit. |
+| <span id="e-orbit-not-mounted"></span>`E_ORBIT_NOT_MOUNTED` | 500 | `overlay()` est appelé avant `mount()`. |
 | <span id="e-orbit-commit-failed"></span>`E_ORBIT_COMMIT_FAILED` | 500 | L'hôte natif a refusé une transmission ; le message porte son rapport. Ce qu'elle portait est renvoyé avec la suivante ; le refus d'une transmission planifiée va à `onError` de `mount`. |
-| <span id="e-orbit-unsupported-element"></span>`E_ORBIT_UNSUPPORTED_ELEMENT` | 500 | Un élément sans correspondance native (`select`, `canvas`, ou `text` / un dégradé dans un `svg`). |
+| <span id="e-orbit-unsupported-element"></span>`E_ORBIT_UNSUPPORTED_ELEMENT` | 500 | Un élément sans correspondance native (`canvas`, `<select multiple>`, ou `text` / un dégradé dans un `svg`). |
 | <span id="e-orbit-block-in-text"></span>`E_ORBIT_BLOCK_IN_TEXT` | 500 | Un élément bloc dans du texte : un texte natif ne contient que des passages en ligne. |
 | <span id="e-orbit-invalid-motion"></span>`E_ORBIT_INVALID_MOTION` | 500 | `motion=${…}` n'était pas un objet de valeurs animées. |
+| <span id="e-orbit-invalid-haptic"></span>`E_ORBIT_INVALID_HAPTIC` | 500 | `haptic` n'est pas un type de retour : `light`, `medium`, `heavy`, `selection`, `success`, `warning` ou `error`. |
 | <span id="e-orbit-invalid-scroll-binding"></span>`E_ORBIT_INVALID_SCROLL_BINDING` | 500 | `scroll-y=${…}` n'était pas une valeur animée. |
 | <span id="e-orbit-invalid-color"></span>`E_ORBIT_INVALID_COLOR` | 500 | Une couleur qu'orbit ne sait pas lire. |
 | <span id="e-orbit-insecure-image-url"></span>`E_ORBIT_INSECURE_IMAGE_URL` | 500 | `<img src>` en http simple : les images ne se chargent qu'en https. Levée pour une adresse écrite dans le template ; pour une adresse venue des données, l'image n'affiche rien et l'erreur va à `onError` de `mount`. |

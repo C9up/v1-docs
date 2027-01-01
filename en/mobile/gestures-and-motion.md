@@ -41,6 +41,20 @@ const stroke = (e) => {
 html`<img src="sprites/koala.png" class="h-[384px] w-[384px]" @pan=${stroke} />`
 ```
 
+### Haptic feedback
+
+`haptic` on an element with `@click` gives a haptic feedback with the press, on
+the UI thread:
+
+```ts
+html`<button haptic="light" @click=${save}>Save</button>`
+```
+
+The kinds are `light`, `medium`, `heavy`, `selection`, `success`, `warning` and
+`error`; any other name throws `E_ORBIT_INVALID_HAPTIC`. A getter can choose the
+kind, an empty value gives none. The feedback follows the phone's touch feedback
+setting, and needs no permission.
+
 ## Motion
 
 A `MotionValue` — aurora's, the same in the browser (see

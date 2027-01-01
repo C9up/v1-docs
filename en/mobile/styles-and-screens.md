@@ -3,7 +3,9 @@
 This guide covers styles, screens, lists and images:
 
 - Styles
+- Fonts
 - Screens
+- Menus and dialogs
 - Long lists
 - Images and vector drawings
 
@@ -27,6 +29,11 @@ tree, followed when they change:
 - `dark:` and the theme's dark values, through `colorScheme('dark')`;
 - an ancestor (`group-data-[…]:`), a previous sibling (`peer-checked:`), the
   element's children and descendants (`*:`, `space-y-*`, `[&_svg]:size-4`);
+- what the element contains (`has-[>svg]:`, `has-checked:`, `group-has-[…]:`,
+  `peer-has-[…]:`): a child (`>`) or a descendant matching a tag, classes,
+  attributes, `:checked` or `:disabled`;
+- its place among its siblings (`first:`, `last:`, `only:`, `odd:`, `even:`,
+  `nth-3:`, `first-of-type:`…), followed as a list grows or is reordered;
 - the viewport's width (`sm:`, `md:`).
 
 ```ts
@@ -45,6 +52,59 @@ the system settings, as React Native's text does: a `text-base` of 16px is
 text, so leave room for it rather than fixing a height around a line.
 Changing that setting, the display size or the language keeps the app
 running: typed text, caret, focus and scroll position stay where they were.
+
+### Grids and gradients
+
+A `grid` lays out as in the browser: `grid-cols-*` and `grid-rows-*` with
+lengths, percentages, `fr`, `minmax()` and `repeat()` (`auto-fill` and
+`auto-fit` included), `col-*` and `row-*`, `grid-flow-*`, and the
+`justify-items-*` and `place-*` alignments.
+
+Linear gradients are drawn: `bg-linear-to-*`, `bg-linear-<angle>`, `from-*`,
+`via-*`, `to-*` and their positions (`from-10%`), up to 32 stops. A stop placed
+in a length (`10px`) is not.
+
+### An element's own style
+
+`style="…"` takes the CSS properties the classes read, and wins over them;
+colours are written `#…`, `rgb()` or `hsl()`. A style object,
+`style=${{ … }}`, takes values, getters and, for the first row below, motion
+values. Each property costs what it touches:
+
+| Property | Cost of a change |
+|---|---|
+| `opacity`, `translateX`, `translateY`, `scale`, `visible` | applied by the host: no layout, no redraw |
+| `backgroundColor`, `borderColor`, `borderRadius` | a redraw |
+| `width`, `height`, `padding`, `margin`, `gap`, `top`… | a layout |
+
+`null` gives the property back to the classes. A style object has no effect on
+a `span` inside a text.
+
+```ts
+const progress = signal(0)
+html`<div class="h-2 bg-primary" style=${{ width: () => progress() * 2 }}></div>`
+```
+
+## Fonts
+
+The app uses the fonts its stylesheet declares:
+
+```css
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter.woff2');
+  font-weight: 400;
+}
+```
+
+With ream-cli 0.3.26 or later, `ream android:*` looks for the file in the
+[`mobile.assets`](/en/mobile/building) folder by the end of its path, here
+`fonts/inter.woff2`, and puts it in the APK. WOFF and WOFF2 files are decoded.
+When no file is found, the build warns and the text falls back to the system
+font. A weight without a file takes the nearest one.
+
+Like any asset, a new font reaches phones with a store build, not with an
+over-the-air update.
 
 ## Screens
 
@@ -78,6 +138,47 @@ const Home = component(() => {
   one pushed long after; a stack can sit in a screen (a tab with its own
   history).
 
+## Menus and dialogs
+
+`overlay(content, { at })` shows a template above the app, outside any scroll
+or clipping, and returns the function that closes it. `watchBox(id, listener)`
+tells where an element is, each time it moves:
+
+```ts
+import { overlay, type Place, watchBox } from '@c9up/orbit'
+import { component, html, onUnmount, signal } from '@c9up/aurora'
+
+const More = component(() => {
+  const at = signal<Place | null>(null)
+  let close = () => {}
+
+  const open = () => {
+    close()
+    const stop = watchBox('more', (box) => at(box && { x: box.x, y: box.y + box.height }))
+    const offBackdrop = overlay(() => html`<div class="h-full w-full" @click=${() => close()}></div>`)
+    const offMenu = overlay(() => html`<div class="rounded-md bg-card p-4">…</div>`, { at })
+    close = () => {
+      stop()
+      offMenu()
+      offBackdrop()
+      close = () => {}
+    }
+  }
+  onUnmount(() => close())
+
+  return html`<button id="more" @click=${open}>More</button>`
+})
+```
+
+- Without `at`, the layer covers the window and takes every press: a dialog, or
+  the backdrop that closes the menu above.
+- While `at()` is `null`, the layer is laid out but does not show, so `boxOf`
+  can measure it before you place it.
+- A layer does not close with the component that opened it: close it from
+  `onUnmount`.
+
+`onPressOutside` reports mouse presses only: on a phone, use the backdrop.
+
 ## Long lists
 
 `each(items, key, render, { lazy: { estimate, overscan, from } })` builds only
@@ -86,6 +187,11 @@ side, between two spacers standing for the others at their measured heights
 (`estimate` for a row not shown yet). It picks its rows with aurora's own
 window math, so a list behaves as on the web; `from: 'end'` starts at the
 bottom and follows new rows while the reader is there — a conversation.
+
+`reveal(id, key)` scrolls to the row with that key in the lazy list the element
+`id` holds, and builds it if needed. `revealEnd(id)` goes to the end,
+`scrollTo(id, y)` to a position, and `watchScroll(id, listener)` follows it. See
+the [reference](/en/mobile/orbit/api#layers-and-scrolling).
 
 ## Images and vector drawings
 

@@ -44,6 +44,20 @@ const stroke = (e) => {
 html`<img src="sprites/koala.png" class="h-[384px] w-[384px]" @pan=${stroke} />`
 ```
 
+### Retour haptique
+
+`haptic` sur un élément qui a un `@click` donne un retour haptique avec l'appui,
+sur le fil d'affichage :
+
+```ts
+html`<button haptic="light" @click=${save}>Enregistrer</button>`
+```
+
+Les types sont `light`, `medium`, `heavy`, `selection`, `success`, `warning` et
+`error` ; tout autre nom lève `E_ORBIT_INVALID_HAPTIC`. Un getter peut choisir le
+type, une valeur vide n'en donne aucun. Le retour suit le réglage de retour
+tactile du téléphone, et ne demande aucune permission.
+
 ## Animation
 
 Une `MotionValue` — celle d'aurora, la même dans le navigateur (voir

@@ -31,6 +31,20 @@ Les exports et les erreurs de `@c9up/orbit`. Vue d'ensemble : [orbit](/fr/mobile
 | `StyleTable` | interface | La table qu'écrit `ream css:compile`. |
 | `bindMotion` | fonction | Relie un style de mouvement à une vue commitée. |
 | `bindScrollY` | fonction | Alimente une valeur de mouvement avec le défilement d'une vue. |
+| `overlay` | fonction | Affiche une couche au-dessus de l'app. |
+| `boxOf` | fonction | Où se trouve un élément dans la fenêtre. |
+| `boxOfEach` | fonction | `boxOf` de plusieurs éléments. |
+| `watchBox` | fonction | Suit la place d'un élément. |
+| `onPressOutside` | fonction | Signale un appui de souris hors d'éléments. |
+| `reveal` | fonction | Défile jusqu'à un élément ou une ligne `lazy`. |
+| `revealEnd` | fonction | Défile jusqu'à la fin. |
+| `scrollOf` | fonction | La position de défilement d'un élément. |
+| `scrollTo` | fonction | Défile un élément jusqu'à une position. |
+| `watchScroll` | fonction | Suit un défilement. |
+| `textOf` | fonction | Le texte qu'affiche un élément. |
+| `afterExit` | fonction | S'exécute après les animations de sortie. |
+| `windowSize` | fonction | La taille de la fenêtre. |
+| `OverlayOptions`, `Place`, `Box`, `Scroll` | interface | Les types d'`overlay`, `boxOf` et `scrollOf`. |
 | `MotionValue`, `MotionNode` | classe | Réexportées de `@c9up/aurora/core` ; sur le téléphone, l'hôte les pilote sur le thread UI une fois `useHost` appelé. |
 | `MotionStyle`, `SpringOptions`, `TimingOptions` | type | Réexportés de `@c9up/aurora/core`. |
 | `connectServer` | fonction | Une connexion au serveur ream de l'app, pour les pages, comet et relay. |
@@ -113,6 +127,35 @@ Les vues s'imbriquent sur 100 niveaux au plus sous la racine. L'hôte calcule la
 | `unknownClasses` | `Set<string>` | Les classes demandées par un élément et absentes de la feuille de styles. |
 | `bindMotion` | `bindMotion(viewTag: number, style: MotionStyle): void` | Relie `style` (`opacity`, `translateX`, `translateY`, `scale`, `visible`) à la vue ; appelez-la une fois la vue commitée. |
 | `bindScrollY` | `bindScrollY(scrollViewTag: number, value: MotionValue): void` | Alimente `value` avec le défilement de la vue défilante. |
+
+#### Couches et défilement
+
+Un élément se désigne par son `id`. Les coordonnées sont en dp, dans la fenêtre.
+
+| Fonction | Signature | Description |
+|---|---|---|
+| `overlay` | `overlay(content: () => TemplateResult, options?: OverlayOptions): () => void` | Affiche `content` au-dessus de l'app jusqu'à l'appel de la fonction renvoyée. Lève `E_ORBIT_NOT_MOUNTED` avant `mount()`. |
+| `boxOf` | `boxOf(id: string): Box \| null` | Où se trouve l'élément dans la fenêtre au dernier commit, défilements compris, sans compter un `motion` qui le déplace ; `null` s'il n'existe pas. |
+| `boxOfEach` | `boxOfEach(ids: readonly string[]): Array<Box \| null>` | `boxOf` de plusieurs éléments à la fois, moins coûteux qu'un par un. |
+| `watchBox` | `watchBox(id: string, listener: (box: Box \| null) => void): () => void` | Appelle `listener` tout de suite, puis chaque fois que l'élément est ailleurs ou a disparu (`null`). |
+| `onPressOutside` | `onPressOutside(ids: readonly string[], listener: () => void): () => void` | Appelle `listener` quand un bouton de souris s'enfonce hors des éléments `ids`. Jamais sur un téléphone : placez un `overlay` sans `at` derrière le menu. |
+| `reveal` | `reveal(id: string, key?: unknown): void` | Défile la vue la plus proche juste assez pour montrer l'élément. Avec `key`, montre cette ligne du `each` `lazy` que contient l'élément. |
+| `revealEnd` | `revealEnd(id: string): void` | Défile à la fin de ce qui défile dans l'élément, au prochain commit. |
+| `scrollOf` | `scrollOf(id: string): Scroll \| null` | La position de ce qui défile dans l'élément ; `null` si rien ne défile. |
+| `scrollTo` | `scrollTo(id: string, y: number, options?: { smooth?: boolean }): void` | Le défile jusqu'à `y`, en dp, sans dépasser la fin ; `smooth` glisse là où l'hôte le peut. |
+| `watchScroll` | `watchScroll(id: string, listener: (scroll: Scroll, byUser: boolean) => void): () => void` | Appelle `listener` à chaque défilement ; `byUser` distingue celui de l'utilisateur de celui de l'app. |
+| `textOf` | `textOf(id: string): string` | Le texte qu'affiche l'élément ; `""` s'il n'existe pas. |
+| `afterExit` | `afterExit(id: string, run: () => void): () => void` | Appelle `run` une fois finies les animations de sortie de l'élément. Un téléphone n'en joue aucune : `run` est appelé au prochain commit. |
+| `windowSize` | `windowSize(): { width: number; height: number }` | La taille de la fenêtre en dp, réactive. |
+
+| Type | Forme |
+|---|---|
+| `OverlayOptions` | `{ at?: () => Place \| null; name?: string }` |
+| `Place` | `{ x: number; y: number; width?: number; maxHeight?: number; leaving?: boolean; vars?: Record<string, string> }` |
+| `Box` | `{ x: number; y: number; width: number; height: number; scale?: number }` |
+| `Scroll` | `{ top: number; height: number; content: number }` |
+
+Options d'`overlay`. `at` place le coin de la couche (sans lui, elle couvre la fenêtre) ; `name` laisse une couche remplacer celle du même nom qui se ferme.
 
 #### Connexion au serveur
 
@@ -248,6 +291,7 @@ Le module natif d'un paquet, depuis le JS : une classe Kotlin qui étend `com.c9
 | Code | Levée quand |
 |---|---|
 | [`E_ORBIT_NO_HOST`](/fr/reference/errors#e-orbit-no-host) | `mount` s'exécute avant `useHost`, ou `run` n'a trouvé aucun hôte d'orbit : une app non construite par `ream android:*` (`@c9up/orbit/app`), ou un module `NativeOrbit` qui n'est pas celui d'orbit (`@c9up/orbit/react-native`). |
+| [`E_ORBIT_NOT_MOUNTED`](/fr/reference/errors#e-orbit-not-mounted) | `overlay()` est appelé avant `mount()`. |
 | [`E_ORBIT_NO_MODULE`](/fr/reference/errors#e-orbit-no-module) | `nativeModule` n'a trouvé aucun registre de modules (l'app ne tourne pas sur l'hôte natif d'orbit), ou aucun module de ce nom (son paquet n'est pas dans les dépendances de l'app). |
 | [`E_ORBIT_MODULE`](/fr/reference/errors#e-orbit-module) | Un module natif a échoué sans donner de code ; le message est celui du module. Une simple `Error` avec ce `code`, pas une classe de `errors`. |
 | [`E_ORBIT_MODULE_GONE`](/fr/reference/errors#e-orbit-module-gone) | Le runtime natif qui avait construit ce module n'existe plus (l'app a été rechargée) : l'appel n'atteint rien. Une simple `Error` avec ce `code`, pas une classe de `errors`. |
@@ -255,9 +299,10 @@ Le module natif d'un paquet, depuis le JS : une classe Kotlin qui étend `com.c9
 | [`E_ORBIT_TREE_TOO_DEEP`](/fr/reference/errors#e-orbit-tree-too-deep) | Les vues s'imbriquent sur plus de 100 niveaux : l'hôte refuse le commit avant la mise en page. |
 | [`E_ORBIT_SVG_VALUE`](/fr/reference/errors#e-orbit-svg-value) | Une valeur d'un `<svg>` que l'hôte ne sait pas lire (une longueur `NaN`, des données de chemin, `points` ou `transform` illisibles). Cette forme est laissée de côté (un chemin et `points` sont dessinés jusqu'à l'erreur) et le reste est dessiné. Passée à `onError`, jamais levée. |
 | [`E_ORBIT_NATIVE`](/fr/reference/errors#e-orbit-native) | Le côté Android de l'hôte a levé une exception en mesurant un texte ou en appliquant une transmission. Le reste de la transmission est conservé ; passée à `onError` de `mount`, jamais levée. |
-| [`E_ORBIT_UNSUPPORTED_ELEMENT`](/fr/reference/errors#e-orbit-unsupported-element) | Un élément n'a pas d'équivalent natif (`select`, `canvas`, ou `text` ou un dégradé dans un `svg`). |
+| [`E_ORBIT_UNSUPPORTED_ELEMENT`](/fr/reference/errors#e-orbit-unsupported-element) | Un élément n'a pas d'équivalent natif (`canvas`, `<select multiple>`, ou `text` ou un dégradé dans un `svg`). |
 | [`E_ORBIT_BLOCK_IN_TEXT`](/fr/reference/errors#e-orbit-block-in-text) | Un élément bloc se trouve dans du texte. |
 | [`E_ORBIT_INVALID_MOTION`](/fr/reference/errors#e-orbit-invalid-motion) | `motion=${…}` n'est pas un objet de valeurs de mouvement. |
+| [`E_ORBIT_INVALID_HAPTIC`](/fr/reference/errors#e-orbit-invalid-haptic) | `haptic` n'est pas un type de retour : `light`, `medium`, `heavy`, `selection`, `success`, `warning` ou `error`. |
 | [`E_ORBIT_INVALID_SCROLL_BINDING`](/fr/reference/errors#e-orbit-invalid-scroll-binding) | `scroll-y=${…}` n'est pas une valeur de mouvement. |
 | [`E_ORBIT_INVALID_COLOR`](/fr/reference/errors#e-orbit-invalid-color) | Une couleur qu'orbit ne sait pas lire. |
 | [`E_ORBIT_INSECURE_IMAGE_URL`](/fr/reference/errors#e-orbit-insecure-image-url) | `<img src>` utilise http en clair. Levée pour une adresse écrite dans le template ; pour une adresse venue des données (`src=${…}`), l'image n'affiche rien et l'erreur va à `onError`. |

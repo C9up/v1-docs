@@ -3,7 +3,9 @@
 Ce guide couvre les styles, les écrans, les listes et les images :
 
 - Styles
+- Polices
 - Écrans
+- Menus et dialogues
 - Longues listes
 - Images et dessins vectoriels
 
@@ -28,6 +30,11 @@ elles changent :
 - `dark:` et les valeurs sombres du thème, avec `colorScheme('dark')` ;
 - un ancêtre (`group-data-[…]:`), un frère précédent (`peer-checked:`), les
   enfants et descendants de l'élément (`*:`, `space-y-*`, `[&_svg]:size-4`) ;
+- ce que l'élément contient (`has-[>svg]:`, `has-checked:`, `group-has-[…]:`,
+  `peer-has-[…]:`) : un enfant (`>`) ou un descendant qui correspond à une
+  balise, des classes, des attributs, `:checked` ou `:disabled` ;
+- sa place parmi ses frères (`first:`, `last:`, `only:`, `odd:`, `even:`,
+  `nth-3:`, `first-of-type:`…), suivie quand une liste grandit ou change d'ordre ;
 - la largeur de l'écran (`sm:`, `md:`).
 
 ```ts
@@ -48,6 +55,59 @@ demande un texte plus grand. La mise en page grandit avec le texte : laissez-lui
 de la place plutôt que de fixer une hauteur autour d'une ligne. Changer ce
 réglage, la taille d'affichage ou la langue ne relance pas l'app : le texte
 saisi, le curseur, le focus et la position de défilement restent en place.
+
+### Grilles et dégradés
+
+Une `grid` se met en page comme dans le navigateur : `grid-cols-*` et
+`grid-rows-*` avec des longueurs, des pourcentages, `fr`, `minmax()` et
+`repeat()` (`auto-fill` et `auto-fit` compris), `col-*` et `row-*`,
+`grid-flow-*`, et les alignements `justify-items-*` et `place-*`.
+
+Les dégradés linéaires sont dessinés : `bg-linear-to-*`, `bg-linear-<angle>`,
+`from-*`, `via-*`, `to-*` et leurs positions (`from-10%`), jusqu'à 32 couleurs.
+Une couleur placée par une longueur (`10px`) ne l'est pas.
+
+### Le style propre d'un élément
+
+`style="…"` accepte les propriétés CSS que lisent les classes, et l'emporte sur
+elles ; les couleurs s'écrivent `#…`, `rgb()` ou `hsl()`. Un objet de style,
+`style=${{ … }}`, accepte des valeurs, des getters et, pour la première ligne
+ci-dessous, des valeurs animées. Chaque propriété coûte ce qu'elle touche :
+
+| Propriété | Coût d'un changement |
+|---|---|
+| `opacity`, `translateX`, `translateY`, `scale`, `visible` | appliquée par l'hôte : ni mise en page, ni redessin |
+| `backgroundColor`, `borderColor`, `borderRadius` | un redessin |
+| `width`, `height`, `padding`, `margin`, `gap`, `top`… | une mise en page |
+
+`null` rend la propriété aux classes. Un objet de style est sans effet sur un
+`span` dans un texte.
+
+```ts
+const progress = signal(0)
+html`<div class="h-2 bg-primary" style=${{ width: () => progress() * 2 }}></div>`
+```
+
+## Polices
+
+L'app utilise les polices que déclare sa feuille de style :
+
+```css
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter.woff2');
+  font-weight: 400;
+}
+```
+
+Avec ream-cli 0.3.26 ou plus récent, `ream android:*` cherche le fichier dans le
+dossier [`mobile.assets`](/fr/mobile/building) d'après la fin de son chemin, ici
+`fonts/inter.woff2`, et le place dans l'APK. Les fichiers WOFF et WOFF2 sont
+décodés. Si aucun fichier n'est trouvé, le build le signale et le texte prend la
+police du système. Une graisse sans fichier prend la plus proche.
+
+Comme tout fichier livré avec l'app, une nouvelle police arrive sur les
+téléphones avec un build publié en boutique, pas avec une mise à jour à distance.
 
 ## Écrans
 
@@ -81,6 +141,48 @@ const Home = component(() => {
   même s'il est empilé bien plus tard ; une pile peut se trouver dans un écran
   (un onglet avec son propre historique).
 
+## Menus et dialogues
+
+`overlay(content, { at })` affiche un template au-dessus de l'app, hors de tout
+défilement et de toute découpe, et renvoie la fonction qui le ferme.
+`watchBox(id, listener)` dit où se trouve un élément, chaque fois qu'il bouge :
+
+```ts
+import { overlay, type Place, watchBox } from '@c9up/orbit'
+import { component, html, onUnmount, signal } from '@c9up/aurora'
+
+const More = component(() => {
+  const at = signal<Place | null>(null)
+  let close = () => {}
+
+  const open = () => {
+    close()
+    const stop = watchBox('more', (box) => at(box && { x: box.x, y: box.y + box.height }))
+    const offBackdrop = overlay(() => html`<div class="h-full w-full" @click=${() => close()}></div>`)
+    const offMenu = overlay(() => html`<div class="rounded-md bg-card p-4">…</div>`, { at })
+    close = () => {
+      stop()
+      offMenu()
+      offBackdrop()
+      close = () => {}
+    }
+  }
+  onUnmount(() => close())
+
+  return html`<button id="more" @click=${open}>Plus</button>`
+})
+```
+
+- Sans `at`, la couche couvre la fenêtre et prend tous les appuis : un dialogue,
+  ou le fond qui ferme le menu ci-dessus.
+- Tant que `at()` vaut `null`, la couche est mise en page sans être affichée :
+  `boxOf` peut donc la mesurer avant que vous la placiez.
+- Une couche ne se ferme pas avec le composant qui l'a ouverte : fermez-la dans
+  `onUnmount`.
+
+`onPressOutside` ne signale que les appuis de souris : sur un téléphone,
+utilisez le fond.
+
 ## Longues listes
 
 `each(items, key, render, { lazy: { estimate, overscan, from } })` ne construit
@@ -90,6 +192,11 @@ autres à leur hauteur mesurée (`estimate` pour une ligne pas encore affichée)
 Elle choisit ses lignes avec le calcul de fenêtre d'aurora, et se comporte donc
 comme sur le web ; `from: 'end'` commence en bas et suit les nouvelles lignes
 tant que le lecteur y est — une conversation.
+
+`reveal(id, key)` défile jusqu'à la ligne de cette clé dans la liste `lazy` que
+contient l'élément `id`, et la construit si besoin. `revealEnd(id)` va à la fin,
+`scrollTo(id, y)` à une position, et `watchScroll(id, listener)` suit le
+défilement. Voir la [référence](/fr/mobile/orbit/api#couches-et-defilement).
 
 ## Images et dessins vectoriels
 

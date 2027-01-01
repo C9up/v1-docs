@@ -31,6 +31,20 @@ The exports and errors of `@c9up/orbit`. Overview: [orbit](/en/mobile/orbit/).
 | `StyleTable` | interface | The table `ream css:compile` writes. |
 | `bindMotion` | function | Wires a motion style to a committed view. |
 | `bindScrollY` | function | Feeds a motion value from a scroll view's offset. |
+| `overlay` | function | Shows a layer above the app. |
+| `boxOf` | function | Where an element is in the window. |
+| `boxOfEach` | function | `boxOf` of many elements. |
+| `watchBox` | function | Follows where an element is. |
+| `onPressOutside` | function | Tells of a mouse press outside elements. |
+| `reveal` | function | Scrolls an element, or a lazy row, into view. |
+| `revealEnd` | function | Scrolls to the end. |
+| `scrollOf` | function | How far an element is scrolled. |
+| `scrollTo` | function | Scrolls an element to a position. |
+| `watchScroll` | function | Follows a scroll. |
+| `textOf` | function | The text an element shows. |
+| `afterExit` | function | Runs once exit animations are over. |
+| `windowSize` | function | The window's size. |
+| `OverlayOptions`, `Place`, `Box`, `Scroll` | interface | The types of `overlay`, `boxOf` and `scrollOf`. |
 | `MotionValue`, `MotionNode` | class | Re-exported from `@c9up/aurora/core`; on the phone the host drives them on the UI thread once `useHost` ran. |
 | `MotionStyle`, `SpringOptions`, `TimingOptions` | type | Re-exported from `@c9up/aurora/core`. |
 | `connectServer` | function | One connection to the app's ream server, for pages, comet and relay. |
@@ -113,6 +127,35 @@ Views may nest at most 100 levels deep under the root. The host lays the tree ou
 | `unknownClasses` | `Set<string>` | Classes an element asked for that the stylesheet does not have. |
 | `bindMotion` | `bindMotion(viewTag: number, style: MotionStyle): void` | Wires `style` (`opacity`, `translateX`, `translateY`, `scale`, `visible`) to the view; call once the view is committed. |
 | `bindScrollY` | `bindScrollY(scrollViewTag: number, value: MotionValue): void` | Feeds `value` from the scroll offset of the scroll view. |
+
+#### Layers and scrolling
+
+An element is named by its `id`. Coordinates are in dp, in the window.
+
+| Function | Signature | Description |
+|---|---|---|
+| `overlay` | `overlay(content: () => TemplateResult, options?: OverlayOptions): () => void` | Shows `content` above the app until the returned function is called. Throws `E_ORBIT_NOT_MOUNTED` before `mount()`. |
+| `boxOf` | `boxOf(id: string): Box \| null` | Where the element is in the window as of the last commit, scrolls counted, a `motion` that moves it not; `null` when there is none. |
+| `boxOfEach` | `boxOfEach(ids: readonly string[]): Array<Box \| null>` | `boxOf` of many elements at once, cheaper than one by one. |
+| `watchBox` | `watchBox(id: string, listener: (box: Box \| null) => void): () => void` | Calls `listener` now, then each time the element is elsewhere or gone (`null`). |
+| `onPressOutside` | `onPressOutside(ids: readonly string[], listener: () => void): () => void` | Calls `listener` when a mouse button goes down outside the elements `ids`. Never on a phone: put an `overlay` without `at` behind the menu. |
+| `reveal` | `reveal(id: string, key?: unknown): void` | Scrolls the nearest scroll view as little as shows the element. With `key`, shows that row of the lazy `each` the element holds. |
+| `revealEnd` | `revealEnd(id: string): void` | Scrolls to the end of what scrolls in the element, at the next commit. |
+| `scrollOf` | `scrollOf(id: string): Scroll \| null` | How far what scrolls in the element is scrolled; `null` when nothing does. |
+| `scrollTo` | `scrollTo(id: string, y: number, options?: { smooth?: boolean }): void` | Scrolls it to `y`, in dp, no further than its end; `smooth` glides where the host can. |
+| `watchScroll` | `watchScroll(id: string, listener: (scroll: Scroll, byUser: boolean) => void): () => void` | Calls `listener` at each scroll; `byUser` tells the user's from the app's. |
+| `textOf` | `textOf(id: string): string` | The text the element shows; `""` when there is none. |
+| `afterExit` | `afterExit(id: string, run: () => void): () => void` | Calls `run` once the exit animations in the element are over. A phone plays none: `run` is called at the next commit. |
+| `windowSize` | `windowSize(): { width: number; height: number }` | The window's size in dp, reactive. |
+
+| Type | Shape |
+|---|---|
+| `OverlayOptions` | `{ at?: () => Place \| null; name?: string }` |
+| `Place` | `{ x: number; y: number; width?: number; maxHeight?: number; leaving?: boolean; vars?: Record<string, string> }` |
+| `Box` | `{ x: number; y: number; width: number; height: number; scale?: number }` |
+| `Scroll` | `{ top: number; height: number; content: number }` |
+
+Options of `overlay`. `at` places the layer's corner (without it, it covers the window); `name` lets a layer replace one of the same name that is closing.
 
 #### Server connection
 
@@ -248,6 +291,7 @@ A package's native module, from JS: a Kotlin class extending `com.c9up.orbit.mod
 | Code | Raised when |
 |---|---|
 | [`E_ORBIT_NO_HOST`](/en/reference/errors#e-orbit-no-host) | `mount` ran before `useHost`, or `run` found no orbit host: an app not built by `ream android:*` (`@c9up/orbit/app`), or a `NativeOrbit` module that is not orbit's (`@c9up/orbit/react-native`). |
+| [`E_ORBIT_NOT_MOUNTED`](/en/reference/errors#e-orbit-not-mounted) | `overlay()` runs before `mount()`. |
 | [`E_ORBIT_NO_MODULE`](/en/reference/errors#e-orbit-no-module) | `nativeModule` found no module registry (the app does not run on orbit's native host), or no module of that name (its package is not in the app's dependencies). |
 | [`E_ORBIT_MODULE`](/en/reference/errors#e-orbit-module) | A native module failed without giving a code of its own; the message is the module's. A plain `Error` with this `code`, not a class of `errors`. |
 | [`E_ORBIT_MODULE_GONE`](/en/reference/errors#e-orbit-module-gone) | The native runtime that built this module is gone (the app reloaded): the call reaches nothing. A plain `Error` with this `code`, not a class of `errors`. |
@@ -255,9 +299,10 @@ A package's native module, from JS: a Kotlin class extending `com.c9up.orbit.mod
 | [`E_ORBIT_TREE_TOO_DEEP`](/en/reference/errors#e-orbit-tree-too-deep) | The views nest more than 100 levels deep: the host refuses the commit before it lays it out. |
 | [`E_ORBIT_SVG_VALUE`](/en/reference/errors#e-orbit-svg-value) | A value of an `<svg>` the host cannot read (a `NaN` length, unreadable path data, `points` or `transform`). That shape is left out (path data and `points` are drawn up to the error) and the rest drawn. Reported to `onError`, never thrown. |
 | [`E_ORBIT_NATIVE`](/en/reference/errors#e-orbit-native) | The Android side of the host threw while it measured a text or applied a commit. The rest of the commit stands; reported to `mount`'s `onError`, never thrown. |
-| [`E_ORBIT_UNSUPPORTED_ELEMENT`](/en/reference/errors#e-orbit-unsupported-element) | An element has no native mapping (`select`, `canvas`, or `text` or a gradient inside an `svg`). |
+| [`E_ORBIT_UNSUPPORTED_ELEMENT`](/en/reference/errors#e-orbit-unsupported-element) | An element has no native mapping (`canvas`, `<select multiple>`, or `text` or a gradient inside an `svg`). |
 | [`E_ORBIT_BLOCK_IN_TEXT`](/en/reference/errors#e-orbit-block-in-text) | A block element sits inside text. |
 | [`E_ORBIT_INVALID_MOTION`](/en/reference/errors#e-orbit-invalid-motion) | `motion=${…}` is not an object of motion values. |
+| [`E_ORBIT_INVALID_HAPTIC`](/en/reference/errors#e-orbit-invalid-haptic) | `haptic` is not a kind of feedback: `light`, `medium`, `heavy`, `selection`, `success`, `warning` or `error`. |
 | [`E_ORBIT_INVALID_SCROLL_BINDING`](/en/reference/errors#e-orbit-invalid-scroll-binding) | `scroll-y=${…}` is not a motion value. |
 | [`E_ORBIT_INVALID_COLOR`](/en/reference/errors#e-orbit-invalid-color) | A colour orbit cannot read. |
 | [`E_ORBIT_INSECURE_IMAGE_URL`](/en/reference/errors#e-orbit-insecure-image-url) | `<img src>` uses plain http. Thrown for an address written in the template; for one from data (`src=${…}`) the image shows nothing and the error goes to `onError`. |
