@@ -247,8 +247,8 @@ Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package
 
 Suite `logger`. JSON lines written to an in-memory sink, both at level info. Tasks: one info line with a message, one with a structured object, one from a child logger with bindings, three with `redact` paths (all present in the object, none present, and paths with wildcards), and 100 debug calls below the level (dropped). `@adonisjs/logger` is pino 10.4.0.
 
-::: warning Not the published version
-This table measures the code of the **next** release. The numbers of the published version, 0.1.22, are given under it.
+::: info Measured before the release
+This table measures the sources of 0.1.23, before its release. The numbers of the version before, 0.1.22, are given under it.
 :::
 
 ```bash
@@ -311,8 +311,8 @@ Cases where the `@c9up` package is slower: put then get a 1 KiB file (1.22x slow
 
 Suite `templates`. Same templates, compiled and cached, HTML escaping on. Inker runs with `cacheMode: 'never'` (parse once, production mode); Edge with `cache: true`, the same setting. Tasks: a card with three escaped interpolations, an invoice page of 5 lines, and an invoice page of 200 lines, both with `@if` and `@each`. 50 samples per case. The first render of a template is not in these times: inker walks the parsed template that once, and compiles it to JavaScript for the next ones.
 
-::: warning Not the published version
-This table measures the code of the **next** release. The numbers of the published version, 0.1.26, are given under it. A template registered in memory or rendered from a string is not compiled, so it does not gain as much.
+::: info Measured before the release
+This table measures the sources of 0.1.27, before its release. The numbers of the version before, 0.1.26, are given under it. A template registered in memory or rendered from a string is not compiled, so it does not gain as much.
 :::
 
 ```bash
@@ -338,8 +338,8 @@ Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package
 
 Suite `metrics`. The Prometheus format, with the same three labels and the same eleven buckets on both sides. Tasks: count 40 requests, each with its own labels; time 40 requests in a histogram; and write the page that Prometheus reads, for 40 routes then for 1000, a counter and a histogram each. The suite checks first that both pages hold the same lines. `prom-client` 15.1.3 is marked deprecated on npm; it is still the library most Node applications use for this.
 
-::: warning Not the published version
-This table measures the code of the **next** release. The numbers of the published version, 0.1.7, are given under it.
+::: info Measured before the release
+This table measures the sources of 0.1.8, before its release. The numbers of the version before, 0.1.7, are given under it.
 :::
 
 ```bash
@@ -392,8 +392,8 @@ Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package
 
 Suite `queue`. `@boringnode/queue` is the engine of `@adonisjs/queue`. Jobs are queued in memory, then taken and completed one by one, in order; no worker and no polling interval are involved. The memory driver is the one for development and tests. The Redis drivers are not in this suite.
 
-::: warning Not the published version
-This table measures the code of the **next** release. The numbers of the published version, 0.2.9, are given under it.
+::: info Measured before the release
+This table measures the sources of 0.2.10, before its release. The numbers of the version before, 0.2.9, are given under it.
 :::
 
 ```bash
@@ -419,8 +419,8 @@ Cases where the `@c9up` package is slower: none. Cases where the `@c9up` package
 
 Suite `broadcast`. `@boringnode/transmit` is the engine of `@adonisjs/transmit`. One event is sent to every open stream, over real sockets; the clients live in another process, on other CPUs. Two times are given: until the last client has read the event, and the CPU time spent by the server, on all its threads.
 
-::: warning Not the published version
-This table measures the published `@c9up/relay`, 0.1.30, on the **next** release of `@c9up/ream`. The numbers on the published `@c9up/ream`, 0.2.35, are given under it.
+::: info Measured before the release
+This table measures `@c9up/relay` 0.1.30 on the sources of `@c9up/ream` 0.2.36, before its release. The numbers on `@c9up/ream` 0.2.35 are given under it.
 :::
 
 ```bash
@@ -456,8 +456,8 @@ With `@c9up/ream` up to 0.2.35, events sent in a burst, without waiting for each
 
 Suite `pages`. The server side of an Inertia visit, without rendering the component on the server. Tasks: the JSON of a visit and the whole HTML document of a first load, for a small page and for a page with 100 rows. Both answer the way an application does, from the request to the text (`render`); before, the JSON tasks called the function that only builds the page object. Both read the manifest of the same production build of 60 pages; `@adonisjs/inertia` renders its document with Edge and `@adonisjs/vite`. The suite checks first that the browser gets the same component, props, URL and version.
 
-::: warning Not the published version
-This table measures the code of the **next** release. The numbers of the published version, 0.1.29, are given under it.
+::: info Measured before the release
+This table measures the sources of 0.1.30, before its release. The numbers of the version before, 0.1.29, are given under it.
 :::
 
 ```bash
@@ -512,8 +512,8 @@ Cases where the `@c9up` package is slower: a 20 KiB HTML newsletter (7.60x slowe
 
 Suite `images`. Decode, resize with Lanczos3 and encode at quality 82: a 12-megapixel JPEG to a thumbnail and to 1600 px, a PNG to 400 px, a JPEG to AVIF. The encoders differ, so format and size in pixels are compared, not the bytes. Both write JPEG with a libjpeg-turbo-style encoder, but prism keeps colour at full resolution (4:4:4) where sharp halves it by default (4:2:0): prism writes twice as many samples.
 
-::: warning Not the published version
-This table and the next one measure the code of the **next** release, built from source on Debian 12. The published linux-x64 binaries of `@c9up/prism` 0.1.9 and `@c9up/vellum` 0.1.11 need glibc 2.43 and do not load on this machine. The sources of those versions, built the same way, are given under each table.
+::: info Measured before the release
+This table and the next one measure the sources of `@c9up/prism` 0.1.10 and `@c9up/vellum` 0.1.12, before their release, built on Debian 12. The published linux-x64 binaries of the versions before, `@c9up/prism` 0.1.9 and `@c9up/vellum` 0.1.11, need glibc 2.43 and do not load on this machine. The sources of those versions, built the same way, are given under each table.
 :::
 
 ```bash
@@ -564,8 +564,8 @@ Sources of `@c9up/vellum` 0.1.11, same order: 6.49 ms, 161.70 ms.
 
 AdonisJS has no user interface runtime, so aurora is measured against two libraries that update the page the same way (Solid) or from a virtual tree (Preact). The four suites were taken with 40 samples per case, two passes each, on the same machine. Solid compiles its templates ahead of time; aurora has no build step and prepares each template the first time it is rendered.
 
-::: warning Not the published version
-These four tables measure the code of the **next** release. The numbers of the published version, 0.1.57, are given under each table.
+::: info Measured before the release
+These four tables measure the sources of 0.1.58, before its release. The numbers of the version before, 0.1.57, are given under each table.
 :::
 
 ### Server rendering

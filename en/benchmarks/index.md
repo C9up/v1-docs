@@ -59,7 +59,7 @@ For the HTTP app, the two passes differ by at most 2.5 % on any endpoint and ser
 
 ## Versions
 
-Only published versions are named. The images, PDF, aurora, inker, logging, metrics, queues, server-sent events and Inertia pages tables are the exception: they measure the code of the next release, as the [micro-benchmarks page](/en/benchmarks/micro) says. The database table and the HTTP tables were measured on the packages built from the release commits of the versions below. The other versions are those of the committed lockfiles.
+Only published versions are named. The images, PDF, aurora, inker, logging, metrics, queues, server-sent events and Inertia pages tables are the exception: they measure the sources of the release that followed, before it was out, as the [micro-benchmarks page](/en/benchmarks/micro) says. The database table and the HTTP tables were measured on the packages built from the release commits of the versions below. The other versions are those of the committed lockfiles.
 
 | Role | Package | Version |
 |---|---|---|

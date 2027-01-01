@@ -59,7 +59,7 @@ Pour l'app HTTP, les deux passes diffèrent de 2,5 % au plus sur chaque endpoint
 
 ## Versions
 
-Seules les versions publiées sont citées. Les tableaux des images, des PDF, d'aurora, d'inker, de la journalisation, des métriques, des files de tâches, des événements envoyés par le serveur et des pages Inertia font exception : ils mesurent le code de la prochaine version, comme le dit la [page des micro-benchmarks](/fr/benchmarks/micro). Le tableau de la base de données et ceux de l'app HTTP ont été mesurés sur les paquets construits depuis les commits de release des versions ci-dessous. Les autres versions sont celles des fichiers de verrouillage committés.
+Seules les versions publiées sont citées. Les tableaux des images, des PDF, d'aurora, d'inker, de la journalisation, des métriques, des files de tâches, des événements envoyés par le serveur et des pages Inertia font exception : ils mesurent les sources de la version suivante, avant sa sortie, comme le dit la [page des micro-benchmarks](/fr/benchmarks/micro). Le tableau de la base de données et ceux de l'app HTTP ont été mesurés sur les paquets construits depuis les commits de release des versions ci-dessous. Les autres versions sont celles des fichiers de verrouillage committés.
 
 | Rôle | Paquet | Version |
 |---|---|---|

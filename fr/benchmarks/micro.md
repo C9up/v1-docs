@@ -247,8 +247,8 @@ Cas où le paquet `@c9up` est plus lent : aucun. Cas où il est plus rapide : ac
 
 Suite `logger`. Lignes JSON écrites dans un puits en mémoire, les deux au niveau info. Tâches : une ligne info avec un message, une avec un objet structuré, une venant d'un logger enfant avec des liaisons, trois avec des chemins `redact` (tous présents dans l'objet, aucun présent, et des chemins avec jokers), et 100 appels debug sous le niveau (ignorés). `@adonisjs/logger` est pino 10.4.0.
 
-::: warning Pas la version publiée
-Ce tableau mesure le code de la **prochaine** version. Les chiffres de la version publiée, 0.1.22, sont donnés en dessous.
+::: info Mesuré avant la sortie
+Ce tableau mesure les sources de la version 0.1.23, avant sa sortie. Les chiffres de la version précédente, 0.1.22, sont donnés en dessous.
 :::
 
 ```bash
@@ -311,8 +311,8 @@ Cas où le paquet `@c9up` est plus lent : put then get a 1 KiB file (1,22x plus 
 
 Suite `templates`. Mêmes modèles, compilés et mis en cache, échappement HTML actif. Inker tourne avec `cacheMode: 'never'` (analyse une seule fois, mode production) ; Edge avec `cache: true`, le réglage équivalent. Tâches : une carte avec trois interpolations échappées, une page de facture de 5 lignes, et une page de facture de 200 lignes, toutes deux avec `@if` et `@each`. 50 échantillons par cas. Le premier rendu d'un modèle n'est pas dans ces temps : inker parcourt alors le modèle analysé, et le compile en JavaScript pour les rendus suivants.
 
-::: warning Pas la version publiée
-Ce tableau mesure le code de la **prochaine** version. Les chiffres de la version publiée, 0.1.26, sont donnés en dessous. Un modèle enregistré en mémoire ou rendu depuis une chaîne n'est pas compilé, il gagne donc moins.
+::: info Mesuré avant la sortie
+Ce tableau mesure les sources de la version 0.1.27, avant sa sortie. Les chiffres de la version précédente, 0.1.26, sont donnés en dessous. Un modèle enregistré en mémoire ou rendu depuis une chaîne n'est pas compilé, il gagne donc moins.
 :::
 
 ```bash
@@ -338,8 +338,8 @@ Cas où le paquet `@c9up` est plus lent : aucun. Cas où il est plus rapide : ca
 
 Suite `metrics`. Le format Prometheus, avec les trois mêmes étiquettes et les onze mêmes intervalles des deux côtés. Tâches : compter 40 requêtes, chacune avec ses étiquettes ; mesurer la durée de 40 requêtes dans un histogramme ; et écrire la page que lit Prometheus, pour 40 routes puis pour 1000, avec un compteur et un histogramme chacune. La suite vérifie d'abord que les deux pages contiennent les mêmes lignes. `prom-client` 15.1.3 est marqué obsolète sur npm ; c'est encore la bibliothèque la plus utilisée pour cela dans les applications Node.
 
-::: warning Pas la version publiée
-Ce tableau mesure le code de la **prochaine** version. Les chiffres de la version publiée, 0.1.7, sont donnés en dessous.
+::: info Mesuré avant la sortie
+Ce tableau mesure les sources de la version 0.1.8, avant sa sortie. Les chiffres de la version précédente, 0.1.7, sont donnés en dessous.
 :::
 
 ```bash
@@ -392,8 +392,8 @@ Cas où le paquet `@c9up` est plus lent : aucun. Cas où le paquet `@c9up` est p
 
 Suite `queue`. `@boringnode/queue` est le moteur de `@adonisjs/queue`. Des tâches sont mises en file en mémoire, puis prises et terminées une par une, dans l'ordre ; ni worker ni intervalle d'interrogation n'entrent en jeu. Le pilote en mémoire est celui du développement et des tests. Les pilotes Redis ne sont pas dans cette suite.
 
-::: warning Pas la version publiée
-Ce tableau mesure le code de la **prochaine** version. Les chiffres de la version publiée, 0.2.9, sont donnés en dessous.
+::: info Mesuré avant la sortie
+Ce tableau mesure les sources de la version 0.2.10, avant sa sortie. Les chiffres de la version précédente, 0.2.9, sont donnés en dessous.
 :::
 
 ```bash
@@ -419,8 +419,8 @@ Cas où le paquet `@c9up` est plus lent : aucun. Cas où le paquet `@c9up` est p
 
 Suite `broadcast`. `@boringnode/transmit` est le moteur de `@adonisjs/transmit`. Un événement est envoyé à tous les flux ouverts, par de vraies sockets ; les clients vivent dans un autre processus, sur d'autres CPU. Deux temps sont donnés : jusqu'à ce que le dernier client ait lu l'événement, et le temps CPU dépensé par le serveur, sur tous ses threads.
 
-::: warning Pas la version publiée
-Ce tableau mesure le `@c9up/relay` publié, 0.1.30, sur la **prochaine** version de `@c9up/ream`. Les chiffres sur le `@c9up/ream` publié, 0.2.35, sont donnés en dessous.
+::: info Mesuré avant la sortie
+Ce tableau mesure `@c9up/relay` 0.1.30 sur les sources de `@c9up/ream` 0.2.36, avant sa sortie. Les chiffres sur `@c9up/ream` 0.2.35 sont donnés en dessous.
 :::
 
 ```bash
@@ -456,8 +456,8 @@ Avec `@c9up/ream` jusqu'à la 0.2.35, des événements envoyés en rafale, sans 
 
 Suite `pages`. Le côté serveur d'une visite Inertia, sans rendu du composant sur le serveur. Tâches : le JSON d'une visite et le document HTML complet d'un premier chargement, pour une petite page et pour une page de 100 lignes. Les deux répondent comme dans une application, de la requête jusqu'au texte (`render`) ; avant, les tâches JSON appelaient la fonction qui construit seulement l'objet de page. Les deux lisent le manifeste du même build de production de 60 pages ; `@adonisjs/inertia` rend son document avec Edge et `@adonisjs/vite`. La suite vérifie d'abord que le navigateur reçoit le même composant, les mêmes props, la même URL et la même version.
 
-::: warning Pas la version publiée
-Ce tableau mesure le code de la **prochaine** version. Les chiffres de la version publiée, 0.1.29, sont donnés en dessous.
+::: info Mesuré avant la sortie
+Ce tableau mesure les sources de la version 0.1.30, avant sa sortie. Les chiffres de la version précédente, 0.1.29, sont donnés en dessous.
 :::
 
 ```bash
@@ -512,8 +512,8 @@ Cas où le paquet `@c9up` est plus lent : a 20 KiB HTML newsletter (7,60x plus l
 
 Suite `images`. Décodage, redimensionnement en Lanczos3 et encodage en qualité 82 : un JPEG de 12 mégapixels vers une vignette et vers 1600 px, un PNG vers 400 px, un JPEG vers AVIF. Les encodeurs diffèrent : le format et la taille en pixels sont comparés, pas les octets. Les deux écrivent le JPEG avec un encodeur de la famille libjpeg-turbo, mais prism garde la couleur en pleine résolution (4:4:4), alors que sharp la réduit de moitié par défaut (4:2:0) : prism écrit deux fois plus d'échantillons.
 
-::: warning Pas la version publiée
-Ce tableau et le suivant mesurent le code de la **prochaine** version, compilé depuis les sources sur Debian 12. Les binaires linux-x64 publiés de `@c9up/prism` 0.1.9 et de `@c9up/vellum` 0.1.11 demandent la glibc 2.43 et ne se chargent pas sur cette machine. Les sources de ces versions, compilées de la même façon, sont données sous chaque tableau.
+::: info Mesuré avant la sortie
+Ce tableau et le suivant mesurent les sources de `@c9up/prism` 0.1.10 et de `@c9up/vellum` 0.1.12, avant leur sortie, compilées sur Debian 12. Les binaires linux-x64 publiés des versions précédentes, `@c9up/prism` 0.1.9 et `@c9up/vellum` 0.1.11, demandent la glibc 2.43 et ne se chargent pas sur cette machine. Les sources de ces versions, compilées de la même façon, sont données sous chaque tableau.
 :::
 
 ```bash
@@ -564,8 +564,8 @@ Sources de `@c9up/vellum` 0.1.11, dans le même ordre : 6,49 ms, 161,70 ms.
 
 AdonisJS n'a pas de moteur d'interface. aurora est donc mesuré face à deux bibliothèques, l'une qui met la page à jour de la même façon (Solid), l'autre qui passe par un arbre virtuel (Preact). Les quatre suites ont été prises avec 40 échantillons par cas, deux passes chacune, sur la même machine. Solid compile ses templates à l'avance ; aurora n'a pas d'étape de build et prépare chaque template à son premier rendu.
 
-::: warning Pas la version publiée
-Ces quatre tableaux mesurent le code de la **prochaine** version. Les chiffres de la version publiée, 0.1.57, sont donnés sous chaque tableau.
+::: info Mesuré avant la sortie
+Ces quatre tableaux mesurent les sources de la version 0.1.58, avant sa sortie. Les chiffres de la version précédente, 0.1.57, sont donnés sous chaque tableau.
 :::
 
 ### Rendu serveur
