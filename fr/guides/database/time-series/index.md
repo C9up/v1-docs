@@ -72,7 +72,7 @@ La configuration vit sous la clé `timeseries` (repli sur `eon`), écrite avec `
 ```typescript
 // config/timeseries.ts
 import { defineConfig } from '@c9up/eon'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   url: env.get('TDENGINE_URL'), // URL WebSocket de taosAdapter, ex. ws://localhost:6041

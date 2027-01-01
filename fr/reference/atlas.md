@@ -218,6 +218,8 @@ Il n'y a pas de repli en JavaScript. Sans les binaires, la première requête l�
 | `migration:unlock` | Retire un verrou de migration bloqué. |
 | `db:wipe` | Supprime toutes les tables, table des migrations comprise. |
 | `db:seed` | Exécute les seeders (`--files=A,B`, `--connection=name`). |
+| `db:create` | Créer la base de la connexion (`--connection=name`). Ne fait rien si elle existe déjà. |
+| `db:drop` | Supprimer la base de la connexion (`--connection=name`). En production, demande confirmation, sauf avec `--force`. |
 | `make:migration` | Crée une migration horodatée. |
 | `make:outbox-migration` | Crée la migration des tables de l'outbox (`--tenant`, `--connection`). |
 | `make:seeder` | Crée un seeder. |
@@ -434,6 +436,9 @@ Chaque code est une classe de l'espace de noms `errors` (`import { errors } from
 | [`E_ATLAS_MIGRATION_INVALID`](/fr/reference/errors#e-atlas-migration-invalid) | Un fichier de migration n'exporte pas de classe par défaut. |
 | [`E_ATLAS_MIGRATION_DUPLICATE`](/fr/reference/errors#e-atlas-migration-duplicate) | Deux fichiers de migration partagent un nom. |
 | [`E_ATLAS_MIGRATION_COMPILE_EMPTY`](/fr/reference/errors#e-atlas-migration-compile-empty) | Une migration s'est compilée en aucune instruction SQL. |
+| [`E_ATLAS_UNSUPPORTED_DB_ADMINISTRATION`](/fr/reference/errors#e-atlas-unsupported-db-administration) | `db:create` ou `db:drop` ne peut pas agir sur cette connexion : son URL ne se lit pas, son schéma n'est ni PostgreSQL, ni MySQL, ni SQLite, ou c'est une base SQLite en mémoire. |
+| [`E_ATLAS_MISSING_DATABASE_NAME`](/fr/reference/errors#e-atlas-missing-database-name) | `db:create` ou `db:drop` n'a pas trouvé de nom de base dans l'URL de la connexion. |
+| [`E_ATLAS_INVALID_DATABASE_NAME`](/fr/reference/errors#e-atlas-invalid-database-name) | `db:create` ou `db:drop` refuse le nom de la base : lettres, chiffres, `_` et `-` seulement, 63 caractères au plus. |
 | [`E_UNABLE_ACQUIRE_LOCK`](/fr/reference/errors#e-unable-acquire-lock) | Une autre exécution tient le verrou de migration. Attendez-la, ou libérez un verrou resté bloqué avec `migration:unlock`. |
 | [`E_UNABLE_RELEASE_LOCK`](/fr/reference/errors#e-unable-release-lock) | L'exécution a réussi, mais son verrou de migration a été libéré pendant qu'elle le tenait (`migration:unlock` en cours d'exécution) : une autre exécution a pu migrer en même temps. |
 | [`E_ROLLBACK_DISABLED_IN_PRODUCTION`](/fr/reference/errors#e-rollback-disabled-in-production) | Un rollback, reset, refresh, fresh ou wipe en production sans `--force`. |

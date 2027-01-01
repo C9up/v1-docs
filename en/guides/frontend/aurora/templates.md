@@ -21,7 +21,8 @@ Slots inside templates are typed positions:
 - **Attribute slot** — `<a href="${url}">` sets an attribute; if the value is a signal, the attribute re-renders on change. A slot that is the whole value leaves the attribute out for `null`, `undefined` or `false` and writes it empty for `true`, on the server as in the browser; joined with static text (`class="a ${x}"`), `null`, `undefined` and `false` add nothing. The server writes a value that holds a slot between quotes even when the template leaves it unquoted: `title=${x}` with an empty `x` gives `title=""`, never `title=` followed by the next attribute. Quote your values anyway, as the examples here do.
 - **Property slot** — `<input .value="${signal}">` (dotted prefix) writes a DOM property.
 - **Boolean attribute** — `<button ?disabled="${signal}">` toggles the attribute presence.
-- **Event slot** — `<button @click="${handler}">` adds a listener.
+- **Event slot** — `<button @click="${handler}">` adds a listener. [Modifiers](/en/guides/frontend/aurora/elements#event-modifiers-—-submit-prevent) go in its name: `@submit.prevent`, `@keydown.enter`.
+- **Ref slot** — `<input ref=${field}>` gives you the element: see [Elements and events](/en/guides/frontend/aurora/elements).
 - **Nested template** — see the example below.
 
   ```ts

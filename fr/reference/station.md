@@ -122,7 +122,7 @@ Un formulaire qui envoie vers `POST /admin/<slug>/:id` choisit la méthode avec 
 // start/admin.ts
 import station from '@c9up/station/services/main'
 import { defineResource } from '@c9up/station'
-import User from '#models/user'
+import User from '#models/user.js'
 
 station.register(defineResource({ entity: User, label: 'Users' }))
 ```

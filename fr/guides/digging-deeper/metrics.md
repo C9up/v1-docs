@@ -38,7 +38,7 @@ Débit, latence et taux d'erreur — les trois chiffres sans lesquels une applic
 ```ts
 // config/metrics.ts
 import { defineConfig, drivers } from '@c9up/parsec'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   default: env.get('METRICS_EXPORTER', 'prometheus'),
@@ -155,7 +155,7 @@ Délibérément **pas** monté par le provider. Un corps de métriques nomme tou
 import router from '@c9up/ream/services/router'
 import metrics from '@c9up/parsec/services/main'
 import { metricsHandler } from '@c9up/parsec/endpoint'
-import env from '#start/env'
+import env from '#start/env.js'
 
 router.get(
   '/__metrics',

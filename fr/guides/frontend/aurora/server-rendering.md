@@ -25,14 +25,14 @@ export const Counter = component((props: { label: string }) => {
 
 Cette entrée contient ce avec quoi on écrit un composant : les signaux
 (`signal`, `memo`, `effect`, `batch`, `untrack`, `onCleanup`), `html`,
-`component` avec son cycle de vie et son contexte, `each`, `uid`, `cn`,
-`command`, `form` et `errors`. Elle se charge là où il n'y a ni DOM, ni
+`component` avec son cycle de vie et son contexte, `ref`, `each`, `uid`, `cn`,
+`command`, `form`, `resource`, `interval`, `timeout`, `debounce` et `errors`. Elle se charge là où il n'y a ni DOM, ni
 module Node, ni `await` de haut niveau — un test parcourt son graphe d'imports
 pour que ça le reste. `@c9up/aurora` réexporte les mêmes fonctions : une app
 existante ne change rien, et un composant écrit avec le cœur se rend toujours
 avec `render()` et `aurora.render()`.
 
-`byId` n'est pas dans le cœur : il lit `document`.
+`byId`, `on` et `hotkey` ne sont pas dans le cœur : il leur faut une page.
 
 ### Écrire un moteur de rendu — `@c9up/aurora/renderer`
 

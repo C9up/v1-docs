@@ -89,7 +89,7 @@ session de warden.** Sans elle, le premier login lève `E_WARDEN_INVALID_CONFIG`
 **Les tests passent de Japa à helix.** Les fichiers sont `*.test.ts`, les
 assertions sont `expect`, il n'y a pas de `testUtils.db()` (migrez avant le run,
 videz les tables vous-même), le `loginAs()` d'un guard de session demande un
-`sessionSeeder` que le plugin n'accepte pas encore, et des fichiers qui
+`sessionSeeder` sur `apiClient()`, et des fichiers qui
 partagent une base SQLite demandent `--threads=1`.
 
 Le [guide de migration](/fr/start/migrating-from-adonisjs) montre chacun de ces

@@ -72,7 +72,7 @@ Config lives under the `timeseries` key (falling back to `eon`), authored with `
 ```typescript
 // config/timeseries.ts
 import { defineConfig } from '@c9up/eon'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   url: env.get('TDENGINE_URL'), // taosAdapter WebSocket URL, e.g. ws://localhost:6041

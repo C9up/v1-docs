@@ -217,7 +217,7 @@ A custom OAuth2 driver extends `Oauth2Driver` and sets `provider`, `authorizeUrl
 
 ```ts
 import { defineConfig, oidc, socials } from '@c9up/transit'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   google: socials.google({

@@ -271,6 +271,10 @@ export const sidebar_en = {
               "link": "/en/guides/frontend/aurora/signals"
             },
             {
+              "text": "Elements and events",
+              "link": "/en/guides/frontend/aurora/elements"
+            },
+            {
               "text": "Server rendering",
               "link": "/en/guides/frontend/aurora/server-rendering"
             },
@@ -285,6 +289,10 @@ export const sidebar_en = {
             {
               "text": "Forms and actions",
               "link": "/en/guides/frontend/aurora/forms"
+            },
+            {
+              "text": "API client and services",
+              "link": "/en/guides/frontend/aurora/services"
             },
             {
               "text": "Live components",
@@ -1477,6 +1485,10 @@ export const sidebar_fr = {
               "link": "/fr/guides/frontend/aurora/signals"
             },
             {
+              "text": "Éléments et événements",
+              "link": "/fr/guides/frontend/aurora/elements"
+            },
+            {
               "text": "Rendu serveur",
               "link": "/fr/guides/frontend/aurora/server-rendering"
             },
@@ -1491,6 +1503,10 @@ export const sidebar_fr = {
             {
               "text": "Formulaires et actions",
               "link": "/fr/guides/frontend/aurora/forms"
+            },
+            {
+              "text": "Client d'API et services",
+              "link": "/fr/guides/frontend/aurora/services"
             },
             {
               "text": "Composants live",

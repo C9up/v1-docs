@@ -154,6 +154,11 @@ await db.ping()   // liveness check against the bound connection
 await db.close()  // close the bound connection's pool
 ```
 
+`ping()` makes a round trip to the server every time. A query does not test its
+connection first when that connection was used successfully within the last
+second, so a query that succeeds is one round trip. A connection idle for longer
+is tested before it is used, and replaced when it is dead.
+
 `db.dialect` exposes the bound connection's dialect (`'sqlite'` | `'postgres'`
 | `'mysql'`).
 

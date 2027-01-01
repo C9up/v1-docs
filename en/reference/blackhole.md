@@ -260,7 +260,7 @@ const [error, user] = await login.penalize(`login_${email}`, () => verify(email,
 
 ```ts
 import { defineConfig, stores } from '@c9up/blackhole'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   secret: env.get('APP_KEY'),

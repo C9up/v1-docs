@@ -25,13 +25,14 @@ export const Counter = component((props: { label: string }) => {
 
 The entry holds what a component is written with: signals (`signal`, `memo`,
 `effect`, `batch`, `untrack`, `onCleanup`), `html`, `component` and its
-lifecycle and context, `each`, `uid`, `cn`, `command`, `form` and `errors`.
+lifecycle and context, `ref`, `each`, `uid`, `cn`, `command`, `form`,
+`resource`, `interval`, `timeout`, `debounce` and `errors`.
 It loads where there is no DOM, no Node module and no top-level await — a test
 walks its import graph so it stays that way. `@c9up/aurora` re-exports the same
 functions, so an existing app changes nothing, and a component written against
 the core still renders with `render()` and `aurora.render()`.
 
-`byId` is not in the core: it reads `document`.
+`byId`, `on` and `hotkey` are not in the core: they need a page.
 
 ### Writing a renderer — `@c9up/aurora/renderer`
 

@@ -47,6 +47,26 @@ d'encodeur avec perte, donc ce chemin passe par libwebp. `quality: 100`
 sélectionne le sans-perte — la seule valeur qui ne peut pas vouloir dire
 « compresse un peu ».
 
+### Le JPEG garde ses couleurs
+
+Le JPEG est écrit par libjpeg-turbo, avec la couleur en pleine résolution
+(4:4:4) : les bords et les textes colorés restent nets. Les tables de Huffman
+sont calculées pour chaque image, ce qui réduit le fichier. Seule l'écriture
+passe par ce code C : un JPEG envoyé par un utilisateur est toujours lu par un
+décodeur Rust.
+
+### Vignettes de gros JPEG
+
+Quand la première étape est un `resize` ou un `thumbnail` vers un quart au plus
+de la largeur et de la hauteur du JPEG, celui-ci est lu directement à 1/2 ou
+1/4 de sa taille, toujours au moins le double de la taille demandée. C'est
+automatique. Les dimensions du résultat ne changent pas, quelques pixels
+diffèrent légèrement d'une lecture complète, et les limites portent toujours
+sur la taille d'origine. Placez le redimensionnement en premier pour en
+profiter : après un recadrage ou un filtre, le JPEG est lu en entier.
+
+Les binaires reposent en partie sur le travail de l'Independent JPEG Group.
+
 ### L'AVIF prend un effort
 
 ```ts
@@ -61,8 +81,8 @@ près. Seul l'AVIF a ce réglage.
 
 ### Ce qu'il faut pour l'installer : rien
 
-Les binaires publiés embarquent leurs codecs. libwebp est vendorisée, et
-libdav1d — le *décodeur* AVIF, sans lequel un AVIF s'écrirait sans jamais
+Les binaires publiés embarquent leurs codecs. libwebp et libjpeg-turbo sont
+vendorisées, et libdav1d — le *décodeur* AVIF, sans lequel un AVIF s'écrirait sans jamais
 pouvoir se relire — est compilée depuis les sources et liée statiquement par le
 workflow de release. `ldd` sur un binaire publié ne liste que libc, libm et
 libgcc, et c'est tout.
@@ -71,7 +91,7 @@ libgcc, et c'est tout.
 
 Seulement si aucun binaire précompilé ne correspond à la plateforme, ou pour
 travailler sur la crate elle-même. libwebp ne coûte toujours qu'un compilateur
-C. libdav1d est celle qui demande quelque chose, et il y a deux façons de la
+C, et libjpeg-turbo ajoute `cmake`. libdav1d est celle qui demande le plus, et il y a deux façons de la
 lui donner :
 
 - **une libdav1d système** — `libdav1d-dev` sur Debian, `dav1d` sur Homebrew,

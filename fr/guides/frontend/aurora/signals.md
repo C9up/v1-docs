@@ -9,6 +9,7 @@ Ce guide couvre les signaux, les effets et les mémos :
 - Des ids qui survivent à l'hydratation — `uid`, `resetIds`, `byId`
 - Contexte — `createContext`, `provide`, `inject`
 - Valeurs animées — `MotionValue`, `motion`, `scroll-y`
+- Objets de style — `style=${{ … }}`
 
 ## Signaux — `signal`, `effect`, `memo`
 
@@ -149,22 +150,43 @@ const Price = component((props) => {
 })
 ```
 
+#### Arrêter ce qui a été démarré — `onCleanup`
+
+`onCleanup(fn)` exécute `fn` quand ce qui est en cours de construction prend fin,
+et renvoie une fonction qui l'exécute tout de suite à la place :
+
+- dans le setup ou l'`onMount` d'un composant : au démontage du composant ;
+- dans un `effect` ou un `memo` : avant chaque réexécution, et quand il est libéré ;
+- partout ailleurs (un gestionnaire d'événement, après un `await`) : seulement par
+  la fonction renvoyée. Le développement le signale dans la console.
+
+Côté serveur, le nettoyage d'un setup s'exécute une fois la page rendue.
+[Éléments et événements](/fr/guides/frontend/aurora/elements#arreter-ce-qu-un-composant-a-demarre-—-oncleanup)
+le compare à `onUnmount`, et montre les écouteurs et les minuteurs qui le
+contiennent déjà.
+
 ### Des ids qui survivent à l'hydratation — `uid`, `resetIds`, `byId`
 
-Les templates n'ont pas de directive `ref` : un composant qui doit mesurer,
-focaliser ou ancrer un nœud le retrouve par son id — et le câblage ARIA en a
-besoin de toute façon, puisque l'`aria-controls` d'un déclencheur doit nommer
-l'id que son contenu porte réellement.
+Le câblage ARIA a besoin d'ids : l'`aria-controls` d'un déclencheur doit nommer
+l'id que son contenu porte réellement. `uid` en crée un identique côté serveur et
+dans le navigateur :
 
 ```ts
-import { byId, component, html, onMount, uid } from '@c9up/aurora'
+import { component, html, uid } from '@c9up/aurora'
 
-const Anchored = component(() => {
-  const id = uid('trigger')
-  onMount(() => position(byId(id)))
-  return html`<span id="${id}">?</span>`
+const Section = component((props: { title: string; text: string }) => {
+  const id = uid('panel')
+  return html`
+    <button aria-controls=${id}>${props.title}</button>
+    <div id=${id}>${props.text}</div>
+  `
 })
 ```
+
+Pour atteindre un élément que votre composant a affiché, utilisez une
+[`ref`](/fr/guides/frontend/aurora/elements#atteindre-un-element-—-ref), sans id.
+`byId(id)` sert pour un élément créé par une autre partie de la page ; il répond
+`null` côté serveur.
 
 Le compteur est monotone : la séquence ne dépend que de l'ordre de construction
 des composants — identique sur le serveur et dans le navigateur pour le même
@@ -301,3 +323,42 @@ fichier de composant tourne dans le navigateur et sur un téléphone
 - La rotation et la couleur ne sont pas prises en charge, sur aucun hôte.
 - Côté serveur, rien de `motion` ni de `scroll-y` n'est écrit ; le client les
   lie à l'hydratation.
+
+### Objets de style — `style=${{ … }}`
+
+`style=${…}` accepte un objet aussi bien qu'une chaîne. Chaque valeur est liée à
+sa propre propriété, et la propriété dit quelle part de la page un changement
+touche :
+
+```js
+const y = new MotionValue(0)
+
+html`
+  <header style=${{
+    opacity: y.interpolate([0, 200], [1, 0.2]), // redessiné, hors du thread JS
+    backgroundColor: () => (dirty() ? '#fef3c7' : '#ffffff'), // redessiné
+    height: () => (open() ? 120 : 64), // remis en page
+  }}>…</header>
+  <main scroll-y=${y}>…</main>`
+```
+
+| Phase | Propriétés | Quand la valeur change |
+|---|---|---|
+| dessin | `opacity`, `translateX`, `translateY`, `scale`, `visible`, `backgroundColor`, `borderColor`, `borderRadius` | L'élément est redessiné, rien n'est remis en page. |
+| mise en page | `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `top`, `right`, `bottom`, `left`, `padding` et `margin` (et chaque côté : `paddingTop`…), `gap` | La mise en page est refaite, puis le dessin. Aucun élément n'est reconstruit. |
+
+- Une valeur est une constante, ou bien un signal ou une fonction, suivis chacun
+  à part. Lisez le signal dans la fonction, pas en construisant l'objet :
+  `opacity: o()` ne change jamais.
+- `opacity`, `translateX`, `translateY`, `scale` et `visible` acceptent aussi une
+  `MotionValue` ou une de ses interpolations, animée comme avec `motion=${…}`.
+- Un nombre est en px (dp sur un téléphone). Une propriété de mise en page accepte
+  aussi un pourcentage (`'50%'`), et `'auto'` là où CSS l'accepte. `null` laisse la
+  propriété aux classes.
+- `translateX` et `translateY` sont une seule propriété CSS, `translate` : un
+  changement de l'une écrit les deux.
+- Le serveur écrit les valeurs telles qu'elles sont à ce moment, valeurs animées
+  comprises.
+- Tout le reste lève `E_AURORA_INVALID_STYLE` : une propriété inconnue (la `color`
+  du texte et la rotation en font partie), une autre unité, `padding` à côté de
+  `paddingTop`. Une chaîne écrit toujours n'importe quel CSS : `style="…"`.

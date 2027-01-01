@@ -285,7 +285,7 @@ These endpoints read their parameters from the body only; an OAuth parameter in 
 import { defineConfig } from '@c9up/visa/config'
 import { AtlasStore } from '@c9up/visa/stores/atlas'
 import db from '@c9up/atlas/services/db'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   issuer: env.get('VISA_ISSUER'),

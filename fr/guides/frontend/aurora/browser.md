@@ -138,12 +138,12 @@ api.setHeader('Accept-Language', 'fr')            // gestion des headers par dé
 **Gestion d'erreur sans try/catch** — `attempt()` transforme le throw en résultat discriminé, donc un submit de formulaire branche au lieu d'encapsuler chaque appel :
 
 ```js
-import { HttpClient } from '@c9up/aurora'
+import { fieldErrors, HttpClient } from '@c9up/aurora'
 const api = new HttpClient()
 
 const r = await api.attempt(api.post('/auth/login', creds))
 if (r.ok) user(r.data)
-else fieldErrors(r.error.data)   // r.error = l'erreur HTTP ; .data = corps 4xx parsé
+else f.setErrors(fieldErrors(r.error))   // un message par champ refusé
 ```
 
 `attempt` résout `{ ok: false, error }` sur une `errors.E_AURORA_HTTP_REQUEST_FAILED` (non-2xx) ; les vraies pannes de transport (hors-ligne, DNS) rejettent toujours — elles sont exceptionnelles.
@@ -156,6 +156,18 @@ const controller = new AbortController()
 api.get('/search', { query: { q }, signal: controller.signal })
 controller.abort()                                      // annule en vol
 ```
+
+**Fichiers** — `upload` envoie des fichiers et donne sa progression, `download` enregistre ce que le serveur envoie, `blob` le lit, et `saveFile` enregistre ce que la page a déjà :
+
+```ts
+const sending = http.upload('/documents', { file, kind: 'invoice' })
+sending.progress()   // un signal, de 0 à 1
+await sending
+
+await http.download('/documents/42/download')
+```
+
+[Client d'API et services](/fr/guides/frontend/aurora/services) les détaille, avec un seul client pour toute l'app grâce à `createApi`, et des services à étendre.
 
 ## Constructeur d'URL — `urlFor`
 

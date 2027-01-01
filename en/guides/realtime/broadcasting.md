@@ -184,7 +184,7 @@ its events and broadcasts, in a listener it writes and reads like any other.
 // start/services.ts
 import emitter from '@c9up/ream/events/services/main'
 import relay from '@c9up/relay/services/main'
-import { TaskAssigned } from '#events/task_assigned'
+import { TaskAssigned } from '#events/task_assigned.js'
 
 emitter.on(TaskAssigned, (event) => {
   relay.broadcast(`project/${event.projectId}`, { type: 'task.assigned', taskId: event.taskId })

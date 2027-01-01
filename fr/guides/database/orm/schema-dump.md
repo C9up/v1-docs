@@ -43,7 +43,7 @@ fabriques restent exportées :
 ```ts
 // commands/atlas-check-legacy.ts
 import { schemaCheckCommand } from '@c9up/atlas'
-import { LegacyUser } from '#models/legacy_user'
+import { LegacyUser } from '#models/legacy_user.js'
 export default schemaCheckCommand([LegacyUser])
 
 // reamrc.ts → commands: [
@@ -195,7 +195,7 @@ positif.
 
 ```ts
 import { checkSchema, formatSchemaFindings } from '@c9up/atlas'
-import { User } from '#models/user'
+import { User } from '#models/user.js'
 
 const findings = await checkSchema([User], db, 'postgres')
 console.log(formatSchemaFindings(findings))
@@ -252,8 +252,8 @@ Activez-le dans `config/database.ts`. Atlas n'a pas de registre global d'entité
 
 ```typescript
 import { defineConfig } from '@c9up/atlas'
-import { User } from '#models/user'
-import { Post } from '#models/post'
+import { User } from '#models/user.js'
+import { Post } from '#models/post.js'
 
 export default defineConfig({
   // ...connexions...
@@ -282,8 +282,8 @@ Atlas fournit une commande pour le ConsoleKernel de Ream. Listez vos modèles da
 ```typescript
 // commands/atlas-check.ts
 import { schemaCheckCommand } from '@c9up/atlas'
-import { User } from '#models/user'
-import { Post } from '#models/post'
+import { User } from '#models/user.js'
+import { Post } from '#models/post.js'
 export default schemaCheckCommand([User, Post])
 ```
 

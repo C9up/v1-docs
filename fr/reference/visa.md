@@ -285,7 +285,7 @@ Ces endpoints lisent leurs paramètres dans le corps uniquement ; un paramètre 
 import { defineConfig } from '@c9up/visa/config'
 import { AtlasStore } from '@c9up/visa/stores/atlas'
 import db from '@c9up/atlas/services/db'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   issuer: env.get('VISA_ISSUER'),

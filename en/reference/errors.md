@@ -499,6 +499,9 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-atlas-migration-invalid"></span>`E_ATLAS_MIGRATION_INVALID` | 500 | A migration file does not default-export a class. |
 | <span id="e-atlas-migration-duplicate"></span>`E_ATLAS_MIGRATION_DUPLICATE` | 500 | Two migration files share a name. |
 | <span id="e-atlas-migration-compile-empty"></span>`E_ATLAS_MIGRATION_COMPILE_EMPTY` | 500 | A migration compiled to no SQL statement. |
+| <span id="e-atlas-unsupported-db-administration"></span>`E_ATLAS_UNSUPPORTED_DB_ADMINISTRATION` | 500 | `db:create` or `db:drop` cannot work on this connection: its URL does not parse, its scheme is not PostgreSQL, MySQL or SQLite, or it is an in-memory SQLite database. |
+| <span id="e-atlas-missing-database-name"></span>`E_ATLAS_MISSING_DATABASE_NAME` | 500 | `db:create` or `db:drop` found no database name in the connection's URL. |
+| <span id="e-atlas-invalid-database-name"></span>`E_ATLAS_INVALID_DATABASE_NAME` | 500 | `db:create` or `db:drop` refuses the database name: letters, digits, `_` and `-` only, 63 characters at most. |
 | <span id="e-rollback-disabled-in-production"></span>`E_ROLLBACK_DISABLED_IN_PRODUCTION` | 500 | A rollback, reset, refresh, fresh or wipe in production without `--force`. |
 | <span id="e-atlas-dry-run-write"></span>`E_ATLAS_DRY_RUN_WRITE` | 500 | A migration tried to write while running under `dryRun()`. |
 | <span id="e-defer-requires-transaction"></span>`E_DEFER_REQUIRES_TRANSACTION` | 500 | A migration uses `this.defer()` on an adapter without an interactive `transaction()`. |
@@ -674,6 +677,7 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-aurora-visits-need-photon"></span>`E_AURORA_VISITS_NEED_PHOTON` | 500 | `visits` is on but `@c9up/photon` is not installed, or too old (0.1.25 and later speak the protocol for aurora). |
 | <span id="e-aurora-visit-props"></span>`E_AURORA_VISIT_PROPS` | 500 | With `visits` on, a page's props (shared ones merged in) were not an object, as the protocol's `page.props` must be. |
 | <span id="e-aurora-invalid-motion"></span>`E_AURORA_INVALID_MOTION` | 500 | `motion=${…}` was not an object of motion values, or named a property motion cannot drive (rotation, colour). |
+| <span id="e-aurora-invalid-style"></span>`E_AURORA_INVALID_STYLE` | 500 | A `style=${{ … }}` object named an unknown property, or gave one a value it does not take. |
 | <span id="e-aurora-reactive-cycle"></span>`E_AURORA_REACTIVE_CYCLE` | 500 | Effects kept re-running each other in one update: one writes what it, or an effect it triggers, reads. |
 | <span id="e-aurora-internal"></span>`E_AURORA_INTERNAL` | 500 | An invariant inside aurora broke: always a bug in aurora itself. |
 | <span id="e-aurora-visit-no-page-data"></span>`E_AURORA_VISIT_NO_PAGE_DATA` | 500 | With `visits` on, the page carries no usable page data script (`script[data-aurora-page][type="application/json"]`) to boot from. |
@@ -682,6 +686,8 @@ class too, with `error.code` set and the native error as `cause`.
 | <span id="e-aurora-browser-entry-outside-dist"></span>`E_AURORA_BROWSER_ENTRY_OUTSIDE_DIST` | 500 | A browser package declares its entry outside the `dist/` aurora serves for it. |
 | <span id="e-aurora-browser-entry-at-root"></span>`E_AURORA_BROWSER_ENTRY_AT_ROOT` | 500 | A browser package has its entry at the package root: serving it would publish the whole package. |
 | <span id="e-aurora-browser-package-clash"></span>`E_AURORA_BROWSER_PACKAGE_CLASH` | 500 | Two browser packages would mount on the same asset path. |
+| <span id="e-aurora-no-browser"></span>`E_AURORA_NO_BROWSER` | 500 | `download()` or `saveFile()` was called on the server: they save a file in the browser. |
+| <span id="e-aurora-upload-field"></span>`E_AURORA_UPLOAD_FIELD` | 500 | `upload()` was given a field that is neither a file, a text, a number, a boolean nor a list of those. |
 | <span id="e-aurora-http-request-failed"></span>`E_AURORA_HTTP_REQUEST_FAILED` | 500 | An `HttpClient` request came back with a non-2xx status (the error carries that `status`). |
 | <span id="e-aurora-visit-cross-origin-module"></span>`E_AURORA_VISIT_CROSS_ORIGIN_MODULE` | 500 | With `visits` on, a page module's URL (the page data's `modules` pattern, `{name}` filled in) is not on the page's own origin and scheme, or its path starts with `//`. Nothing is imported. Serve page modules from your own origin. |
 

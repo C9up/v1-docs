@@ -52,7 +52,7 @@ ceux de Ream, et les scripts `ace` par la CLI `ream` :
 
 ```sh
 npm install @c9up/ream @c9up/atlas @c9up/rune @c9up/warden @c9up/sigil @c9up/blackhole @c9up/chronos
-npm install -D @c9up/ream-cli @c9up/helix @c9up/helix-plugin-ream @swc-node/register typescript @types/node
+npm install -D @c9up/ream-cli @c9up/helix @c9up/helix-plugin-ream @swc-node/register typescript@6 @types/node
 ```
 
 | AdonisJS | Ream |
@@ -420,8 +420,8 @@ test('profile answers for a signed-in user', async ({ client }) => {
 - `testUtils.db().migrate()` et `truncate()` n'ont pas d'équivalent : lancez
   `NODE_ENV=test ream migration:run` avant la suite et videz les tables dans un
   `beforeEach` via les modèles.
-- `loginAs(user)` demande un `sessionSeeder` que le plugin ne prend pas encore ;
-  connectez-vous par la route de login et rejouez le cookie (`signIn` ci-dessus).
+- `loginAs(user)` demande un [`sessionSeeder`](/fr/guides/testing/auth) sur
+  `apiClient()` ; sinon, connectez-vous par la route de login et rejouez le cookie (`signIn` ci-dessus).
 - Les fichiers tournent par défaut dans des workers parallèles ; avec un seul
   fichier SQLite, passez `--threads=1`.
 - Envoyez `accept: application/json` sur les requêtes qui doivent répondre 422 ou

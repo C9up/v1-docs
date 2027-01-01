@@ -101,7 +101,7 @@ if (await hash.verify(digest, password) && hash.needsReHash(digest)) {
 
 ```ts
 import { defineConfig, drivers } from '@c9up/sigil'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   default: env.get('HASH_DRIVER', 'argon2'),

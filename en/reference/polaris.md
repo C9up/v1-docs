@@ -441,7 +441,7 @@ Put the tools you offer in one module. Export them as `default` or `tools`: a li
 
 ```ts
 // app/mcp/tools.ts
-import { app } from '#start/app'
+import { app } from '#start/app.js'
 
 export default async function tools() {
   await app.boot()
@@ -456,7 +456,7 @@ export default async function tools() {
 
 ```ts
 import { mcpEndpoint } from '@c9up/polaris/mcp'
-import tools from '#app/mcp/tools'
+import tools from '#app/mcp/tools.js'
 
 const mcp = mcpEndpoint({ tools: await tools(), name: 'cantons', version: '1.0.0' })
 

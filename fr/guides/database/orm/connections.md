@@ -164,6 +164,12 @@ await db.ping()   // vérification de disponibilité de la connexion liée
 await db.close()  // ferme le pool de la connexion liée
 ```
 
+`ping()` fait un aller-retour vers le serveur à chaque appel. Une requête ne teste
+pas sa connexion au préalable quand celle-ci a servi avec succès dans la dernière
+seconde : une requête réussie coûte donc un seul aller-retour. Une connexion
+inactive depuis plus longtemps est testée avant usage, et remplacée si elle est
+morte.
+
 `db.dialect` expose le dialecte de la connexion liée (`'sqlite'` | `'postgres'`
 | `'mysql'`).
 

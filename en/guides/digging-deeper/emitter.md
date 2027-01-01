@@ -82,7 +82,7 @@ The same listener registered twice for one event runs once.
 Both kinds of event accept the same listeners:
 
 ```ts
-const SendVerificationEmail = () => import('#listeners/send_verification_email')
+const SendVerificationEmail = () => import('#listeners/send_verification_email.js')
 
 emitter.on(UserRegistered, (event) => audit(event))          // a function
 emitter.on(UserRegistered, [SendWelcome])                      // a class, method `handle`
@@ -217,7 +217,7 @@ Subscribers are just code that calls `emitter.on(...)`. Wire them at boot by
 ```ts
 // start/events.ts
 import emitter from '@c9up/ream/events/services/main'
-const SendWelcome = () => import('#listeners/send_welcome')
+const SendWelcome = () => import('#listeners/send_welcome.js')
 
 emitter.on('user:created', [SendWelcome])   // imported on the first 'user:created'
 emitter.on('app:ready', () => console.log('booted'))

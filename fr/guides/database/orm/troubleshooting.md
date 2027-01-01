@@ -113,3 +113,21 @@ Actions:
 - baisser `pool.min` / `pool.max`, ou relever la limite du serveur
 - compter les sessions qu'ouvre chaque instance de l'app: chaque connexion
   du pool en tient une
+
+## Une requête échoue juste après que le serveur a fermé la connexion
+
+Cause: le serveur a redémarré, ou fermé la session, moins d'une seconde après le
+dernier usage de la connexion. Atlas ne teste pas une connexion utilisée aussi
+récemment: la requête suivante rencontre donc la connexion fermée et échoue:
+
+- `E_ATLAS_QUERY_FAILED` avec `terminating connection due to administrator
+  command` quand PostgreSQL a annoncé qu'il fermait la session
+- `E_ATLAS_CONNECTION_FAILED` quand la connexion s'est coupée sans prévenir
+
+La requête d'après ouvre une nouvelle connexion.
+
+Actions:
+
+- relancer une lecture qui a échoué ainsi
+- avant de relancer une écriture, vérifier si elle a été appliquée: le serveur a
+  pu l'exécuter avant la coupure

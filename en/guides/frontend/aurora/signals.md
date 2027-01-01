@@ -9,6 +9,7 @@ This guide covers signals, effects and memos:
 - Ids that survive hydration — `uid`, `resetIds`, `byId`
 - Context — `createContext`, `provide`, `inject`
 - Motion values — `MotionValue`, `motion`, `scroll-y`
+- Style objects — `style=${{ … }}`
 
 ## Signals — `signal`, `effect`, `memo`
 
@@ -148,21 +149,43 @@ const Price = component((props) => {
 })
 ```
 
+#### Stopping what was started — `onCleanup`
+
+`onCleanup(fn)` runs `fn` when what is being built ends, and returns a function
+that runs it at once instead:
+
+- in a component's setup or `onMount`: when the component unmounts;
+- in an `effect` or a `memo`: before each re-run, and when it is disposed;
+- anywhere else (an event handler, after an `await`): only through the function it
+  returns. Development says so in the console.
+
+On the server, a setup's cleanup runs once the page is rendered.
+[Elements and events](/en/guides/frontend/aurora/elements#stopping-what-a-component-started-—-oncleanup)
+compares it with `onUnmount`, and shows the listeners and timers that already
+have it in them.
+
 ### Ids that survive hydration — `uid`, `resetIds`, `byId`
 
-Templates have no `ref` directive, so a component that must measure, focus or
-anchor a node finds it by id — and ARIA wiring needs one anyway, since a
-trigger's `aria-controls` has to name the id its content actually carries.
+ARIA wiring needs ids: a trigger's `aria-controls` has to name the id its
+content actually carries. `uid` makes one that is the same on the server and in
+the browser:
 
 ```ts
-import { byId, component, html, onMount, uid } from '@c9up/aurora'
+import { component, html, uid } from '@c9up/aurora'
 
-const Anchored = component(() => {
-  const id = uid('trigger')
-  onMount(() => position(byId(id)))
-  return html`<span id="${id}">?</span>`
+const Section = component((props: { title: string; text: string }) => {
+  const id = uid('panel')
+  return html`
+    <button aria-controls=${id}>${props.title}</button>
+    <div id=${id}>${props.text}</div>
+  `
 })
 ```
+
+To reach an element your component rendered, use a
+[`ref`](/en/guides/frontend/aurora/elements#reaching-an-element-—-ref) and no
+id. `byId(id)` is for an element another part of the page made; it answers
+`null` on the server.
 
 The counter is monotonic, so the sequence depends only on the order components
 are constructed in — identical on the server and in the browser for the same
@@ -293,3 +316,40 @@ the browser and on a phone ([orbit](/en/mobile/gestures-and-motion#motion)).
 - Rotation and colour are not supported, on either host.
 - On the server nothing of `motion` or `scroll-y` is written; the client binds
   them when it hydrates.
+
+### Style objects — `style=${{ … }}`
+
+`style=${…}` takes an object as well as a string. Each value is bound to its own
+property, and the property says how much of the page a change touches:
+
+```js
+const y = new MotionValue(0)
+
+html`
+  <header style=${{
+    opacity: y.interpolate([0, 200], [1, 0.2]), // drawn again, off the JS thread
+    backgroundColor: () => (dirty() ? '#fef3c7' : '#ffffff'), // drawn again
+    height: () => (open() ? 120 : 64), // laid out again
+  }}>…</header>
+  <main scroll-y=${y}>…</main>`
+```
+
+| Phase | Properties | When the value changes |
+|---|---|---|
+| draw | `opacity`, `translateX`, `translateY`, `scale`, `visible`, `backgroundColor`, `borderColor`, `borderRadius` | The element is drawn again, nothing is laid out. |
+| layout | `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `top`, `right`, `bottom`, `left`, `padding` and `margin` (and each side: `paddingTop`…), `gap` | The layout runs again, then drawing. No element is rebuilt. |
+
+- A value is a constant, or a signal or a function, followed on its own. Read
+  the signal in the function, not while building the object: `opacity: o()`
+  never changes.
+- `opacity`, `translateX`, `translateY`, `scale` and `visible` also take a
+  `MotionValue` or an interpolation of one, animated as with `motion=${…}`.
+- A number is in px (dp on a phone). A layout property also takes a percentage
+  (`'50%'`), and `'auto'` where CSS has it. `null` leaves the property to the
+  classes.
+- `translateX` and `translateY` are one CSS property, `translate`: a change of
+  either writes both.
+- The server writes the values as they are at that time, motion values included.
+- Anything else throws `E_AURORA_INVALID_STYLE`: an unknown property (text
+  `color` and rotation among them), another unit, `padding` beside
+  `paddingTop`. A string still sets any CSS: `style="…"`.

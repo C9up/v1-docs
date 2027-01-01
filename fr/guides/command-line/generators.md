@@ -102,6 +102,9 @@ qu'une migration importe. Atlas les livre — voir
 pourquoi `make:module` s'arrête à trois fichiers : la migration qu'il écrirait
 est au format d'atlas, dans le répertoire d'atlas.
 
+`make:service` écrit un service du serveur. Les services avec lesquels les pages
+appellent le serveur viennent de [`make:page-service`](/fr/guides/frontend/aurora/services#ecrire-un-service-—-service), une commande d'aurora.
+
 Les générateurs sont eux-mêmes des commandes console, pas des sous-commandes du
 binaire `ream`. `ream make:controller …` est transmis au console de
 l'application exactement comme `ream provision`, si bien qu'un projet peut

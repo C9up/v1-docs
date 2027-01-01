@@ -100,6 +100,9 @@ imports. Atlas ships them — see [its console commands](/en/guides/database/orm
 That is also why `make:module` stops at three files: the migration it would
 write is atlas' format and atlas' directory.
 
+`make:service` writes a service of the server. The services pages call the server
+with come from aurora's [`make:page-service`](/en/guides/frontend/aurora/services#write-a-service-—-service).
+
 The generators themselves are console commands, not subcommands of the `ream`
 binary. `ream make:controller …` is forwarded to the application's console the
 same way `ream provision` is, so a project can replace any of them with its own

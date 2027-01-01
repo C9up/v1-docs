@@ -45,7 +45,7 @@ The private key signs every push the application will ever send, so whoever can 
 ```ts
 // config/nova.ts
 import { defineConfig, stores } from '@c9up/nova'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   routePrefix: '/api/nova', // POST /api/nova/subscribe
@@ -85,7 +85,7 @@ The subscription endpoint is a URL the browser hands over, which means every acc
 
 ```ts
 import { DEFAULT_PUSH_SERVICES, defineConfig } from '@c9up/nova'
-import { throttle } from '#start/limiter' // limiter.define(...) from @c9up/blackhole/limiter
+import { throttle } from '#start/limiter.js' // limiter.define(...) from @c9up/blackhole/limiter
 
 export default defineConfig({
   // ...

@@ -122,7 +122,7 @@ A form posting to `POST /admin/<slug>/:id` chooses the method with `_method`.
 // start/admin.ts
 import station from '@c9up/station/services/main'
 import { defineResource } from '@c9up/station'
-import User from '#models/user'
+import User from '#models/user.js'
 
 station.register(defineResource({ entity: User, label: 'Users' }))
 ```
